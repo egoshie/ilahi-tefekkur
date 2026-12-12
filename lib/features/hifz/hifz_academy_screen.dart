@@ -5,6 +5,7 @@ import '../../core/models/v42_models.dart';
 import '../../core/services/database_seeder.dart';
 import '../../core/services/hifz_progress_service.dart';
 import '../../core/theme/glass_container.dart';
+import 'hifz_pro_panel.dart';
 
 class HifzAcademyScreen extends ConsumerStatefulWidget {
   const HifzAcademyScreen({super.key});
@@ -219,6 +220,8 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                 ],
               ),
               const SizedBox(height: 18),
+              const HifzProPanel(),
+              const SizedBox(height: 13),
               GlassContainer(
                 borderRadius: 25,
                 goldAccentBorder: true,

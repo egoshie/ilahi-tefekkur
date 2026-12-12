@@ -327,10 +327,13 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         localeCode: base.localeCode,
         regionLabel: base.regionLabel,
         currencySymbol: base.currencySymbol,
-        monthlyPrice: products[kMonthlyId]?.price ?? base.monthlyPrice,
-        annualPrice: products[kAnnualId]?.price ?? base.annualPrice,
-        annualMonthlyEquivalent: base.annualMonthlyEquivalent,
-        lifetimePrice: products[kLifetimeId]?.price ?? base.lifetimePrice,
+        monthlyPrice:
+            products[kMonthlyId]?.price ?? 'App Store fiyatı alınamadı',
+        annualPrice: products[kAnnualId]?.price ?? 'App Store fiyatı alınamadı',
+        annualMonthlyEquivalent:
+            products[kAnnualId] == null ? 'Fiyat alınamadı' : 'Yıllık abonelik',
+        lifetimePrice:
+            products[kLifetimeId]?.price ?? 'App Store fiyatı alınamadı',
       );
 
       state = state.copyWith(
@@ -357,10 +360,12 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         await verifyPremiumWithServer();
       }
     } catch (error) {
-      debugPrint('HUZUR_PREMIUM: Firebase startup deferred: ${error.runtimeType}');
+      debugPrint(
+          'HUZUR_PREMIUM: Firebase startup deferred: ${error.runtimeType}');
       state = state.copyWith(
         isLoading: false,
-        statusMessage: 'Premium durumu bağlantı hazır olduğunda yeniden kontrol edilecek.',
+        statusMessage:
+            'Premium durumu bağlantı hazır olduğunda yeniden kontrol edilecek.',
       );
     }
   }
@@ -761,6 +766,18 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return;
     }
 
+    try {
+      await AppStartupService.ensureFirebaseReady().timeout(
+        const Duration(seconds: 15),
+      );
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        statusMessage: 'Güvenli bağlantı hazır değil. Biraz sonra tekrar dene.',
+      );
+      return;
+    }
+
     if (FirebaseAuth.instance.currentUser == null) {
       state = state.copyWith(
         isLoading: false,
@@ -812,10 +829,10 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         localeCode: 'tr_TR',
         regionLabel: 'Türkiye',
         currencySymbol: 'TL',
-        monthlyPrice: '120 TL / ay',
-        annualPrice: '799 TL / yıl',
-        annualMonthlyEquivalent: 'Aylık 66,58 TL',
-        lifetimePrice: '1.500 TL',
+        monthlyPrice: 'App Store fiyatı yükleniyor',
+        annualPrice: 'App Store fiyatı yükleniyor',
+        annualMonthlyEquivalent: 'Yıllık abonelik',
+        lifetimePrice: 'App Store fiyatı yükleniyor',
       );
     }
 
@@ -823,10 +840,10 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       localeCode: 'en_US',
       regionLabel: 'Global',
       currencySymbol: 'USD',
-      monthlyPrice: '4.99 USD / mo',
-      annualPrice: '29.99 USD / yr',
-      annualMonthlyEquivalent: '2.49 USD / mo',
-      lifetimePrice: '79.99 USD',
+      monthlyPrice: 'App Store price loading',
+      annualPrice: 'App Store price loading',
+      annualMonthlyEquivalent: 'Annual plan',
+      lifetimePrice: 'App Store price loading',
     );
   }
 

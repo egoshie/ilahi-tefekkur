@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/v42_models.dart';
 import 'database_seeder.dart';
 import 'user_progress_service.dart';
+import 'zikir_pro_analytics_service.dart';
 
 class TasbihSessionState {
   final List<TasbihRecord> records;
@@ -197,6 +198,14 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
         // Keep the SharedPreferences backup so the next launch can recover it.
         debugPrint('Huzur zikir SQLite kaydı beklemede: $error');
       }
+    }
+
+    try {
+      await _ref
+          .read(zikirProAnalyticsProvider.notifier)
+          .recordTap(record.title);
+    } catch (error) {
+      debugPrint('Huzur Zikir Pro geçmişi kaydedilemedi: $error');
     }
 
     try {

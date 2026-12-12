@@ -136,10 +136,12 @@ class _LiquidGlassPaywallSheetState
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFE082).withValues(alpha: 0.13),
+                              color: const Color(0xFFFFE082)
+                                  .withValues(alpha: 0.13),
                               borderRadius: BorderRadius.circular(15),
                               border: Border.all(
-                                color: const Color(0xFFFFE082).withValues(alpha: 0.36),
+                                color: const Color(0xFFFFE082)
+                                    .withValues(alpha: 0.36),
                               ),
                             ),
                             child: const Icon(
@@ -178,7 +180,8 @@ class _LiquidGlassPaywallSheetState
                           IconButton(
                             tooltip: 'Kapat',
                             onPressed: () => Navigator.of(context).maybePop(),
-                            icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                            icon: const Icon(Icons.close_rounded,
+                                color: Colors.white70),
                           ),
                         ],
                       ),
@@ -196,9 +199,12 @@ class _LiquidGlassPaywallSheetState
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          _buildHeroPill(Icons.block_rounded, 'Reklamsız deneyim'),
-                          _buildHeroPill(Icons.all_inclusive_rounded, 'Sınırsız erişim'),
-                          _buildHeroPill(Icons.lock_rounded, 'Apple üzerinden güvenli ödeme'),
+                          _buildHeroPill(
+                              Icons.block_rounded, 'Reklamsız deneyim'),
+                          _buildHeroPill(
+                              Icons.all_inclusive_rounded, 'Sınırsız erişim'),
+                          _buildHeroPill(Icons.lock_rounded,
+                              'Apple üzerinden güvenli ödeme'),
                         ],
                       ),
                     ],
@@ -216,7 +222,8 @@ class _LiquidGlassPaywallSheetState
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.auto_awesome, color: Color(0xFFFFD77A), size: 25),
+                      Icon(Icons.auto_awesome,
+                          color: Color(0xFFFFD77A), size: 25),
                       SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -242,7 +249,8 @@ class _LiquidGlassPaywallSheetState
                           ],
                         ),
                       ),
-                      Icon(Icons.check_circle_rounded, color: Color(0xFF63D6B4), size: 20),
+                      Icon(Icons.check_circle_rounded,
+                          color: Color(0xFF63D6B4), size: 20),
                     ],
                   ),
                 ),
@@ -276,6 +284,21 @@ class _LiquidGlassPaywallSheetState
                   Icons.repeat_rounded,
                   'Kişisel zikir sayaçları',
                   'Ücretsiz planda 3 özel sayaç; Huzur Özel ile sınırsız özel zikir sayacı.',
+                ),
+                _buildBenefitCard(
+                  Icons.school_rounded,
+                  'Hıfz Pro • Akıllı ezber takvimi',
+                  'Ezber durumuna göre planlanan tekrar günleri ve günlük tekrar listesi.',
+                ),
+                _buildBenefitCard(
+                  Icons.insights_rounded,
+                  'Zikir Pro • İleri istatistikler',
+                  'Son 7 ve 30 günün zikir raporları ve sayaç bazlı geçmiş.',
+                ),
+                _buildBenefitCard(
+                  Icons.graphic_eq_rounded,
+                  'Ambiyans Pro • Kişisel ses profilleri',
+                  'Ney, yağmur, su ve rüzgâr karışımlarını kaydet ve yeniden aç.',
                 ),
                 const SizedBox(height: 18),
                 const Text(
@@ -326,7 +349,7 @@ class _LiquidGlassPaywallSheetState
                   id: 'annual',
                   title: 'Yıllık Huzur Özel',
                   price: offer.annualPrice,
-                  subtitle: '${offer.annualMonthlyEquivalent} • Yıllık abonelik',
+                  subtitle: 'Yıllık abonelik • App Store üzerinden yönetilir',
                   badge: 'ÖNERİLEN PLAN',
                 ),
                 const SizedBox(height: 9),
@@ -404,7 +427,9 @@ class _LiquidGlassPaywallSheetState
                 GlassContainer(
                   borderRadius: 16,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  onTap: premium.isLoading ? null : () => notifier.restorePurchases(),
+                  onTap: premium.isLoading
+                      ? null
+                      : () => notifier.restorePurchases(),
                   child: const Center(
                     child: Text(
                       'Satın Alımları Geri Yükle',
@@ -423,12 +448,16 @@ class _LiquidGlassPaywallSheetState
                       child: GlassContainer(
                         borderRadius: 14,
                         emeraldGlow: true,
-                        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 11, horizontal: 8),
                         onTap: () => _showLegalModal(context, isPrivacy: true),
                         child: const Center(
                           child: Text(
                             'Gizlilik Politikası',
-                            style: TextStyle(color: Color(0xFFFFD77A), fontSize: 11, fontWeight: FontWeight.w700),
+                            style: TextStyle(
+                                color: Color(0xFFFFD77A),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700),
                           ),
                         ),
                       ),
@@ -438,12 +467,16 @@ class _LiquidGlassPaywallSheetState
                       child: GlassContainer(
                         borderRadius: 14,
                         goldAccentBorder: true,
-                        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 11, horizontal: 8),
                         onTap: () => _showLegalModal(context, isPrivacy: false),
                         child: const Center(
                           child: Text(
                             'Kullanım Koşulları',
-                            style: TextStyle(color: Color(0xFFFFE082), fontSize: 11, fontWeight: FontWeight.w700),
+                            style: TextStyle(
+                                color: Color(0xFFFFE082),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700),
                           ),
                         ),
                       ),
@@ -454,7 +487,8 @@ class _LiquidGlassPaywallSheetState
                 const Text(
                   '114 sure Kur’an okuma, ezan vakitleri ve kıble araçları ücretsizdir. Aylık ve yıllık planlar App Store üzerinden otomatik yenilenebilir; ömür boyu plan tek seferliktir. Fiyat, ödeme onayından önce App Store’da gösterilir.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white54, fontSize: 10.5, height: 1.5),
+                  style: TextStyle(
+                      color: Colors.white54, fontSize: 10.5, height: 1.5),
                 ),
               ],
             ),
@@ -477,7 +511,11 @@ class _LiquidGlassPaywallSheetState
         children: [
           Icon(icon, color: const Color(0xFFFFE082), size: 13),
           const SizedBox(width: 5),
-          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 9.5, fontWeight: FontWeight.w700)),
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700)),
         ],
       ),
     );
@@ -509,14 +547,21 @@ class _LiquidGlassPaywallSheetState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                Text(title,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800)),
                 const SizedBox(height: 3),
-                Text(description, style: const TextStyle(color: Colors.white60, fontSize: 10.8, height: 1.4)),
+                Text(description,
+                    style: const TextStyle(
+                        color: Colors.white60, fontSize: 10.8, height: 1.4)),
               ],
             ),
           ),
           const SizedBox(width: 7),
-          const Icon(Icons.check_circle_rounded, color: Color(0xFF64D6B3), size: 17),
+          const Icon(Icons.check_circle_rounded,
+              color: Color(0xFF64D6B3), size: 17),
         ],
       ),
     );

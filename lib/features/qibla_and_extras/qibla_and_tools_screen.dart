@@ -12,6 +12,7 @@ import '../../core/services/prayer_service.dart';
 import '../../core/services/user_progress_service.dart';
 import '../../core/theme/glass_container.dart';
 import '../../core/theme/liquid_glass_theme.dart';
+import 'ambiance_pro_panel.dart';
 
 const String _kaabaSvg = '''
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -176,6 +177,8 @@ class _QiblaAndToolsScreenState extends ConsumerState<QiblaAndToolsScreen> {
           "Kıble Pusulası & İbadet Çetelesi",
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
         ),
+        const SizedBox(height: 14),
+        const AmbianceProPanel(),
         const SizedBox(height: 14),
         GlassContainer(
           borderRadius: 28,

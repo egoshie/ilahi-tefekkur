@@ -7,6 +7,7 @@ import '../../core/services/tasbih_session_service.dart';
 import '../../core/theme/glass_container.dart';
 import '../esma/esmaul_husna_sheet.dart';
 import '../paywall/liquid_glass_paywall.dart';
+import 'zikir_pro_panel.dart';
 
 class _RippleWave {
   final Offset center;
@@ -193,7 +194,8 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
               GlassContainer(
                 borderRadius: 18,
                 goldAccentBorder: true,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
                 onTap: session.isLoading ? null : () => notifier.loadSession(),
                 child: const Text(
                   'Yeniden dene',
@@ -290,7 +292,9 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
               ),
             ],
           ),
-          const SizedBox(height: 13),
+          const SizedBox(height: 10),
+          const ZikirProPanel(),
+          const SizedBox(height: 9),
           Column(
             children: [
               Text(

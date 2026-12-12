@@ -34,6 +34,9 @@ const PRODUCT_IDS = new Set([
 
 const LIFETIME_ID = 'com.ilahi.tefekkur.lifetime_access';
 
+const FREE_AI_QUESTION_LIMIT = 3;
+const FREE_AI_RESERVATION_TTL_MS = 15 * 60 * 1000;
+
 const APPLE_APP_ID = defineString('APPLE_APP_ID', {
   default: '',
 });
@@ -68,6 +71,18 @@ function requireUser(request) {
   }
 
   return request.auth.uid;
+}
+
+function istanbulDayKey(date = new Date()) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Istanbul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(date).map((part) => [part.type, part.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 function requireAppCheck(request) {
@@ -269,6 +284,21 @@ async function getCurrentAppleEntitlement(transaction, environment, verifier) {
   return null;
 }
 
+function getActiveAiReservations(raw, now = Date.now()) {
+  const active = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return active;
+  for (const [requestId, createdAt] of Object.entries(raw)) {
+    if (
+      /^[A-Za-z0-9_-]{12,80}$/.test(requestId) &&
+      Number.isFinite(Number(createdAt)) &&
+      now - Number(createdAt) < FREE_AI_RESERVATION_TTL_MS
+    ) {
+      active[requestId] = Number(createdAt);
+    }
+  }
+  return active;
+}
+
 function makeTransactionOwnerRef(originalTransactionId) {
   return db.collection('appleTransactionOwners').doc(
     originalTransactionId,
@@ -393,6 +423,166 @@ exports.verifyPremium = onCall(
       productId: current.productId,
       expiresAt: current.expiresAt?.toMillis() ?? null,
     };
+  },
+);
+
+exports.getFreeAiQuestionUsage = onCall(
+  {enforceAppCheck: true, consumeAppCheckToken: true},
+  async (request) => {
+    const uid = requireUser(request);
+    requireAppCheck(request);
+    const usageRef = db.collection('freeAiUsage').doc(uid);
+
+    return db.runTransaction(async (tx) => {
+      const snap = await tx.get(usageRef);
+      const data = snap.exists ? snap.data() : {};
+      const completed = Math.max(0, Number(data.completedCount || 0));
+      const reservations = getActiveAiReservations(data.reservations);
+      tx.set(usageRef, {
+        completedCount: completed,
+        reservations,
+        updatedAt: FieldValue.serverTimestamp(),
+      }, {merge: true});
+      const usedCount = completed + Object.keys(reservations).length;
+      return {
+        usedCount,
+        completedCount: completed,
+        remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
+        limit: FREE_AI_QUESTION_LIMIT,
+      };
+    });
+  },
+);
+
+exports.reserveFreeAiQuestion = onCall(
+  {enforceAppCheck: true, consumeAppCheckToken: true},
+  async (request) => {
+    const uid = requireUser(request);
+    requireAppCheck(request);
+    const requestId = String(request.data?.requestId || '');
+    if (!/^[A-Za-z0-9_-]{12,80}$/.test(requestId)) {
+      throw new HttpsError('invalid-argument', 'AI istek kimliği geçersiz.');
+    }
+    const usageRef = db.collection('freeAiUsage').doc(uid);
+
+    return db.runTransaction(async (tx) => {
+      const snap = await tx.get(usageRef);
+      const data = snap.exists ? snap.data() : {};
+      const completed = Math.max(0, Number(data.completedCount || 0));
+      const reservations = getActiveAiReservations(data.reservations);
+      if (reservations[requestId]) {
+        const usedCount = completed + Object.keys(reservations).length;
+        return {
+          allowed: true,
+          duplicate: true,
+          usedCount,
+          remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
+        };
+      }
+
+      const currentUsed = completed + Object.keys(reservations).length;
+      if (currentUsed >= FREE_AI_QUESTION_LIMIT) {
+        tx.set(usageRef, {
+          completedCount: completed,
+          reservations,
+          updatedAt: FieldValue.serverTimestamp(),
+        }, {merge: true});
+        return {
+          allowed: false,
+          usedCount: currentUsed,
+          remaining: 0,
+        };
+      }
+
+      reservations[requestId] = Date.now();
+      tx.set(usageRef, {
+        completedCount: completed,
+        reservations,
+        updatedAt: FieldValue.serverTimestamp(),
+      }, {merge: true});
+      const usedCount = completed + Object.keys(reservations).length;
+      return {
+        allowed: true,
+        duplicate: false,
+        usedCount,
+        remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
+      };
+    });
+  },
+);
+
+exports.completeFreeAiQuestion = onCall(
+  {enforceAppCheck: true, consumeAppCheckToken: true},
+  async (request) => {
+    const uid = requireUser(request);
+    requireAppCheck(request);
+    const requestId = String(request.data?.requestId || '');
+    if (!/^[A-Za-z0-9_-]{12,80}$/.test(requestId)) {
+      throw new HttpsError('invalid-argument', 'AI istek kimliği geçersiz.');
+    }
+    const usageRef = db.collection('freeAiUsage').doc(uid);
+
+    return db.runTransaction(async (tx) => {
+      const snap = await tx.get(usageRef);
+      const data = snap.exists ? snap.data() : {};
+      const completed = Math.max(0, Number(data.completedCount || 0));
+      const reservations = getActiveAiReservations(data.reservations);
+      if (reservations[requestId]) {
+        delete reservations[requestId];
+        const nextCompleted = Math.min(FREE_AI_QUESTION_LIMIT, completed + 1);
+        tx.set(usageRef, {
+          completedCount: nextCompleted,
+          reservations,
+          updatedAt: FieldValue.serverTimestamp(),
+        }, {merge: true});
+        const usedCount = nextCompleted + Object.keys(reservations).length;
+        return {
+          usedCount,
+          completedCount: nextCompleted,
+          remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
+          completed: true,
+        };
+      }
+      const usedCount = completed + Object.keys(reservations).length;
+      return {
+        usedCount,
+        completedCount: completed,
+        remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
+        completed: false,
+      };
+    });
+  },
+);
+
+exports.releaseFreeAiQuestion = onCall(
+  {enforceAppCheck: true, consumeAppCheckToken: true},
+  async (request) => {
+    const uid = requireUser(request);
+    requireAppCheck(request);
+    const requestId = String(request.data?.requestId || '');
+    if (!/^[A-Za-z0-9_-]{12,80}$/.test(requestId)) {
+      throw new HttpsError('invalid-argument', 'AI istek kimliği geçersiz.');
+    }
+    const usageRef = db.collection('freeAiUsage').doc(uid);
+
+    return db.runTransaction(async (tx) => {
+      const snap = await tx.get(usageRef);
+      const data = snap.exists ? snap.data() : {};
+      const completed = Math.max(0, Number(data.completedCount || 0));
+      const reservations = getActiveAiReservations(data.reservations);
+      delete reservations[requestId];
+      tx.set(usageRef, {
+        completedCount: completed,
+        reservations,
+        updatedAt: FieldValue.serverTimestamp(),
+      }, {merge: true});
+      const usedCount = completed + Object.keys(reservations).length;
+      return {
+        usedCount,
+        completedCount: completed,
+        remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
+      };
+    });
   },
 );
 
@@ -718,7 +908,7 @@ exports.syncDhikrBatch = onCall(
       );
     }
 
-    const dateKey = new Date().toISOString().slice(0, 10);
+    const dateKey = istanbulDayKey();
     const batchRef = db.collection('dhikrBatches').doc(
       `${uid}_${requestId}`,
     );
@@ -794,7 +984,7 @@ exports.getWorldRanking = onCall(
     requireUser(request);
     requireAppCheck(request);
 
-    const dateKey = new Date().toISOString().slice(0, 10);
+    const dateKey = istanbulDayKey();
 
     const snapshot = await db.collectionGroup('shards')
       .where('dateKey', '==', dateKey)

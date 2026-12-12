@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/huzur_api_service.dart';
+import '../../core/services/user_progress_service.dart';
 
 class WorldCountryPanel extends StatefulWidget {
   final ValueChanged<List<Map<String, dynamic>>>? onRankingChanged;
@@ -58,7 +59,7 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
 
       final results = await Future.wait([
         _api.getCountries(),
-        _api.getWorldRanking(),
+        _api.getWorldRanking(dayKey: huzurIstanbulDayKey()),
       ]);
 
       final countryResponse = results[0];
