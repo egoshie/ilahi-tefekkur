@@ -4,36 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Huzur • Destek ve İletişim</title>
-<style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-background:linear-gradient(135deg,#030b18,#092430,#0e3842);
-color:#fff;min-height:100vh;padding:36px 18px;margin:0;line-height:1.7}
-main{max-width:760px;margin:auto}
-.card{background:rgba(255,255,255,.07);backdrop-filter:blur(24px);
-border:1px solid rgba(255,255,255,.16);border-radius:28px;
-padding:32px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-h1{color:#ffe082}
-h2{color:#64ffda}
-p{color:rgba(255,255,255,.84)}
-a{color:#64ffda;text-decoration:none;font-weight:700}
-.contact{display:inline-block;margin:12px 0;padding:13px 18px;
-border-radius:14px;background:rgba(100,255,218,.12);
-border:1px solid rgba(100,255,218,.35)}
-nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px;
-padding-top:20px;border-top:1px solid rgba(255,255,255,.15)}
-footer{text-align:center;color:rgba(255,255,255,.5);
-font-size:12px;margin-top:22px}
-</style>
+
   <link rel="stylesheet" href="assets/liquid-glass.css">
 </head>
-<body>
+<body class="support-page">
+<a class="skip-link" href="#main-content">İçeriğe geç</a>
 <header class="site-header"><a class="site-brand" href="index.html"><span class="brand-mark">H</span><span class="brand-copy"><strong>HUZUR</strong><small>Resmî Bilgi Merkezi</small></span></a><nav class="site-nav" aria-label="Ana gezinme"><a href="index.html">Ana Sayfa</a><a href="eula.html">Kullanım Koşulları</a><a href="privacy.html">Gizlilik</a><a href="support.html" aria-current="page">Destek</a></nav></header>
 
-<main>
-<section class="card">
-<h1>Huzur Destek</h1>
+<main id="main-content">
+<section class="card support-card">
+<div class="hero-kicker">HUZUR · DESTEK MERKEZİ</div>
+<h1>Size nasıl yardımcı olabiliriz?</h1>
 <p>Huzur uygulamasıyla ilgili teknik destek, öneri, hata bildirimi
 ve gizlilik talepleriniz için geliştiriciyle iletişime geçebilirsiniz.</p>
 
@@ -48,7 +29,8 @@ huzurapp@outlook.com
 karşılaştığınız sorunu açıklamanız yardımcı olacaktır.
 Parola veya doğrulama kodu göndermeyin.</p>
 
-<nav>
+<div class="support-topics"><section><h2>Teknik destek</h2><p>Hata açıklaması, cihaz modeli ve uygulama sürümünü paylaşın.</p></section><section><h2>Gizlilik talepleri</h2><p>Veri işleme, hesap silme veya gizlilik haklarınızla ilgili sorularınızı iletin.</p></section></div>
+<nav class="support-links" aria-label="İlgili sayfalar">
 <a href="index.html">Huzur Ana Sayfa</a>
 <a href="privacy.html">Gizlilik Politikası</a>
 <a href="eula.html">Kullanım Koşulları</a>

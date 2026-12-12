@@ -8,7 +8,8 @@
   <title>Huzur • Resmî Bilgi Merkezi</title>
   <link rel="stylesheet" href="assets/liquid-glass.css">
 </head>
-<body>
+<body class="landing-page">
+  <a class="skip-link" href="#main-content">İçeriğe geç</a>
   <header class="site-header">
     <a class="site-brand" href="index.html" aria-label="Huzur ana sayfa">
       <span class="brand-mark">H</span>
@@ -21,31 +22,39 @@
       <a href="support.html">Destek</a>
     </nav>
   </header>
-  <main class="home-shell">
+  <main class="home-shell" id="main-content">
     <section class="hero-panel">
-      <div class="hero-kicker">İlahi Metinler · Tefekkür · İbadet</div>
-      <h1>Huzur</h1>
-      <p>Huzur uygulamasının resmî bilgi merkezi. Kullanım koşullarına, gizlilik ve veri koruma açıklamalarına ve destek kanallarına buradan ulaşabilirsiniz.</p>
-      <div class="hero-actions">
-        <a class="primary-link" href="eula.html">Kullanım Koşullarını İncele</a>
-        <a class="secondary-link" href="support.html">Destek Merkezine Git</a>
+      <div class="hero-copy">
+        <div class="hero-kicker">İLAHİ METİNLER · TEFEKKÜR · İBADET</div>
+        <h1>Kalbine<br><span>bir yer aç.</span></h1>
+        <p>Huzur’un resmî bilgi merkezi. Manevi yolculuğunuzda uygulamanın özelliklerini, gizlilik tercihlerini ve destek kaynaklarını keşfedin.</p>
+        <div class="hero-actions">
+          <a class="primary-link" href="privacy.html">Gizlilik politikasını incele <span aria-hidden="true">↗</span></a>
+          <a class="secondary-link" href="support.html">Destek merkezi</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
+        <div class="crystal-emblem"><svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M48 4 61 35 92 48 61 61 48 92 35 61 4 48 35 35 48 4Z" stroke="currentColor" stroke-width="1.2"/><path d="M48 18 60 36 78 48 60 60 48 78 36 60 18 48 36 36 48 18Z" stroke="currentColor" stroke-width=".8" opacity=".6"/><path d="M48 32v32M32 48h32" stroke="currentColor" stroke-width="1.2"/></svg></div>
+        <div class="hero-art-label">HUZUR <span>CRYSTAL</span></div>
       </div>
     </section>
+    <div class="section-heading"><div><div class="hero-kicker">BİLGİ MERKEZİ</div><h2>İhtiyacınız olan her şey.</h2></div><span>03 / BELGE</span></div>
     <section class="document-grid" aria-label="Resmî belgeler">
       <a class="document-card" href="eula.html">
-        <span class="card-kicker">01 · Hukuki Belge</span>
+        <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg></span><span class="card-kicker">01 · Hukuki Belge</span>
         <h2>Kullanım Koşulları</h2>
         <p>Son Kullanıcı Lisans Sözleşmesi, Premium erişim ve abonelik şartları.</p>
         <span class="card-link">Belgeyi görüntüle →</span>
       </a>
       <a class="document-card" href="privacy.html">
-        <span class="card-kicker">02 · Veri Koruma</span>
+        <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="card-kicker">02 · Veri Koruma</span>
         <h2>Gizlilik Politikası</h2>
-        <p>Uygulama verilerinin kullanımı, cihaz içi kayıtlar ve üçüncü taraf servisler.</p>
+        <p>Veri işleme, reklam tercihleri, cihaz içi kayıtlar ve üçüncü taraf hizmetler.</p>
         <span class="card-link">Politikayı görüntüle →</span>
       </a>
       <a class="document-card" href="support.html">
-        <span class="card-kicker">03 · İletişim</span>
+        <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h5"/></svg></span><span class="card-kicker">03 · İletişim</span>
         <h2>Destek ve İletişim</h2>
         <p>Teknik destek, hata bildirimi, öneriler ve gizlilik talepleri.</p>
         <span class="card-link">Destek bilgilerini görüntüle →</span>
