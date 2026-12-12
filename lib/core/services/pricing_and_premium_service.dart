@@ -104,6 +104,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   int _accountGeneration = 0;
   int _verificationRevision = 0;
   DateTime? _verifiedAt;
+  DateTime? _checkedFreeAt;
+  int? _restoringGeneration;
   Future<bool>? _verificationInFlight;
 
   // StoreKit entitlements alone are never an authorization source.
@@ -120,11 +122,32 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       _accountGeneration == generation &&
       FirebaseAuth.instance.currentUser?.uid == uid;
 
+  static bool acceptsVerificationResult({
+    required String? currentUid,
+    required String responseUid,
+    required int currentGeneration,
+    required int responseGeneration,
+    required int currentRevision,
+    required int responseRevision,
+  }) =>
+      currentUid == responseUid &&
+      currentGeneration == responseGeneration &&
+      currentRevision == responseRevision;
+
   bool _sameVerification(String uid, int generation, int revision) =>
-      _sameAccount(uid, generation) && _verificationRevision == revision;
+      _sameAccount(uid, generation) &&
+      acceptsVerificationResult(
+        currentUid: _accountUid,
+        responseUid: uid,
+        currentGeneration: _accountGeneration,
+        responseGeneration: generation,
+        currentRevision: _verificationRevision,
+        responseRevision: revision,
+      );
 
   void _clearAccess({String? message, bool loading = false}) {
     _verifiedAt = null;
+    _checkedFreeAt = null;
     state = state.copyWith(
       isPremium: false,
       isSandboxUnlocked: false,
@@ -141,6 +164,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _accountGeneration++;
     _verificationRevision++;
     _verificationInFlight = null;
+    _restoringGeneration = null;
     _clearAccess(
       loading: uid != null,
       message: uid == null ? null : 'Huzur hesabının Premium durumu kontrol ediliyor.',
@@ -209,6 +233,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           )) {
         return true;
       }
+      final checkedFreeAt = _checkedFreeAt;
+      if (!state.isPremium && checkedFreeAt != null &&
+          DateTime.now().difference(checkedFreeAt) < const Duration(seconds: 30)) {
+        return false;
+      }
       return await verifyPremiumWithServer();
     } catch (_) {
       return false;
@@ -227,6 +256,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
   void _grantVerifiedAccess(String plan, String message) {
     _verifiedAt = DateTime.now();
+    _checkedFreeAt = null;
     state = state.copyWith(
       isPremium: true,
       isSandboxUnlocked: false,
@@ -255,7 +285,10 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
     final generation = _accountGeneration;
     final pending = _verificationInFlight;
-    if (!allowLegacyClaim && pending != null) return pending;
+    if (!allowLegacyClaim && pending != null) {
+      final verified = await pending;
+      return verified && _sameAccount(uid, generation) && state.isPremium;
+    }
     final revision = ++_verificationRevision;
     final request = _verifyForAccount(uid, generation, revision, allowLegacyClaim);
     _verificationInFlight = request;
@@ -325,6 +358,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         _clearAccess(message: candidates.isEmpty
             ? 'Bu Huzur hesabında aktif Premium bulunamadı.'
             : 'Apple hesabında bir satın alma bulundu ancak bu Huzur hesabına doğrulanmadı. Satın aldığın hesapla giriş yapıp geri yükleyebilirsin.');
+        _checkedFreeAt = DateTime.now();
       }
       return false;
     } catch (error) {
@@ -419,9 +453,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         storeAvailable: true,
         storeProducts: products,
         regionalOffer: liveOffer,
-        statusMessage: response.notFoundIDs.isNotEmpty
+        statusMessage: state.statusMessage ?? (response.notFoundIDs.isNotEmpty
             ? 'Bazı Premium ürünleri App Store Connect üzerinde bulunamadı.'
-            : null,
+            : null),
       );
     } catch (_) {
       state = state.copyWith(
@@ -729,9 +763,12 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           if (!_sameAccount(uid, generation)) return;
           // Re-read the account's canonical entitlement after the transaction.
           // Invalidate earlier status requests rather than publishing a stale result.
-          _verificationRevision++;
-          _verificationInFlight = null;
-          await verifyPremiumWithServer();
+          if (_restoringGeneration != generation) {
+            await verifyPremiumWithServer();
+            if (exactPurchaseVerified && _sameAccount(uid, generation) && !state.isPremium) {
+              await verifyPremiumWithServer();
+            }
+          }
           break;
       }
     }
@@ -753,6 +790,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return;
     }
     final generation = _accountGeneration;
+    if (_restoringGeneration == generation) return;
+    _restoringGeneration = generation;
     state = state.copyWith(
       isLoading: true,
       statusMessage: 'Apple satın alımları kontrol ediliyor...',
@@ -765,6 +804,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       if (_sameAccount(uid, generation)) {
         _clearAccess(message: 'Satın alımlar geri yüklenemedi. Tekrar deneyebilirsin.');
       }
+    } finally {
+      if (_restoringGeneration == generation) _restoringGeneration = null;
     }
   }
 
