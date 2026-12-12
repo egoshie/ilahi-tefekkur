@@ -9,6 +9,7 @@ import '../../core/services/notification_service.dart';
 import '../../core/services/offline_sacred_repository.dart';
 import '../../core/services/pricing_and_premium_service.dart';
 import '../../core/services/quran_background_audio_service.dart';
+import '../../core/services/quran_rewarded_ad_service.dart';
 import '../../core/services/user_progress_service.dart';
 import '../../core/theme/glass_container.dart';
 import '../../core/theme/liquid_glass_theme.dart';
@@ -388,14 +389,58 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     QuranBackgroundAudioNotifier audioNotifier, {
     required int startIndex,
   }) async {
-    final started = await audioNotifier.startSurahPlaylist(
+    await audioNotifier.startSurahPlaylist(
       _ayahs,
       startIndex: startIndex,
+      requestReward: _requestSurahReward,
     );
+  }
 
-    if (!started && mounted) {
+  Future<bool> _requestSurahReward() async {
+    if (!mounted) return false;
+    final action = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF211B14),
+        title: const Text('Bir sure daha dinle',
+            style: TextStyle(color: Color(0xFFFFE082))),
+        content: const Text(
+          'İlk 3 sure dinleme hakkını kullandın. Bir test reklamını '
+          'tamamlayarak seçtiğin sureyi dinleyebilirsin. Huzur Özel '
+          'üyeleri reklamsız dinler. Kur’an okumak her zaman ücretsizdir.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Vazgeç'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, 'premium'),
+            child: const Text('Huzur Özel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, 'ad'),
+            child: const Text('Test reklamı izle'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return false;
+    if (action == 'premium') {
       await LiquidGlassPaywallSheet.show(context);
+      return false;
     }
+    if (action != 'ad') return false;
+    final earned = await QuranRewardedAdService.showTestReward();
+    if (!mounted) return false;
+    if (!earned) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Reklam tamamlanmadı veya şu anda kullanılamıyor. '
+            'Tekrar deneyebilirsin.'),
+      ));
+    }
+    return earned;
   }
 
   Widget _buildQuranLiveReader() {
@@ -1330,7 +1375,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  "114 Sure Kur'ân-ı Kerîm'i okuyabilir, ilk 3 sureyi ücretsiz dinleyebilirsiniz. Sonraki sure dinlemeleri Huzur Özel kapsamındadır. Tevrat, İncil ve Karşılaştırma modülleri de Premium kapsamındadır.",
+                  "114 Sure Kur'ân-ı Kerîm'i okuyabilir, ilk 3 sureyi ücretsiz dinleyebilirsiniz. Sonraki sureler için ödüllü test reklamı izleyebilir veya Huzur Özel ile reklamsız dinleyebilirsiniz. Tevrat, İncil ve Karşılaştırma modülleri de Premium kapsamındadır.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 13, color: Colors.white70, height: 1.4),
