@@ -64,4 +64,37 @@ void main() {
 
     expect(tapped, isTrue);
   });
+
+  testWidgets('İki renkli özel cam gradyanı geçerli', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: GlassContainer(
+            gradientColors: [Colors.black, Colors.green],
+            child: Text('Özel cam'),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Özel cam'), findsOneWidget);
+  });
+
+  testWidgets('Yüksek kontrastta ek bulanıklık kullanılmaz', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: MediaQuery(
+            data: MediaQueryData(highContrast: true),
+            child: GlassContainer(
+              enableBlur: true,
+              child: Text('Yüksek kontrast'),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(BackdropFilter), findsNothing);
+  });
+
 }

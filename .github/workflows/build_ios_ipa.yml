@@ -1,9 +1,14 @@
 name: Huzur iOS App Store Build
 
 on:
-  push:
-    branches: [main, feature/huzur-14.5, feature/huzur-16.2]
+  # Development builds must not publish automatically on push.
   workflow_dispatch:
+    inputs:
+      upload_to_app_store:
+        description: 'Upload the verified IPA to App Store Connect'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -26,6 +31,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Verify Crystal release readiness
+        if: inputs.upload_to_app_store && github.ref == 'refs/heads/feature/huzur-16.2'
+        run: python3 tools/check_crystal_release.py
 
       - name: Verify generated hourly verse catalogs
         run: |
@@ -393,7 +402,7 @@ jobs:
           retention-days: 90
 
       - name: Upload IPA to App Store Connect
-        if: (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/feature/ai-huzur' || github.ref == 'refs/heads/feature/huzur-16.2')) || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/huzur-14.5' || github.ref == 'refs/heads/feature/huzur-16.2'))
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_to_app_store && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/huzur-14.5' || github.ref == 'refs/heads/feature/ai-huzur' || github.ref == 'refs/heads/feature/huzur-16.2')
         env:
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}

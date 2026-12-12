@@ -89,27 +89,29 @@ class _GlassContainerState extends State<GlassContainer>
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(widget.borderRadius);
+    final reduceTransparency =
+        MediaQuery.maybeOf(context)?.highContrast ?? false;
 
     final List<Color> effectiveGradient = widget.gradientColors ??
         (widget.emeraldGlow
             ? [
-                const Color(0xFF49311F)
+                const Color(0xFF24483E)
                     .withValues(alpha: _isPressed ? 0.62 : 0.50),
-                const Color(0xFF2C2118).withValues(alpha: 0.68),
-                const Color(0xFF171310).withValues(alpha: 0.82),
+                const Color(0xFF19332C).withValues(alpha: 0.68),
+                const Color(0xFF101F1B).withValues(alpha: 0.82),
               ]
             : [
-                (widget.tintColor ?? const Color(0xFF2A2017))
+                (widget.tintColor ?? const Color(0xFF294139))
                     .withValues(alpha: _isPressed ? 0.54 : 0.42),
-                const Color(0xFF1D1813).withValues(alpha: 0.66),
-                const Color(0xFF100E0C).withValues(alpha: 0.80),
+                const Color(0xFF162B26).withValues(alpha: 0.66),
+                const Color(0xFF0D1916).withValues(alpha: 0.80),
               ]);
 
     final Color outerBorderColor = widget.borderColor ??
         (widget.goldAccentBorder
             ? const Color(0xFFFFE082)
                 .withValues(alpha: _isPressed ? 0.62 : 0.42)
-            : const Color(0xFFFFC77D)
+            : const Color(0xFF9DE1C6)
                 .withValues(alpha: _isPressed ? 0.36 : 0.22));
 
     final surfaceContent = CustomPaint(
@@ -126,7 +128,9 @@ class _GlassContainerState extends State<GlassContainer>
           gradient: LinearGradient(
             begin: const Alignment(-0.85, -1.0),
             end: const Alignment(0.85, 1.0),
-            stops: const [0.0, 0.48, 1.0],
+            stops: effectiveGradient.length == 3
+                ? const [0.0, 0.48, 1.0]
+                : null,
             colors: effectiveGradient,
           ),
         ),
@@ -148,7 +152,7 @@ class _GlassContainerState extends State<GlassContainer>
           ),
           if (widget.emeraldGlow)
             BoxShadow(
-              color: const Color(0xFFFF9D2E).withValues(alpha: 0.14),
+              color: const Color(0xFF6AD8AD).withValues(alpha: 0.12),
               blurRadius: 20,
               offset: const Offset(0, 4),
             ),
@@ -161,11 +165,11 @@ class _GlassContainerState extends State<GlassContainer>
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: widget.enableBlur
+        child: widget.enableBlur && !reduceTransparency
             ? BackdropFilter(
                 filter: ImageFilter.blur(
-                  sigmaX: widget.blurSigma,
-                  sigmaY: widget.blurSigma,
+                  sigmaX: widget.blurSigma.clamp(0.0, 24.0).toDouble(),
+                  sigmaY: widget.blurSigma.clamp(0.0, 24.0).toDouble(),
                 ),
                 child: surfaceContent,
               )
@@ -234,13 +238,13 @@ class _LiquidGlassRimPainter extends CustomPainter {
           goldAccent
               ? const Color(0xFFFFF3C4)
                   .withValues(alpha: isPressed ? 0.85 : 0.68)
-              : const Color(0xFFFFE5C2)
+              : const Color(0xFFE1FFF2)
                   .withValues(alpha: isPressed ? 0.62 : 0.45),
           outerBorderColor,
-          const Color(0xFF342619).withValues(alpha: 0.35),
+          const Color(0xFF18352C).withValues(alpha: 0.35),
           goldAccent
               ? const Color(0xFFD4AF37).withValues(alpha: 0.42)
-              : const Color(0xFFFFC77D).withValues(alpha: 0.28),
+              : const Color(0xFF9DE1C6).withValues(alpha: 0.28),
         ],
       ).createShader(rect);
 
@@ -260,7 +264,7 @@ class _LiquidGlassRimPainter extends CustomPainter {
           colors: [
             Colors.white.withValues(alpha: isPressed ? 0.22 : 0.14),
             Colors.transparent,
-            const Color(0xFFFFC77D).withValues(alpha: 0.06),
+            const Color(0xFF9DE1C6).withValues(alpha: 0.06),
           ],
         ).createShader(rect);
       canvas.drawRRect(innerRRect, innerPaint);
