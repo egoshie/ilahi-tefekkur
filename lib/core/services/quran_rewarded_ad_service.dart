@@ -8,7 +8,7 @@ enum QuranTestAdResult { earned, dismissed, unavailable, disabled }
 
 class QuranRewardedAdService {
   static const String _iosRewardedUnit =
-      'ca-app-pub-9880636603604206/5139606910';
+      'ca-app-pub-7831163932493310/2508915009';
   static const String _preferenceKey = 'huzur_test_ads_allowed_v1';
   static bool _busy = false;
   static bool _initialized = false;
@@ -25,7 +25,16 @@ class QuranRewardedAdService {
     }
   }
 
-  static Future<bool> _canRequestAds() async {
+  static Future<bool>? _pendingUpdate;
+
+  static bool get _supported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  // Launch, preferences and an ad request can overlap. Only one update may run.
+  static Future<bool> _updateConsent() => _pendingUpdate ??=
+      _requestUpdate().whenComplete(() => _pendingUpdate = null);
+
+  static Future<bool> _requestUpdate() async {
     final consent = ConsentInformation.instance;
     final updated = Completer<bool>();
     consent.requestConsentInfoUpdate(
@@ -33,7 +42,54 @@ class QuranRewardedAdService {
       () => updated.complete(true),
       (_) => updated.complete(false),
     );
-    if (!await updated.future.timeout(const Duration(seconds: 20))) return false;
+    return updated.future
+        .timeout(const Duration(seconds: 20), onTimeout: () => false);
+  }
+
+  // A status refresh must never present a form or initialize ads on startup.
+  static Future<void> preparePrivacyOptions() async {
+    if (!_supported || _busy) return;
+    try {
+      if (await testAdsAllowed() && !_busy) await _updateConsent();
+    } catch (_) {
+      // Retry when the user opens preferences or requests a reward.
+    }
+  }
+
+  static Future<PrivacyOptionsRequirementStatus> privacyOptionsStatus() async {
+    if (!_supported) return PrivacyOptionsRequirementStatus.notRequired;
+    try {
+      final refreshed = !_busy && await _updateConsent();
+      final status = await ConsentInformation.instance
+          .getPrivacyOptionsRequirementStatus()
+          .timeout(const Duration(seconds: 10));
+      // Preserve a required entry point even when the network is offline.
+      return refreshed || status == PrivacyOptionsRequirementStatus.required
+          ? status
+          : PrivacyOptionsRequirementStatus.unknown;
+    } catch (_) {
+      return PrivacyOptionsRequirementStatus.unknown;
+    }
+  }
+
+  static Future<bool> showPrivacyOptionsForm() async {
+    if (!_supported || _busy) return false;
+    _busy = true;
+    try {
+      var success = false;
+      await ConsentForm.showPrivacyOptionsForm((error) {
+        success = error == null;
+      });
+      return success;
+    } catch (_) {
+      return false;
+    } finally {
+      _busy = false;
+    }
+  }
+
+  static Future<bool> _canRequestAds() async {
+    if (!await _updateConsent()) return false;
 
     // Let the user finish the form without an ad-loading timeout.
     var formSucceeded = false;
@@ -41,11 +97,13 @@ class QuranRewardedAdService {
       formSucceeded = error == null;
     });
     if (!formSucceeded) return false;
-    return consent.canRequestAds().timeout(const Duration(seconds: 20));
+    return ConsentInformation.instance
+        .canRequestAds()
+        .timeout(const Duration(seconds: 20));
   }
 
   static Future<QuranTestAdResult> showTestReward() async {
-    if (_busy || kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) {
+    if (_busy || !_supported) {
       return QuranTestAdResult.unavailable;
     }
     _busy = true;
@@ -53,6 +111,7 @@ class QuranRewardedAdService {
     try {
       if (!await testAdsAllowed()) return QuranTestAdResult.disabled;
       if (!await _canRequestAds()) return QuranTestAdResult.unavailable;
+      if (!await testAdsAllowed()) return QuranTestAdResult.disabled;
       if (!_initialized) {
         await MobileAds.instance.updateRequestConfiguration(
           RequestConfiguration(
@@ -60,7 +119,9 @@ class QuranRewardedAdService {
             ageRestrictedTreatment: AgeRestrictedTreatment.child,
           ),
         );
-        await MobileAds.instance.initialize().timeout(const Duration(seconds: 15));
+        await MobileAds.instance
+            .initialize()
+            .timeout(const Duration(seconds: 15));
         _initialized = true;
       }
       final loaded = Completer<RewardedAd?>();
@@ -110,7 +171,9 @@ class QuranRewardedAdService {
           }
         },
         onAdFailedToShowFullScreenContent: (_, __) {
-          if (!closed.isCompleted) closed.complete(QuranTestAdResult.unavailable);
+          if (!closed.isCompleted) {
+            closed.complete(QuranTestAdResult.unavailable);
+          }
         },
       );
       await ad.show(onUserEarnedReward: (_, __) => earned = true);

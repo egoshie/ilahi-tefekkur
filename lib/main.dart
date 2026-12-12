@@ -38,10 +38,11 @@ class HuzurApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final prayer = ref.watch(prayerEngineProvider);
+    final period =
+        ref.watch(prayerEngineProvider.select((p) => p.activePeriod));
     final mode = ref.watch(huzurThemeModeProvider);
-    final darkPalette = LiquidGlassPalette.forPeriod(prayer.activePeriod);
-    final coalPalette = LiquidGlassPalette.coalForPeriod(prayer.activePeriod);
+    final darkPalette = LiquidGlassPalette.forPeriod(period);
+    final coalPalette = LiquidGlassPalette.coalForPeriod(period);
     return MaterialApp(
       title: 'Huzur',
       debugShowCheckedModeBanner: false,
@@ -80,14 +81,23 @@ class LiquidRootShell extends ConsumerStatefulWidget {
 class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
   int _currentIndex = 0;
 
+  void _selectTab(int index) {
+    if (!mounted || index == _currentIndex) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _currentIndex = index);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final audioState = ref.watch(quranAudioProvider);
+    final (ayah, playing) = ref.watch(quranAudioProvider.select(
+      (state) => (state.activeAyah, state.isPlaying),
+    ));
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final audioNotifier = ref.read(quranAudioProvider.notifier);
 
     final pages = <Widget>[
       MainDashboardScreen(
-        onSwitchTab: (idx) => setState(() => _currentIndex = idx),
+        onSwitchTab: _selectTab,
       ),
       const SacredTextsScreen(),
       const FluidTasbihScreen(),
@@ -106,7 +116,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
             children: [
               // Sayfa içerikleri alt barın üstünde biter; asla alt barın altına girip ezilmez!
               Expanded(
-                child: IndexedStack(
+                child: LiquidTabStack(
                   index: _currentIndex,
                   children: [
                     for (var i = 0; i < pages.length; i++)
@@ -116,7 +126,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
               ),
 
               // Arka plan Kur'ân tilaveti aktifken görünen Dinamik Mini Oynatıcı
-              if (audioState.hasActiveSession)
+              if (ayah != null && !keyboardOpen)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
                   child: GlassContainer(
@@ -135,7 +145,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                     child: Row(
                       children: [
                         LiveSvgAudioVisualizer(
-                          isPlaying: audioState.isPlaying,
+                          isPlaying: playing,
                           color: const Color(0xFFFFA21A),
                         ),
                         const SizedBox(width: 10),
@@ -145,7 +155,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                "${audioState.activeAyah!.surahName} • ${audioState.activeAyah!.numberInSurah}. Ayet",
+                                "${ayah.surahName} • ${ayah.numberInSurah}. Ayet",
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -188,7 +198,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                               shape: BoxShape.circle,
                             ),
                             child: BespokeVectorIcon(
-                              type: audioState.isPlaying
+                              type: playing
                                   ? BespokeIconType.pauseBars
                                   : BespokeIconType.playTriangle,
                               color: const Color(0xFFFFA21A),
@@ -224,50 +234,51 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                 ),
 
               // Floating glass dock; content stays above it.
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                  child: GlassContainer(
-                    borderRadius: 28,
-                    enableBlur: true,
-                    blurSigma: 20,
-                    padding: const EdgeInsets.all(6),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _buildNavItem(
-                              0, "Huzur", BespokeIconType.crescentOrb),
-                        ),
-                        Expanded(
-                          child: _buildNavItem(
-                              1, "Kur'an", BespokeIconType.sacredScroll),
-                        ),
-                        Expanded(
-                          child: _buildNavItem(
-                              4, "Hıfz", BespokeIconType.checkBadge),
-                        ),
-                        Expanded(
-                          child: _buildNavItem(
-                            5,
-                            "Plan",
-                            BespokeIconType.checkBadge,
-                            materialIcon: Icons.event_note_outlined,
+              if (!keyboardOpen)
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                    child: GlassContainer(
+                      borderRadius: 28,
+                      enableBlur: true,
+                      blurSigma: 20,
+                      padding: const EdgeInsets.all(6),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _buildNavItem(
+                                0, "Huzur", BespokeIconType.crescentOrb),
                           ),
-                        ),
-                        Expanded(
-                          child: _buildNavItem(
-                              2, "Zikir", BespokeIconType.tasbihRipple),
-                        ),
-                        Expanded(
-                          child: _buildNavItem(
-                              3, "Araçlar", BespokeIconType.qiblaStar),
-                        ),
-                      ],
+                          Expanded(
+                            child: _buildNavItem(
+                                1, "Kur'an", BespokeIconType.sacredScroll),
+                          ),
+                          Expanded(
+                            child: _buildNavItem(
+                                4, "Hıfz", BespokeIconType.checkBadge),
+                          ),
+                          Expanded(
+                            child: _buildNavItem(
+                              5,
+                              "Plan",
+                              BespokeIconType.checkBadge,
+                              materialIcon: Icons.event_note_outlined,
+                            ),
+                          ),
+                          Expanded(
+                            child: _buildNavItem(
+                                2, "Zikir", BespokeIconType.tasbihRipple),
+                          ),
+                          Expanded(
+                            child: _buildNavItem(
+                                3, "Araçlar", BespokeIconType.qiblaStar),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
@@ -283,18 +294,23 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
+        if (selected) return;
         HapticFeedback.selectionClick();
-        setState(() => _currentIndex = index);
+        _selectTab(index);
       },
       child: AnimatedContainer(
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
-            : const Duration(milliseconds: 180),
+            : const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         decoration: BoxDecoration(
-          color: selected
-              ? widget.palette.crystalAccent.withValues(alpha: 0.15)
-              : Colors.transparent,
+          color: widget.palette.crystalAccent
+              .withValues(alpha: selected ? 0.18 : 0),
+          border: Border.all(
+            color: widget.palette.specularHighlight
+                .withValues(alpha: selected ? 0.24 : 0),
+          ),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(

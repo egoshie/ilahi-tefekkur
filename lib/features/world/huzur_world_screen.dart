@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/prayer_service.dart';
 import '../../core/services/user_progress_service.dart';
 import '../../core/services/tasbih_session_service.dart';
+import '../../core/theme/liquid_glass_theme.dart' show LiquidPageRoute;
 import 'world_country_panel.dart';
 import 'dua_community_screen.dart';
 
@@ -278,7 +279,7 @@ class _HuzurWorldScreenState extends ConsumerState<HuzurWorldScreen> {
 
   Future<void> _openDuaCommunity() async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      LiquidPageRoute<void>(
         builder: (_) => const DuaCommunityScreen(),
       ),
     );

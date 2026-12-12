@@ -28,7 +28,7 @@
 <header class="site-header"><a class="site-brand" href="index.html"><span class="brand-mark">H</span><span class="brand-copy"><strong>HUZUR</strong><small>Resmî Bilgi Merkezi</small></span></a><nav class="site-nav" aria-label="Ana gezinme"><a href="index.html">Ana Sayfa</a><a href="eula.html">Kullanım Koşulları</a><a href="privacy.html" aria-current="page">Gizlilik</a><a href="support.html">Destek</a></nav></header>
 
   <main class="container" id="main-content">
-    <div class="highlight-box"><strong>18.0 geliştirme taslağı:</strong> Bu güncelleme, 18.0 kaynak kodundaki reklam SDK’sını ve veri işleme ihtimallerini açıklar. Yayın ve izin uygunluğu henüz doğrulanmamıştır.</div>
+
     <div class="glass-card">
       <span class="badge">HUZUR • RESMİ GİZLİLİK VE VERİ KORUMA POLİTİKASI</span>
       <h1>HUZUR - GİZLİLİK POLİTİKASI (PRIVACY POLICY)</h1>
@@ -48,17 +48,17 @@
       <ul>
         <li><strong>Ne Toplanır:</strong> Yalnızca siz açıkça izin verdiğinizde cihazınızın GPS veya ağ tabanlı coğrafi koordinatları (enlem ve boylam).</li>
         <li><strong>Nasıl Kullanılır:</strong> Bulunduğunuz şehre özel yüksek hassasiyetli astronomik namaz/ezan vakitlerini (Adhan algoritması ile) ve Kâbe (Kıble) pusula açısını doğrudan cihazınızın kendi işlemcisi üzerinde hesaplamak için kullanılır.</li>
-        <li><strong>Veri Paylaşımı ve Saklama:</strong> Konum verileriniz <strong>hiçbir uzak sunucuya gönderilmez</strong>, kaydedilmez, geçmiş konumlarınız takip edilmez (No Tracking) ve üçüncü taraflarla paylaşılmaz. İsterseniz konum izni vermeden uygulama içindeki hazır şehir listesinden manuel şehir seçimi yapabilirsiniz.</li>
+        <li><strong>Saklama ve paylaşım</strong> Son seçilen şehrin adı, ülkesi ve koordinatları cihazınızda saklanır. GPS ile konum belirlediğinizde enlem ve boylam da bu kayda yazılır. Yeni seçim önceki kaydın yerini alır. Namaz vakti ve kıble hesaplamaları için bu koordinatlar Huzur sunucusuna gönderilmez. İzin vermeden de listeden şehir seçebilirsiniz. Reklam hizmetlerinin yaklaşık konum işlemesi J bölümünde açıklanmıştır.</li>
       </ul>
-      <h3>B. Fotoğraflar ve Medya Galerisi Erişimi (NSPhotoLibraryAddUsageDescription)</h3>
+      <h3>B. Fotoğraflara kaydetme ve görsel seçimi</h3>
       <ul>
-        <li><strong>Ne Toplanır:</strong> Uygulama, Fotoğraflar galerinizdeki mevcut özel fotoğraf veya videolarınıza <strong>kesinlikle erişmez ve bunları okumaz</strong>.</li>
-        <li><strong>Nasıl Kullanılır:</strong> Yalnızca "Paylaşım Stüdyosu" özelliğini kullanarak oluşturduğunuz ayet, dua veya Esmaül Hüsna hikâye kartlarını <strong>"Galeriye Kaydet"</strong> butonuna bastığınızda cihazınızın Fotoğraflar uygulamasına kaydetmek (Salt Yazma / Add-Only) amacıyla kullanılır.</li>
+        <li>Paylaşım Stüdyosu’nda oluşturduğunuz kart, “Galeriye Kaydet” seçeneğini kullandığınızda Fotoğraflar’a kaydedilir.</li>
+        <li>Huzur Dini Asistanı’nda galeriden bir görsel seçebilirsiniz. Yalnızca seçtiğiniz görsel mesaja eklenir. Görseli seçmek tek başına gönderim başlatmaz. Gönderim koşulları F bölümünde açıklanmıştır.</li>
       </ul>
       <h3>C. Cihaz İçi Yerel Kayıtlar (SQLite, SharedPreferences ve WidgetKit)</h3>
       <ul>
         <li><strong>Ne Saklanır:</strong> Favoriye eklediğiniz ayetler, son okuduğunuz sure/bab yer imleri, günlük zikirmatik sayaçlarınız, kaza namazı/orucu çeteleniz, 30 cüz hatim ilerlemeniz, ücretsiz sesli sure dinletisi kullanımını takip eden tamamlanmış dinleti sayısı, AI asistanının ücretsiz soru kullanım sayacı ve Kilit Ekranı Widget (App Group: <code>group.com.ilahi.tefekkur</code>) tercihleriniz.</li>
-        <li><strong>Nerede Saklanır:</strong> Bu başlıkta sayılan yerel kayıtlar cihazınızda saklanır. Dünya zikir ağı ve Dua Bırak özellikleri kullanıldığında, aşağıda açıklanan sınırlı sayaç, ülke ve topluluk verileri ayrıca Huzur sunucusuna gönderilebilir.</li>
+        <li><strong>Saklama</strong> Bu kayıtlar cihazınızda tutulur. Ücretsiz soru sayacı ayrıca hesap bazında sunucuda yönetilir. Zikir senkronizasyonu ve Dua Bırak için sunucuya iletilen bilgiler G bölümünde açıklanmıştır.</li>
       </ul>
       <h3>D. Pusula ve Hareket Sensörleri (Magnetometer)</h3>
       <ul>
@@ -74,9 +74,9 @@
       <ul>
         <li><strong>Gönderilen içerik:</strong> AI asistanında gönder düğmesine bastığınızda yazdığınız soru ve varsa özellikle seçtiğiniz görsel, yanıt oluşturulması amacıyla Firebase AI Logic SDK üzerinden Google Gemini hizmetine iletilir. Devam eden sohbetin yanıt için gerekli önceki mesaj bağlamı da isteğe eklenebilir.</li>
         <li><strong>Kullanılan model:</strong> İncelenen uygulama sürümünde <code>FirebaseAI.googleAI()</code> sağlayıcısı ve <code>gemini-3.5-flash-lite</code> modeli kullanılmaktadır. Model veya sağlayıcı sürüm güncellemeleriyle değişebilir.</li>
-        <li><strong>Görseller:</strong> Uygulama, AI ekranında sizin galeriden seçtiğiniz görseli istek içeriğine ekler. Seçmediğiniz galeri fotoğrafları AI isteğine eklenmez.</li>
-        <li><strong>Yerel kullanım sayacı:</strong> Ücretsiz AI soru kullanım sayacı cihazda <code>SharedPreferences</code> aracılığıyla saklanır. İncelenen kod sürümünde sohbet dökümünü geliştiriciye ait bir Firestore veya Cloud Storage alanına yazan bir işlem görülmemiştir. Bu açıklama, Google/Firebase hizmetlerinin kendi teknik kayıt veya saklama süreçleri hakkında bir taahhüt değildir.</li>
-        <li><strong>Gönderim tercihi:</strong> AI özelliği isteğe bağlıdır. AI kullanmamanız, uygulamanın AI dışındaki bölümlerine erişiminizi engellemez. AI içeriği üçüncü taraf hizmete gönderilmeden önce uygulama içinde ayrıca açık bilgilendirme ve izin adımı sunulmalıdır; bu izin Apple ile giriş yapılmasından veya bu politikayı okumuş olmaktan ayrı bir işlemdir.</li>
+        <li><strong>Görseller</strong> Görselle soru göndermek için doğrulanmış Huzur Özel erişimi gerekir. Mesajınızı gönderdiğinizde yalnızca seçtiğiniz görsel ve ilgili sohbet içeriği işlenir. Galerinin geri kalanı AI isteğine eklenmez.</li>
+        <li><strong>Ücretsiz soru kotası</strong> Firebase Cloud Functions ve Firestore, Firebase kullanıcı kimliğinizle ilişkili olarak tamamlanan ücretsiz soru sayısını, geçici istek kimliklerini ve zaman bilgilerini tutar. Bir istek için geçici olarak hak ayrılır. Yanıt tamamlanırsa hak kullanılır. Başarısız isteklerde ayrılan hak serbest bırakılır veya süresi dolar. Sayaç kaydı soru metnini veya görseli içermez. Son kullanım sayısı cihazda da saklanır. Yeni bir ücretsiz soru için sunucu doğrulaması gerekir.</li>
+        <li><strong>Gönderim tercihi</strong> AI içeriğinin aktarımı için uygulama, Apple ile girişten ayrı olarak izninizi kontrol eder. İzin vermezseniz mesaj ve görsel gönderilmez. Diğer özellikleri kullanmaya devam edebilirsiniz.</li>
       </ul>
       <h3>G. Dünya Zikir Ağı ve Dua Bırak: Sunucuya Aktarılan Veriler</h3>
       <ul>
@@ -97,9 +97,10 @@
         <li><strong>Saklama:</strong> Moderasyon ve denetim kayıtları güvenlik, tekrar eden ihlallerin değerlendirilmesi ve olası itirazların incelenmesi için gerekli süreyle sınırlı tutulur; erişim yalnızca yetkili kişilerle sınırlandırılır.</li>
       </ul>
       <h3>J. İsteğe Bağlı Ödüllü Reklamlar</h3>
-      <p>İlk üç tamamlanan sure dinlemesi ücretsizdir. Sonraki sesli sure dinletileri için isteğe bağlı ödüllü reklam özelliği Google Mobile Ads SDK (AdMob) aracılığıyla yapılandırılmıştır. Reklamın gösterilebilmesi hizmetin kullanılabilirliğine ve geçerli izinlere bağlıdır; gerçek reklam teslimatı bu belgeyle doğrulanmış sayılmaz. Reklam isteği kullanıcı reklamı izlemeyi seçtiğinde başlatılır. Huzur hesabı doğrulanmış Premium kullanıcılar bu reklam akışını kullanmaz.</p>
-      <p>SDK, ağ iletişimi, reklam gösterimi ve güvenlik amacıyla IP adresi, cihaz ve uygulama bilgileri, reklam etkileşimleri ve tanılama verileri gibi teknik verileri işleyebilir. İncelenen 18.0 kaynak kodu kişiselleştirilmemiş reklam talebi ve G içerik derecelendirmesi kullanmaktadır; bu ayarlar yaşa uygunluk veya yasal izinlerin tek başına sağlandığı anlamına gelmez. Bu ayarlar tek başına hiç veri işlenmediği anlamına gelmez. Huzur, dua metinlerini, AI sohbetlerini, ibadet geçmişini veya dinî tercihleri reklam hedefleme parametresi olarak iletmez.</p>
-      <p>Kur’an ekranındaki reklam gizlilik tercihleri üzerinden reklam isteği tercihi kapatılabilir. Bu yerel tercih cihazda saklanır ve reklam isteklerinden önce kontrol edilir; Google UMP veya mevzuat kapsamında gereken izin yönetiminin yerine geçmez. Uygulanabilir izinlerin, SDK veri envanterinin, saklama ve aktarım koşullarının ve App Store beyanlarının doğrulanması gereklidir. Google’ın veri işleme açıklamaları için <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Gizlilik Politikası</a> incelenebilir.</p>
+      <p>Bu cihazda ilk üç tamamlanan sure dinletisi ücretsizdir. Sonraki her yeni dinletide bir ödüllü reklamı tamamlamayı seçebilirsiniz. Reklamlar Google Mobile Ads (AdMob) üzerinden sunulur. Reklam isteği ancak siz izlemeyi seçtiğinizde ve geçerli izinler elverdiğinde gönderilir. Doğrulanmış Huzur Özel üyeleri reklamsız dinler. Kur’an okumak her zaman ücretsizdir.</p>
+      <p>Google, reklam sunumu, ölçüm ve güvenlik için IP adresi, yaklaşık konum, cihaz ve uygulama tanımlayıcıları, reklam etkileşimleri, performans ve tanılama verilerini işleyebilir. Huzur kişiselleştirilmemiş, G içerik dereceli ve çocuklara yönelik kısıtlamaların uygulandığı reklamlar ister. Dua metinleri, AI sohbetleri, ibadet geçmişi ve dinî tercihler reklam hedefleme parametresi olarak gönderilmez.</p>
+      <p>Ücretsiz kullanımda Google User Messaging Platform (UMP), gerekli izinleri belirlemek için uygulama açılışında ve reklam seçenekleri kullanıldığında izin durumunu kontrol edebilir. Gerekirse reklam yüklenmeden önce Google’ın izin formu gösterilir. İzin durumu doğrulanamazsa reklam istenmez.</p>
+      <p>Kur’an ekranındaki “Ödüllü reklam tercihleri” bölümünden cihazda reklamları açıp kapatabilirsiniz. Bu ayar Google’daki izin kararınızı değiştirmez. Google’ın gerekli gördüğü durumlarda aynı bölümdeki “Google gizlilik seçenekleri” ile kararınızı gözden geçirip değiştirebilirsiniz. Ayrıntılar için <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Gizlilik Politikası</a> sayfasını inceleyebilirsiniz.</p>
       <h2 id="bolum-2">2. İNTERNET BAĞLANTISI VE ÜÇÜNCÜ TARAF İÇERİK SERVİSLERİ</h2>
       <p>Uygulama, kutsal metinleri ve sesli Kur'ân tilavetlerini getirmek için güvenli <code>HTTPS</code> bağlantıları üzerinden aşağıdaki hizmetlere istek gönderir:</p>
       <ul>
@@ -123,9 +124,9 @@
       </ul>
       <h2 id="bolum-4">4. REKLAM VE REKLAM AMAÇLI TAKİP</h2>
       <ul>
-        <li>18.0 kaynak kodu üçüncü taraf ödüllü reklam özelliği içerir. Google Mobile Ads SDK’nın işleyebileceği teknik veriler ve yerel reklam tercihleri yukarıdaki J bölümünde açıklanmıştır. Reklam yayınının uygunluğu ayrıca doğrulanmalıdır.</li>
-        <li>Firebase Authentication, Firebase App Check ve Firebase AI Logic, açıklanan giriş, güvenlik ve AI işlevlerini sunmak için kullanılan hizmetlerdir. Bu hizmetlerin güvenlik ve teknik işletim amacıyla işleyebileceği veriler, reklam amaçlı takip olmadığı varsayımıyla gizlilik açıklamasından çıkarılmamıştır; ilgili sağlayıcı koşulları geçerlidir.</li>
-        <li>Reklam SDK’sının eklenmesi, kişiselleştirilmemiş reklam istenmesi veya yerel tercihin bulunması, takip yapılmadığını ya da geçerli izinlerin tamamlandığını garanti etmez. Yeni veri işleme faaliyetlerinde açıklamalar ve geçerli izinler ayrıca değerlendirilir.</li>
+        <li>Ödüllü reklamlar isteğe bağlıdır. Reklam sağlayıcısının işleyebileceği veriler ve izinlerinizi nasıl değiştirebileceğiniz J bölümünde açıklanmıştır.</li>
+        <li>Firebase Authentication, Firebase App Check ve Firebase AI Logic giriş, güvenlik ve AI işlevleri için kullanılır. Bu hizmetlerin işlediği teknik veriler yukarıda açıklanmıştır.</li>
+        <li>Kişiselleştirilmemiş reklamlarda da gösterim, ölçüm ve güvenlik amacıyla teknik veri işlenebilir. Uygulamadaki reklam tercihi ve Google izin formu, iOS takip izninin yerine geçmez.</li>
       </ul>
       <h2 id="bolum-5">5. YAŞ UYGUNLUĞU VE ÇOCUKLARIN GİZLİLİĞİ</h2>
       <p>Huzur'un mağaza yaş derecelendirmesi, her bir üçüncü taraf hizmetin kendi kullanım koşullarından ayrıdır. Huzur Dini Asistanı'nın kullanılabilirliği; geliştiricinin Google ile yürürlükte bulunan yazılı hizmet düzenlemesinde izin verilen kapsam, ilgili mağaza kuralları ve kullanıcının bulunduğu yerde geçerli mevzuat birlikte değerlendirilerek belirlenir. Bu politika, herhangi bir sağlayıcının yaş veya uygunluk şartlarını ortadan kaldırmaz. Geliştirici, bu koşulları karşılamayan kullanıcılara AI hizmetini sunmamalıdır.</p>

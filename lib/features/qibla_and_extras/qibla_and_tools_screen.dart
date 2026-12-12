@@ -48,8 +48,14 @@ class _QiblaAndToolsScreenState extends ConsumerState<QiblaAndToolsScreen> {
   String? _declinationCityKey;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!TickerMode.valuesOf(context).enabled) {
+      _compassSub?.cancel();
+      _compassSub = null;
+      return;
+    }
+    if (_compassSub != null) return;
 
     final events = FlutterCompass.events;
     if (events == null) {
@@ -164,7 +170,7 @@ class _QiblaAndToolsScreenState extends ConsumerState<QiblaAndToolsScreen> {
         : ((progress.initialPrayers - progress.missedPrayers) /
                 progress.initialPrayers)
             .clamp(0.0, 1.0);
-    final daysLeft = (progress.missedPrayers / progress.dailyPrayerPace).ceil();
+    final daysLeft = (progress.missedPrayers / math.max(1, progress.dailyPrayerPace)).ceil();
     final finishDate = DateTime.now().add(Duration(days: daysLeft));
     final finishFormatted = DateFormat('dd.MM.yyyy').format(finishDate);
 
@@ -186,8 +192,11 @@ class _QiblaAndToolsScreenState extends ConsumerState<QiblaAndToolsScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,6 +225,7 @@ class _QiblaAndToolsScreenState extends ConsumerState<QiblaAndToolsScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           BespokeVectorIcon(
                             type: BespokeIconType.gpsTarget,
@@ -403,8 +413,11 @@ class _QiblaAndToolsScreenState extends ConsumerState<QiblaAndToolsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

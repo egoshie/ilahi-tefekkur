@@ -513,11 +513,12 @@ class _LiquidGlassPaywallSheetState
         children: [
           Icon(icon, color: const Color(0xFFFFE082), size: 13),
           const SizedBox(width: 5),
-          Text(label,
-              style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700)),
+          Flexible(
+              child: Text(label,
+                  style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700))),
         ],
       ),
     );
@@ -612,16 +613,16 @@ class _LiquidGlassPaywallSheetState
             ),
             const SizedBox(height: 8),
           ],
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 4,
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
@@ -658,11 +659,13 @@ class _LiquidGlassPaywallSheetState
         : "Kullanım Koşulları ve Lisans (EULA)";
 
     final body = isPrivacy
-        ? "1. HESAP VE CİHAZ VERİLERİ\nHuzur'un temel özellikleri hesap açmadan kullanılabilir. Apple ile giriş, AI ve topluluk işlemleri için kullanılır. Favoriler ve bazı sayaçlar cihazda saklanır.\n\n2. DÜNYA VE DUA TOPLULUĞU\nDua metinleri ve ülke kodu Huzur sunucusunda işlenir; dualar en fazla 24 saat akışta gösterilir ve güvenlik incelemesi için ek süre tutulabilir. Giriş yapan kullanıcının zikir sayısı, gün ve ülke kodu dünya toplamlarını oluşturmak için sunucuyla eşitlenebilir. Kesin GPS koordinatları Huzur API'sine gönderilmez.\n\n3. AI VE SEÇİLEN GÖRSELLER\nAyrı açık izin verirsen soru metnin, seçtiğin görsel ve gerekli sohbet bağlamı Firebase AI Logic üzerinden yapılandırılmış Google AI sağlayıcısına iletilir. AI iznini Profilim bölümünden geri çekebilirsin.\n\n4. HESAP SİLME\nProfilim > Hesabımı sil işlemi geliştiricinin kontrolündeki hesaba bağlı kayıtların silinmesini başlatır. Apple satın alma doğrulama kayıtlarının sınırlı bir bölümü takma kimlikle saklanabilir; ülke bazlı toplulaştırılmış toplamlar korunabilir.\n\nİletişim: huzurapp@outlook.com"
-        : "1. ÜCRETSİZ ÖZELLİKLER VE HUZUR ÖZEL\nÜcretsiz ve Premium özelliklerin kapsamı uygulama içindeki güncel ürün açıklamalarında gösterilir. Aylık ve yıllık planlar otomatik yenilenir; Ömür Boyu erişim tek seferlik satın alımdır.\n\n2. TOPLULUK GÜVENLİĞİ\nDua Bırak içerikleri diğer kullanıcılara gösterilebilir. Uygunsuz içerikleri şikâyet edebilir, kullanıcıları engelleyebilir ve kendi duanı silebilirsin.\n\nAboneliklerini Ayarlar > Apple Kimliği > Abonelikler bölümünden yönetebilirsin. Ayrıntılar için resmî Kullanım Koşullarını aç.\n\nİletişim: huzurapp@outlook.com";
+        ? "1. HESAP VE CİHAZ VERİLERİ\nHuzur'un temel özellikleri hesap açmadan kullanılabilir. Apple ile giriş, AI ve topluluk işlemleri için kullanılır. Son seçilen konum ve favoriler cihazda saklanır. Ücretsiz AI soru kotası hesap bazında sunucuda doğrulanır.\n\n2. DÜNYA VE DUA TOPLULUĞU\nDua metinleri ve ülke kodu Huzur sunucusunda işlenir; dualar en fazla 24 saat akışta gösterilir ve güvenlik incelemesi için ek süre tutulabilir. Giriş yapan kullanıcının zikir sayısı, gün ve ülke kodu dünya toplamlarını oluşturmak için sunucuyla eşitlenebilir. Kesin GPS koordinatları Huzur API'sine gönderilmez.\n\n3. AI VE SEÇİLEN GÖRSELLER\nAyrı açık izin verirsen soru metnin, seçtiğin görsel ve gerekli sohbet bağlamı Firebase AI Logic üzerinden yapılandırılmış Google AI sağlayıcısına iletilir. AI iznini Profilim bölümünden geri çekebilirsin.\n\n4. ÖDÜLLÜ REKLAMLAR\nAdMob, reklam ve güvenlik için teknik verileri işleyebilir. Kur’an ekranındaki Ödüllü reklam tercihleri bölümünden cihaz ayarını ve sunulduğunda Google gizlilik seçeneklerini yönetebilirsin.\n\n5. HESAP SİLME\nProfilim > Hesabımı sil işlemi geliştiricinin kontrolündeki hesaba bağlı kayıtların silinmesini başlatır. Apple satın alma doğrulama kayıtlarının sınırlı bir bölümü takma kimlikle saklanabilir; ülke bazlı toplulaştırılmış toplamlar korunabilir.\n\nİletişim: huzurapp@outlook.com"
+        : "1. ÜCRETSİZ ÖZELLİKLER VE HUZUR ÖZEL\nBu cihazda üç tamamlanmış dinletiden sonra her yeni sure dinletisi için ödüllü reklamı tamamlayabilir veya Huzur Özel ile reklamsız dinleyebilirsin. Kur’an okumak ücretsizdir. Aylık ve yıllık planlar otomatik yenilenir; Ömür Boyu erişim tek seferlik satın alımdır.\n\n2. TOPLULUK GÜVENLİĞİ\nDua Bırak içerikleri diğer kullanıcılara gösterilebilir. Uygunsuz içerikleri şikâyet edebilir, kullanıcıları engelleyebilir ve kendi duanı silebilirsin.\n\nAboneliklerini Ayarlar > Apple Kimliği > Abonelikler bölümünden yönetebilirsin. Ayrıntılar için resmî Kullanım Koşullarını aç.\n\nİletişim: huzurapp@outlook.com";
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => GlassContainer(
         borderRadius: 30,
@@ -670,77 +673,80 @@ class _LiquidGlassPaywallSheetState
         goldAccentBorder: !isPrivacy,
         emeraldGlow: isPrivacy,
         padding: const EdgeInsets.all(22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+                child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BespokeVectorIcon(
-                  type: isPrivacy
-                      ? BespokeIconType.lockShield
-                      : BespokeIconType.sacredScroll,
-                  color: isPrivacy
-                      ? const Color(0xFFFFA21A)
-                      : const Color(0xFFFFE082),
-                  size: 20,
+                Row(
+                  children: [
+                    BespokeVectorIcon(
+                      type: isPrivacy
+                          ? BespokeIconType.lockShield
+                          : BespokeIconType.sacredScroll,
+                      color: isPrivacy
+                          ? const Color(0xFFFFA21A)
+                          : const Color(0xFFFFE082),
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFFFFE082),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFFFE082),
+                const SizedBox(height: 12),
+                Text(
+                  body,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.5,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                GlassContainer(
+                  borderRadius: 14,
+                  emeraldGlow: true,
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  onTap: () => _openOfficialUrl(url),
+                  child: const Center(
+                    child: Text(
+                      "Resmi Web Belgesini Safari'de Aç",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12.5,
+                        color: Color(0xFFFFA21A),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                GlassContainer(
+                  borderRadius: 14,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  onTap: () => Navigator.pop(ctx),
+                  child: const Center(
+                    child: Text(
+                      "Kapat",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12.5,
+                      ),
                     ),
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              body,
-              style: const TextStyle(
-                fontSize: 13,
-                height: 1.5,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 16),
-            GlassContainer(
-              borderRadius: 14,
-              emeraldGlow: true,
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              onTap: () => _openOfficialUrl(url),
-              child: const Center(
-                child: Text(
-                  "Resmi Web Belgesini Safari'de Aç",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12.5,
-                    color: Color(0xFFFFA21A),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            GlassContainer(
-              borderRadius: 14,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              onTap: () => Navigator.pop(ctx),
-              child: const Center(
-                child: Text(
-                  "Kapat",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12.5,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+            ))),
       ),
     );
   }

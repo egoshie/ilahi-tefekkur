@@ -42,55 +42,57 @@ class GlassContainer extends StatefulWidget {
 
 class _GlassContainerState extends State<GlassContainer>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _pressController;
-  late final Animation<double> _scaleAnim;
+  // Static surfaces in long lists do not need a ticker.
+  AnimationController? _controller;
   bool _isPressed = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _pressController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 130),
-      reverseDuration: const Duration(milliseconds: 210),
-    );
-    _scaleAnim = Tween<double>(begin: 1.0, end: 0.978).animate(
-      CurvedAnimation(parent: _pressController, curve: Curves.easeOutCubic),
-    );
-  }
+  AnimationController get _press => _controller ??= AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 110),
+        reverseDuration: const Duration(milliseconds: 260),
+      );
 
   @override
   void dispose() {
-    _pressController.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
-  bool get _reduceMotion =>
-      MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-
-  void _handleTapDown(TapDownDetails _) {
-    if (widget.onTap == null || _reduceMotion) return;
-    setState(() => _isPressed = true);
-    _pressController.forward();
+  @override
+  void didUpdateWidget(GlassContainer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onTap == null && oldWidget.onTap != null) _resetPress();
   }
 
-  void _handleTapUp(TapUpDetails _) {
-    if (widget.onTap == null || _reduceMotion) return;
-    setState(() => _isPressed = false);
-    _pressController.reverse();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) _resetPress();
   }
 
-  void _handleTapCancel() {
-    if (widget.onTap == null || _reduceMotion) return;
-    setState(() => _isPressed = false);
-    _pressController.reverse();
+  void _resetPress() {
+    _isPressed = false;
+    _controller?.reset();
+  }
+
+  void _setPressed(bool pressed) {
+    if (widget.onTap == null || pressed == _isPressed) return;
+    setState(() => _isPressed = pressed);
+    if (pressed) {
+      _press.animateTo(1, curve: Curves.easeOutCubic);
+    } else {
+      // A quick tap may end before the first animation frame.
+      if (_press.value < 0.35) _press.value = 0.35;
+      _press.animateBack(0,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(widget.borderRadius);
-    final reduceTransparency =
-        MediaQuery.maybeOf(context)?.highContrast ?? false;
+    final reduceTransparency = MediaQuery.maybeHighContrastOf(context) ?? false;
 
     final List<Color> effectiveGradient = widget.gradientColors ??
         (widget.emeraldGlow
@@ -128,9 +130,8 @@ class _GlassContainerState extends State<GlassContainer>
           gradient: LinearGradient(
             begin: const Alignment(-0.85, -1.0),
             end: const Alignment(0.85, 1.0),
-            stops: effectiveGradient.length == 3
-                ? const [0.0, 0.48, 1.0]
-                : null,
+            stops:
+                effectiveGradient.length == 3 ? const [0.0, 0.48, 1.0] : null,
             colors: effectiveGradient,
           ),
         ),
@@ -178,18 +179,22 @@ class _GlassContainerState extends State<GlassContainer>
     );
 
     if (widget.onTap != null) {
+      final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
       surface = GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _handleTapDown,
-        onTapUp: _handleTapUp,
-        onTapCancel: _handleTapCancel,
+        onTapDown: reduced ? null : (_) => _setPressed(true),
+        onTapUp: reduced ? null : (_) => _setPressed(false),
+        onTapCancel: reduced ? null : () => _setPressed(false),
         onTap: () {
           HapticFeedback.selectionClick();
           widget.onTap?.call();
         },
-        child: _reduceMotion
+        child: reduced
             ? surface
-            : ScaleTransition(scale: _scaleAnim, child: surface),
+            : ScaleTransition(
+                scale: _press.drive(Tween(begin: 1.0, end: 0.966)),
+                child: surface,
+              ),
       );
       surface = Semantics(
         button: true,
@@ -253,7 +258,7 @@ class _LiquidGlassRimPainter extends CustomPainter {
     if (size.width > 8 && size.height > 8) {
       final innerRRect = RRect.fromRectAndRadius(
         rect.deflate(1.75),
-        Radius.circular((borderRadius - 1.5).clamp(2.0, borderRadius)),
+        Radius.circular((borderRadius - 1.5).clamp(0.0, borderRadius)),
       );
       final innerPaint = Paint()
         ..style = PaintingStyle.stroke

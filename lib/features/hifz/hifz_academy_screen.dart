@@ -67,13 +67,13 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
       final items =
           await ref.read(databaseServiceProvider).fetchSurahAyahs(surah.number);
 
-      if (!mounted) return;
+      if (!mounted || _selectedSurah != surah) return;
       setState(() {
         _ayahs = items;
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || _selectedSurah != surah) return;
       setState(() {
         _loading = false;
         _error = 'Sure içeriği yüklenemedi. İnternet bağlantını kontrol et.';

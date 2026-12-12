@@ -97,4 +97,42 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing);
   });
 
+  testWidgets('Hızlı dokunuştan sonra cam kart ilk ölçeğine döner',
+      (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+        home: Center(
+      child: GlassContainer(
+          borderRadius: 0, onTap: () => taps++, child: const Text('Kart')),
+    )));
+    final scale = find.descendant(
+        of: find.byType(GlassContainer),
+        matching: find.byType(ScaleTransition));
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Kart'));
+      await tester.pump();
+      expect(tester.widget<ScaleTransition>(scale).scale.value, lessThan(1));
+    }
+    await tester.pumpAndSettle();
+    expect(taps, 3);
+    expect(tester.widget<ScaleTransition>(scale).scale.value, 1);
+  });
+
+  testWidgets('Hareket azaltıldığında düğme ölçeklenmeden çalışır',
+      (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+        home: MediaQuery(
+      data: const MediaQueryData(disableAnimations: true),
+      child: GlassContainer(onTap: () => taps++, child: const Text('Düğme')),
+    )));
+    await tester.tap(find.text('Düğme'));
+    await tester.pump();
+    expect(taps, 1);
+    expect(
+        find.descendant(
+            of: find.byType(GlassContainer),
+            matching: find.byType(ScaleTransition)),
+        findsNothing);
+  });
 }

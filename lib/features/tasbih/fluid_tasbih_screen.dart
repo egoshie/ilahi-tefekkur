@@ -33,16 +33,20 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
     _rippleTicker = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 1),
-    )..repeat();
+    );
   }
 
-  Future<void> _handleTouch(TapDownDetails details) async {
+  Future<void> _handleTouch(TapUpDetails details) async {
     final session = ref.read(tasbihSessionProvider);
     final notifier = ref.read(tasbihSessionProvider.notifier);
 
-    setState(() {
-      _ripples.add(_RippleWave(details.localPosition, DateTime.now()));
-    });
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      final now = DateTime.now();
+      _ripples.removeWhere(
+          (r) => now.difference(r.createdAt) >= const Duration(seconds: 1));
+      _ripples.add(_RippleWave(details.localPosition, now));
+      _rippleTicker.forward(from: 0);
+    }
 
     final nextCount = await notifier.incrementActive();
 
@@ -68,7 +72,8 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
           borderRadius: 24,
           goldAccentBorder: true,
           padding: const EdgeInsets.all(20),
-          child: Column(
+          child: SingleChildScrollView(
+              child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
@@ -121,7 +126,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                 ],
               ),
             ],
-          ),
+          )),
         ),
       ),
     );
@@ -174,7 +179,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
 
     if (activeTasbih == null) {
       return Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -221,7 +226,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
         activeTasbih.count == 0 ? 1 : ((activeTasbih.count - 1) ~/ target) + 1;
     final progressRatio = currentInRound / target;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
       child: Column(
         children: [
@@ -381,101 +386,88 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
             ),
           ),
           const SizedBox(height: 8),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final diameter = math
-                    .min(
-                      constraints.maxWidth,
-                      constraints.maxHeight,
-                    )
-                    .clamp(210.0, 520.0)
-                    .toDouble();
-                return Center(
-                  child: SizedBox(
-                    width: diameter,
-                    height: diameter,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapDown: _handleTouch,
-                      child: AnimatedBuilder(
-                        animation: _rippleTicker,
-                        builder: (context, _) {
-                          final now = DateTime.now();
-                          _ripples.removeWhere(
-                            (r) =>
-                                now.difference(r.createdAt).inMilliseconds >
-                                1000,
-                          );
-                          return CustomPaint(
-                            painter: _DhikrBeadPainter(
-                              progress: progressRatio,
-                              totalBeads: 33,
-                            ),
-                            foregroundPainter: _TasbihRipplePainter(
-                              ripples: List.of(_ripples),
-                            ),
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                FractionallySizedBox(
-                                  widthFactor: 0.70,
-                                  heightFactor: 0.70,
-                                  child: GlassContainer(
-                                    borderRadius: diameter,
-                                    enableBlur: true,
-                                    blurSigma: 20,
-                                    borderColor: Colors.white24,
-                                    gradientColors: [
-                                      const Color(0xFF4A4037)
-                                          .withValues(alpha: 0.62),
-                                      const Color(0xFF28221D)
-                                          .withValues(alpha: 0.78),
-                                    ],
-                                    child: Center(
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          AnimatedSwitcher(
-                                            duration: const Duration(
-                                                milliseconds: 180),
-                                            child: Text(
-                                              '${activeTasbih.count}',
-                                              key: ValueKey(activeTasbih.count),
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: diameter * 0.19,
-                                                fontWeight: FontWeight.w900,
-                                                height: 1,
-                                                letterSpacing: -2,
-                                              ),
-                                            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final diameter = math.min(constraints.maxWidth, 360.0);
+              return Center(
+                child: SizedBox(
+                  width: diameter,
+                  height: diameter,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: _handleTouch,
+                    child: CustomPaint(
+                      painter: _DhikrBeadPainter(
+                        progress: progressRatio,
+                        totalBeads: 33,
+                      ),
+                      foregroundPainter: _TasbihRipplePainter(
+                        ripples: _ripples,
+                        ticker: _rippleTicker,
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          FractionallySizedBox(
+                            widthFactor: 0.70,
+                            heightFactor: 0.70,
+                            child: GlassContainer(
+                              borderRadius: diameter,
+                              enableBlur: true,
+                              blurSigma: 20,
+                              borderColor: Colors.white24,
+                              gradientColors: [
+                                const Color(0xFF4A4037).withValues(alpha: 0.62),
+                                const Color(0xFF28221D).withValues(alpha: 0.78),
+                              ],
+                              child: Padding(
+                                padding: EdgeInsets.all(diameter * 0.09),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      AnimatedSwitcher(
+                                        duration: MediaQuery
+                                                .disableAnimationsOf(context)
+                                            ? Duration.zero
+                                            : const Duration(milliseconds: 190),
+                                        switchInCurve: Curves.easeOutCubic,
+                                        child: Text(
+                                          '${activeTasbih.count}',
+                                          key: ValueKey(activeTasbih.count),
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: diameter * 0.19,
+                                            fontWeight: FontWeight.w900,
+                                            height: 1,
+                                            letterSpacing: -2,
                                           ),
-                                          const SizedBox(height: 7),
-                                          const Text(
-                                            'ZİKİR',
-                                            style: TextStyle(
-                                              color: Colors.white60,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: 3,
-                                            ),
-                                          ),
-                                        ],
+                                        ),
                                       ),
-                                    ),
+                                      const SizedBox(height: 7),
+                                      const Text(
+                                        'ZİKİR',
+                                        style: TextStyle(
+                                          color: Colors.white60,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 3,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
+                              ),
                             ),
-                          );
-                        },
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 8),
           Row(
@@ -490,8 +482,12 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                     children: [
                       Icon(Icons.chevron_left_rounded, size: 25),
                       SizedBox(width: 3),
-                      Text('Önceki',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      Flexible(
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Önceki',
+                                  style:
+                                      TextStyle(fontWeight: FontWeight.w800)))),
                     ],
                   ),
                 ),
@@ -523,13 +519,16 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        'Sonraki',
-                        style: TextStyle(
-                          color: Color(0xFF21160A),
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
+                      Flexible(
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'Sonraki',
+                                style: TextStyle(
+                                  color: Color(0xFF21160A),
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ))),
                       SizedBox(width: 3),
                       Icon(
                         Icons.chevron_right_rounded,
@@ -543,8 +542,10 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
             ],
           ),
           const SizedBox(height: 5),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 14,
+            runSpacing: 6,
             children: [
               Text(
                 'Bugün ${session.todayTotalCount} zikir',
@@ -554,7 +555,6 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(width: 14),
               GestureDetector(
                 onTap: () => EsmaulHusnaSheet.show(context),
                 child: const Text(
@@ -581,10 +581,9 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
       return;
     }
 
-    final titleCtrl = TextEditingController();
-    final arabicCtrl =
-        TextEditingController(text: "سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِ");
-    final targetCtrl = TextEditingController(text: "99");
+    var title = '';
+    var arabic = "سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِ";
+    var targetText = '99';
 
     showDialog(
       context: context,
@@ -594,7 +593,8 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
           borderRadius: 24,
           goldAccentBorder: true,
           padding: const EdgeInsets.all(20),
-          child: Column(
+          child: SingleChildScrollView(
+              child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
@@ -603,15 +603,17 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
               ),
               const SizedBox(height: 10),
               TextField(
-                controller: titleCtrl,
+                onChanged: (value) => title = value.trim(),
                 decoration: const InputDecoration(hintText: "Zikir Başlığı"),
               ),
-              TextField(
-                controller: arabicCtrl,
+              TextFormField(
+                initialValue: arabic,
+                onChanged: (value) => arabic = value,
                 decoration: const InputDecoration(hintText: "Arapça Hat"),
               ),
-              TextField(
-                controller: targetCtrl,
+              TextFormField(
+                initialValue: targetText,
+                onChanged: (value) => targetText = value,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
                     hintText: "Hedef Sayı (Örn: 33, 99, 100)"),
@@ -622,12 +624,10 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                 borderRadius: 14,
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 onTap: () async {
-                  final target = int.tryParse(targetCtrl.text) ?? 33;
+                  final target = int.tryParse(targetText) ?? 33;
                   await ref.read(tasbihSessionProvider.notifier).addCustomDhikr(
-                        title: titleCtrl.text.trim().isEmpty
-                            ? "Özel Zikir"
-                            : titleCtrl.text.trim(),
-                        arabic: arabicCtrl.text.trim(),
+                        title: title.isEmpty ? "Özel Zikir" : title,
+                        arabic: arabic.trim(),
                         target: target,
                       );
                   if (ctx.mounted) Navigator.pop(ctx);
@@ -641,7 +641,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                 ),
               ),
             ],
-          ),
+          )),
         ),
       ),
     );
@@ -650,7 +650,9 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
 
 class _TasbihRipplePainter extends CustomPainter {
   final List<_RippleWave> ripples;
-  _TasbihRipplePainter({required this.ripples});
+  _TasbihRipplePainter(
+      {required this.ripples, required Animation<double> ticker})
+      : super(repaint: ticker);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -671,7 +673,8 @@ class _TasbihRipplePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _TasbihRipplePainter oldDelegate) => true;
+  bool shouldRepaint(covariant _TasbihRipplePainter oldDelegate) =>
+      oldDelegate.ripples != ripples;
 }
 
 class _DhikrBeadPainter extends CustomPainter {

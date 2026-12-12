@@ -174,6 +174,69 @@ class LiquidGlassPalette {
   }
 }
 
+/// Keep the platform transition and iOS interactive back gesture.
+class LiquidPageRoute<T> extends MaterialPageRoute<T> {
+  LiquidPageRoute({required super.builder});
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 340);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 290);
+}
+
+/// Keep tab state and scroll positions. Only the incoming tab paints.
+class LiquidTabStack extends StatefulWidget {
+  const LiquidTabStack(
+      {super.key, required this.index, required this.children});
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<LiquidTabStack> createState() => _LiquidTabStackState();
+}
+
+class _LiquidTabStackState extends State<LiquidTabStack>
+    with SingleTickerProviderStateMixin {
+  late final _transition = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 280),
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(LiquidTabStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index) {
+      _transition.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _transition.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return AnimatedBuilder(
+      animation: _transition,
+      child: IndexedStack(index: widget.index, children: widget.children),
+      builder: (context, child) {
+        final t =
+            reduced ? 1.0 : Curves.easeOutQuart.transform(_transition.value);
+        return Transform.translate(
+          offset: Offset(0, 12 * (1 - t)),
+          child: Transform.scale(scale: 0.985 + 0.015 * t, child: child),
+        );
+      },
+    );
+  }
+}
+
 class LiquidMeshBackground extends StatefulWidget {
   final LiquidGlassPalette palette;
   final Widget child;
@@ -229,19 +292,11 @@ class _LiquidMeshBackgroundState extends State<LiquidMeshBackground>
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) {
-              return CustomPaint(
-                isComplex: true,
-                willChange: true,
-                painter: _AuroraCosmicPainter(
-                  progress: _controller.value,
-                  palette: widget.palette,
-                ),
-                size: Size.infinite,
-              );
-            },
+          child: CustomPaint(
+            painter: _AuroraCosmicPainter(
+              progress: _controller,
+              palette: widget.palette,
+            ),
           ),
         ),
         RepaintBoundary(child: widget.child),
@@ -251,13 +306,13 @@ class _LiquidMeshBackgroundState extends State<LiquidMeshBackground>
 }
 
 class _AuroraCosmicPainter extends CustomPainter {
-  final double progress;
+  final Animation<double> progress;
   final LiquidGlassPalette palette;
 
   _AuroraCosmicPainter({
     required this.progress,
     required this.palette,
-  });
+  }) : super(repaint: progress);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -275,11 +330,12 @@ class _AuroraCosmicPainter extends CustomPainter {
       ).createShader(rect);
     canvas.drawRect(rect, bgPaint);
 
-    final angle = progress * 2 * math.pi;
+    if (size.isEmpty) return;
+    final angle = progress.value * 2 * math.pi;
 
     final center1 = Offset(
       size.width * (0.24 + 0.16 * math.sin(angle)),
-      size.height * (0.18 + 0.09 * math.cos(angle * 1.1)),
+      size.height * (0.18 + 0.09 * math.cos(angle)),
     );
     _drawSilkyAurora(
       canvas,
@@ -289,8 +345,8 @@ class _AuroraCosmicPainter extends CustomPainter {
     );
 
     final center2 = Offset(
-      size.width * (0.78 + 0.14 * math.cos(angle * 0.8)),
-      size.height * (0.46 + 0.10 * math.sin(angle * 1.2)),
+      size.width * (0.78 + 0.14 * math.cos(angle)),
+      size.height * (0.46 + 0.10 * math.sin(2 * angle)),
     );
     _drawSilkyAurora(
       canvas,
@@ -300,7 +356,7 @@ class _AuroraCosmicPainter extends CustomPainter {
     );
 
     final center3 = Offset(
-      size.width * (0.40 + 0.18 * math.sin(angle * 0.9 + 1.4)),
+      size.width * (0.40 + 0.18 * math.sin(angle + 1.4)),
       size.height * (0.80 + 0.08 * math.cos(angle)),
     );
     _drawSilkyAurora(
@@ -360,17 +416,24 @@ class _LiveSvgAudioVisualizerState extends State<LiveSvgAudioVisualizer>
       vsync: this,
       duration: const Duration(milliseconds: 620),
     );
-    if (widget.isPlaying) {
-      _controller.repeat();
-    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncMotion();
   }
 
   @override
   void didUpdateWidget(covariant LiveSvgAudioVisualizer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isPlaying && !_controller.isAnimating) {
-      _controller.repeat();
-    } else if (!widget.isPlaying && _controller.isAnimating) {
+    _syncMotion();
+  }
+
+  void _syncMotion() {
+    if (widget.isPlaying && !MediaQuery.disableAnimationsOf(context)) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else {
       _controller.stop();
     }
   }
@@ -390,26 +453,21 @@ class _LiveSvgAudioVisualizerState extends State<LiveSvgAudioVisualizer>
         size: 20,
       );
     }
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        return CustomPaint(
-          size: const Size(34, 20),
-          painter: _WaveBarsPainter(
-            phase: _controller.value,
-            color: widget.color,
-          ),
-        );
-      },
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: const Size(34, 20),
+        painter: _WaveBarsPainter(phase: _controller, color: widget.color),
+      ),
     );
   }
 }
 
 class _WaveBarsPainter extends CustomPainter {
-  final double phase;
+  final Animation<double> phase;
   final Color color;
 
-  _WaveBarsPainter({required this.phase, required this.color});
+  _WaveBarsPainter({required this.phase, required this.color})
+      : super(repaint: phase);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -422,7 +480,8 @@ class _WaveBarsPainter extends CustomPainter {
     final spacing = size.width / (count + 1);
     for (int i = 0; i < count; i++) {
       final x = spacing * (i + 1);
-      final wave = (math.sin((phase * 2 * math.pi) + (i * 1.1)) + 1.0) / 2.0;
+      final wave =
+          (math.sin((phase.value * 2 * math.pi) + (i * 1.1)) + 1.0) / 2.0;
       final barHeight = 4.0 + (size.height - 5.0) * wave;
       final top = (size.height - barHeight) / 2;
       canvas.drawLine(Offset(x, top), Offset(x, top + barHeight), paint);
@@ -431,5 +490,5 @@ class _WaveBarsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WaveBarsPainter oldDelegate) =>
-      oldDelegate.phase != phase;
+      oldDelegate.phase != phase || oldDelegate.color != color;
 }

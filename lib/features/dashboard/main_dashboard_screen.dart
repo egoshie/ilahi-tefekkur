@@ -420,6 +420,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     final progress = ref.watch(userProgressProvider);
     final palette = LiquidGlassPalette.forPeriod(prayerState.activePeriod);
     final timeFmt = DateFormat('HH:mm');
+    final compactHeader = MediaQuery.sizeOf(context).width <
+        225 + MediaQuery.textScalerOf(context).scale(110);
     final hijri = HijriCalendar.now();
     final hijriMonthTr = _trHijriMonths[hijri.hMonth] ?? hijri.longMonthName;
 
@@ -477,25 +479,34 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
               borderRadius: 18,
               goldAccentBorder: true,
               onTap: () => LiquidGlassPaywallSheet.show(context),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  BespokeVectorIcon(
-                    type: BespokeIconType.crownGem,
-                    color: Color(0xFFFFE082),
-                    size: 15,
-                  ),
-                  SizedBox(width: 6),
-                  Text(
-                    'Huzur Özel',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFFFE082),
+              child: compactHeader
+                  ? const Tooltip(
+                      message: 'Huzur Özel',
+                      child: BespokeVectorIcon(
+                        type: BespokeIconType.crownGem,
+                        color: Color(0xFFFFE082),
+                        size: 20,
+                      ),
+                    )
+                  : const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        BespokeVectorIcon(
+                          type: BespokeIconType.crownGem,
+                          color: Color(0xFFFFE082),
+                          size: 15,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'Huzur Özel',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFFFFE082),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
             ),
             const SizedBox(width: 4),
             GlassContainer(
@@ -503,7 +514,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
               padding: const EdgeInsets.all(10),
               goldAccentBorder: true,
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
+                LiquidPageRoute(
                   builder: (_) => const ProfileScreen(),
                 ),
               ),
@@ -529,7 +540,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text('Namaz vakitleri',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                 ],
               ),
@@ -538,60 +550,59 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 child: SizedBox(
                   width: 184,
                   height: 184,
-                  child: AnimatedBuilder(
-                    animation: _waveController,
-                    builder: (context, _) {
-                      return CustomPaint(
-                        painter: _CrystalOrbGaugePainter(
-                          progress: prayerState.cycleProgress,
-                          wavePhase: _waveController.value,
-                          accentColor: palette.crystalAccent,
-                        ),
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${prayerState.nextPrayerName} Vaktine',
+                  child: CustomPaint(
+                    painter: _CrystalOrbGaugePainter(
+                      progress: prayerState.cycleProgress,
+                      wavePhase: _waveController,
+                      accentColor: palette.crystalAccent,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(22),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${prayerState.nextPrayerName} Vaktine',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white.withValues(alpha: 0.82),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              _formatDuration(prayerState.timeUntilNext),
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.10),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                palette.periodTitle,
                                 style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white.withValues(alpha: 0.82),
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                _formatDuration(prayerState.timeUntilNext),
-                                style: const TextStyle(
-                                  fontSize: 28,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.6,
+                                  color: palette.crystalAccent,
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.10),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  palette.periodTitle,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: palette.crystalAccent,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1035,7 +1046,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
           goldAccentBorder: true,
           padding: const EdgeInsets.all(16),
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
+            LiquidPageRoute(
               builder: (_) => HuzurWorldScreen(onSwitchTab: widget.onSwitchTab),
             ),
           ),
@@ -1084,7 +1095,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
           goldAccentBorder: true,
           padding: const EdgeInsets.all(16),
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
+            LiquidPageRoute(
                 builder: (_) =>
                     AiHuzurEntryScreen(onNavigateToTab: widget.onSwitchTab)),
           ),
@@ -1175,39 +1186,39 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     return Semantics(
       selected: isActive,
       child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
-      decoration: BoxDecoration(
-        color: isActive
-            ? palette.crystalAccent.withValues(alpha: 0.15)
-            : Colors.white.withValues(alpha: 0.045),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+        decoration: BoxDecoration(
           color: isActive
-              ? palette.crystalAccent.withValues(alpha: 0.85)
-              : Colors.white.withValues(alpha: 0.12),
-          width: 1.0,
+              ? palette.crystalAccent.withValues(alpha: 0.15)
+              : Colors.white.withValues(alpha: 0.045),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isActive
+                ? palette.crystalAccent.withValues(alpha: 0.85)
+                : Colors.white.withValues(alpha: 0.12),
+            width: 1.0,
+          ),
         ),
-      ),
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: isActive ? palette.crystalAccent : Colors.white60,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: isActive ? palette.crystalAccent : Colors.white60,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            time,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+            const SizedBox(height: 4),
+            Text(
+              time,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -1564,14 +1575,14 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
 
 class _CrystalOrbGaugePainter extends CustomPainter {
   final double progress;
-  final double wavePhase;
+  final Animation<double> wavePhase;
   final Color accentColor;
 
   _CrystalOrbGaugePainter({
     required this.progress,
     required this.wavePhase,
     required this.accentColor,
-  });
+  }) : super(repaint: wavePhase);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1601,9 +1612,11 @@ class _CrystalOrbGaugePainter extends CustomPainter {
 
     for (double x = 0; x <= size.width; x += 6) {
       final y = waterHeight +
-          math.sin((x / size.width * 2 * math.pi) + (wavePhase * 2 * math.pi)) *
+          math.sin((x / size.width * 2 * math.pi) +
+                  (wavePhase.value * 2 * math.pi)) *
               5.5 +
-          math.cos((x / size.width * 4 * math.pi) - (wavePhase * 2 * math.pi)) *
+          math.cos((x / size.width * 4 * math.pi) -
+                  (wavePhase.value * 2 * math.pi)) *
               2.5;
       wavePath.lineTo(x, y);
     }

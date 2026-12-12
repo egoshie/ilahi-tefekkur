@@ -178,9 +178,18 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     }
   }
 
+  bool _scrollQueued = false;
+
   void _scrollToBottom() {
+    if (_scrollQueued) return;
+    _scrollQueued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scroll.hasClients) return;
+      _scrollQueued = false;
+      if (!mounted || !_scroll.hasClients) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        return;
+      }
 
       _scroll.animateTo(
         _scroll.position.maxScrollExtent,
@@ -213,6 +222,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       if (image == null || !mounted) return;
 
       final size = await File(image.path).length();
+      if (!mounted || _sending || _consentPending) return;
 
       if (size > 15 * 1024 * 1024) {
         _showMessage('Bu görsel çok büyük. Daha küçük bir görsel seç.');
@@ -375,6 +385,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         final serverCount = (reservation['usedCount'] as num?)?.toInt();
         if (serverCount != null) _freeQuestionCount = serverCount;
       }
+
+      if (!mounted) return;
 
       // 3. Kullanıcı mesajını ve yanıt alanını ekle.
       _input.clear();
@@ -556,7 +568,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
 
     return SizedBox(
       width: cardWidth,
-      height: 88,
+      height: 56 + MediaQuery.textScalerOf(context).scale(12.5) * 2.5,
       child: GlassContainer(
         borderRadius: 23,
         enableBlur: true,
@@ -1159,7 +1171,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    )..repeat();
+    );
 
     _dots = List.generate(3, (index) {
       final start = index * 0.18;
@@ -1175,6 +1187,16 @@ class _TypingIndicatorState extends State<_TypingIndicator>
         ),
       );
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

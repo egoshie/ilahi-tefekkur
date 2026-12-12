@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:ui';
+import 'package:google_mobile_ads/google_mobile_ads.dart'
+    show PrivacyOptionsRequirementStatus;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +19,8 @@ import '../../core/theme/liquid_glass_theme.dart';
 import '../../core/theme/story_share_sheet.dart';
 import '../paywall/liquid_glass_paywall.dart';
 import 'global_sacred_search_view.dart';
+
+enum _AdChoice { enable, disable, privacy }
 
 class SacredTextsScreen extends ConsumerStatefulWidget {
   const SacredTextsScreen({super.key});
@@ -57,82 +62,113 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     _selectedTorahBook = torahBooks.first;
     _selectedGospelBook = gospelBooks.first;
 
+    ref.listenManual(
+      premiumServiceProvider.select((p) => !p.isLoading && !p.isPremium),
+      (_, free) {
+        if (free) unawaited(QuranRewardedAdService.preparePrivacyOptions());
+      },
+      fireImmediately: true,
+    );
     _loadInitialCatalogs();
   }
 
+  int _quranRequest = 0;
+  final _chapterRequests = <String, int>{};
+  bool _quranLoadFailed = false;
+
   Future<void> _loadInitialCatalogs() async {
-    setState(() => _loadingQuran = true);
-    final db = ref.read(databaseServiceProvider);
-    final surahs = await db.fetchAllSurahs();
-    if (mounted) {
+    setState(() {
+      _loadingQuran = true;
+      _quranLoadFailed = false;
+    });
+    try {
+      final surahs = await ref.read(databaseServiceProvider).fetchAllSurahs();
+      if (!mounted) return;
+      if (surahs.isEmpty) throw StateError('Sure kataloğu boş.');
+      _surahs = surahs;
+      _selectedSurah = surahs.first;
+      await _loadSurahAyahs(surahs.first.number);
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
-        _surahs = surahs;
-        _selectedSurah = surahs.first;
+        _loadingQuran = false;
+        _quranLoadFailed = true;
       });
     }
-    await _loadSurahAyahs(1);
-    _loadBibleChapter('torah');
-    _loadBibleChapter('gospel');
   }
 
   Future<void> _loadSurahAyahs(int surahNum) async {
-    setState(() => _loadingQuran = true);
+    final request = ++_quranRequest;
+    setState(() {
+      _loadingQuran = true;
+      _quranLoadFailed = false;
+      _ayahs = [];
+    });
     try {
       final ayahs =
           await ref.read(databaseServiceProvider).fetchSurahAyahs(surahNum);
-      if (mounted) {
-        setState(() {
-          _ayahs = ayahs;
-          _loadingQuran = false;
-        });
-      }
-      final meta = _surahs.where((s) => s.number == surahNum).toList();
-      if (meta.isNotEmpty) {
-        await ref.read(userProgressProvider.notifier).saveLastRead(
-              LastReadPosition(
-                tradition: 'quran',
-                bookOrSurahId: surahNum,
-                title: meta.first.nameTurkish,
-                chapterOrAyah: 1,
-              ),
-            );
-      }
+      if (!mounted || request != _quranRequest) return;
+      setState(() {
+        _ayahs = ayahs;
+        _loadingQuran = false;
+        _quranLoadFailed = ayahs.isEmpty;
+      });
     } catch (_) {
-      if (mounted) setState(() => _loadingQuran = false);
+      if (!mounted || request != _quranRequest) return;
+      setState(() {
+        _loadingQuran = false;
+        _quranLoadFailed = true;
+      });
+      return;
+    }
+    final meta = _selectedSurah;
+    if (meta == null || meta.number != surahNum || _ayahs.isEmpty) return;
+    try {
+      await ref.read(userProgressProvider.notifier).saveLastRead(
+            LastReadPosition(
+              tradition: 'quran',
+              bookOrSurahId: surahNum,
+              title: meta.nameTurkish,
+              chapterOrAyah: 1,
+            ),
+          );
+    } catch (_) {
+      // Reading stays available if local bookmark storage fails.
     }
   }
 
   Future<void> _loadBibleChapter(String testament) async {
-    final db = ref.read(databaseServiceProvider);
-    if (testament == 'torah') {
-      setState(() => _loadingTorah = true);
-      try {
-        final list = await db.fetchBibleChapter(
-            _selectedTorahBook, _selectedTorahChapter);
-        if (mounted) {
-          setState(() {
-            _torahVerses = list;
-            _loadingTorah = false;
-          });
-        }
-      } catch (_) {
-        if (mounted) setState(() => _loadingTorah = false);
+    final request = (_chapterRequests[testament] ?? 0) + 1;
+    _chapterRequests[testament] = request;
+    final torah = testament == 'torah';
+    setState(() {
+      if (torah) {
+        _loadingTorah = true;
+        _torahVerses = [];
+      } else {
+        _loadingGospel = true;
+        _gospelVerses = [];
       }
-    } else {
-      setState(() => _loadingGospel = true);
-      try {
-        final list = await db.fetchBibleChapter(
-            _selectedGospelBook, _selectedGospelChapter);
-        if (mounted) {
-          setState(() {
-            _gospelVerses = list;
-            _loadingGospel = false;
-          });
-        }
-      } catch (_) {
-        if (mounted) setState(() => _loadingGospel = false);
-      }
+    });
+    List<BibleVerseItem> verses;
+    try {
+      verses = await ref.read(databaseServiceProvider).fetchBibleChapter(
+            torah ? _selectedTorahBook : _selectedGospelBook,
+            torah ? _selectedTorahChapter : _selectedGospelChapter,
+          );
+    } catch (_) {
+      verses = [];
     }
+    if (!mounted || _chapterRequests[testament] != request) return;
+    setState(() {
+      if (torah) {
+        _torahVerses = verses;
+        _loadingTorah = false;
+      } else {
+        _gospelVerses = verses;
+        _loadingGospel = false;
+      }
+    });
   }
 
   @override
@@ -174,22 +210,27 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
             _selectedTab == 'cross_ref') &&
         !premium.isPremium;
 
+    final textHeight = MediaQuery.textScalerOf(context).scale(14);
+    final compact = MediaQuery.viewInsetsOf(context).bottom > 0 ||
+        MediaQuery.sizeOf(context).height < 500 ||
+        textHeight > 19;
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "İlahi Kitaplar & Tefekkür Kütüphanesi",
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            "Kur'ân-ı Kerîm • Tevrat • İncil • Karşılaştırmalı Kıssalar",
-            style: TextStyle(fontSize: 12, color: Colors.white70),
-          ),
-          const SizedBox(height: 10),
-
+          if (!compact) ...[
+            const Text(
+              "İlahi Kitaplar & Tefekkür Kütüphanesi",
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              "Kur'ân-ı Kerîm • Tevrat • İncil • Karşılaştırmalı Kıssalar",
+              style: TextStyle(fontSize: 12, color: Colors.white70),
+            ),
+            const SizedBox(height: 10),
+          ],
           GlassContainer(
             borderRadius: 16,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
@@ -243,7 +284,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
 
           // Kesilmeyen Yatay Sekme Barı
           SizedBox(
-            height: 40,
+            height: 22 + textHeight * 1.4,
             child: ListView(
               scrollDirection: Axis.horizontal,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -348,7 +389,13 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
   Widget _buildTraditionTab(String id, String title, bool showLock) {
     final selected = _selectedTab == id;
     return GestureDetector(
-      onTap: () => setState(() => _selectedTab = id),
+      onTap: () {
+        setState(() => _selectedTab = id);
+        if ((id == 'torah' && !_loadingTorah && _torahVerses.isEmpty) ||
+            (id == 'gospel' && !_loadingGospel && _gospelVerses.isEmpty)) {
+          _loadBibleChapter(id);
+        }
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
         decoration: BoxDecoration(
@@ -398,11 +445,12 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
   }
 
   Future<bool> _requestSurahReward() async {
-    if (!mounted || _rewardAdLoading) return false;
+    if (!mounted || _rewardAdLoading || _preferencesOpen) return false;
     final action = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF211B14),
+        scrollable: true,
         title: const Text('Ücretsiz dinlemeye devam et',
             style: TextStyle(color: Color(0xFFFFE082))),
         content: const Text(
@@ -445,65 +493,123 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     if (!mounted) return false;
     if (result == QuranTestAdResult.earned) return true;
     final message = switch (result) {
-      QuranTestAdResult.dismissed => 'Reklam tamamlanmadı. Dinleme hakkı açılmadı.',
+      QuranTestAdResult.dismissed =>
+        'Reklam tamamlanmadı. Dinleme hakkı açılmadı.',
       QuranTestAdResult.disabled => 'Bu cihazda ödüllü reklamlar kapalı.',
-      QuranTestAdResult.unavailable => 'Reklam şu anda kullanılamıyor. Dinle düğmesine tekrar dokunabilirsin.',
+      QuranTestAdResult.unavailable =>
+        'Reklam şu anda kullanılamıyor. Dinle düğmesine tekrar dokunabilirsin.',
       QuranTestAdResult.earned => '',
     };
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(message),
       action: result == QuranTestAdResult.disabled
-          ? SnackBarAction(label: 'Tercihler', onPressed: _showTestAdPreferences)
+          ? SnackBarAction(label: 'Tercihler', onPressed: _showAdPreferences)
           : null,
     ));
     return false;
   }
 
-  Future<void> _showTestAdPreferences() async {
-    if (_rewardAdLoading) return;
+  bool _preferencesOpen = false;
+
+  Future<void> _showAdPreferences() async {
+    if (_rewardAdLoading || _preferencesOpen) return;
+    _preferencesOpen = true;
     try {
       final allowed = await QuranRewardedAdService.testAdsAllowed();
       if (!mounted) return;
-      final choice = await showDialog<bool>(
+      final status = QuranRewardedAdService.privacyOptionsStatus();
+      final choice = await showDialog<_AdChoice>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           backgroundColor: const Color(0xFF211B14),
           title: const Text('Ödüllü reklam tercihleri'),
-          content: Text(
-            'Bu cihazda ödüllü reklamlar ${allowed ? 'açık' : 'kapalı'}. '
-            'Reklamları kapatsan da Kur’an okumaya ücretsiz devam edebilirsin.\n\n'
-            'Reklam izlemeyi seçtiğinde reklam sağlayıcısı teknik bağlantı '
-            'bilgilerini işleyebilir. Dua, ibadet ve sohbet '
-            'içerikleri reklam isteğine eklenmez.',
+          scrollable: true,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Bu cihazda ödüllü reklamlar ${allowed ? 'açık' : 'kapalı'}. '
+                'Bu ayar Google gizlilik seçimlerini değiştirmez. '
+                'Kur’an okumak her zaman ücretsizdir.\n\n'
+                'Reklam sağlayıcısı teknik bağlantı bilgilerini işleyebilir. '
+                'Dua, ibadet ve sohbet içerikleri reklam isteğine eklenmez.',
+              ),
+              FutureBuilder<PrivacyOptionsRequirementStatus>(
+                future: status,
+                builder: (context, snapshot) {
+                  switch (snapshot.data) {
+                    case PrivacyOptionsRequirementStatus.required:
+                      return TextButton(
+                        onPressed: () =>
+                            Navigator.pop(dialogContext, _AdChoice.privacy),
+                        child: const Text('Google gizlilik seçenekleri'),
+                      );
+                    case PrivacyOptionsRequirementStatus.unknown:
+                      return const Text(
+                          'Gizlilik seçenekleri kontrol edilemedi. Lütfen tekrar dene.');
+                    case PrivacyOptionsRequirementStatus.notRequired:
+                      return const SizedBox.shrink();
+                    case null:
+                      return const LinearProgressIndicator();
+                  }
+                },
+              ),
+            ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext),
+            TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
                 child: const Text('Vazgeç')),
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+            TextButton(
+                onPressed: () =>
+                    Navigator.pop(dialogContext, _AdChoice.disable),
                 child: const Text('Reklamları kapat')),
-            TextButton(onPressed: () => Navigator.pop(dialogContext, true),
+            TextButton(
+                onPressed: () => Navigator.pop(dialogContext, _AdChoice.enable),
                 child: const Text('Reklamları aç')),
           ],
         ),
       );
       if (choice == null || !mounted) return;
-      await QuranRewardedAdService.setTestAdsAllowed(choice);
+      if (choice == _AdChoice.privacy) {
+        final shown = await QuranRewardedAdService.showPrivacyOptionsForm();
+        if (!shown && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'Google gizlilik seçenekleri açılamadı. Lütfen tekrar dene.'),
+          ));
+        }
+        return;
+      }
+
+      final enabled = choice == _AdChoice.enable;
+      await QuranRewardedAdService.setTestAdsAllowed(enabled);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(choice ? 'Ödüllü reklamlar açıldı.' : 'Ödüllü reklamlar kapatıldı.'),
+        content: Text(enabled
+            ? 'Ödüllü reklamlar açıldı.'
+            : 'Ödüllü reklamlar kapatıldı.'),
       ));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Reklam tercihi şu anda kaydedilemedi.'),
       ));
+    } finally {
+      _preferencesOpen = false;
     }
   }
 
   Widget _buildQuranLiveReader() {
     final progress = ref.watch(userProgressProvider);
     final progressNotifier = ref.read(userProgressProvider.notifier);
-    final audioState = ref.watch(quranAudioProvider);
+    final audioState = ref.watch(quranAudioProvider.select((audio) => (
+          activeAyah: audio.activeAyah,
+          isPlaying: audio.isPlaying,
+          completedSurahCount: audio.completedSurahCount,
+          errorMessage: audio.errorMessage,
+        )));
     final audioNotifier = ref.read(quranAudioProvider.notifier);
     final premium = ref.watch(premiumServiceProvider);
     final remaining = (QuranBackgroundAudioNotifier.freeSurahPlaybackLimit -
@@ -516,379 +622,407 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         _selectedSurah != null &&
         audioState.activeAyah!.surahNumber == _selectedSurah!.number;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        GlassContainer(
-          borderRadius: 14,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            children: [
-              Icon(
-                premium.isPremium ? Icons.verified_outlined : Icons.headphones,
-                size: 17,
-                color: const Color(0xFFFFE082),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  _rewardAdLoading
-                      ? 'Reklam hazırlanıyor…'
-                      : premium.isPremium
-                      ? 'Huzur Özel • Reklamsız dinleme'
-                      : premium.isLoading
-                          ? 'Premium durumu kontrol ediliyor'
-                          : remaining > 0
-                              ? 'Kalan reklamsız sure hakkı: $remaining / 3'
-                              : 'Ücretsiz plan • Reklam izleyerek dinleyebilirsin',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: Color(0xFFFFE082),
+    return CustomScrollView(
+      key: ValueKey(_selectedSurah?.number),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverList.list(children: [
+          GlassContainer(
+            borderRadius: 14,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                Icon(
+                  premium.isPremium
+                      ? Icons.verified_outlined
+                      : Icons.headphones,
+                  size: 17,
+                  color: const Color(0xFFFFE082),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _rewardAdLoading
+                        ? 'Reklam hazırlanıyor…'
+                        : premium.isPremium
+                            ? 'Huzur Özel • Reklamsız dinleme'
+                            : premium.isLoading
+                                ? 'Premium durumu kontrol ediliyor'
+                                : remaining > 0
+                                    ? 'Kalan reklamsız sure hakkı: $remaining / 3'
+                                    : 'Ücretsiz plan • Reklam izleyerek dinleyebilirsin',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: Color(0xFFFFE082),
+                    ),
                   ),
                 ),
+              ],
+            ),
+          ),
+          if (_rewardAdLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 6),
+              child: LinearProgressIndicator(
+                color: Color(0xFFFFA21A),
+                backgroundColor: Color(0x332B1C0C),
               ),
-            ],
-          ),
-        ),
-        if (_rewardAdLoading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 6),
-            child: LinearProgressIndicator(
-              color: Color(0xFFFFA21A),
-              backgroundColor: Color(0x332B1C0C),
             ),
-          ),
-        if (!premium.isPremium)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: _rewardAdLoading ? null : _showTestAdPreferences,
-              child: const Text('Ödüllü reklam tercihleri',
-                  style: TextStyle(fontSize: 11.5, color: Color(0xFFFFE082))),
+          if (!premium.isPremium)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: _rewardAdLoading ? null : _showAdPreferences,
+                child: const Text('Ödüllü reklam tercihleri',
+                    style: TextStyle(fontSize: 11.5, color: Color(0xFFFFE082))),
+              ),
             ),
-          ),
-        const SizedBox(height: 8),
-        if (matchedSurahs.isNotEmpty) ...[
-          SizedBox(
-            height: 36,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              physics: const BouncingScrollPhysics(),
-              itemCount: matchedSurahs.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, idx) {
-                final s = matchedSurahs[idx];
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedSurah = s;
-                      _searchQuery = '';
-                      _searchController.clear();
-                    });
-                    _loadSurahAyahs(s.number);
-                  },
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFE082).withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: const Color(0xFFFFE082), width: 0.9),
-                    ),
-                    child: Center(
-                      child: Text(
-                        "Sureye Git: ${s.number}. ${s.nameTurkish}",
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFFFFE082),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
           const SizedBox(height: 8),
-        ],
-        GlassContainer(
-          borderRadius: 18,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => _showSurahPickerModal(context),
-                  child: Row(
-                    children: [
-                      const BespokeVectorIcon(
-                        type: BespokeIconType.sacredScroll,
-                        color: Color(0xFFFFA21A),
-                        size: 18,
+          if (matchedSurahs.isNotEmpty) ...[
+            SizedBox(
+              height: 36,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                physics: const BouncingScrollPhysics(),
+                itemCount: matchedSurahs.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, idx) {
+                  final s = matchedSurahs[idx];
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedSurah = s;
+                        _searchQuery = '';
+                        _searchController.clear();
+                      });
+                      _loadSurahAyahs(s.number);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFE082).withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                            color: const Color(0xFFFFE082), width: 0.9),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
+                      child: Center(
                         child: Text(
-                          _selectedSurah != null
-                              ? "${_selectedSurah!.number}. ${_selectedSurah!.nameTurkish} (${_selectedSurah!.ayahCount} Ayet)"
-                              : "Sure Seçin (1-114)",
+                          "Sureye Git: ${s.number}. ${s.nameTurkish}",
                           style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFFFFA21A),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFFFFE082),
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: () async {
-                  if (isCurrentSurahPlaying) {
-                    await audioNotifier.togglePlayPause();
-                  } else if (_ayahs.isNotEmpty) {
-                    await _startSurahWithPremiumGate(
-                      audioNotifier,
-                      startIndex: 0,
-                    );
-                  }
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: isCurrentSurahPlaying && audioState.isPlaying
-                        ? const Color(0xFFFFE082).withValues(alpha: 0.24)
-                        : const Color(0xFFFFA21A).withValues(alpha: 0.20),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isCurrentSurahPlaying && audioState.isPlaying
-                          ? const Color(0xFFFFE082)
-                          : const Color(0xFFFFA21A),
-                      width: 0.9,
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      BespokeVectorIcon(
-                        type: isCurrentSurahPlaying && audioState.isPlaying
-                            ? BespokeIconType.pauseBars
-                            : BespokeIconType.playTriangle,
-                        color: isCurrentSurahPlaying && audioState.isPlaying
-                            ? const Color(0xFFFFE082)
-                            : const Color(0xFFFFA21A),
-                        size: 13,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        isCurrentSurahPlaying && audioState.isPlaying
-                            ? "Duraklat"
-                            : "Sureyi Dinle",
-                        style: const TextStyle(
-                            fontSize: 11, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                ),
+                  );
+                },
               ),
-            ],
-          ),
-        ),
-        if (audioState.errorMessage != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            audioState.errorMessage!,
-            style: const TextStyle(fontSize: 11.5, color: Color(0xFFFFE082)),
-          ),
-        ],
-        const SizedBox(height: 10),
-        Expanded(
-          child: _loadingQuran
-              ? const Center(
-                  child: CircularProgressIndicator(color: Color(0xFFFFA21A)),
-                )
-              : ListView.separated(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 24),
-                  itemCount: ayahsToDisplay.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final a = ayahsToDisplay[index];
-                    final origIdx = _ayahs.indexOf(a);
-                    final isPlaying =
-                        audioState.activeAyah?.uniqueKey == a.uniqueKey;
-                    final isFav = progress.isFavorite(a.uniqueKey);
-                    final isBm = progress.isBookmarked(a.uniqueKey);
-
-                    return GlassContainer(
-                      borderRadius: 24,
-                      emeraldGlow: isPlaying,
-                      goldAccentBorder: isPlaying || isBm,
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  "${a.surahName} • Ayet ${a.numberInSurah}",
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: isPlaying
-                                        ? const Color(0xFFFFA21A)
-                                        : const Color(0xFFFFE082),
-                                  ),
-                                ),
-                              ),
-                              Row(
-                                children: [
-                                  if (isPlaying)
-                                    Padding(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: LiveSvgAudioVisualizer(
-                                        isPlaying: audioState.isPlaying,
-                                      ),
-                                    ),
-                                  _buildActionButton(
-                                    icon: isPlaying && audioState.isPlaying
-                                        ? BespokeIconType.pauseBars
-                                        : BespokeIconType.playTriangle,
-                                    color: isPlaying
-                                        ? const Color(0xFFFFA21A)
-                                        : Colors.white70,
-                                    onTap: () {
-                                      if (isPlaying) {
-                                        audioNotifier.togglePlayPause();
-                                      } else {
-                                        _startSurahWithPremiumGate(
-                                          audioNotifier,
-                                          startIndex:
-                                              origIdx >= 0 ? origIdx : 0,
-                                        );
-                                      }
-                                    },
-                                  ),
-                                  const SizedBox(width: 6),
-                                  _buildActionButton(
-                                    icon: BespokeIconType.heartFavorite,
-                                    color: isFav
-                                        ? const Color(0xFFFF8A80)
-                                        : Colors.white54,
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      progressNotifier.toggleFavorite(
-                                        SavedVerseRef(
-                                          key: a.uniqueKey,
-                                          tradition: 'quran',
-                                          reference:
-                                              "${a.surahName}, ${a.numberInSurah}",
-                                          arabic: a.arabicText,
-                                          turkish: a.turkishText,
-                                          savedAtEpochMs: DateTime.now()
-                                              .millisecondsSinceEpoch,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(width: 6),
-                                  _buildActionButton(
-                                    icon: BespokeIconType.bookmarkStar,
-                                    color: isBm
-                                        ? const Color(0xFFFFE082)
-                                        : Colors.white54,
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      progressNotifier.toggleBookmark(
-                                        SavedVerseRef(
-                                          key: a.uniqueKey,
-                                          tradition: 'quran',
-                                          reference:
-                                              "${a.surahName}, ${a.numberInSurah}",
-                                          arabic: a.arabicText,
-                                          turkish: a.turkishText,
-                                          savedAtEpochMs: DateTime.now()
-                                              .millisecondsSinceEpoch,
-                                        ),
-                                      );
-                                      progressNotifier.saveLastRead(
-                                        LastReadPosition(
-                                          tradition: 'quran',
-                                          bookOrSurahId: a.surahNumber,
-                                          title: a.surahName,
-                                          chapterOrAyah: a.numberInSurah,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(width: 6),
-                                  _buildActionButton(
-                                    icon: BespokeIconType.widgetSpark,
-                                    color: const Color(0xFFFFA21A),
-                                    onTap: () async {
-                                      HapticFeedback.mediumImpact();
-                                      await NotificationAndWidgetService
-                                          .instance
-                                          .pinCustomVerseToWidget(
-                                        arabic: a.arabicText,
-                                        turkish: a.turkishText,
-                                        reference:
-                                            "${a.surahName}, ${a.numberInSurah}",
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(width: 6),
-                                  _buildActionButton(
-                                    icon: BespokeIconType.instagramStory,
-                                    color: const Color(0xFFFFE082),
-                                    onTap: () => StoryShareSheet.show(
-                                      context,
-                                      arabic: a.arabicText,
-                                      turkish: a.turkishText,
-                                      reference:
-                                          "${a.surahName}, ${a.numberInSurah}",
-                                      category: "Kur'ân-ı Kerîm",
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              a.arabicText,
-                              textAlign: TextAlign.right,
-                              style: TextStyle(
-                                fontSize: 22,
-                                height: 1.55,
-                                fontWeight: FontWeight.w600,
-                                color: isPlaying
-                                    ? const Color(0xFFFFA21A)
-                                    : const Color(0xFFFFF8E1),
-                              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          GlassContainer(
+            borderRadius: 18,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _showSurahPickerModal(context),
+                    child: Row(
+                      children: [
+                        const BespokeVectorIcon(
+                          type: BespokeIconType.sacredScroll,
+                          color: Color(0xFFFFA21A),
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _selectedSurah != null
+                                ? "${_selectedSurah!.number}. ${_selectedSurah!.nameTurkish} (${_selectedSurah!.ayahCount} Ayet)"
+                                : "Sure Seçin (1-114)",
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFFFA21A),
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          Text(
-                            a.turkishText,
-                            style: const TextStyle(fontSize: 14, height: 1.45),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-        ),
+                Flexible(
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: GestureDetector(
+                          onTap: () async {
+                            if (isCurrentSurahPlaying) {
+                              await audioNotifier.togglePlayPause();
+                            } else if (_ayahs.isNotEmpty) {
+                              await _startSurahWithPremiumGate(
+                                audioNotifier,
+                                startIndex: 0,
+                              );
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 7),
+                            decoration: BoxDecoration(
+                              color:
+                                  isCurrentSurahPlaying && audioState.isPlaying
+                                      ? const Color(0xFFFFE082)
+                                          .withValues(alpha: 0.24)
+                                      : const Color(0xFFFFA21A)
+                                          .withValues(alpha: 0.20),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isCurrentSurahPlaying &&
+                                        audioState.isPlaying
+                                    ? const Color(0xFFFFE082)
+                                    : const Color(0xFFFFA21A),
+                                width: 0.9,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                BespokeVectorIcon(
+                                  type: isCurrentSurahPlaying &&
+                                          audioState.isPlaying
+                                      ? BespokeIconType.pauseBars
+                                      : BespokeIconType.playTriangle,
+                                  color: isCurrentSurahPlaying &&
+                                          audioState.isPlaying
+                                      ? const Color(0xFFFFE082)
+                                      : const Color(0xFFFFA21A),
+                                  size: 13,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  isCurrentSurahPlaying && audioState.isPlaying
+                                      ? "Duraklat"
+                                      : "Sureyi Dinle",
+                                  style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ))),
+              ],
+            ),
+          ),
+          if (audioState.errorMessage != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              audioState.errorMessage!,
+              style: const TextStyle(fontSize: 11.5, color: Color(0xFFFFE082)),
+            ),
+          ],
+          const SizedBox(height: 10),
+        ]),
+        if (_loadingQuran)
+          const SliverToBoxAdapter(
+              child: Center(
+            child: CircularProgressIndicator(color: Color(0xFFFFA21A)),
+          ))
+        else if (_quranLoadFailed)
+          SliverToBoxAdapter(
+              child: Center(
+            child: TextButton(
+              onPressed: () {
+                final surah = _selectedSurah;
+                if (surah == null) {
+                  _loadInitialCatalogs();
+                } else {
+                  _loadSurahAyahs(surah.number);
+                }
+              },
+              child: const Text('Sure yüklenemedi. Yeniden dene'),
+            ),
+          ))
+        else
+          SliverList.separated(
+            itemCount: ayahsToDisplay.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final a = ayahsToDisplay[index];
+              final origIdx =
+                  identical(ayahsToDisplay, _ayahs) ? index : _ayahs.indexOf(a);
+              final isPlaying = audioState.activeAyah?.uniqueKey == a.uniqueKey;
+              final isFav = progress.isFavorite(a.uniqueKey);
+              final isBm = progress.isBookmarked(a.uniqueKey);
+
+              return GlassContainer(
+                borderRadius: 24,
+                emeraldGlow: isPlaying,
+                goldAccentBorder: isPlaying || isBm,
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        Text(
+                          "${a.surahName} • Ayet ${a.numberInSurah}",
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: isPlaying
+                                ? const Color(0xFFFFA21A)
+                                : const Color(0xFFFFE082),
+                          ),
+                        ),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          runSpacing: 4,
+                          children: [
+                            if (isPlaying)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: LiveSvgAudioVisualizer(
+                                  isPlaying: audioState.isPlaying,
+                                ),
+                              ),
+                            _buildActionButton(
+                              icon: isPlaying && audioState.isPlaying
+                                  ? BespokeIconType.pauseBars
+                                  : BespokeIconType.playTriangle,
+                              color: isPlaying
+                                  ? const Color(0xFFFFA21A)
+                                  : Colors.white70,
+                              onTap: () {
+                                if (isPlaying) {
+                                  audioNotifier.togglePlayPause();
+                                } else {
+                                  _startSurahWithPremiumGate(
+                                    audioNotifier,
+                                    startIndex: origIdx >= 0 ? origIdx : 0,
+                                  );
+                                }
+                              },
+                            ),
+                            const SizedBox(width: 6),
+                            _buildActionButton(
+                              icon: BespokeIconType.heartFavorite,
+                              color: isFav
+                                  ? const Color(0xFFFF8A80)
+                                  : Colors.white54,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                progressNotifier.toggleFavorite(
+                                  SavedVerseRef(
+                                    key: a.uniqueKey,
+                                    tradition: 'quran',
+                                    reference:
+                                        "${a.surahName}, ${a.numberInSurah}",
+                                    arabic: a.arabicText,
+                                    turkish: a.turkishText,
+                                    savedAtEpochMs:
+                                        DateTime.now().millisecondsSinceEpoch,
+                                  ),
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 6),
+                            _buildActionButton(
+                              icon: BespokeIconType.bookmarkStar,
+                              color: isBm
+                                  ? const Color(0xFFFFE082)
+                                  : Colors.white54,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                progressNotifier.toggleBookmark(
+                                  SavedVerseRef(
+                                    key: a.uniqueKey,
+                                    tradition: 'quran',
+                                    reference:
+                                        "${a.surahName}, ${a.numberInSurah}",
+                                    arabic: a.arabicText,
+                                    turkish: a.turkishText,
+                                    savedAtEpochMs:
+                                        DateTime.now().millisecondsSinceEpoch,
+                                  ),
+                                );
+                                progressNotifier.saveLastRead(
+                                  LastReadPosition(
+                                    tradition: 'quran',
+                                    bookOrSurahId: a.surahNumber,
+                                    title: a.surahName,
+                                    chapterOrAyah: a.numberInSurah,
+                                  ),
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 6),
+                            _buildActionButton(
+                              icon: BespokeIconType.widgetSpark,
+                              color: const Color(0xFFFFA21A),
+                              onTap: () async {
+                                HapticFeedback.mediumImpact();
+                                await NotificationAndWidgetService.instance
+                                    .pinCustomVerseToWidget(
+                                  arabic: a.arabicText,
+                                  turkish: a.turkishText,
+                                  reference:
+                                      "${a.surahName}, ${a.numberInSurah}",
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 6),
+                            _buildActionButton(
+                              icon: BespokeIconType.instagramStory,
+                              color: const Color(0xFFFFE082),
+                              onTap: () => StoryShareSheet.show(
+                                context,
+                                arabic: a.arabicText,
+                                turkish: a.turkishText,
+                                reference: "${a.surahName}, ${a.numberInSurah}",
+                                category: "Kur'ân-ı Kerîm",
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        a.arabicText,
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                          fontSize: 22,
+                          height: 1.55,
+                          fontWeight: FontWeight.w600,
+                          color: isPlaying
+                              ? const Color(0xFFFFA21A)
+                              : const Color(0xFFFFF8E1),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      a.turkishText,
+                      style: const TextStyle(fontSize: 14, height: 1.45),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );
   }
@@ -1461,7 +1595,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
           color: Colors.black.withValues(alpha: 0.45),
           alignment: Alignment.center,
           padding: const EdgeInsets.all(24),
-          child: GlassContainer(
+          child: SingleChildScrollView(
+              child: GlassContainer(
             borderRadius: 28,
             goldAccentBorder: true,
             padding: const EdgeInsets.all(22),
@@ -1508,7 +1643,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                 ),
               ],
             ),
-          ),
+          )),
         ),
       ),
     );
