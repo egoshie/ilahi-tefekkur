@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { HuzurStore } from './store.mjs';
 import { appleIdentityVerifier } from './apple-identity.mjs';
 import { AiError, createAiEngine, geminiProvider } from './ai-engine.mjs';
+import { WorldError, createWorldPreview } from './world-preview.mjs';
 
 const digest = s => createHash('sha256').update(s).digest('hex');
 const validNonce = s => typeof s === 'string' && /^[A-Za-z0-9_-]{43}$/.test(s);
@@ -12,6 +13,7 @@ class HttpError extends Error {
 }
 
 export function authPreview({ store, verifyIdentity, aiEngine, now = Date.now }) {
+  const world = createWorldPreview({ store, now });
   store.db.exec(`
     CREATE TABLE IF NOT EXISTS apple_login_challenges (
       nonce_hash TEXT PRIMARY KEY,
@@ -93,8 +95,16 @@ export function authPreview({ store, verifyIdentity, aiEngine, now = Date.now })
       }
       const bearer = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization ?? '')?.[1];
       const accountId = bearer && store.authenticate(bearer);
-      if (!accountId) throw new HttpError(401, 'authentication_required');
-      if (req.method === 'GET' && req.url === '/v1/me') return send(res, 200, { accountId });
+      const url = new URL(req.url, 'http://localhost');
+      const publicPath = req.method === 'GET' &&
+        ['/v1/countries', '/v1/world/ranking', '/v1/dua/posts'].includes(url.pathname);
+      if (!accountId && (!publicPath || req.headers.authorization)) throw new HttpError(401, 'authentication_required');
+      const user = accountId || null;
+      const worldResult = await world.route(req.method, url, user, () => body(req));
+      if (worldResult !== undefined) return send(res, 200, worldResult);
+      if (req.method === 'GET' && req.url === '/v1/me') return send(res, 200, {
+        accountId, ...world.profile(accountId),
+      });
       if (req.method === 'GET' && req.url === '/v1/ai/quota') return send(res, 200, store.quota(accountId));
       if (req.method === 'POST' && req.url === '/v1/ai/ask') {
         if (!aiEngine) throw new HttpError(503, 'ai_not_configured');
@@ -114,8 +124,9 @@ export function authPreview({ store, verifyIdentity, aiEngine, now = Date.now })
       throw new HttpError(404, 'not_found');
     } catch (error) {
       if (!res.headersSent && !res.destroyed) {
-        send(res, error instanceof HttpError ? error.status : 500,
-          { error: error instanceof HttpError ? error.message : 'internal_error' });
+        const expected = error instanceof HttpError || error instanceof WorldError;
+        send(res, expected ? error.status : 500,
+          { error: expected ? error.message : 'internal_error' });
       }
     }
   });
