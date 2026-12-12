@@ -422,7 +422,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, 'ad'),
-            child: const Text('Reklam izle'),
+            child: const Text('Sureyi açmak için 1 reklam izle'),
           ),
         ],
       ),
