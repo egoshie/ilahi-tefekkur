@@ -90,8 +90,10 @@ class QuranBackgroundAudioNotifier
   static bool canStartPlaylist({
     required bool isPremium,
     required int completedSurahCount,
+    bool earnedReward = false,
   }) {
-    return isPremium || completedSurahCount < freeSurahPlaybackLimit;
+    return isPremium || completedSurahCount < freeSurahPlaybackLimit ||
+        earnedReward;
   }
 
   static const MethodChannel _mediaChannel =
@@ -107,6 +109,7 @@ class QuranBackgroundAudioNotifier
   bool _sessionReady = false;
   bool _completionRecordedForPlaylist = false;
   bool _playbackCountLoaded = false;
+  bool _startingPlaylist = false;
   static const String _completedSurahsKey = 'huzur_completed_surah_plays_v1';
 
   QuranBackgroundAudioNotifier({
@@ -234,33 +237,33 @@ class QuranBackgroundAudioNotifier
   Future<bool> startSurahPlaylist(
     List<LiveAyahItem> ayahs, {
     int startIndex = 0,
+    Future<bool> Function()? requestReward,
   }) async {
-    if (ayahs.isEmpty) return false;
-
-    await ensurePlaybackCountLoaded();
-    final hasPremium = await _isPremium();
-
-    if (!canStartPlaylist(
-      isPremium: hasPremium,
-      completedSurahCount: state.completedSurahCount,
-    )) {
+    if (ayahs.isEmpty || _startingPlaylist) return false;
+    _startingPlaylist = true;
+    final playlist = List<LiveAyahItem>.of(ayahs);
+    final index = startIndex.clamp(0, playlist.length - 1);
+    try {
+      await ensurePlaybackCountLoaded();
+      final hasPremium = await _isPremium();
+      if (!canStartPlaylist(
+        isPremium: hasPremium,
+        completedSurahCount: state.completedSurahCount,
+      )) {
+        if (requestReward == null) return false;
+        if (_player.playing) await pause();
+        if (!await requestReward()) return false;
+      }
+      _completionRecordedForPlaylist = false;
       state = state.copyWith(
-        isLoading: false,
-        isPlaying: false,
-        errorMessage: 'Ücretsiz dinleme hakkınız doldu. '
-            'Huzur Özel ile sınırsız Kur’an ayeti dinleyebilirsiniz.',
+        playlist: playlist,
+        currentIndex: index,
+        errorMessage: null,
       );
-      return false;
+    } finally {
+      _startingPlaylist = false;
     }
-
-    _completionRecordedForPlaylist = false;
-    state = state.copyWith(
-      playlist: ayahs,
-      currentIndex: startIndex.clamp(0, ayahs.length - 1),
-      errorMessage: null,
-    );
-
-    await playAyahAtIndex(startIndex.clamp(0, ayahs.length - 1));
+    await playAyahAtIndex(index);
     return true;
   }
 
