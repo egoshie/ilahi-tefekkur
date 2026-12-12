@@ -33,6 +33,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
   SurahMeta? _selectedSurah;
   List<LiveAyahItem> _ayahs = [];
   bool _loadingQuran = false;
+  bool _rewardAdLoading = false;
 
   late BibleBookMeta _selectedTorahBook;
   int _selectedTorahChapter = 1;
@@ -397,7 +398,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
   }
 
   Future<bool> _requestSurahReward() async {
-    if (!mounted) return false;
+    if (!mounted || _rewardAdLoading) return false;
     final action = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -432,15 +433,71 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       return false;
     }
     if (action != 'ad') return false;
-    final earned = await QuranRewardedAdService.showTestReward();
+    setState(() => _rewardAdLoading = true);
+    QuranTestAdResult result;
+    try {
+      result = await QuranRewardedAdService.showTestReward();
+    } catch (_) {
+      result = QuranTestAdResult.unavailable;
+    } finally {
+      if (mounted) setState(() => _rewardAdLoading = false);
+    }
     if (!mounted) return false;
-    if (!earned) {
+    if (result == QuranTestAdResult.earned) return true;
+    final message = switch (result) {
+      QuranTestAdResult.dismissed => 'Reklam tamamlanmadı. Dinleme hakkı açılmadı.',
+      QuranTestAdResult.disabled => 'Test reklamları gizlilik tercihlerinde kapalı.',
+      QuranTestAdResult.unavailable => 'Reklam şu anda kullanılamıyor. Dinle düğmesine tekrar dokunabilirsin.',
+      QuranTestAdResult.earned => '',
+    };
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(message),
+      action: result == QuranTestAdResult.disabled
+          ? SnackBarAction(label: 'Tercihler', onPressed: _showTestAdPreferences)
+          : null,
+    ));
+    return false;
+  }
+
+  Future<void> _showTestAdPreferences() async {
+    if (_rewardAdLoading) return;
+    try {
+      final allowed = await QuranRewardedAdService.testAdsAllowed();
+      if (!mounted) return;
+      final choice = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: const Color(0xFF211B14),
+          title: const Text('Reklam gizlilik tercihleri'),
+          content: Text(
+            'Yalnızca örnek reklamlar kullanılır. Reklamı seçtiğinde SDK '
+            'teknik ağ verilerini işleyebilir. Dua, ibadet ve sohbet '
+            'içerikleri reklam isteğine eklenmez.\n\n'
+            'Cihazdaki test reklamı tercihi: ${allowed ? 'Açık' : 'Kapalı'}. '
+            'Kapatmak ücretsiz okuma özelliklerini etkilemez.',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Vazgeç')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Kapat')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('İzin ver')),
+          ],
+        ),
+      );
+      if (choice == null || !mounted) return;
+      await QuranRewardedAdService.setTestAdsAllowed(choice);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(choice ? 'Test reklamlarına izin verildi.' : 'Test reklamları kapatıldı.'),
+      ));
+    } catch (_) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Reklam tamamlanmadı veya şu anda kullanılamıyor. '
-            'Tekrar deneyebilirsin.'),
+        content: Text('Reklam tercihi şu anda kaydedilemedi.'),
       ));
     }
-    return earned;
   }
 
   Widget _buildQuranLiveReader() {
@@ -475,7 +532,9 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  premium.isPremium
+                  _rewardAdLoading
+                      ? 'Reklam hazırlanıyor…'
+                      : premium.isPremium
                       ? 'Huzur Özel • Reklamsız dinleme'
                       : premium.isLoading
                           ? 'Premium durumu kontrol ediliyor'
@@ -491,6 +550,23 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
             ],
           ),
         ),
+        if (_rewardAdLoading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 6),
+            child: LinearProgressIndicator(
+              color: Color(0xFFFFA21A),
+              backgroundColor: Color(0x332B1C0C),
+            ),
+          ),
+        if (!premium.isPremium)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _rewardAdLoading ? null : _showTestAdPreferences,
+              child: const Text('Reklam gizlilik tercihleri',
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFFFFE082))),
+            ),
+          ),
         const SizedBox(height: 8),
         if (matchedSurahs.isNotEmpty) ...[
           SizedBox(
