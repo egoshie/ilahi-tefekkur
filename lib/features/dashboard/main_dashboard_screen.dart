@@ -167,7 +167,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
 
   void _updateWaveMotion() {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
-    final enabled = TickerMode.of(context) &&
+    final enabled = TickerMode.valuesOf(context).enabled &&
         !MediaQuery.disableAnimationsOf(context) &&
         (lifecycle == null || lifecycle == AppLifecycleState.resumed);
     if (enabled && !_waveController.isAnimating) {
