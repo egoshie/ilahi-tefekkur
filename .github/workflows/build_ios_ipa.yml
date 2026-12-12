@@ -1,4 +1,4 @@
-name: Huzur iOS App Store Build — Crystal 17.8 rewarded test ads
+name: Huzur iOS App Store Build — Crystal 17.9 Premium account isolation and rewarded test ads
 
 on:
   # Development builds must not publish automatically on push.
@@ -37,10 +37,10 @@ jobs:
         run: python3 tools/check_crystal_release.py
 
       - name: Verify compatibility test branch
-        if: github.ref == 'refs/heads/testflight/crystal-17.8-ads'
+        if: github.ref == 'refs/heads/testflight/crystal-17.9-premium-fix'
         run: |
           set -euo pipefail
-          grep -Fx 'version: 1.0.0+17.8' pubspec.yaml
+          grep -Fx 'version: 1.0.0+17.9' pubspec.yaml
           grep -F 'package:firebase_auth/firebase_auth.dart' lib/features/profile/profile_screen.dart
           grep -F 'package:firebase_messaging/firebase_messaging.dart' lib/core/services/community_push_service.dart
           echo 'Crystal UI compatibility build. Existing Firebase and production API remain active.'
@@ -273,7 +273,7 @@ jobs:
             archive \
             DART_OBFUSCATION=true \
             EXTRA_GEN_SNAPSHOT_OPTIONS=--strip \
-            SPLIT_DEBUG_INFO="$GITHUB_WORKSPACE/build/huzur-symbols/17.8" \
+            SPLIT_DEBUG_INFO="$GITHUB_WORKSPACE/build/huzur-symbols/17.9" \
             DEVELOPMENT_TEAM="$TEAM_ID"
 
           APP_PATH="$ARCHIVE_PATH/Products/Applications/Runner.app"
@@ -295,7 +295,7 @@ jobs:
           WIDGET_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$WIDGET_PATH/Info.plist")
 
           test "$APP_VERSION" = "1.0.0"
-          test "$APP_BUILD" = "17.8"
+          test "$APP_BUILD" = "17.9"
           test "$WIDGET_VERSION" = "$APP_VERSION"
           test "$WIDGET_BUILD" = "$APP_BUILD"
 
@@ -349,10 +349,10 @@ jobs:
           IPA_SOURCE="$(find "$EXPORT_PATH" -maxdepth 1 -name '*.ipa' -print -quit)"
           test -n "$IPA_SOURCE"
 
-          cp "$IPA_SOURCE" output/Huzur-1.0.0-17.8.ipa
-          unzip -t output/Huzur-1.0.0-17.8.ipa >/dev/null
-          shasum -a 256 output/Huzur-1.0.0-17.8.ipa
-          ls -lh output/Huzur-1.0.0-17.8.ipa
+          cp "$IPA_SOURCE" output/Huzur-1.0.0-17.9.ipa
+          unzip -t output/Huzur-1.0.0-17.9.ipa >/dev/null
+          shasum -a 256 output/Huzur-1.0.0-17.9.ipa
+          ls -lh output/Huzur-1.0.0-17.9.ipa
 
       - name: Encrypt signed IPA for public artifact storage
         env:
@@ -360,8 +360,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          IPA_SOURCE="output/Huzur-1.0.0-17.8.ipa"
-          IPA_ENCRYPTED="$RUNNER_TEMP/Huzur-1.0.0-17.8.ipa.enc"
+          IPA_SOURCE="output/Huzur-1.0.0-17.9.ipa"
+          IPA_ENCRYPTED="$RUNNER_TEMP/Huzur-1.0.0-17.9.ipa.enc"
 
           test -s "$IPA_SOURCE"
           test -n "$HUZUR_IPA_ENCRYPTION_KEY"
@@ -378,7 +378,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: Huzur-AppStore-IPA-Encrypted
-          path: ${{ runner.temp }}/Huzur-1.0.0-17.8.ipa.enc
+          path: ${{ runner.temp }}/Huzur-1.0.0-17.9.ipa.enc
           if-no-files-found: error
           retention-days: 7
 
@@ -388,12 +388,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          SYMBOL_DIR="$GITHUB_WORKSPACE/build/huzur-symbols/17.8"
+          SYMBOL_DIR="$GITHUB_WORKSPACE/build/huzur-symbols/17.9"
           test -s "$SYMBOL_DIR/app.ios-arm64.symbols"
           test -n "$HUZUR_SYMBOLS_ENCRYPTION_KEY"
 
-          SYMBOL_ARCHIVE="$RUNNER_TEMP/Huzur-17.8-Dart-Symbols.tar.gz"
-          ENCRYPTED_ARCHIVE="$RUNNER_TEMP/Huzur-17.8-Dart-Symbols.tar.gz.enc"
+          SYMBOL_ARCHIVE="$RUNNER_TEMP/Huzur-17.9-Dart-Symbols.tar.gz"
+          ENCRYPTED_ARCHIVE="$RUNNER_TEMP/Huzur-17.9-Dart-Symbols.tar.gz.enc"
 
           tar -czf "$SYMBOL_ARCHIVE" -C "$SYMBOL_DIR" .
           openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 \
@@ -408,13 +408,13 @@ jobs:
       - name: Upload encrypted Dart symbols
         uses: actions/upload-artifact@v7
         with:
-          name: Huzur-17.8-Dart-Symbols-Encrypted
-          path: ${{ runner.temp }}/Huzur-17.8-Dart-Symbols.tar.gz.enc
+          name: Huzur-17.9-Dart-Symbols-Encrypted
+          path: ${{ runner.temp }}/Huzur-17.9-Dart-Symbols.tar.gz.enc
           if-no-files-found: error
           retention-days: 90
 
       - name: Upload IPA to App Store Connect
-        if: github.event_name == 'workflow_dispatch' && inputs.upload_to_app_store && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/huzur-14.5' || github.ref == 'refs/heads/feature/ai-huzur' || github.ref == 'refs/heads/feature/huzur-16.2' || github.ref == 'refs/heads/testflight/crystal-17.8-ads')
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_to_app_store && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/huzur-14.5' || github.ref == 'refs/heads/feature/ai-huzur' || github.ref == 'refs/heads/feature/huzur-16.2' || github.ref == 'refs/heads/testflight/crystal-17.9-premium-fix')
         env:
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
@@ -439,7 +439,7 @@ jobs:
 
           openssl pkey -in "$KEY_FILE" -noout
 
-          IPA_PATH="output/Huzur-1.0.0-17.8.ipa"
+          IPA_PATH="output/Huzur-1.0.0-17.9.ipa"
           test -s "$IPA_PATH"
 
           echo "Uploading Huzur IPA to App Store Connect..."
