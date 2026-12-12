@@ -1,0 +1,74 @@
+name: Crystal iOS compile check (no distribution)
+
+on:
+  push:
+    branches: [feature/crystal-18.0-ads-prep]
+    paths:
+      - '.github/workflows/crystal_ios_compile_check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crystal-ios-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      AUDIO_SESSION_MICROPHONE: '0'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Isolate advertising configuration in ephemeral checkout
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          paths = {
+              'ios/Runner/Info.plist': ('~', '1458002511'),
+              'lib/core/services/quran_rewarded_ad_service.dart': ('/', '1712485313'),
+          }
+          for path, (separator, suffix) in paths.items():
+              p = pathlib.Path(path)
+              original = p.read_text()
+              pattern = r'ca-app-pub-[0-9]+' + re.escape(separator) + r'[0-9]+'
+              updated, count = re.subn(pattern, 'ca-app-pub-3940256099942544' + separator + suffix, original)
+              if count != 1:
+                  raise SystemExit('Unexpected advertising configuration in ' + path)
+              p.write_text(updated)
+          PY
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.8'
+          cache: true
+      - name: Validate source and privacy manifests
+        run: |
+          set -euo pipefail
+          python3 tools/generate_hourly_verse_catalog.py --check
+          flutter pub get
+          flutter analyze --no-pub
+          flutter test --no-pub
+          plutil -lint ios/Runner/Info.plist
+          plutil -lint ios/Runner/PrivacyInfo.xcprivacy
+          plutil -lint ios/HuzurWidget/PrivacyInfo.xcprivacy
+      - name: Configure Flutter and widget
+        run: |
+          set -euo pipefail
+          flutter build ios --config-only --release --no-codesign
+          sudo gem install xcodeproj --no-document
+          ruby ios/fix_and_add_widget.rb
+          xcodebuild -resolvePackageDependencies -workspace ios/Runner.xcworkspace -scheme Runner
+      - name: Compile without signing or exporting
+        run: |
+          set -euo pipefail
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/CrystalCompile" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+          test -d "$RUNNER_TEMP/CrystalCompile/Build/Products/Release-iphoneos/Runner.app"
+          echo "Unsigned compile only. No signed IPA, deployment, or App Store upload."
