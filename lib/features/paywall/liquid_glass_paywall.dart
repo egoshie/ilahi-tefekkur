@@ -273,7 +273,7 @@ class _LiquidGlassPaywallSheetState
                 _buildBenefitCard(
                   Icons.headphones_rounded,
                   'Sınırsız Kur’an tilaveti',
-                  'İlk 3 sure ücretsiz dinlenebilir; Huzur Özel ile diğer surelerde de sınırsız dinleme.',
+                  'İlk 3 sure ücretsiz dinlenebilir; sonrasında sure başına bir ödüllü reklam. Huzur Özel ile sınırsız, reklamsız dinleme.',
                 ),
                 _buildBenefitCard(
                   Icons.graphic_eq_rounded,
