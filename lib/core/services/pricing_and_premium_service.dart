@@ -266,7 +266,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     );
   }
 
-  Future<bool> verifyPremiumWithServer({bool allowLegacyClaim = false}) async {
+  Future<bool> verifyPremiumWithServer({
+    bool allowLegacyClaim = false,
+    String? expectedUid,
+    int? expectedGeneration,
+  }) async {
     if (!Platform.isIOS) return false;
     try {
       await _ensureAuthListener();
@@ -284,6 +288,10 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return false;
     }
     final generation = _accountGeneration;
+    if ((expectedUid != null && uid != expectedUid) ||
+        (expectedGeneration != null && generation != expectedGeneration)) {
+      return false;
+    }
     final pending = _verificationInFlight;
     if (!allowLegacyClaim && pending != null) {
       final verified = await pending;
@@ -509,14 +517,6 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
     final purchaseGeneration = _accountGeneration;
 
-    if (!Platform.isIOS) {
-      state = state.copyWith(
-        statusMessage:
-            'StoreKit 2 satın alımları yalnızca iOS üzerinde kullanılabilir.',
-      );
-      return;
-    }
-
     final storeId = _mapPlanToStoreId(planId);
 
     if (storeId == null) {
@@ -528,12 +528,12 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
     // Aynı aktif aboneliği tekrar satın alma isteği gönderme.
     if (state.isPremium &&
-        (state.activePlanId == storeId || state.activePlanId == kLifetimeId)) {
+        (state.activePlanId == storeId || state.activePlanId == kLifetimeId || state.activePlanId == 'verified')) {
       state = state.copyWith(
         isLoading: false,
         statusMessage: state.activePlanId == kLifetimeId
-            ? 'Bu Apple hesabında ömür boyu Huzur erişimi zaten etkin.'
-            : 'Seçilen Huzur planı bu Apple hesabında zaten etkin.',
+            ? 'Bu Huzur hesabında ömür boyu erişim doğrulandı.'
+            : 'Bu Huzur hesabında etkin Premium bulunuyor.',
       );
       return;
     }
@@ -545,6 +545,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
     try {
       final available = await _iap.isAvailable();
+      if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
 
       if (!available) {
         state = state.copyWith(
@@ -558,6 +559,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
       if (product == null) {
         final response = await _iap.queryProductDetails(_productIds);
+        if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
 
         final refreshedProducts = <String, ProductDetails>{};
 
@@ -588,6 +590,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         const Duration(seconds: 15),
       );
 
+      if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
       if (FirebaseAuth.instance.currentUser == null) {
         state = state.copyWith(
           isLoading: false,
@@ -799,7 +802,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     try {
       await _iap.restorePurchases();
       if (!_sameAccount(uid, generation)) return;
-      await verifyPremiumWithServer(allowLegacyClaim: true);
+      await verifyPremiumWithServer(
+        allowLegacyClaim: true,
+        expectedUid: uid,
+        expectedGeneration: generation,
+      );
     } catch (_) {
       if (_sameAccount(uid, generation)) {
         _clearAccess(message: 'Satın alımlar geri yüklenemedi. Tekrar deneyebilirsin.');
