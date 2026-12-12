@@ -28,6 +28,8 @@ jobs:
           node --test huzur-server/test/*.test.mjs
       - name: Test backend migration inventory
         run: python3 -m unittest discover -s tools -p 'test_backend_migration_audit.py'
+      - name: Test inert identity snapshot preparation
+        run: python3 -m unittest discover -s tools -p 'test_prepare_crystal_identity.py'
   validate-flutter:
     runs-on: ubuntu-latest
     timeout-minutes: 25
