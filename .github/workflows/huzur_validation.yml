@@ -2,7 +2,7 @@ name: Huzur Development Validation
 
 on:
   push:
-    branches: [feature/huzur-16.2, testflight/crystal-17.7, testflight/crystal-17.8-ads, testflight/crystal-17.9-premium-fix]
+    branches: [feature/huzur-16.2, testflight/crystal-17.7, testflight/crystal-17.8-ads, testflight/crystal-17.9-premium-fix, feature/crystal-18.0-ads-prep]
   workflow_dispatch:
 
 permissions:
