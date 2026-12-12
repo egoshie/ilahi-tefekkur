@@ -1,0 +1,67 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ilahi_tefekkur/core/services/pricing_and_premium_service.dart';
+import 'package:ilahi_tefekkur/core/services/quran_background_audio_service.dart';
+
+void main() {
+  group('Account scoped Premium', () {
+    test('anonymous session cannot inherit Premium', () {
+      expect(PremiumServiceNotifier.isCurrentAccountVerified(
+        currentUid: null, verifiedUid: 'account-a', serverVerified: true,
+      ), isFalse);
+    });
+    test('another account cannot inherit Premium from the same Apple device', () {
+      final premium = PremiumServiceNotifier.isCurrentAccountVerified(
+        currentUid: 'account-b', verifiedUid: 'account-a', serverVerified: true,
+      );
+      expect(premium, isFalse);
+      expect(QuranBackgroundAudioNotifier.canStartPlaylist(
+        isPremium: premium, completedSurahCount: 3,
+      ), isFalse);
+      expect(QuranBackgroundAudioNotifier.canStartPlaylist(
+        isPremium: premium, completedSurahCount: 3, earnedReward: true,
+      ), isTrue);
+    });
+    test('server denial cannot open the fourth surah', () {
+      final premium = PremiumServiceNotifier.isCurrentAccountVerified(
+        currentUid: 'account-a', verifiedUid: 'account-a', serverVerified: false,
+      );
+      expect(QuranBackgroundAudioNotifier.canStartPlaylist(
+        isPremium: premium, completedSurahCount: 3,
+      ), isFalse);
+    });
+    test('same server verified account remains ad free', () {
+      final premium = PremiumServiceNotifier.isCurrentAccountVerified(
+        currentUid: 'account-a', verifiedUid: 'account-a', serverVerified: true,
+      );
+      expect(QuranBackgroundAudioNotifier.canStartPlaylist(
+        isPremium: premium, completedSurahCount: 100,
+      ), isTrue);
+    });
+    test('delayed response after account switch is rejected', () {
+      expect(PremiumServiceNotifier.acceptsVerificationResult(
+        currentUid: 'account-b', responseUid: 'account-a',
+        currentGeneration: 2, responseGeneration: 1,
+        currentRevision: 3, responseRevision: 2,
+      ), isFalse);
+    });
+    test('sign out and sign back into same UID invalidates old response', () {
+      expect(PremiumServiceNotifier.acceptsVerificationResult(
+        currentUid: 'account-a', responseUid: 'account-a',
+        currentGeneration: 3, responseGeneration: 1,
+        currentRevision: 4, responseRevision: 4,
+      ), isFalse);
+    });
+    test('newer verification invalidates previous response in same session', () {
+      expect(PremiumServiceNotifier.acceptsVerificationResult(
+        currentUid: 'account-a', responseUid: 'account-a',
+        currentGeneration: 1, responseGeneration: 1,
+        currentRevision: 3, responseRevision: 2,
+      ), isFalse);
+      expect(PremiumServiceNotifier.acceptsVerificationResult(
+        currentUid: 'account-a', responseUid: 'account-a',
+        currentGeneration: 1, responseGeneration: 1,
+        currentRevision: 3, responseRevision: 3,
+      ), isTrue);
+    });
+  });
+}
