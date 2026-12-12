@@ -5,6 +5,7 @@ on:
     branches: [feature/crystal-18.0-ads-prep]
     paths:
       - '.github/workflows/crystal_ios_compile_check.yml'
+      - 'pubspec.yaml'
   workflow_dispatch:
 
 permissions:
