@@ -36,6 +36,7 @@ class QuranRewardedAdService {
         await MobileAds.instance.updateRequestConfiguration(
           RequestConfiguration(
             maxAdContentRating: MaxAdContentRating.g,
+            ageRestrictedTreatment: AgeRestrictedTreatment.child,
           ),
         );
         await MobileAds.instance.initialize().timeout(const Duration(seconds: 15));
