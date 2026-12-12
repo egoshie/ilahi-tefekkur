@@ -448,6 +448,10 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     final progressNotifier = ref.read(userProgressProvider.notifier);
     final audioState = ref.watch(quranAudioProvider);
     final audioNotifier = ref.read(quranAudioProvider.notifier);
+    final premium = ref.watch(premiumServiceProvider);
+    final remaining = (QuranBackgroundAudioNotifier.freeSurahPlaybackLimit -
+            audioState.completedSurahCount)
+        .clamp(0, QuranBackgroundAudioNotifier.freeSurahPlaybackLimit);
 
     final matchedSurahs = _matchingSurahs;
     final ayahsToDisplay = _filteredAyahs;
@@ -458,6 +462,36 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        GlassContainer(
+          borderRadius: 14,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              Icon(
+                premium.isPremium ? Icons.verified_outlined : Icons.headphones,
+                size: 17,
+                color: const Color(0xFFFFE082),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  premium.isPremium
+                      ? 'Huzur Özel • Reklamsız dinleme'
+                      : premium.isLoading
+                          ? 'Premium durumu kontrol ediliyor'
+                          : remaining > 0
+                              ? 'Kalan reklamsız sure hakkı: $remaining / 3'
+                              : 'Ücretsiz plan • Sonraki sure için 1 test reklamı',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFFFFE082),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
         if (matchedSurahs.isNotEmpty) ...[
           SizedBox(
             height: 36,
