@@ -473,9 +473,9 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, String>> _premiumAuthHeaders() async {
+  Future<Map<String, String>> _premiumAuthHeaders({String? expectedUid}) async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
+    if (user == null || (expectedUid != null && user.uid != expectedUid)) {
       throw const HuzurApiException(
         "Premium işlemi için hesabına giriş yapmalısın.",
         statusCode: 401,
@@ -492,6 +492,10 @@ class HuzurApiService {
       throw const HuzurApiException("Güvenlik tokenları alınamadı.");
     }
 
+    if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+      throw const HuzurApiException("Premium işlemi sırasında hesap değişti.", statusCode: 401);
+    }
+
     return {
       "Accept": "application/json",
       "Authorization": "Bearer $idToken",
@@ -499,11 +503,11 @@ class HuzurApiService {
     };
   }
 
-  Future<String> getPremiumAccountToken() async {
+  Future<String> getPremiumAccountToken({String? expectedUid}) async {
     final response = await _client
         .post(
           _validatedBaseUri().resolve("/v1/premium/account-token"),
-          headers: await _premiumAuthHeaders(),
+          headers: await _premiumAuthHeaders(expectedUid: expectedUid),
         )
         .timeout(const Duration(seconds: 20));
 
@@ -531,8 +535,9 @@ class HuzurApiService {
   Future<Map<String, dynamic>> verifyPremiumTransaction({
     required String signedTransaction,
     bool allowLegacyClaim = false,
+    String? expectedUid,
   }) async {
-    final headers = await _premiumAuthHeaders();
+    final headers = await _premiumAuthHeaders(expectedUid: expectedUid);
     headers["Content-Type"] = "application/json";
 
     final response = await _client
@@ -560,11 +565,11 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, dynamic>> getMyPremiumStatus() async {
+  Future<Map<String, dynamic>> getMyPremiumStatus({String? expectedUid}) async {
     final response = await _client
         .get(
           _validatedBaseUri().resolve("/v1/premium/me"),
-          headers: await _premiumAuthHeaders(),
+          headers: await _premiumAuthHeaders(expectedUid: expectedUid),
         )
         .timeout(const Duration(seconds: 20));
 
