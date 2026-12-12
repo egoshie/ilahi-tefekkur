@@ -108,7 +108,10 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
               Expanded(
                 child: IndexedStack(
                   index: _currentIndex,
-                  children: pages,
+                  children: [
+                    for (var i = 0; i < pages.length; i++)
+                      TickerMode(enabled: i == _currentIndex, child: pages[i]),
+                  ],
                 ),
               ),
 

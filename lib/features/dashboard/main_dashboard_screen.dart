@@ -12,6 +12,7 @@ import '../../core/services/prayer_service.dart';
 import '../../core/services/user_progress_service.dart';
 import '../../core/theme/glass_container.dart';
 import '../../core/theme/liquid_glass_theme.dart';
+import '../../core/theme/crystal_responsive_grid.dart';
 import '../../core/theme/story_share_sheet.dart';
 import '../esma/esmaul_husna_sheet.dart';
 import '../ai_huzur/ai_huzur_entry_screen.dart';
@@ -64,7 +65,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     _waveController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 5),
-    )..repeat();
+    );
     _lastWidgetHourSeed = _currentHourSeed();
     _initSilentWidgetSync();
     _restorePrayerNotificationState();
@@ -159,7 +160,26 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateWaveMotion();
+  }
+
+  void _updateWaveMotion() {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    final enabled = TickerMode.of(context) &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed);
+    if (enabled && !_waveController.isAnimating) {
+      _waveController.repeat();
+    } else if (!enabled && _waveController.isAnimating) {
+      _waveController.stop();
+    }
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _updateWaveMotion();
     if (state == AppLifecycleState.resumed && _alarmConfirmed) {
       unawaited(_refreshPrayerNotifications());
     }
@@ -499,13 +519,25 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
         GlassContainer(
           borderRadius: 32,
           emeraldGlow: true,
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
           child: Column(
             children: [
+              Row(
+                children: [
+                  Icon(Icons.schedule_rounded,
+                      color: palette.crystalAccent, size: 19),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text('Namaz vakitleri',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
               RepaintBoundary(
                 child: SizedBox(
-                  width: 196,
-                  height: 196,
+                  width: 184,
+                  height: 184,
                   child: AnimatedBuilder(
                     animation: _waveController,
                     builder: (context, _) {
@@ -531,9 +563,9 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                               Text(
                                 _formatDuration(prayerState.timeUntilNext),
                                 style: const TextStyle(
-                                  fontSize: 29,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.4,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.6,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -564,8 +596,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 ),
               ),
               const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              CrystalResponsiveGrid(
                 children: [
                   _buildTimePillar('İmsak', timeFmt.format(prayerState.fajr),
                       prayerState.activePeriod == PrayerPeriod.imsak, palette),
@@ -1141,12 +1172,14 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     bool isActive,
     LiquidGlassPalette palette,
   ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    return Semantics(
+      selected: isActive,
+      child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
       decoration: BoxDecoration(
         color: isActive
-            ? Colors.white.withValues(alpha: 0.16)
-            : Colors.white.withValues(alpha: 0.04),
+            ? palette.crystalAccent.withValues(alpha: 0.15)
+            : Colors.white.withValues(alpha: 0.045),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isActive
@@ -1162,7 +1195,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
             style: TextStyle(
               fontSize: 11,
               color: isActive ? palette.crystalAccent : Colors.white60,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.normal,
+              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
           const SizedBox(height: 4),
@@ -1174,6 +1207,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -1602,6 +1636,19 @@ class _CrystalOrbGaugePainter extends CustomPainter {
         ],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius, rimPaint);
+
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..color = accentColor.withValues(alpha: 0.9);
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius - 5),
+      -math.pi / 2,
+      2 * math.pi * progress.clamp(0.0, 1.0),
+      false,
+      arc,
+    );
   }
 
   @override
