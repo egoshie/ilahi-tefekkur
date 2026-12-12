@@ -36,9 +36,9 @@ class LiquidGlassPalette {
     switch (period) {
       case PrayerPeriod.imsak:
         return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF121212),
-          deepCosmicMid: Color(0xFF211D19),
-          deepCosmicEnd: Color(0xFF30251D),
+          deepCosmicStart: Color(0xFF081C1A),
+          deepCosmicMid: Color(0xFF12332C),
+          deepCosmicEnd: Color(0xFF1A4034),
           auroraPrimary: Color(0xFFFFA21A),
           auroraSecondary: Color(0xFFFFC15A),
           crystalAccent: Color(0xFFFFC15A),
@@ -48,9 +48,9 @@ class LiquidGlassPalette {
         );
       case PrayerPeriod.gunes:
         return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF121212),
-          deepCosmicMid: Color(0xFF211D19),
-          deepCosmicEnd: Color(0xFF30251D),
+          deepCosmicStart: Color(0xFF10231B),
+          deepCosmicMid: Color(0xFF263C2D),
+          deepCosmicEnd: Color(0xFF3C4930),
           auroraPrimary: Color(0xFFFFD54F),
           auroraSecondary: Color(0xFFFFA21A),
           crystalAccent: Color(0xFFFFE082),
@@ -60,9 +60,9 @@ class LiquidGlassPalette {
         );
       case PrayerPeriod.ogle:
         return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF121212),
-          deepCosmicMid: Color(0xFF211D19),
-          deepCosmicEnd: Color(0xFF30251D),
+          deepCosmicStart: Color(0xFF0B211E),
+          deepCosmicMid: Color(0xFF1A4034),
+          deepCosmicEnd: Color(0xFF285044),
           auroraPrimary: Color(0xFFFFA21A),
           auroraSecondary: Color(0xFFFF8F00),
           crystalAccent: Color(0xFFFFA21A),
@@ -72,9 +72,9 @@ class LiquidGlassPalette {
         );
       case PrayerPeriod.ikindi:
         return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF121212),
-          deepCosmicMid: Color(0xFF211D19),
-          deepCosmicEnd: Color(0xFF30251D),
+          deepCosmicStart: Color(0xFF102521),
+          deepCosmicMid: Color(0xFF233C2F),
+          deepCosmicEnd: Color(0xFF3A4531),
           auroraPrimary: Color(0xFFFFD54F),
           auroraSecondary: Color(0xFFFFA21A),
           crystalAccent: Color(0xFFFFE082),
@@ -84,21 +84,21 @@ class LiquidGlassPalette {
         );
       case PrayerPeriod.aksam:
         return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF121212),
-          deepCosmicMid: Color(0xFF211D19),
-          deepCosmicEnd: Color(0xFF30251D),
+          deepCosmicStart: Color(0xFF14241F),
+          deepCosmicMid: Color(0xFF303A2B),
+          deepCosmicEnd: Color(0xFF46382A),
           auroraPrimary: Color(0xFFFFAB40),
           auroraSecondary: Color(0xFFFFA21A),
           crystalAccent: Color(0xFFFFD180),
           specularHighlight: Color(0xFFFFE0B2),
-          periodTitle: "Grup Vakti",
+          periodTitle: "Gurup Vakti",
           spiritualSubtitle: "Ufuk kızıllığı ve akşam huzuru",
         );
       case PrayerPeriod.yatsi:
         return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF121212),
-          deepCosmicMid: Color(0xFF211D19),
-          deepCosmicEnd: Color(0xFF30251D),
+          deepCosmicStart: Color(0xFF091815),
+          deepCosmicMid: Color(0xFF102B24),
+          deepCosmicEnd: Color(0xFF18362D),
           auroraPrimary: Color(0xFFFFA21A),
           auroraSecondary: Color(0xFFFFB74D),
           crystalAccent: Color(0xFFFFA21A),
@@ -285,7 +285,7 @@ class _AuroraCosmicPainter extends CustomPainter {
       canvas,
       center1,
       size.width * 0.78,
-      palette.auroraPrimary.withValues(alpha: 0.32),
+      palette.auroraPrimary.withValues(alpha: 0.18),
     );
 
     final center2 = Offset(
@@ -296,7 +296,7 @@ class _AuroraCosmicPainter extends CustomPainter {
       canvas,
       center2,
       size.width * 0.72,
-      palette.auroraSecondary.withValues(alpha: 0.28),
+      palette.auroraSecondary.withValues(alpha: 0.15),
     );
 
     final center3 = Offset(
@@ -307,7 +307,7 @@ class _AuroraCosmicPainter extends CustomPainter {
       canvas,
       center3,
       size.width * 0.76,
-      const Color(0xFFFFE082).withValues(alpha: 0.22),
+      const Color(0xFF6BCBAA).withValues(alpha: 0.18),
     );
   }
 

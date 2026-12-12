@@ -1,0 +1,45 @@
+name: Huzur Development Validation
+
+on:
+  push:
+    branches: [feature/huzur-16.2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: huzur-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check legacy functions and independent store
+        run: |
+          node --check functions/index.js
+          node --check huzur-server/store.mjs
+          node --test huzur-server/test/*.test.mjs
+  validate-flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.8'
+          cache: true
+      - name: Verify catalog
+        run: python3 tools/generate_hourly_verse_catalog.py --check
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze --no-pub
+      - name: Test
+        run: flutter test --no-pub

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -221,65 +220,47 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                   ),
                 ),
 
-              // Alt Navigasyon Barı (Güçlü Bulanıklık & Koyu Kristal Zemin ile Korunmuş)
-              ClipRRect(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          widget.palette.deepCosmicMid.withValues(alpha: 0.62),
-                          widget.palette.deepCosmicStart
-                              .withValues(alpha: 0.78),
-                        ],
-                      ),
-                      border: Border(
-                        top: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.16),
-                          width: 0.9,
+              // Floating glass dock; content stays above it.
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                  child: GlassContainer(
+                    borderRadius: 28,
+                    enableBlur: true,
+                    blurSigma: 20,
+                    padding: const EdgeInsets.all(6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _buildNavItem(
+                              0, "Huzur", BespokeIconType.crescentOrb),
                         ),
-                      ),
-                    ),
-                    child: SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: _buildNavItem(
-                                  0, "Huzur", BespokeIconType.crescentOrb),
-                            ),
-                            Expanded(
-                              child: _buildNavItem(
-                                  1, "Kur'an", BespokeIconType.sacredScroll),
-                            ),
-                            Expanded(
-                              child: _buildNavItem(
-                                  4, "Hıfz", BespokeIconType.checkBadge),
-                            ),
-                            Expanded(
-                              child: _buildNavItem(
-                                5,
-                                "Plan",
-                                BespokeIconType.checkBadge,
-                                materialIcon: Icons.event_note_outlined,
-                              ),
-                            ),
-                            Expanded(
-                              child: _buildNavItem(
-                                  2, "Zikir", BespokeIconType.tasbihRipple),
-                            ),
-                            Expanded(
-                              child: _buildNavItem(
-                                  3, "Araçlar", BespokeIconType.qiblaStar),
-                            ),
-                          ],
+                        Expanded(
+                          child: _buildNavItem(
+                              1, "Kur'an", BespokeIconType.sacredScroll),
                         ),
-                      ),
+                        Expanded(
+                          child: _buildNavItem(
+                              4, "Hıfz", BespokeIconType.checkBadge),
+                        ),
+                        Expanded(
+                          child: _buildNavItem(
+                            5,
+                            "Plan",
+                            BespokeIconType.checkBadge,
+                            materialIcon: Icons.event_note_outlined,
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildNavItem(
+                              2, "Zikir", BespokeIconType.tasbihRipple),
+                        ),
+                        Expanded(
+                          child: _buildNavItem(
+                              3, "Araçlar", BespokeIconType.qiblaStar),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -303,11 +284,13 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
         setState(() => _currentIndex = index);
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         decoration: BoxDecoration(
           color: selected
-              ? Colors.white.withValues(alpha: 0.12)
+              ? widget.palette.crystalAccent.withValues(alpha: 0.15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),
