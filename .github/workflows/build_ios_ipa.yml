@@ -32,6 +32,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Protect unfinished Crystal 18.0 preparation
+        if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep'
+        run: |
+          echo "This branch is not a release. Production identity migration and advertising approvals remain incomplete."
+          exit 1
+
       - name: Verify Crystal release readiness
         if: inputs.upload_to_app_store && github.ref == 'refs/heads/feature/huzur-16.2'
         run: python3 tools/check_crystal_release.py
