@@ -1,15 +1,13 @@
-import 'dart:async';
+ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum QuranTestAdResult { earned, dismissed, unavailable, disabled }
 
-/// Internal development only. Uses Google's sample ID, never a publisher ID.
-/// Local opt-out is additional protection; it is not a production CMP.
 class QuranRewardedAdService {
-  static const String _iosTestUnit =
-      'ca-app-pub-3940256099942544/1712485313';
+  static const String _iosRewardedUnit =
+      'ca-app-pub-9880636603604206/5139606910';
   static const String _preferenceKey = 'huzur_test_ads_allowed_v1';
   static bool _busy = false;
   static bool _initialized = false;
@@ -38,7 +36,6 @@ class QuranRewardedAdService {
         await MobileAds.instance.updateRequestConfiguration(
           RequestConfiguration(
             maxAdContentRating: MaxAdContentRating.g,
-            ageRestrictedTreatment: AgeRestrictedTreatment.child,
           ),
         );
         await MobileAds.instance.initialize().timeout(const Duration(seconds: 15));
@@ -47,7 +44,7 @@ class QuranRewardedAdService {
       final loaded = Completer<RewardedAd?>();
       try {
         await RewardedAd.load(
-          adUnitId: _iosTestUnit,
+          adUnitId: _iosRewardedUnit,
           request: const AdRequest(nonPersonalizedAds: true),
           rewardedAdLoadCallback: RewardedAdLoadCallback(
             onAdLoaded: (value) {
