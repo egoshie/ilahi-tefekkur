@@ -1,4 +1,5 @@
- import 'dart:async';
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,6 +25,25 @@ class QuranRewardedAdService {
     }
   }
 
+  static Future<bool> _canRequestAds() async {
+    final consent = ConsentInformation.instance;
+    final updated = Completer<bool>();
+    consent.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () => updated.complete(true),
+      (_) => updated.complete(false),
+    );
+    if (!await updated.future.timeout(const Duration(seconds: 20))) return false;
+
+    // Let the user finish the form without an ad-loading timeout.
+    var formSucceeded = false;
+    await ConsentForm.loadAndShowConsentFormIfRequired((error) {
+      formSucceeded = error == null;
+    });
+    if (!formSucceeded) return false;
+    return consent.canRequestAds().timeout(const Duration(seconds: 20));
+  }
+
   static Future<QuranTestAdResult> showTestReward() async {
     if (_busy || kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) {
       return QuranTestAdResult.unavailable;
@@ -32,6 +52,7 @@ class QuranRewardedAdService {
     RewardedAd? ad;
     try {
       if (!await testAdsAllowed()) return QuranTestAdResult.disabled;
+      if (!await _canRequestAds()) return QuranTestAdResult.unavailable;
       if (!_initialized) {
         await MobileAds.instance.updateRequestConfiguration(
           RequestConfiguration(
