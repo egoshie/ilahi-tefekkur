@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { HuzurStore } from './store.mjs';
 import { appleIdentityVerifier } from './apple-identity.mjs';
+import { AiError, createAiEngine, geminiProvider } from './ai-engine.mjs';
 
 const digest = s => createHash('sha256').update(s).digest('hex');
 const validNonce = s => typeof s === 'string' && /^[A-Za-z0-9_-]{43}$/.test(s);
@@ -10,7 +11,7 @@ class HttpError extends Error {
   constructor(status, code) { super(code); this.status = status; }
 }
 
-export function authPreview({ store, verifyIdentity, now = Date.now }) {
+export function authPreview({ store, verifyIdentity, aiEngine, now = Date.now }) {
   store.db.exec(`
     CREATE TABLE IF NOT EXISTS apple_login_challenges (
       nonce_hash TEXT PRIMARY KEY,
@@ -95,6 +96,16 @@ export function authPreview({ store, verifyIdentity, now = Date.now }) {
       if (!accountId) throw new HttpError(401, 'authentication_required');
       if (req.method === 'GET' && req.url === '/v1/me') return send(res, 200, { accountId });
       if (req.method === 'GET' && req.url === '/v1/ai/quota') return send(res, 200, store.quota(accountId));
+      if (req.method === 'POST' && req.url === '/v1/ai/ask') {
+        if (!aiEngine) throw new HttpError(503, 'ai_not_configured');
+        const input = await body(req);
+        try {
+          return send(res, 200, await aiEngine.ask(accountId, input));
+        } catch (error) {
+          if (error instanceof AiError) throw new HttpError(error.status, error.code);
+          throw error;
+        }
+      }
       if (req.method === 'POST' && req.url === '/v1/auth/logout') {
         await body(req);
         store.revokeSession(bearer);
@@ -122,8 +133,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   process.umask(0o077);
   const store = new HuzurStore(process.env.HUZUR_PREVIEW_DB);
+  const aiEngine = process.env.HUZUR_AI_PREVIEW === '1'
+    ? createAiEngine({ store, generate: geminiProvider({
+        apiKey: process.env.GEMINI_API_KEY, model: process.env.HUZUR_AI_MODEL,
+      }) }) : undefined;
   const server = authPreview({
     store,
+    aiEngine,
     verifyIdentity: appleIdentityVerifier({ audience: 'com.ilahi.tefekkur.ilahiTefekkur' }),
   });
   server.listen(8787, '127.0.0.1', () => console.log('Local Huzur auth preview: 127.0.0.1:8787'));
