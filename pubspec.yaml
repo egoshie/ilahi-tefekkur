@@ -1,7 +1,7 @@
 name: ilahi_tefekkur
 description: "Huzur - Ilahi Metinler, Tefekkur ve Ibadet Ekosistemi V5.0 Production"
 publish_to: 'none'
-version: 1.0.0+17.7
+version: 1.0.0+17.8
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -42,6 +42,7 @@ dependencies:
   cloud_functions: ^7.1.0
   flutter_earth_globe: ^2.2.1
   material_ui: ^1.11.0
+  google_mobile_ads: 9.3.0
 
 dev_dependencies:
   flutter_test:
