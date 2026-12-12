@@ -402,12 +402,12 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF211B14),
-        title: const Text('Bir sure daha dinle',
+        title: const Text('Sureyi açmak için 1 reklam izle',
             style: TextStyle(color: Color(0xFFFFE082))),
         content: const Text(
-          'İlk 3 sure dinleme hakkını kullandın. Bir test reklamını '
-          'tamamlayarak seçtiğin sureyi dinleyebilirsin. Huzur Özel '
-          'üyeleri reklamsız dinler. Kur’an okumak her zaman ücretsizdir.',
+          'Bir reklamı tamamlayarak seçtiğin sureyi dinleyebilirsin. '
+          'Huzur Özel üyeleri reklamsız dinler. Kur’an okumak her zaman ücretsizdir.\n\n'
+          'Geliştirme sürümü: yalnızca test reklamı gösterilir.',
           style: TextStyle(color: Colors.white70),
         ),
         actions: [
@@ -421,7 +421,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, 'ad'),
-            child: const Text('Test reklamı izle'),
+            child: const Text('Reklam izle'),
           ),
         ],
       ),
@@ -481,7 +481,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                           ? 'Premium durumu kontrol ediliyor'
                           : remaining > 0
                               ? 'Kalan reklamsız sure hakkı: $remaining / 3'
-                              : 'Ücretsiz plan • Sonraki sure için 1 test reklamı',
+                              : 'Ücretsiz plan • Sureyi açmak için 1 reklam izle',
                   style: const TextStyle(
                     fontSize: 11.5,
                     color: Color(0xFFFFE082),
@@ -1409,7 +1409,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  "114 Sure Kur'ân-ı Kerîm'i okuyabilir, ilk 3 sureyi ücretsiz dinleyebilirsiniz. Sonraki sureler için ödüllü test reklamı izleyebilir veya Huzur Özel ile reklamsız dinleyebilirsiniz. Tevrat, İncil ve Karşılaştırma modülleri de Premium kapsamındadır.",
+                  "114 Sure Kur'ân-ı Kerîm'i okuyabilir, ilk 3 sureyi ücretsiz dinleyebilirsiniz. Sonraki sureler için ödüllü reklam izleyebilir veya Huzur Özel ile reklamsız dinleyebilirsiniz. Tevrat, İncil ve Karşılaştırma modülleri de Premium kapsamındadır.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 13, color: Colors.white70, height: 1.4),
