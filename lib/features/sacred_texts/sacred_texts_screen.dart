@@ -403,12 +403,12 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF211B14),
-        title: const Text('Sureyi açmak için 1 reklam izle',
+        title: const Text('Ücretsiz dinlemeye devam et',
             style: TextStyle(color: Color(0xFFFFE082))),
         content: const Text(
-          'Bir reklamı tamamlayarak seçtiğin sureyi dinleyebilirsin. '
-          'Huzur Özel üyeleri reklamsız dinler. Kur’an okumak her zaman ücretsizdir.\n\n'
-          'Geliştirme sürümü: yalnızca test reklamı gösterilir.',
+          'Bir ödüllü reklamı sonuna kadar izleyerek seçtiğin sureyi '
+          'ücretsiz dinleyebilirsin. Huzur Özel üyeleri reklamsız dinler.\n\n'
+          'Kur’an okumak her zaman ücretsizdir.',
           style: TextStyle(color: Colors.white70),
         ),
         actions: [
@@ -422,7 +422,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, 'ad'),
-            child: const Text('Sureyi açmak için 1 reklam izle'),
+            child: const Text('Reklam izle'),
           ),
         ],
       ),
@@ -446,7 +446,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     if (result == QuranTestAdResult.earned) return true;
     final message = switch (result) {
       QuranTestAdResult.dismissed => 'Reklam tamamlanmadı. Dinleme hakkı açılmadı.',
-      QuranTestAdResult.disabled => 'Test reklamları gizlilik tercihlerinde kapalı.',
+      QuranTestAdResult.disabled => 'Bu cihazda ödüllü reklamlar kapalı.',
       QuranTestAdResult.unavailable => 'Reklam şu anda kullanılamıyor. Dinle düğmesine tekrar dokunabilirsin.',
       QuranTestAdResult.earned => '',
     };
@@ -468,21 +468,21 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           backgroundColor: const Color(0xFF211B14),
-          title: const Text('Reklam gizlilik tercihleri'),
+          title: const Text('Ödüllü reklam tercihleri'),
           content: Text(
-            'Yalnızca örnek reklamlar kullanılır. Reklamı seçtiğinde SDK '
-            'teknik ağ verilerini işleyebilir. Dua, ibadet ve sohbet '
-            'içerikleri reklam isteğine eklenmez.\n\n'
-            'Cihazdaki test reklamı tercihi: ${allowed ? 'Açık' : 'Kapalı'}. '
-            'Kapatmak ücretsiz okuma özelliklerini etkilemez.',
+            'Bu cihazda ödüllü reklamlar ${allowed ? 'açık' : 'kapalı'}. '
+            'Reklamları kapatsan da Kur’an okumaya ücretsiz devam edebilirsin.\n\n'
+            'Reklam izlemeyi seçtiğinde reklam sağlayıcısı teknik bağlantı '
+            'bilgilerini işleyebilir. Dua, ibadet ve sohbet '
+            'içerikleri reklam isteğine eklenmez.',
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext),
                 child: const Text('Vazgeç')),
             TextButton(onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Kapat')),
+                child: const Text('Reklamları kapat')),
             TextButton(onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('İzin ver')),
+                child: const Text('Reklamları aç')),
           ],
         ),
       );
@@ -490,7 +490,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       await QuranRewardedAdService.setTestAdsAllowed(choice);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(choice ? 'Test reklamlarına izin verildi.' : 'Test reklamları kapatıldı.'),
+        content: Text(choice ? 'Ödüllü reklamlar açıldı.' : 'Ödüllü reklamlar kapatıldı.'),
       ));
     } catch (_) {
       if (!mounted) return;
@@ -540,7 +540,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                           ? 'Premium durumu kontrol ediliyor'
                           : remaining > 0
                               ? 'Kalan reklamsız sure hakkı: $remaining / 3'
-                              : 'Ücretsiz plan • Sureyi açmak için 1 reklam izle',
+                              : 'Ücretsiz plan • Reklam izleyerek dinleyebilirsin',
                   style: const TextStyle(
                     fontSize: 11.5,
                     color: Color(0xFFFFE082),
@@ -563,7 +563,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: _rewardAdLoading ? null : _showTestAdPreferences,
-              child: const Text('Reklam gizlilik tercihleri',
+              child: const Text('Ödüllü reklam tercihleri',
                   style: TextStyle(fontSize: 11.5, color: Color(0xFFFFE082))),
             ),
           ),
