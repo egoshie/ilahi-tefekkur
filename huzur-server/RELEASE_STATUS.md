@@ -1,5 +1,15 @@
 # Crystal release status
 
-The independent backend is currently a local preview. New Flutter transport is a testable foundation, not a replacement for production auth or AI screens. No live data or secrets have been migrated. The App Store upload workflow intentionally refuses Crystal uploads on feature/huzur-16.2 until actual production identity and token revocation, Keychain, migration, AI consent, StoreKit entitlement verification, APNs, moderation, HTTPS deployment and iOS acceptance tests are in place. The release gate must be replaced with real automated checks rather than a superficial ready flag.
+The independent Node backend modules are local previews. The 17.6 merge is complete (68200248fa5276535f648e0df96eecbe4c6ca7c7). The live backend source supplied separately by the owner is a Python FastAPI/PostgreSQL service, with Apple App Store Server Library verification, existing appAccountToken bindings, transaction owners, notification processing, moderation, admin panel and FCM outbox.
 
-The user's validated 17.6 VDS commit is not in this GitHub history; integrate it before changing build version or preparing a release. Keep both parents, never force push, and preserve the manual-only upload workflow. Do not delete Firebase data or switch the API origin prematurely.
+Decision: retain the live PostgreSQL data and Python service rather than replace them with a blank SQLite database. Existing Firebase UID is the stable ownership key. Use verified Apple provider subjects to link to the same UID, not a new random ID. No email-based matching. No ownership transfers or automatic claims. Keep tombstones and blocked/disabled identities separate. Reconcile Firestore freeAiUsage completedCount with the new quota ledger; reservations are not completed answers. Cutover requires a controlled write freeze or consistent delta reconciliation. Existing App Store sandbox/production separation needs review; account deletion needs to include new sessions and all migrated records. Source shows Firebase still used for auth, App Check, legacy Firestore cleanup and push delivery.
+
+First run the read-only inventory using the live backend's existing virtual environment:
+```sh
+cd ~/ilahi_tefekkur
+git pull --ff-only origin feature/huzur-16.2
+~/huzur-backend/huzurvenv/bin/python tools/backend_migration_audit.py --backend-dir ~/huzur-backend
+```
+Only aggregate counts are output. This can incur Firestore reads. The inventory is bounded and deliberately fails if incomplete. Never share raw account/receipt exports or keys. No production database changes, restart, data import or authorization are performed. No live migration was run by CI. Tests exercise classification using synthetic data.
+
+Release remains blocked pending migration, Apple session revocation and Keychain, native app attestation, AI/provider consent, APNs production integration, actual iOS integration tests and deployment. The existing App Store upload gate remains unchanged. Do not delete Firebase or point clients at the local preview.
