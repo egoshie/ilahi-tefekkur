@@ -15,6 +15,7 @@ class LiquidGlassPaywallSheet extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      useSafeArea: true,
       builder: (_) => const LiquidGlassPaywallSheet(),
     );
   }
@@ -62,7 +63,8 @@ class _LiquidGlassPaywallSheetState
 
     final selectedPlanAlreadyActive = premium.isPremium &&
         (premium.activePlanId == selectedStoreId ||
-            premium.activePlanId == PremiumServiceNotifier.kLifetimeId);
+            premium.activePlanId == PremiumServiceNotifier.kLifetimeId ||
+            premium.activePlanId == 'verified');
 
     final activePlanName =
         premium.activePlanId == PremiumServiceNotifier.kMonthlyId
@@ -378,7 +380,7 @@ class _LiquidGlassPaywallSheetState
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Text(
-                      'Apple hesabında etkin plan: $activePlanName',
+                      'Bu Huzur hesabında doğrulanan plan: $activePlanName',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Color(0xFF70DDB9),
