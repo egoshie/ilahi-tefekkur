@@ -65,7 +65,7 @@ Zikir: Akışkan Zikirmatik, günlük zikir toplamı, zikir hedefleri, özel zik
 Araçlar: GPS yenileme ve Kıble pusulası.
 
 HUZUR ÖZEL:
-Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat'ın 39 ve İncil'in 27 kitabı, 15 büyük kıssada karşılaştırmalı inceleme, reklamsız, sınırsız Kur'an dinleme ve arka plan tilaveti, 3 özel sayaçtan sonra sınırsız özel zikir sayacı, AI Dini Asistan'da sınırsız metin sorusu ve görsel inceleme, Hıfz Pro akıllı tekrar takvimi, Zikir Pro 7/30 günlük istatistikleri. Story Stüdyosu, kilit ekranı ayet widget'ı ve 99 Esmaül Hüsna rehberi ücretsizdir. Misafirler her yeni sure için bir ödüllü reklam izler. Apple ile giriş yapan standart hesaplar ilk üç tam dinlemede reklam izlemez, sonraki her yeni dinleme için bir ödüllü reklam izler. AI Dini Asistan için Apple ile giriş zorunludur. Standart hesaplar her metin sorusu için bir ödüllü reklam tamamlar; başarısız yanıtta hak korunur. Huzur Özel üyeleri reklamsız ve sınırsız soru sorabilir. Asistan menüsünde yeni sohbet başlatılabilir, geçmiş okunabilir ve hafıza silinebilir. Plan ve erişim ayrıntıları Huzur Özel ekranından kontrol edilmelidir. Kullanıcı adına satın alma yapma ve fiyat tahmin etme.
+Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat'ın 39 ve İncil'in 27 kitabı, 15 büyük kıssada karşılaştırmalı inceleme, reklamsız, sınırsız Kur'an dinleme ve arka plan tilaveti, 3 özel sayaçtan sonra sınırsız özel zikir sayacı, AI Dini Asistan'da sınırsız metin sorusu ve görsel inceleme, Hıfz Pro akıllı tekrar takvimi, Zikir Pro 7/30 günlük istatistikleri, sunucunun üyeliği doğrulamasıyla toplulukta dua paylaşımı. Story Stüdyosu, kilit ekranı ayet widget'ı ve 99 Esmaül Hüsna rehberi ücretsizdir. Misafirler her yeni sure için bir ödüllü reklam izler. Apple ile giriş yapan standart hesaplar ilk üç tam dinlemede reklam izlemez, sonraki her yeni dinleme için bir ödüllü reklam izler. AI Dini Asistan için Apple ile giriş zorunludur. Standart hesaplar her metin sorusu için bir ödüllü reklam tamamlar; başarısız yanıtta hak korunur. Huzur Özel üyeleri reklamsız ve sınırsız soru sorabilir. Asistan menüsünde yeni sohbet başlatılabilir, geçmiş okunabilir ve hafıza silinebilir. Plan ve erişim ayrıntıları Huzur Özel ekranından kontrol edilmelidir. Kullanıcı adına satın alma yapma ve fiyat tahmin etme.
 
 UYGULAMADA YÖNLENDİRME:
 Kullanıcı bir bölümü açmak veya nerede olduğunu öğrenmek istediğinde cevabın en sonuna uygun etiketi ekle. Etiketi açıklama; uygulama onu gerçek bir düğmeye dönüştürür.
@@ -113,6 +113,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   ];
 
   XFile? _selectedImage;
+  // The same account can have more than one assistant route open.
+  static final _inFlight = <String>{};
   bool _sending = false;
   bool _consentPending = false;
   bool _usageReady = false;
@@ -146,6 +148,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     try {
       final list = await _memory.read().timeout(const Duration(seconds: 10));
       if (!mounted) return;
+      if (!_valid) throw AssistantFailure.session;
       _threads = list;
       _open(list.firstOrNull);
     } catch (e) {
@@ -372,10 +375,11 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                       child: Text(t.watchAd))
                 ]));
     if (yes != true || !_valid) return false;
-    await _assistant.checkModel(widget.uid!, active: () => mounted);
+    bool eligible() => _valid && !ref.read(premiumServiceProvider).isPremium;
+    if (!eligible()) return false;
+    await _assistant.checkModel(widget.uid!, active: eligible);
     if (!_valid) return false;
-    final outcome =
-        await ref.read(aiAdProvider)(stillEligible: () => _valid && !_guest);
+    final outcome = await ref.read(aiAdProvider)(stillEligible: eligible);
     if (outcome.result == RewardedAdResult.earned) return true;
     if (!_valid) return false;
     final message = switch (outcome.result) {
@@ -430,7 +434,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
 
       if (image == null || !mounted) return;
 
-      final size = await File(image.path).length();
+      final size =
+          await File(image.path).length().timeout(const Duration(seconds: 10));
       if (!mounted || _sending || _consentPending) return;
 
       if (size > 15 * 1024 * 1024) {
@@ -459,6 +464,11 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       _showMessage(appText.yourQuestionCanContainUpTo(_maxQuestionLength));
       return;
     }
+    final owner = widget.uid!;
+    if (!_inFlight.add(owner)) {
+      _showMessage(context.l10n.aiBusy);
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() {
       _consentPending = true;
@@ -467,7 +477,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     final uid = widget.uid;
     final t = context.l10n;
     var reservedReward = false;
-    var completed = false;
+    var refreshReward = false;
     _ChatMessage? response;
     final display = question.isEmpty ? appText.examineThisImage : question;
     try {
@@ -538,7 +548,19 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         };
         parts.add(InlineDataPart(mime, bytes));
       }
-      if (!mounted || !_valid) return;
+      if (!mounted ||
+          !_valid ||
+          !await AiPrivacyConsent.hasConsent(owner) ||
+          !_valid) {
+        return;
+      }
+      if (paid &&
+          !await ref
+              .read(premiumServiceProvider.notifier)
+              .ensurePremiumAccess()) {
+        throw AssistantFailure.session;
+      }
+      if (!_valid) return;
       final reply = _ChatMessage(text: '', isUser: false, isTyping: true);
       response = reply;
       _input.clear();
@@ -557,15 +579,27 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       };
       final answer = await _assistant.generate(
           uid, '$_systemPrompt\nAnswer in $language.', parts,
-          active: () => mounted);
+          active: () => _valid);
       if (!_valid) return;
       if (_cleanMessageText(answer).isEmpty) throw AssistantFailure.invalid;
+      // Persist consumption before displaying the answer or saving history.
+      // A failed write must not leak an answer while leaving a reusable credit.
+      if (reservedReward) {
+        refreshReward = true;
+        try {
+          await AccountQuestionRewards.complete(owner);
+        } catch (_) {
+          throw AssistantFailure.quota;
+        } finally {
+          reservedReward = false;
+        }
+        if (!_valid) return;
+      }
       setState(() {
         reply.text = answer;
         reply.isTyping = false;
       });
       _scrollToBottom();
-      completed = true;
       final turn = ChatTurn(display, answer);
       final chat = _current?.append(turn) ?? ChatThread.start(turn);
       _current = chat;
@@ -594,19 +628,14 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       }
     } finally {
       try {
-        if (reservedReward) {
-          if (completed) {
-            await AccountQuestionRewards.complete(uid!);
-          } else {
-            AccountQuestionRewards.release(uid!);
-          }
-          await _loadReward();
-        }
+        if (reservedReward) AccountQuestionRewards.release(owner);
+        if (reservedReward || refreshReward) await _loadReward();
       } catch (e) {
         _rewardStorageReady = false;
         debugPrint('Assistant usage: ${e.runtimeType}');
         _showMessage(t.couldNotVerifyFreeAiUsage);
       }
+      _inFlight.remove(owner);
       if (mounted) {
         setState(() {
           response?.isTyping = false;
@@ -828,7 +857,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                   const SizedBox(height: 16),
                   Text(t.guestLimit,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 17)),
+                      style:
+                          const TextStyle(color: Colors.white, fontSize: 17)),
                   const SizedBox(height: 20),
                   FilledButton.icon(
                       onPressed: _busy ? null : _login,
@@ -843,8 +873,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     }
     final premium = ref.watch(premiumServiceProvider);
 
-    final ready =
-        _historyReady && _usageReady && !premium.isLoading;
+    final ready = _historyReady && _usageReady && !premium.isLoading;
     final t = context.l10n;
     final quotaLabel = !ready
         ? t.checkingAccess

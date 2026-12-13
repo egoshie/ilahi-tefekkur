@@ -1,3 +1,4 @@
+import 'package:ilahi_tefekkur/features/ai_huzur/assistant_service.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -79,17 +80,25 @@ class _Player extends Fake implements AudioPlayer {
   }
 }
 
+class _SignedSession extends AssistantService {
+  @override
+  bool current(String? uid) => uid == 'owner';
+}
+
 Widget _shell(String code, Widget child, _History history) => ProviderScope(
-    overrides: [chatMemoryProvider.overrideWith((_, uid) => history)],
-    child: MaterialApp(
-        theme: ThemeData.dark(),
-        locale: Locale(code),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: MediaQuery(
-            data: const MediaQueryData(
-                size: Size(320, 568), textScaler: TextScaler.linear(1.4)),
-            child: child)));
+        overrides: [
+          assistantProvider.overrideWithValue(_SignedSession()),
+          chatMemoryProvider.overrideWith((_, uid) => history)
+        ],
+        child: MaterialApp(
+            theme: ThemeData.dark(),
+            locale: Locale(code),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: MediaQuery(
+                data: const MediaQueryData(
+                    size: Size(320, 568), textScaler: TextScaler.linear(1.4)),
+                child: child)));
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -358,7 +367,10 @@ void main() {
     addTearDown(w.view.resetDevicePixelRatio);
     addTearDown(w.view.resetPhysicalSize);
     await w.pumpWidget(ProviderScope(
-        overrides: [chatMemoryProvider.overrideWith((_, uid) => _History())],
+        overrides: [
+          assistantProvider.overrideWithValue(_SignedSession()),
+          chatMemoryProvider.overrideWith((_, uid) => _History())
+        ],
         child: const MaterialApp(
             locale: Locale('ar'),
             supportedLocales: AppLocalizations.supportedLocales,
@@ -382,7 +394,8 @@ void main() {
       addTearDown(w.view.resetPhysicalSize);
       addTearDown(w.view.resetDevicePixelRatio);
       final memory = _History();
-      await w.pumpWidget(_shell(code, const AiHuzurScreen(uid: 'owner'), memory));
+      await w
+          .pumpWidget(_shell(code, const AiHuzurScreen(uid: 'owner'), memory));
       await w.pumpAndSettle();
       expect(find.byType(TextField), findsOneWidget);
       Future<void> choose(String label) async {
@@ -415,8 +428,7 @@ void main() {
       expect(memory.cleared, isTrue);
       expect(w.takeException(), isNull);
     });
-    testWidgets(
-        '$code guest immediately sees Apple sign-in without a composer',
+    testWidgets('$code guest immediately sees Apple sign-in without a composer',
         (w) async {
       await w
           .pumpWidget(_shell(code, const AiHuzurScreen(uid: null), _History()));

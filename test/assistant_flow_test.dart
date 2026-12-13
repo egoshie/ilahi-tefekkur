@@ -47,6 +47,8 @@ class _Service extends AssistantService {
   final prompts = <List<Part>>[];
   int rewards = 0;
   int completed = 0;
+  Completer<String>? delayed;
+  bool sameAccount = true;
   bool verified = true;
   bool failed = true;
   bool modelReady = true;
@@ -56,7 +58,7 @@ class _Service extends AssistantService {
   }
 
   @override
-  bool current(String? uid) => true;
+  bool current(String? uid) => sameAccount;
   @override
   Future<void> prepare(String? uid, {bool refresh = false}) async {
     if (!verified) throw AssistantFailure.device;
@@ -78,6 +80,7 @@ class _Service extends AssistantService {
   Future<String> generate(String? uid, String instruction, List<Part> parts,
       {required bool Function() active}) async {
     prompts.add(parts);
+    if (delayed != null) return delayed!.future;
     if (failed) throw TimeoutException('private error');
     return 'Yanıt geldi.';
   }
@@ -124,16 +127,20 @@ Future<void> _send(WidgetTester w, [String? question]) async {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  test('Earned rewards are isolated between accounts and consumed once', () async {
+  test('Earned rewards are isolated between accounts and consumed once',
+      () async {
     expect(await AccountQuestionRewards.reserve('A', () async => true), isTrue);
-    expect(await AccountQuestionRewards.reserve('A', () async => true), isFalse);
+    expect(
+        await AccountQuestionRewards.reserve('A', () async => true), isFalse);
     AccountQuestionRewards.release('A');
     expect(await AccountQuestionRewards.earned('A'), isTrue);
     expect(await AccountQuestionRewards.earned('B'), isFalse);
-    expect(await AccountQuestionRewards.reserve('A', () async => false), isTrue);
+    expect(
+        await AccountQuestionRewards.reserve('A', () async => false), isTrue);
     await AccountQuestionRewards.complete('A');
     expect(await AccountQuestionRewards.earned('A'), isFalse);
-    expect(await AccountQuestionRewards.reserve('A', () async => false), isFalse);
+    expect(
+        await AccountQuestionRewards.reserve('A', () async => false), isFalse);
   });
   for (final code in ['tr', 'en', 'ar']) {
     testWidgets(
@@ -187,6 +194,24 @@ void main() {
     expect(service.prompts, isEmpty);
     expect(find.textContaining('[AI-configuration]'), findsOneWidget);
     expect(await AccountQuestionRewards.earned('owner'), isFalse);
+  });
+  testWidgets('Premium cannot double-send or save a response after logout',
+      (w) async {
+    final service = _Service()..delayed = Completer<String>();
+    final memory = _Memory();
+    await _open(w, service, memory, uid: 'owner', paid: true);
+    await w.enterText(find.byType(TextField), 'Selam');
+    final send = find.byIcon(Icons.arrow_upward_rounded);
+    await w.tap(send);
+    await w.tap(send);
+    await w.pump();
+    expect(service.prompts, hasLength(1));
+    service.sameAccount = false;
+    service.delayed!.complete('private reply');
+    await w.pumpAndSettle();
+    expect(find.text('private reply'), findsNothing);
+    expect(memory.thread, isNull);
+    expect(service.rewards, 0);
   });
   for (final paid in [false, true]) {
     testWidgets(

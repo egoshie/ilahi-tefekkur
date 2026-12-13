@@ -14,7 +14,8 @@ class AiPrivacyConsent {
       'huzur_ai_gemini_consent_accepted_at_v2_$uid';
 
   static Future<bool> hasConsent(String uid) async {
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await SharedPreferences.getInstance()
+        .timeout(const Duration(seconds: 8));
     return preferences.getBool(_consentKey(uid)) ?? false;
   }
 
@@ -33,12 +34,13 @@ class AiPrivacyConsent {
 
     if (accepted != true) return false;
 
-    await setConsent(uid, true);
+    await setConsent(uid, true).timeout(const Duration(seconds: 10));
     return true;
   }
 
   static Future<void> setConsent(String uid, bool enabled) async {
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await SharedPreferences.getInstance()
+        .timeout(const Duration(seconds: 8));
 
     if (!await preferences.setBool(_consentKey(uid), enabled)) {
       throw StateError('Consent write failed');
@@ -57,7 +59,8 @@ class AiPrivacyConsent {
   }
 
   static Future<void> clearForAccount(String uid) async {
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await SharedPreferences.getInstance()
+        .timeout(const Duration(seconds: 8));
     await preferences.remove(_consentKey(uid));
     await preferences.remove(_acceptedAtKey(uid));
     await preferences.remove('huzur_ai_gemini_consent_v1_$uid');

@@ -73,48 +73,64 @@ class GuestQuestions {
 /// The reservation is process-local; the earned credit survives a restart.
 /// This is a client UX gate, not server-side ad verification.
 class AccountQuestionRewards {
-  static final Set<String> _reserved = {};
+  static final _reserved = <String, Object>{};
+  static const _limit = Duration(seconds: 8);
+  static Future<SharedPreferences> _storage() =>
+      SharedPreferences.getInstance().timeout(_limit);
   static String _key(String uid) =>
       'huzur.ai.reward.v1.${base64Url.encode(utf8.encode(uid))}';
 
   static Future<bool> earned(String uid) async {
     if (uid.isEmpty) return false;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _storage();
     return prefs.getBool(_key(uid)) ?? false;
   }
 
-  static Future<bool> reserve(
-      String uid, Future<bool> Function() earn) async {
-    if (uid.isEmpty || !_reserved.add(uid)) return false;
+  static Future<bool> reserve(String uid, Future<bool> Function() earn) async {
+    if (uid.isEmpty || _reserved.containsKey(uid)) return false;
+    final ticket = Object();
+    _reserved[uid] = ticket;
+    bool current() => identical(_reserved[uid], ticket);
     var accepted = false;
     try {
       if (!await earned(uid)) {
-        if (!await earn()) return false;
-        final prefs = await SharedPreferences.getInstance();
-        if (!await prefs.setBool(_key(uid), true)) {
-          await prefs.reload();
+        if (!current() || !await earn() || !current()) return false;
+        final prefs = await _storage();
+        if (!current()) return false;
+        if (!await prefs.setBool(_key(uid), true).timeout(_limit)) {
+          await prefs.reload().timeout(_limit);
           throw StateError('Reward could not be saved');
         }
       }
+      if (!current()) return false;
       accepted = true;
       return true;
     } finally {
-      if (!accepted) _reserved.remove(uid);
+      if (!accepted && current()) _reserved.remove(uid);
     }
   }
 
   static Future<void> complete(String uid) async {
-    if (!_reserved.contains(uid)) return;
+    if (!_reserved.containsKey(uid) || !_consuming.add(uid)) {
+      throw StateError('Reward is not reserved');
+    }
+    final ticket = _reserved[uid];
     try {
-      final prefs = await SharedPreferences.getInstance();
-      if (!await prefs.setBool(_key(uid), false)) {
-        await prefs.reload();
+      final prefs = await _storage();
+      if (!identical(_reserved[uid], ticket)) {
+        throw StateError('Reward invalidated');
+      }
+      if (!await prefs.setBool(_key(uid), false).timeout(_limit)) {
+        await prefs.reload().timeout(_limit);
         throw StateError('Reward could not be consumed');
       }
     } finally {
-      _reserved.remove(uid);
+      _consuming.remove(uid);
+      if (identical(_reserved[uid], ticket)) _reserved.remove(uid);
     }
   }
+
+  static final _consuming = <String>{};
 
   static void release(String uid) {
     _reserved.remove(uid);
@@ -122,7 +138,7 @@ class AccountQuestionRewards {
 
   static Future<void> clearForAccount(String uid) async {
     release(uid);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _storage();
     await prefs.remove(_key(uid));
   }
 }
