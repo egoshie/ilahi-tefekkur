@@ -15,7 +15,7 @@ void main() {
         'productId': PremiumServiceNotifier.kAnnualId,
         'expiresAt': future.millisecondsSinceEpoch,
       };
-      final check = PremiumServiceNotifier.storeKitEntitlement;
+      const check = PremiumServiceNotifier.storeKitEntitlement;
       expect(check(row, now)?.plan, PremiumServiceNotifier.kAnnualId);
       expect(check(row, now)?.until, now.add(const Duration(minutes: 2)));
       expect(check({...row, 'expiresAt': past.millisecondsSinceEpoch}, now),
