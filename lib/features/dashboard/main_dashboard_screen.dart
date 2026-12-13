@@ -94,7 +94,6 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
 
     _hourlyChecker = Timer.periodic(const Duration(minutes: 1), (_) {
       if (!mounted) return;
-      setState(() {});
       if (VerseRotation.hour != _lastWidgetHourSeed) _syncVerse();
     });
   }
@@ -200,8 +199,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     _updateWaveMotion();
     if (state == AppLifecycleState.resumed) {
       _syncVerse();
-      unawaited(
-          ref.read(premiumServiceProvider.notifier).ensurePremiumAccess());
+      unawaited(ref.read(premiumServiceProvider.notifier).refreshFromApple());
     }
     if (state == AppLifecycleState.resumed && _alarmConfirmed) {
       unawaited(_refreshPrayerNotifications());
@@ -433,7 +431,21 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
   @override
   Widget build(BuildContext context) {
     ref.watch(prayerAlertsProvider);
-    final prayerState = ref.watch(prayerEngineProvider);
+    // The second-by-second countdown is confined to the gauge below.
+    ref.watch(prayerEngineProvider.select((s) => (
+          s.selectedCity,
+          s.methodChoice,
+          s.fajr,
+          s.sunrise,
+          s.dhuhr,
+          s.asr,
+          s.maghrib,
+          s.isha,
+          s.activePeriod,
+          s.selectedMaqam,
+          s.preReminderMinutes
+        )));
+    final prayerState = ref.read(prayerEngineProvider);
     final prayerNotifier = ref.read(prayerEngineProvider.notifier);
     final progress = ref.watch(userProgressProvider);
     final palette = LiquidGlassPalette.forPeriod(prayerState.activePeriod);
@@ -447,7 +459,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     final premiumActive = premium.isPremium;
     final planLabel = premiumActive
         ? context.l10n.premiumName
-        : premium.isEntitlementPending || premium.hasLastVerifiedPremium
+        : premium.isEntitlementPending
             ? context.l10n.checkingAccess
             : context.l10n.standardPlan;
     final activeShortVerse = kHourlyShortVerseCatalog[_currentVerse];
@@ -575,67 +587,70 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 ],
               ),
               const SizedBox(height: 12),
-              RepaintBoundary(
-                child: SizedBox(
-                  width: 184,
-                  height: 184,
-                  child: CustomPaint(
-                    painter: _CrystalOrbGaugePainter(
-                      progress: prayerState.cycleProgress,
-                      wavePhase: _waveController,
-                      accentColor: palette.crystalAccent,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(22),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              context.l10n.until(
-                                  localizedPrayer(prayerState.nextPrayerName)),
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white.withValues(alpha: 0.82),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _formatDuration(prayerState.timeUntilNext),
-                              style: const TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.6,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.10),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                palette.periodTitle,
+              Consumer(builder: (context, ref, _) {
+                final prayerState = ref.watch(prayerEngineProvider);
+                return RepaintBoundary(
+                  child: SizedBox(
+                    width: 184,
+                    height: 184,
+                    child: CustomPaint(
+                      painter: _CrystalOrbGaugePainter(
+                        progress: prayerState.cycleProgress,
+                        wavePhase: _waveController,
+                        accentColor: palette.crystalAccent,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(22),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                context.l10n.until(localizedPrayer(
+                                    prayerState.nextPrayerName)),
                                 style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: palette.crystalAccent,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white.withValues(alpha: 0.82),
                                 ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 6),
+                              Text(
+                                _formatDuration(prayerState.timeUntilNext),
+                                style: const TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.6,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.10),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  palette.periodTitle,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: palette.crystalAccent,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
+                );
+              }),
               const SizedBox(height: 18),
               CrystalResponsiveGrid(
                 children: [

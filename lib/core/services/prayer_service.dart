@@ -175,6 +175,19 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
   PrayerPeriod? _manualPreviewPeriod;
   bool _cityWasExplicitlyChanged = false;
 
+  // Reuse the calendar across countdown ticks. The next fajr is calculated for
+  // the actual next civil day, including changes in local UTC offset.
+  static ({
+    CityPreset city,
+    CalculationMethodChoice method,
+    DateTime day,
+    Duration offset,
+    PrayerTimes today,
+    DateTime nextFajr,
+    DateTime previousIsha,
+    double qibla
+  })? _calendar;
+
   PrayerEngineNotifier()
       : super(_compute(
           kGlobalCityPresets.first,
@@ -183,8 +196,22 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
           30,
           null,
         )) {
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
+    _startTicker();
     _restoreSavedCity();
+  }
+
+  void _startTicker() {
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (tick) {
+      try {
+        _refresh();
+      } catch (error) {
+        // Retry an unsupported high-latitude date at a bounded rate.
+        debugPrint('Prayer schedule: ${error.runtimeType}');
+        tick.cancel();
+        _ticker = Timer(const Duration(minutes: 1), _startTicker);
+      }
+    });
   }
 
   Future<void> _restoreSavedCity() async {
@@ -295,7 +322,7 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
     final result = <PrayerNotificationTime>[];
 
     for (var dayOffset = 0; dayOffset < days; dayOffset++) {
-      final date = today.add(Duration(days: dayOffset));
+      final date = DateTime(today.year, today.month, today.day + dayOffset);
       final times = PrayerTimes(
         coordinates,
         DateComponents.from(date),
@@ -435,11 +462,34 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
     int preReminder,
     PrayerPeriod? manualPeriod,
   ) {
-    final coords = Coordinates(city.latitude, city.longitude);
-    final params = _paramsFor(method)..madhab = Madhab.shafi;
     final now = DateTime.now();
-    final prayerTimes = PrayerTimes.today(coords, params);
-    final qibla = Qibla(coords).direction;
+    final day = DateTime(now.year, now.month, now.day);
+    var calendar = _calendar;
+    if (calendar == null ||
+        calendar.city != city ||
+        calendar.method != method ||
+        calendar.day != day ||
+        calendar.offset != now.timeZoneOffset) {
+      final coords = Coordinates(city.latitude, city.longitude);
+      PrayerTimes schedule(int offset) => PrayerTimes(
+          coords,
+          DateComponents.from(DateTime(now.year, now.month, now.day + offset)),
+          _paramsFor(method)..madhab = Madhab.shafi);
+      final today = schedule(0);
+      calendar = (
+        city: city,
+        method: method,
+        day: day,
+        offset: now.timeZoneOffset,
+        today: today,
+        nextFajr: schedule(1).fajr,
+        previousIsha: schedule(-1).isha,
+        qibla: Qibla(coords).direction
+      );
+      _calendar = calendar;
+    }
+    final prayerTimes = calendar.today;
+    final qibla = calendar.qibla;
 
     PrayerPeriod currentPeriod;
     String nextName;
@@ -449,7 +499,7 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
     if (now.isBefore(prayerTimes.fajr)) {
       currentPeriod = PrayerPeriod.yatsi;
       nextName = "İmsak";
-      prevTime = prayerTimes.fajr.subtract(const Duration(hours: 6));
+      prevTime = calendar.previousIsha;
       nextTime = prayerTimes.fajr;
     } else if (now.isBefore(prayerTimes.sunrise)) {
       currentPeriod = PrayerPeriod.imsak;
@@ -480,7 +530,7 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
       currentPeriod = PrayerPeriod.yatsi;
       nextName = "İmsak";
       prevTime = prayerTimes.isha;
-      nextTime = prayerTimes.fajr.add(const Duration(days: 1));
+      nextTime = calendar.nextFajr;
     }
 
     final totalSpan = nextTime.difference(prevTime).inSeconds.clamp(1, 86400);

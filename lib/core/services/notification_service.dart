@@ -194,8 +194,16 @@ class NotificationAndWidgetService {
     return scheduledCount > 0;
   }
 
-  Future<void> initialize() async {
-    if (_initialized) return;
+  Future<void>? _initializing;
+
+  Future<void> initialize() {
+    if (_initialized) return Future.value();
+    return _initializing ??= _initialize()
+        .timeout(const Duration(seconds: 15))
+        .whenComplete(() => _initializing = null);
+  }
+
+  Future<void> _initialize() async {
     tz.initializeTimeZones();
     try {
       final deviceTimeZone = await _nativeChannel

@@ -80,28 +80,28 @@ class AppStartupService {
   }
 
   static Future<void> _initializeBackgroundServices() async {
-    try {
-      await ensureFirebaseReady();
-    } catch (error, stackTrace) {
-      debugPrint('Huzur Firebase startup failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
-      return;
-    }
+    // A failed App Check request must not prevent local reminders or widgets.
+    await Future.wait([_startNotifications(), _startPush()]);
+  }
 
+  static Future<void> _startNotifications() async {
     try {
       await NotificationAndWidgetService.instance
           .initialize()
           .timeout(const Duration(seconds: 15));
-    } catch (error, stackTrace) {
-      debugPrint('Huzur notification startup failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
+    } catch (error) {
+      debugPrint('Local notifications: ${error.runtimeType}');
     }
+  }
 
+  static Future<void> _startPush() async {
     try {
-      await CommunityPushService.instance.initialize();
-    } catch (error, stackTrace) {
-      debugPrint('Huzur community push startup failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
+      await ensureFirebaseReady();
+      await CommunityPushService.instance
+          .initialize()
+          .timeout(const Duration(seconds: 15));
+    } catch (error) {
+      debugPrint('Community push: ${error.runtimeType}');
     }
   }
 }

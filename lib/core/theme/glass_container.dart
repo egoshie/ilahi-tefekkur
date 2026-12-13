@@ -92,7 +92,10 @@ class _GlassContainerState extends State<GlassContainer>
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(widget.borderRadius);
-    final reduceTransparency = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final reduceTransparency =
+        (MediaQuery.maybeHighContrastOf(context) ?? false) ||
+            (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+            !TickerMode.valuesOf(context).enabled;
 
     final List<Color> effectiveGradient = widget.gradientColors ??
         (widget.emeraldGlow
@@ -166,11 +169,11 @@ class _GlassContainerState extends State<GlassContainer>
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: widget.enableBlur && !reduceTransparency
+        child: widget.enableBlur && widget.blurSigma > 0 && !reduceTransparency
             ? BackdropFilter(
                 filter: ImageFilter.blur(
-                  sigmaX: widget.blurSigma.clamp(0.0, 24.0).toDouble(),
-                  sigmaY: widget.blurSigma.clamp(0.0, 24.0).toDouble(),
+                  sigmaX: widget.blurSigma.clamp(0.0, 18.0).toDouble(),
+                  sigmaY: widget.blurSigma.clamp(0.0, 18.0).toDouble(),
                 ),
                 child: surfaceContent,
               )

@@ -93,8 +93,9 @@ class CommunityPushService {
       }
 
       // Backend currently sends notifications using Message.token.
+      const limit = Duration(seconds: 15);
       // ignore: deprecated_member_use
-      final token = await _messaging.getToken();
+      final token = await _messaging.getToken().timeout(limit);
       if (token != null && token.isNotEmpty) await _registerToken(token, uid);
     } catch (error) {
       debugPrint('Huzur FCM token registration deferred: ${error.runtimeType}');
