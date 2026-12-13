@@ -24,24 +24,6 @@ jobs:
       AUDIO_SESSION_MICROPHONE: '0'
     steps:
       - uses: actions/checkout@v7
-      - name: Isolate advertising configuration in ephemeral checkout
-        run: |
-          python3 - <<'PY'
-          import pathlib
-          import re
-          paths = {
-              'ios/Runner/Info.plist': ('~', '1458002511'),
-              'lib/core/services/quran_rewarded_ad_service.dart': ('/', '1712485313'),
-          }
-          for path, (separator, suffix) in paths.items():
-              p = pathlib.Path(path)
-              original = p.read_text()
-              pattern = r'ca-app-pub-[0-9]+' + re.escape(separator) + r'[0-9]+'
-              updated, count = re.subn(pattern, 'ca-app-pub-3940256099942544' + separator + suffix, original)
-              if count != 1:
-                  raise SystemExit('Unexpected advertising configuration in ' + path)
-              p.write_text(updated)
-          PY
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.8'

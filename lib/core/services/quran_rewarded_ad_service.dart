@@ -1,197 +1,139 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 
-enum QuranTestAdResult { earned, dismissed, unavailable, disabled }
+enum RewardedAdResult { earned, dismissed, unavailable, disabled }
 
+/// Shared by recitation and guest AI. Unity routes callbacks by placement,
+/// so the two entry points must never load or present concurrently.
 class QuranRewardedAdService {
-  static const String _iosRewardedUnit =
-      'ca-app-pub-7831163932493310/2508915009';
-  static const String _preferenceKey = 'huzur_test_ads_allowed_v1';
+  static const gameId = '800527360';
+  static const placementId = 'BP_Ödüllü_iOS';
+  static const _bridge = MethodChannel('com.ilahi.tefekkur/native_bridge');
+  // Keep the original key so an existing opt-out survives the SDK migration.
+  static const _preferenceKey = 'huzur_test_ads_allowed_v1';
+  static const _networkTimeout = Duration(seconds: 20);
   static bool _busy = false;
-  static bool _initialized = false;
-
-  static Future<bool> testAdsAllowed() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_preferenceKey) ?? true;
-  }
-
-  static Future<void> setTestAdsAllowed(bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!await prefs.setBool(_preferenceKey, value)) {
-      throw StateError('Reklam tercihi kaydedilemedi.');
-    }
-  }
-
-  static Future<bool>? _pendingUpdate;
-
+  static Future<bool>? _initializing;
   static bool get _supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
-  // Launch, preferences and an ad request can overlap. Only one update may run.
-  static Future<bool> _updateConsent() => _pendingUpdate ??=
-      _requestUpdate().whenComplete(() => _pendingUpdate = null);
-
-  static Future<bool> _requestUpdate() async {
-    final consent = ConsentInformation.instance;
-    final updated = Completer<bool>();
-    consent.requestConsentInfoUpdate(
-      ConsentRequestParameters(),
-      () => updated.complete(true),
-      (_) => updated.complete(false),
-    );
-    return updated.future
-        .timeout(const Duration(seconds: 20), onTimeout: () => false);
+  static Future<bool> adsAllowed() async {
+    final prefs =
+        await SharedPreferences.getInstance().timeout(_networkTimeout);
+    return prefs.getBool(_preferenceKey) ?? true;
   }
 
-  // A status refresh must never present a form or initialize ads on startup.
-  static Future<void> preparePrivacyOptions() async {
-    if (!_supported || _busy) return;
-    try {
-      if (await testAdsAllowed() && !_busy) await _updateConsent();
-    } catch (_) {
-      // Retry when the user opens preferences or requests a reward.
+  static Future<void> setAdsAllowed(bool value) async {
+    final prefs =
+        await SharedPreferences.getInstance().timeout(_networkTimeout);
+    if (!await prefs.setBool(_preferenceKey, value).timeout(_networkTimeout)) {
+      throw StateError('Could not persist ad preference');
     }
   }
 
-  static Future<PrivacyOptionsRequirementStatus> privacyOptionsStatus() async {
-    if (!_supported) return PrivacyOptionsRequirementStatus.notRequired;
-    try {
-      final refreshed = !_busy && await _updateConsent();
-      final status = await ConsentInformation.instance
-          .getPrivacyOptionsRequirementStatus()
-          .timeout(const Duration(seconds: 10));
-      // Preserve a required entry point even when the network is offline.
-      return refreshed || status == PrivacyOptionsRequirementStatus.required
-          ? status
-          : PrivacyOptionsRequirementStatus.unknown;
-    } catch (_) {
-      return PrivacyOptionsRequirementStatus.unknown;
+  // A successful method-channel return only acknowledges the request.
+  // Wait for its terminal SDK callback, ignoring duplicate or late results.
+  static Future<T> _stage<T>(
+    Future<void> Function(void Function(T) finish) start, {
+    Duration timeout = _networkTimeout,
+  }) {
+    final done = Completer<T>();
+    void finish(T value) {
+      if (!done.isCompleted) done.complete(value);
     }
+
+    return start(finish).then((_) => done.future).timeout(timeout);
   }
 
-  static Future<bool> showPrivacyOptionsForm() async {
-    if (!_supported || _busy) return false;
-    _busy = true;
+  static Future<bool> _initialize(bool Function() eligible) async {
     try {
-      var success = false;
-      await ConsentForm.showPrivacyOptionsForm((error) {
-        success = error == null;
-      });
-      return success;
-    } catch (_) {
+      if (!await adsAllowed() || !eligible()) return false;
+      // No personalized processing, sale/sharing or adult age assertion.
+      // ATT is independent and never changes these privacy settings.
+      for (final type in PrivacyConsentType.values) {
+        if (!eligible() ||
+            !await UnityAds.setPrivacyConsent(type, false)
+                .timeout(_networkTimeout)) {
+          return false;
+        }
+      }
+      if (!await adsAllowed() || !eligible()) return false;
+      final contextual = await _bridge
+          .invokeMethod<bool>('configureContextualAds')
+          .timeout(_networkTimeout);
+      if (contextual != true || !eligible()) return false;
+      if (await UnityAds.isInitialized().timeout(_networkTimeout)) return true;
+      if (!eligible()) return false;
+      return await _stage<bool>((finish) => UnityAds.init(
+            gameId: gameId,
+            testMode: false,
+            onComplete: () => finish(true),
+            onFailed: (_, __) => finish(false),
+          ));
+    } catch (error) {
+      debugPrint('Unity Ads initialization: ${error.runtimeType}');
       return false;
     } finally {
-      _busy = false;
+      _initializing = null;
     }
   }
 
-  static Future<bool> _canRequestAds() async {
-    if (!await _updateConsent()) return false;
-
-    // Let the user finish the form without an ad-loading timeout.
-    var formSucceeded = false;
-    await ConsentForm.loadAndShowConsentFormIfRequired((error) {
-      formSucceeded = error == null;
-    });
-    if (!formSucceeded) return false;
-    return ConsentInformation.instance
-        .canRequestAds()
-        .timeout(const Duration(seconds: 20));
+  /// Launch performs privacy configuration and SDK initialization only.
+  /// Neither an ad request nor a tracking prompt is made here.
+  static Future<bool> prepare({required bool Function() stillEligible}) {
+    if (!_supported || !stillEligible()) return Future.value(false);
+    return _initializing ??= _initialize(stillEligible);
   }
 
-  static Future<QuranTestAdResult> showReward(
-      {required bool Function() stillEligible}) async {
-    // Consent, loading and presentation are asynchronous. Do not carry a reward
-    // across a sign-in, subscription change or closed screen.
-    if (_busy || !_supported || !stillEligible()) {
-      return QuranTestAdResult.unavailable;
-    }
+  static Future<RewardedAdResult> showReward({
+    required bool Function() stillEligible,
+  }) async {
+    const unavailable = RewardedAdResult.unavailable;
+    if (_busy || !_supported || !stillEligible()) return unavailable;
     _busy = true;
-    RewardedAd? ad;
     try {
-      if (!await testAdsAllowed()) return QuranTestAdResult.disabled;
-      if (!await _canRequestAds()) return QuranTestAdResult.unavailable;
-      if (!await testAdsAllowed()) return QuranTestAdResult.disabled;
-      if (!stillEligible()) return QuranTestAdResult.unavailable;
-      if (!_initialized) {
-        await MobileAds.instance.updateRequestConfiguration(
-          RequestConfiguration(
-            maxAdContentRating: MaxAdContentRating.g,
-            ageRestrictedTreatment: AgeRestrictedTreatment.child,
-          ),
-        );
-        await MobileAds.instance
-            .initialize()
-            .timeout(const Duration(seconds: 15));
-        _initialized = true;
+      if (!await adsAllowed()) return RewardedAdResult.disabled;
+      if (!await prepare(stillEligible: stillEligible) || !stillEligible()) {
+        return unavailable;
       }
-      if (!stillEligible()) return QuranTestAdResult.unavailable;
-      final loaded = Completer<RewardedAd?>();
-      try {
-        await RewardedAd.load(
-          adUnitId: _iosRewardedUnit,
-          request: const AdRequest(nonPersonalizedAds: true),
-          rewardedAdLoadCallback: RewardedAdLoadCallback(
-            onAdLoaded: (value) {
-              if (loaded.isCompleted) {
-                unawaited(value.dispose());
-              } else {
-                loaded.complete(value);
-              }
-            },
-            onAdFailedToLoad: (_) {
-              if (!loaded.isCompleted) loaded.complete(null);
-            },
-          ),
-        ).timeout(const Duration(seconds: 20));
-        ad = await loaded.future.timeout(
-          const Duration(seconds: 20),
-          onTimeout: () {
-            if (!loaded.isCompleted) loaded.complete(null);
-            return null;
-          },
-        );
-      } catch (_) {
-        if (!loaded.isCompleted) {
-          loaded.complete(null);
-        } else {
-          final unused = await loaded.future;
-          await unused?.dispose();
-        }
-        return QuranTestAdResult.unavailable;
-      }
-      if (ad == null) return QuranTestAdResult.unavailable;
-      if (!await testAdsAllowed()) return QuranTestAdResult.disabled;
-      if (!stillEligible()) return QuranTestAdResult.unavailable;
-      final closed = Completer<QuranTestAdResult>();
-      var earned = false;
-      ad.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (_) {
-          if (!closed.isCompleted) {
-            closed.complete(earned
-                ? QuranTestAdResult.earned
-                : QuranTestAdResult.dismissed);
-          }
-        },
-        onAdFailedToShowFullScreenContent: (_, __) {
-          if (!closed.isCompleted) {
-            closed.complete(QuranTestAdResult.unavailable);
-          }
-        },
+      if (!await adsAllowed()) return RewardedAdResult.disabled;
+      if (!stillEligible()) return unavailable;
+      // A refusal or restriction does not block the ad or the reward.
+      // The native bridge returns false only if it cannot present safely.
+      final ready = await _bridge
+          .invokeMethod<bool>('prepareRewardedAdAttribution')
+          .timeout(const Duration(minutes: 1));
+      if (ready != true || !stillEligible()) return unavailable;
+      if (!await adsAllowed()) return RewardedAdResult.disabled;
+      if (!stillEligible()) return unavailable;
+      final loaded = await _stage<bool>((finish) => UnityAds.load(
+            placementId: placementId,
+            onComplete: (id) => finish(id == placementId),
+            onFailed: (_, __, ___) => finish(false),
+          ));
+      if (!loaded || !stillEligible()) return unavailable;
+      if (!await adsAllowed()) return RewardedAdResult.disabled;
+      if (!stillEligible()) return unavailable;
+      final result = await _stage<RewardedAdResult>(
+        (finish) => UnityAds.showVideoAd(
+          placementId: placementId,
+          onComplete: (id) =>
+              finish(id == placementId ? RewardedAdResult.earned : unavailable),
+          onSkipped: (_) => finish(RewardedAdResult.dismissed),
+          onFailed: (_, __, ___) => finish(unavailable),
+        ),
+        timeout: const Duration(minutes: 3),
       );
-      await ad.show(onUserEarnedReward: (_, __) => earned = true);
-      final result = await closed.future.timeout(const Duration(minutes: 5),
-          onTimeout: () => QuranTestAdResult.unavailable);
-      return stillEligible() ? result : QuranTestAdResult.unavailable;
-    } catch (_) {
-      return QuranTestAdResult.unavailable;
+      if (!await adsAllowed()) return RewardedAdResult.disabled;
+      return stillEligible() ? result : unavailable;
+    } catch (error) {
+      debugPrint('Unity rewarded video: ${error.runtimeType}');
+      return unavailable;
     } finally {
-      try {
-        await ad?.dispose();
-      } catch (_) {}
       _busy = false;
     }
   }

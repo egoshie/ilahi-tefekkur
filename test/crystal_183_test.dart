@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 import 'package:ilahi_tefekkur/core/services/notification_service.dart';
 import 'package:ilahi_tefekkur/core/services/verse_rotation.dart';
@@ -260,6 +261,9 @@ void main() {
                         category: 'quran'))),
             'ar'));
         await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+        expect(
+            find.byType(SvgPicture).evaluate().length, greaterThanOrEqualTo(6));
         final size = await t.runAsync(() async {
           final image = await (key.currentContext!.findRenderObject()!
                   as RenderRepaintBoundary)

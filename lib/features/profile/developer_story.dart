@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../l10n/language.dart';
+import '../../core/theme/illuminations.dart';
 
 const _gold = Color(0xfff4d49c);
 
@@ -30,16 +31,17 @@ class DeveloperStoryCard extends StatelessWidget {
                             begin: AlignmentDirectional.topStart,
                             end: AlignmentDirectional.bottomEnd)),
                     child: Row(children: [
-                      const Icon(Icons.mark_email_read_outlined,
-                          size: 30, color: _gold),
+                      Illumination.rosette.art(46),
                       const SizedBox(width: 14),
                       Expanded(
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                             Text(t.developerStory,
-                                style: const TextStyle(
-                                    fontSize: 17,
+                                style: TextStyle(
+                                    fontFamily:
+                                        t.localeName == 'ar' ? 'Amiri' : 'Lora',
+                                    fontSize: 19,
                                     color: _gold,
                                     fontWeight: FontWeight.w700)),
                             const SizedBox(height: 6),
@@ -59,43 +61,101 @@ class DeveloperLetter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
+    final ar = t.localeName == 'ar';
+    final ink = TextStyle(
+        fontFamily: ar ? 'Amiri' : 'Lora',
+        fontSize: ar ? 23 : 17,
+        height: ar ? 1.83 : 1.88,
+        color: const Color(0xff382c21));
+    final paragraphs = t.developerLetter.split('\n\n');
     return Scaffold(
-        backgroundColor: const Color(0xff0c1b19),
-        appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            foregroundColor: _gold,
-            title: Text(t.developerStory, overflow: TextOverflow.ellipsis)),
-        body: SafeArea(
-            child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 660),
-                    child: SelectionArea(
-                        child: ListView(
-                            padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),
-                            children: [
-                          const Icon(Icons.history_edu_rounded,
-                              color: _gold, size: 44),
-                          const SizedBox(height: 28),
-                          for (final paragraph
-                              in t.developerLetter.split('\n\n'))
-                            Padding(
-                                padding: const EdgeInsets.only(bottom: 20),
-                                child: Text(paragraph,
-                                    style: const TextStyle(
-                                        fontFamily: 'serif',
-                                        fontSize: 18,
-                                        height: 1.82,
-                                        color: Color(0xfff6eddd)))),
-                          const Divider(color: Color(0x50f4d49c)),
-                          const SizedBox(height: 14),
-                          Text(t.developerSignature,
-                              textAlign: TextAlign.end,
-                              style: const TextStyle(
-                                  color: _gold,
-                                  fontSize: 17,
-                                  fontStyle: FontStyle.italic))
-                        ]))))));
+      backgroundColor: const Color(0xff0b2722),
+      appBar: AppBar(
+          backgroundColor: const Color(0xff0b2722),
+          foregroundColor: _gold,
+          title: Text(t.developerStory,
+              overflow: TextOverflow.ellipsis,
+              style: ink.copyWith(color: _gold, height: 1.2))),
+      body: SafeArea(
+          child: Center(
+              child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 650),
+        child: Scrollbar(
+            child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 32),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: _gold),
+              borderRadius: BorderRadius.circular(12),
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xffe9d4ab),
+                  Color(0xfffff7e4),
+                  Color(0xfffaf0d8),
+                  Color(0xffe5cda4)
+                ],
+                stops: [0, .06, .93, 1],
+              ),
+            ),
+            child: Stack(children: [
+              Positioned.fill(
+                  child: Container(
+                      margin: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0x998f6427)),
+                          borderRadius: BorderRadius.circular(5)))),
+              const Positioned.fill(
+                  child: ManuscriptCorners(paper: true, inset: 8, size: 54)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 30, 28, 56),
+                child: SelectionArea(
+                    child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(child: Illumination.rosette.art(64)),
+                    const SizedBox(height: 14),
+                    Text(t.developerStory,
+                        textAlign: TextAlign.center,
+                        style: ink.copyWith(
+                            fontSize: ar ? 34 : 26,
+                            height: 1.38,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xff114e40))),
+                    const SizedBox(height: 10),
+                    Center(child: Illumination.flourish.art(157, paper: true)),
+                    const SizedBox(height: 28),
+                    for (final (i, paragraph) in paragraphs.indexed) ...[
+                      if (i == 6 || i == 11)
+                        Padding(
+                            padding: const EdgeInsets.only(bottom: 20),
+                            child: Center(
+                                child: Illumination.flourish
+                                    .art(100, paper: true))),
+                      Padding(
+                          padding: const EdgeInsets.only(bottom: 20),
+                          child: Text(paragraph,
+                              style: i == 0
+                                  ? ink.copyWith(
+                                      fontSize: ar ? 26 : 19,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xff144939))
+                                  : ink)),
+                    ],
+                    Text(t.developerSignature,
+                        textAlign: TextAlign.end,
+                        style: ink.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xff75501c))),
+                    const SizedBox(height: 20),
+                    Center(child: Illumination.crescent.art(40, paper: true)),
+                  ],
+                )),
+              ),
+            ]),
+          ),
+        )),
+      ))),
+    );
   }
 }
 

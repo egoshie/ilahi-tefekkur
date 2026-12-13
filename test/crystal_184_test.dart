@@ -424,7 +424,7 @@ void main() {
       await w.tap(find.text(t.developerStory));
       await w.pumpAndSettle();
       expect(find.byType(DeveloperLetter), findsOneWidget);
-      expect(t.developerLetter.split('\n\n'), hasLength(9));
+      expect(t.developerLetter.split('\n\n').length, greaterThanOrEqualTo(16));
       expect(find.text(t.developerLetter.split('\n\n').first), findsOneWidget);
       expect(w.takeException(), isNull);
     });

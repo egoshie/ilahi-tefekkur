@@ -11,7 +11,8 @@ import '../../core/services/huzur_api_service.dart';
 import '../ai_huzur/ai_privacy_consent.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.session});
+  final Stream<User?>? session;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -19,7 +20,8 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final HuzurApiService _api = HuzurApiService();
-  Stream<User?> _session = AppStartupService.authChanges();
+  late Stream<User?> _session =
+      widget.session ?? AppStartupService.authChanges();
   bool _busy = false;
   String? _consentUid;
   Future<bool>? _consentFuture;
@@ -68,7 +70,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ..addScope('email')
         ..addScope('name');
 
-      await FirebaseAuth.instance.signInWithProvider(provider);
+      await FirebaseAuth.instance
+          .signInWithProvider(provider)
+          .timeout(const Duration(minutes: 2));
     } on FirebaseAuthException catch (error) {
       final message = error.code == 'canceled'
           ? appText.signInWasCanceled
@@ -124,7 +128,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _busy = true);
 
     try {
-      await FirebaseAuth.instance.signOut();
+      await FirebaseAuth.instance
+          .signOut()
+          .timeout(const Duration(seconds: 30));
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
       _message(appText.couldNotSignOutTryAgain);
@@ -141,20 +147,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
       barrierDismissible: false,
       builder: (dialogContext) {
         return AlertDialog(
+          scrollable: true,
           backgroundColor: const Color(0xFF211B14),
           title: Text(
-            appText.deleteYourAccount,
+            dialogContext.l10n.deleteYourAccount,
             style: const TextStyle(color: Colors.white),
           ),
           content: Text(
-            appText.thisPermanentlyDeletesYourHuzurAccount,
+            dialogContext.l10n.thisPermanentlyDeletesYourHuzurAccount,
             style: const TextStyle(color: Colors.white70, height: 1.45),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: Text(
-                appText.cancel,
+                dialogContext.l10n.cancel,
                 style: const TextStyle(color: Colors.white70),
               ),
             ),
@@ -164,7 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(appText.deleteAccount),
+              child: Text(dialogContext.l10n.deleteAccount),
             ),
           ],
         );
@@ -181,7 +188,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ..addScope('name');
 
       // Apple'dan yeni bir yetkilendirme kodu al.
-      final reauthenticated = await user.reauthenticateWithProvider(provider);
+      final reauthenticated = await user
+          .reauthenticateWithProvider(provider)
+          .timeout(const Duration(minutes: 2));
+      if (reauthenticated.user?.uid != user.uid ||
+          AppStartupService.currentUid != user.uid) {
+        throw StateError('Account changed during reauthentication');
+      }
 
       final authorizationCode =
           reauthenticated.additionalUserInfo?.authorizationCode?.trim();
@@ -194,15 +207,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       // Önce geliştiricinin kontrolündeki sunucu verilerini sil.
       // Bu adım başarısızsa Apple/Firebase hesabı silinmez; kullanıcı tekrar deneyebilir.
-      await _api.deleteMyAccount();
+      await _api.deleteMyAccount(expectedUid: user.uid);
+      if (AppStartupService.currentUid != user.uid) {
+        throw StateError('Account changed during deletion');
+      }
 
       // Sunucu temizliği tamamlandıktan sonra Sign in with Apple yetkisini iptal et.
-      await FirebaseAuth.instance.revokeTokenWithAuthorizationCode(
-        authorizationCode,
-      );
+      await FirebaseAuth.instance
+          .revokeTokenWithAuthorizationCode(
+            authorizationCode,
+          )
+          .timeout(const Duration(seconds: 30));
 
       // Ardından Firebase Authentication hesabını sil.
-      await user.delete();
+      if (AppStartupService.currentUid != user.uid) {
+        throw StateError('Account changed before deletion');
+      }
+      await user.delete().timeout(const Duration(seconds: 30));
 
       // Bu hesaba ait yerel AI iznini ve AI kullanım sayacını temizle.
       await ChatMemory(user.uid).clear();
@@ -236,7 +257,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           color: Colors.white.withValues(alpha: 0.12),
         ),
       ),
-      child: child,
+      child: Material(type: MaterialType.transparency, child: child),
     );
   }
 

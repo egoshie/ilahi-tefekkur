@@ -121,6 +121,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   int _verificationRevision = 0;
   Timer? _refresh;
   Timer? _renew;
+  Timer? _purchaseWatchdog;
   DateTime? _validUntil;
   DateTime? _verifiedAt;
   DateTime? _checkedFreeAt;
@@ -188,6 +189,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     if (!mounted || (_accountInitialized && _accountUid == uid)) return;
     _accountInitialized = true;
     _accountUid = uid;
+    _purchaseWatchdog?.cancel();
     _accountGeneration++;
     _verificationRevision++;
     _verificationInFlight = null;
@@ -543,7 +545,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     );
 
     try {
-      final available = await _iap.isAvailable();
+      final available =
+          await _iap.isAvailable().timeout(const Duration(seconds: 15));
       if (!mounted) return;
 
       if (!available) {
@@ -555,7 +558,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         return;
       }
 
-      final response = await _iap.queryProductDetails(_productIds);
+      final response = await _iap
+          .queryProductDetails(_productIds)
+          .timeout(const Duration(seconds: 20));
       if (!mounted) return;
       final products = <String, ProductDetails>{};
 
@@ -666,7 +671,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     );
 
     try {
-      final available = await _iap.isAvailable();
+      final available =
+          await _iap.isAvailable().timeout(const Duration(seconds: 15));
       if (!mounted) return;
       if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
 
@@ -681,7 +687,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       ProductDetails? product = state.storeProducts[storeId];
 
       if (product == null) {
-        final response = await _iap.queryProductDetails(_productIds);
+        final response = await _iap
+            .queryProductDetails(_productIds)
+            .timeout(const Duration(seconds: 20));
         if (!mounted) return;
         if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
 
@@ -734,15 +742,30 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       );
 
       if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
-      final started = await _iap.buyNonConsumable(
-        purchaseParam: Sk2PurchaseParam(
-          productDetails: product,
-          applicationUserName: accountToken,
-        ),
-      );
+      // StoreKit can acknowledge a purchase without posting an update.
+      // Release only the busy indicator, never infer entitlement from a timer.
+      _purchaseWatchdog?.cancel();
+      _purchaseWatchdog = Timer(const Duration(minutes: 2), () {
+        if (_sameAccount(purchaseUid, purchaseGeneration) &&
+            state.isLoading &&
+            _restoringGeneration == null) {
+          state = state.copyWith(
+              isLoading: false,
+              statusMessage: (t) => t.waitingForApplePurchase);
+        }
+      });
+      final started = await _iap
+          .buyNonConsumable(
+            purchaseParam: Sk2PurchaseParam(
+              productDetails: product,
+              applicationUserName: accountToken,
+            ),
+          )
+          .timeout(const Duration(minutes: 2));
 
       if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
       if (!started) {
+        _purchaseWatchdog?.cancel();
         state = state.copyWith(
           isLoading: false,
           statusMessage: (t) => t.couldNotOpenTheAppStore,
@@ -750,6 +773,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       }
     } on PlatformException catch (error, stackTrace) {
       if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
+      _purchaseWatchdog?.cancel();
       debugPrint(
         'HUZUR_IAP activatePlan failed: '
         'plan=$planId product=$storeId '
@@ -813,6 +837,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       );
     } catch (error, stackTrace) {
       if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
+      _purchaseWatchdog?.cancel();
       debugPrint(
         'HUZUR_IAP unexpected purchase error: $error\n$stackTrace',
       );
@@ -839,10 +864,12 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     for (final purchase in detailsList) {
       if (!_sameAccount(uid, generation)) return;
       if (!_productIds.contains(purchase.productID)) continue;
+      _purchaseWatchdog?.cancel();
       switch (purchase.status) {
         case PurchaseStatus.pending:
+          // Ask to Buy can take days. StoreKit will send another event.
           state = state.copyWith(
-            isLoading: true,
+            isLoading: false,
             statusMessage: (t) => t.waitingForApplePurchase,
           );
           break;
@@ -890,7 +917,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           if (!_sameAccount(uid, generation)) return;
           if (exactPurchaseVerified && purchase.pendingCompletePurchase) {
             try {
-              await _iap.completePurchase(purchase);
+              await _iap
+                  .completePurchase(purchase)
+                  .timeout(const Duration(seconds: 25));
             } catch (error) {
               debugPrint('Purchase completion: ${error.runtimeType}');
             }
@@ -934,7 +963,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       statusMessage: (t) => t.checkingApplePurchases,
     );
     try {
-      await _iap.restorePurchases();
+      await _iap.restorePurchases().timeout(const Duration(minutes: 2));
       if (!_sameAccount(uid, generation)) return;
       await verifyPremiumWithServer(
         allowLegacyClaim: true,
@@ -978,6 +1007,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   void dispose() {
     _refresh?.cancel();
     _renew?.cancel();
+    _purchaseWatchdog?.cancel();
     _authSub?.cancel();
     _purchaseSub?.cancel();
     _verificationRevision++;

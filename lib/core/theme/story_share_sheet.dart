@@ -1,4 +1,5 @@
-import "package:flutter/foundation.dart";
+import 'package:flutter/foundation.dart';
+import 'illuminations.dart';
 import '../../l10n/language.dart';
 import 'dart:ui' as ui;
 
@@ -86,6 +87,12 @@ enum StudioTheme {
 
   final int top, bottom, accent;
   const StudioTheme(this.top, this.bottom, this.accent);
+  Illumination get emblem => switch (this) {
+        StudioTheme.sky => Illumination.crescent,
+        StudioTheme.kaaba => Illumination.kaaba,
+        StudioTheme.parchment => Illumination.corner,
+        StudioTheme.emerald || StudioTheme.glass => Illumination.rosette,
+      };
 }
 
 class _StoryShareSheetState extends State<StoryShareSheet> {
@@ -192,18 +199,11 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
           Wrap(spacing: 6, alignment: WrapAlignment.center, children: [
             for (final option in StudioTheme.values)
               ChoiceChip(
+                  showCheckmark: false,
                   avatar: CircleAvatar(
                       backgroundColor: Color(option.top),
-                      child: Icon(
-                          [
-                            Icons.spa_outlined,
-                            Icons.dark_mode,
-                            Icons.auto_stories,
-                            Icons.mosque,
-                            Icons.blur_on
-                          ][option.index],
-                          size: 16,
-                          color: Color(option.accent))),
+                      child: option.emblem
+                          .art(18, paper: option == StudioTheme.parchment)),
                   selected: tone == option,
                   label: Text(names[option.index]),
                   onSelected: (_) => setState(() => tone = option))
@@ -373,96 +373,122 @@ class StudioPrint extends StatelessWidget {
         child: MediaQuery.withNoTextScaling(
             child: CustomPaint(
                 painter: _Backdrop(theme),
-                child: Padding(
-                    padding: EdgeInsets.fromLTRB(32, story ? 68 : 32, 32,
-                        kaaba ? (story ? 111 : 88) : (story ? 66 : 31)),
-                    child: Column(children: [
-                      if (brand)
-                        Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (!paper)
-                                SvgPicture.string(_huzurShareMarkSvg,
-                                    width: 27),
-                              const SizedBox(width: 6),
-                              Text('H U Z U R',
-                                  style: TextStyle(
-                                      color: color,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                      letterSpacing: 2))
-                            ]),
-                      const SizedBox(height: 14),
-                      Expanded(
-                          child: Center(
-                              child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: SizedBox(
-                                      width: 294,
-                                      child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            if (arabic.isNotEmpty)
-                                              Text(arabic,
-                                                  textAlign: alignment,
-                                                  textDirection:
-                                                      TextDirection.rtl,
-                                                  style: TextStyle(
-                                                      color: color,
-                                                      fontFamily: serif
-                                                          ? 'Geeza Pro'
-                                                          : null,
-                                                      height: 1.64,
-                                                      fontSize: 29,
-                                                      fontWeight:
-                                                          FontWeight.w600)),
-                                            if (arabic.isNotEmpty &&
-                                                translation.isNotEmpty)
-                                              Padding(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(vertical: 15),
-                                                  child: Center(
-                                                      child: Container(
-                                                          height: 1,
-                                                          width: 48,
-                                                          color: color))),
-                                            if (translation.isNotEmpty)
-                                              Text(translation,
-                                                  textAlign: alignment,
-                                                  style: TextStyle(
-                                                      color: paper
-                                                          ? const Color(
-                                                              0xff382516)
-                                                          : const Color(
-                                                              0xfffffaed),
-                                                      height: 1.44,
-                                                      fontSize: arabic.isEmpty
-                                                          ? 29
-                                                          : 21,
-                                                      fontFamily: serif
-                                                          ? 'Georgia'
-                                                          : null,
-                                                      fontWeight: serif
-                                                          ? FontWeight.w400
-                                                          : FontWeight.w600)),
-                                          ]))))),
-                      const SizedBox(height: 12),
-                      FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(reference,
-                              style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: color))),
-                      if (source.isNotEmpty)
-                        Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: Text(source,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 9, color: color)))
-                    ])))));
+                child: Stack(fit: StackFit.expand, children: [
+                  ManuscriptCorners(
+                      paper: paper,
+                      inset: theme == StudioTheme.glass ? 22 : 16),
+                  if (kaaba)
+                    Positioned(
+                        bottom: story ? 37 : 22,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                            child: Illumination.kaaba.art(story ? 94 : 70))),
+                  Padding(
+                      padding: EdgeInsets.fromLTRB(34, story ? 62 : 33, 34,
+                          kaaba ? (story ? 125 : 90) : (story ? 64 : 36)),
+                      child: Column(children: [
+                        if (!kaaba) ...[
+                          (paper ? Illumination.rosette : theme.emblem)
+                              .art(story ? 48 : 34),
+                          const SizedBox(height: 8),
+                        ],
+                        if (brand)
+                          Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (!paper)
+                                  SvgPicture.string(_huzurShareMarkSvg,
+                                      width: 27),
+                                const SizedBox(width: 6),
+                                Text('H U Z U R',
+                                    style: TextStyle(
+                                        color: color,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                        letterSpacing: 2))
+                              ]),
+                        const SizedBox(height: 14),
+                        Expanded(
+                            child: Center(
+                                child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: SizedBox(
+                                        width: 294,
+                                        child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: [
+                                              if (arabic.isNotEmpty)
+                                                Text(arabic,
+                                                    textAlign: alignment,
+                                                    textDirection:
+                                                        TextDirection.rtl,
+                                                    style: TextStyle(
+                                                        color: color,
+                                                        fontFamily: serif
+                                                            ? 'Amiri'
+                                                            : null,
+                                                        height: 1.78,
+                                                        fontSize: 29,
+                                                        fontWeight:
+                                                            FontWeight.w600)),
+                                              if (arabic.isNotEmpty &&
+                                                  translation.isNotEmpty)
+                                                Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        vertical: 15),
+                                                    child: Center(
+                                                        child: Illumination
+                                                            .flourish
+                                                            .art(136,
+                                                                paper: paper))),
+                                              if (translation.isNotEmpty)
+                                                Text(translation,
+                                                    textAlign: alignment,
+                                                    style: TextStyle(
+                                                        color: paper
+                                                            ? const Color(
+                                                                0xff382516)
+                                                            : const Color(
+                                                                0xfffffaed),
+                                                        height: 1.44,
+                                                        fontSize: arabic.isEmpty
+                                                            ? 29
+                                                            : 21,
+                                                        fontFamily: serif
+                                                            ? (context.l10n
+                                                                        .localeName ==
+                                                                    'ar'
+                                                                ? 'Amiri'
+                                                                : 'Lora')
+                                                            : null,
+                                                        fontWeight: serif
+                                                            ? FontWeight.w400
+                                                            : FontWeight.w600)),
+                                            ]))))),
+                        const SizedBox(height: 12),
+                        if (translation.isEmpty || arabic.isEmpty) ...[
+                          Illumination.flourish.art(124, paper: paper),
+                          const SizedBox(height: 8)
+                        ],
+                        FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(reference,
+                                style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: color))),
+                        if (source.isNotEmpty)
+                          Padding(
+                              padding: const EdgeInsets.only(top: 5),
+                              child: Text(source,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 9, color: color)))
+                      ])),
+                ]))));
   }
 }
 
@@ -488,15 +514,6 @@ class _Backdrop extends CustomPainter {
         c.drawCircle(p, rand.nextDouble() * 1.05,
             Paint()..color = gold.withValues(alpha: rand.nextDouble() * .5));
       }
-      final moon = Offset(s.width * .78, 52);
-      c.drawPath(
-          Path.combine(
-              PathOperation.difference,
-              Path()..addOval(Rect.fromCircle(center: moon, radius: 16)),
-              Path()
-                ..addOval(Rect.fromCircle(
-                    center: moon + const Offset(6, -5), radius: 15))),
-          Paint()..color = gold);
     }
     if (theme == StudioTheme.glass) {
       for (final center in [const Offset(40, 28), Offset(314, s.height - 33)]) {
@@ -521,40 +538,13 @@ class _Backdrop extends CustomPainter {
         for (int i = 0; i < 16; i++) {
           c.rotate(math.pi / 8);
           c.drawOval(
-              const Rect.fromLTWH(-14, -79, 28, 79),
+              const Rect.fromLTWH(-10, -55, 20, 55),
               Paint()
                 ..style = PaintingStyle.stroke
-                ..color = gold.withValues(alpha: .25));
+                ..color = gold.withValues(alpha: .16));
         }
         c.restore();
       }
-    }
-    if (theme == StudioTheme.kaaba) {
-      c.save();
-      c.translate(180, s.height - 10);
-      for (final side in [-1.0, 1.0]) {
-        c.save();
-        c.scale(side, 1);
-        c.drawPath(
-            Path()
-              ..moveTo(0, -54)
-              ..lineTo(45, -66)
-              ..lineTo(45, -1)
-              ..lineTo(0, -1)
-              ..close(),
-            Paint()
-              ..color =
-                  side < 0 ? const Color(0xff090911) : const Color(0xff191620));
-        c.drawLine(
-            const Offset(0, -43),
-            const Offset(45, -55),
-            Paint()
-              ..strokeWidth = 4
-              ..color = gold);
-        c.restore();
-      }
-      c.drawRect(const Rect.fromLTWH(11, -30, 11, 22), Paint()..color = gold);
-      c.restore();
     }
     for (final d in [10.0, 15.0]) {
       c.drawRRect(

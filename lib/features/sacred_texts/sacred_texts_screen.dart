@@ -4,8 +4,6 @@ import '../../l10n/readings.dart';
 import '../../l10n/language.dart';
 import 'dart:async';
 import 'dart:ui';
-import 'package:google_mobile_ads/google_mobile_ads.dart'
-    show PrivacyOptionsRequirementStatus;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,7 +23,7 @@ import '../paywall/liquid_glass_paywall.dart';
 import '../profile/profile_screen.dart';
 import 'global_sacred_search_view.dart';
 
-enum _AdChoice { enable, disable, privacy }
+enum _AdChoice { enable, disable }
 
 class SacredTextsScreen extends ConsumerStatefulWidget {
   const SacredTextsScreen({super.key});
@@ -50,13 +48,6 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
   @override
   void initState() {
     super.initState();
-    ref.listenManual(
-      premiumServiceProvider.select((p) => !p.isLoading && !p.isPremium),
-      (_, free) {
-        if (free) unawaited(QuranRewardedAdService.preparePrivacyOptions());
-      },
-      fireImmediately: true,
-    );
     ref.listenManual(languageProvider, (_, next) {
       if (!mounted) return;
       _quranRequest++;
@@ -461,7 +452,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       return false;
     }
     setState(() => _rewardAdLoading = true);
-    QuranTestAdResult result;
+    RewardedAdResult result;
     try {
       result = await QuranRewardedAdService.showReward(stillEligible: () {
         if (!mounted) return false;
@@ -469,22 +460,21 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         return current.accountUid == owner && !current.isPremium;
       });
     } catch (_) {
-      result = QuranTestAdResult.unavailable;
+      result = RewardedAdResult.unavailable;
     } finally {
       if (mounted) setState(() => _rewardAdLoading = false);
     }
     if (!mounted) return false;
-    if (result == QuranTestAdResult.earned) return true;
+    if (result == RewardedAdResult.earned) return true;
     final message = switch (result) {
-      QuranTestAdResult.dismissed =>
-        appText.adIncompleteListeningWasNotUnlocked,
-      QuranTestAdResult.disabled => appText.rewardedAdsAreDisabledOnThis,
-      QuranTestAdResult.unavailable => appText.adUnavailableTapListenToTry,
-      QuranTestAdResult.earned => '',
+      RewardedAdResult.dismissed => appText.adIncompleteListeningWasNotUnlocked,
+      RewardedAdResult.disabled => appText.rewardedAdsAreDisabledOnThis,
+      RewardedAdResult.unavailable => appText.adUnavailableTapListenToTry,
+      RewardedAdResult.earned => '',
     };
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(message),
-      action: result == QuranTestAdResult.disabled
+      action: result == RewardedAdResult.disabled
           ? SnackBarAction(
               label: appText.preferences, onPressed: _showAdPreferences)
           : null,
@@ -498,44 +488,16 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     if (_rewardAdLoading || _preferencesOpen) return;
     _preferencesOpen = true;
     try {
-      final allowed = await QuranRewardedAdService.testAdsAllowed();
+      final allowed = await QuranRewardedAdService.adsAllowed();
       if (!mounted) return;
-      final status = QuranRewardedAdService.privacyOptionsStatus();
       final choice = await showDialog<_AdChoice>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           backgroundColor: const Color(0xFF211B14),
           title: Text(appText.rewardedAdPreferences),
           scrollable: true,
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                appText.adPreferencesBody(
-                    allowed ? appText.enabledLabel : appText.disabledLabel),
-              ),
-              FutureBuilder<PrivacyOptionsRequirementStatus>(
-                future: status,
-                builder: (context, snapshot) {
-                  switch (snapshot.data) {
-                    case PrivacyOptionsRequirementStatus.required:
-                      return TextButton(
-                        onPressed: () =>
-                            Navigator.pop(dialogContext, _AdChoice.privacy),
-                        child: Text(appText.googlePrivacyOptions),
-                      );
-                    case PrivacyOptionsRequirementStatus.unknown:
-                      return Text(appText.couldNotCheckPrivacyOptionsTry);
-                    case PrivacyOptionsRequirementStatus.notRequired:
-                      return const SizedBox.shrink();
-                    case null:
-                      return const LinearProgressIndicator();
-                  }
-                },
-              ),
-            ],
-          ),
+          content: Text(appText.adPreferencesBody(
+              allowed ? appText.enabledLabel : appText.disabledLabel)),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
@@ -551,18 +513,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         ),
       );
       if (choice == null || !mounted) return;
-      if (choice == _AdChoice.privacy) {
-        final shown = await QuranRewardedAdService.showPrivacyOptionsForm();
-        if (!shown && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(appText.couldNotOpenGooglePrivacyOptions),
-          ));
-        }
-        return;
-      }
-
       final enabled = choice == _AdChoice.enable;
-      await QuranRewardedAdService.setTestAdsAllowed(enabled);
+      await QuranRewardedAdService.setAdsAllowed(enabled);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(

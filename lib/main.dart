@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/services/app_startup_service.dart';
+import 'core/services/pricing_and_premium_service.dart';
+import 'core/services/quran_rewarded_ad_service.dart';
 import 'core/services/app_theme_service.dart';
 import 'core/services/prayer_service.dart';
 import 'core/services/quran_background_audio_service.dart';
@@ -86,6 +88,19 @@ class LiquidRootShell extends ConsumerStatefulWidget {
 
 class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final free =
+        premiumServiceProvider.select((p) => !p.isLoading && !p.isPremium);
+    ref.listenManual(free, (_, eligible) {
+      if (eligible) {
+        unawaited(QuranRewardedAdService.prepare(
+            stillEligible: () => mounted && ref.read(free)));
+      }
+    }, fireImmediately: true);
+  }
 
   void _selectTab(int index) {
     if (!mounted || index == _currentIndex) return;

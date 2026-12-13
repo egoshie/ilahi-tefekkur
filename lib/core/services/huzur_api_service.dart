@@ -253,9 +253,9 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, String>> _duaAuthHeaders() async {
+  Future<Map<String, String>> _duaAuthHeaders({String? expectedUid}) async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
+    if (user == null || (expectedUid != null && user.uid != expectedUid)) {
       throw const HuzurApiException(
         "Bu işlem için Apple hesabıyla giriş yapmalısın.",
         statusCode: 401,
@@ -445,8 +445,9 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, dynamic>> deleteMyAccount() async {
-    final headers = await _duaAuthHeaders();
+  Future<Map<String, dynamic>> deleteMyAccount(
+      {required String expectedUid}) async {
+    final headers = await _duaAuthHeaders(expectedUid: expectedUid);
     final response = await _client
         .delete(_validatedBaseUri().resolve("/v1/me"), headers: headers)
         .timeout(const Duration(seconds: 30));

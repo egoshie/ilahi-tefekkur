@@ -1,4 +1,6 @@
 import UIKit
+import AppTrackingTransparency
+import UnityAds
 import CoreLocation
 import MapKit
 import Flutter
@@ -134,13 +136,35 @@ WidgetCenter.shared.reloadAllTimelines()
                       url.scheme == "https", url.host == "maps.apple.com"
                 else { result(false); return }
                 UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
+            case "configureContextualAds":
+                // The Flutter wrapper exposes only the legacy metadata API.
+                // Apply the current iOS SDK privacy controls before initialization.
+                UnityAds.setUserConsent(false)
+                UnityAds.setUserOptOut(true)
+                UnityAds.setNonBehavioral(true)
+                result(true)
+            case "prepareRewardedAdAttribution":
+                // Called only after the user explicitly chooses to watch a video.
+                // A restricted or denied status never gates the reward.
+                guard UIApplication.shared.applicationState == .active else {
+                    result(false)
+                    return
+                }
+                if #available(iOS 14, *), ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+                    ATTrackingManager.requestTrackingAuthorization { _ in
+                        DispatchQueue.main.async { result(true) }
+                    }
+                } else {
+                    result(true)
+                }
             case "getLocalTimeZone":
                 result(TimeZone.current.identifier)
             case "openExternalUrl":
-                if let args = call.arguments as? [String: Any], let uStr = args["url"] as? String, let u = URL(string: uStr) {
-                    DispatchQueue.main.async { UIApplication.shared.open(u, options: [:], completionHandler: nil) }
-                }
-                result(true)
+                guard let args = call.arguments as? [String: Any],
+                      let raw = args["url"] as? String,
+                      let url = URL(string: raw), url.scheme == "https",
+                      url.host == "egoshie.github.io" else { result(false); return }
+                UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
             default: result(true)
             }
         }

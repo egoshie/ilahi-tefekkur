@@ -341,7 +341,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       final provider = AppleAuthProvider()
         ..addScope('email')
         ..addScope('name');
-      await FirebaseAuth.instance.signInWithProvider(provider);
+      await FirebaseAuth.instance
+          .signInWithProvider(provider)
+          .timeout(const Duration(minutes: 2));
     } on FirebaseAuthException catch (e) {
       _showMessage(e.code == 'canceled'
           ? appText.signInCanceled
@@ -373,10 +375,12 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     final result = await QuranRewardedAdService.showReward(
         stillEligible: () => _valid && _guest);
     if (!_valid) return false;
-    if (result == QuranTestAdResult.earned) return true;
-    _showMessage(result == QuranTestAdResult.disabled
-        ? t.aiAdsDisabled
-        : t.aiAdIncomplete);
+    if (result == RewardedAdResult.earned) return true;
+    _showMessage(switch (result) {
+      RewardedAdResult.disabled => t.aiAdsDisabled,
+      RewardedAdResult.unavailable => t.aiAdUnavailable,
+      _ => t.aiAdIncomplete,
+    });
     return false;
   }
 

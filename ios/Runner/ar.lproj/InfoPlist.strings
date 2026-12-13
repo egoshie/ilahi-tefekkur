@@ -2,3 +2,4 @@
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "يستخدم حضور موقعك لتحديث مواقيت الصلاة واتجاه القبلة.";
 "NSPhotoLibraryAddUsageDescription" = "احفظ بطاقات الآيات والأسماء الحسنى في الصور.";
 "NSPhotoLibraryUsageDescription" = "اختر صورًا لإعداد القصص أو لإرسال صورة إلى مساعد حضور الديني.";
+"NSUserTrackingUsageDescription" = "بإذنك، يمكن أن تستخدم Unity Ads معرّف الإعلانات لقياس أثر الإعلانات بمكافأة عبر التطبيقات والمواقع الأخرى. يمكنك مشاهدة الإعلان دون السماح بالتتبع.";

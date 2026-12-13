@@ -1,7 +1,7 @@
 name: ilahi_tefekkur
 description: "Huzur - Ilahi Metinler, Tefekkur ve Ibadet Ekosistemi V5.0 Production"
 publish_to: 'none'
-version: 1.0.0+18.4
+version: 1.0.0+19.9
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -12,6 +12,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^2.5.1
   http: ^1.6.0
+  html: ^0.15.6
   sqflite: ^2.3.3+1
   path: ^1.9.0
   path_provider: ^2.1.4
@@ -42,7 +43,7 @@ dependencies:
   cloud_functions: ^7.1.0
   flutter_localizations:
     sdk: flutter
-  google_mobile_ads: 9.3.0
+  unity_ads_plugin: 0.7.0
 
 dev_dependencies:
   flutter_test:
@@ -53,9 +54,20 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - docs/privacy.html
+    - docs/eula.html
+    - assets/fonts/lora-OFL.txt
+    - assets/fonts/amiri-OFL.txt
     - assets/data/seed_data.json
     - assets/world/earth.jpg
     - assets/scripture/
     - assets/data/hourly_verses.json
   shaders:
     - shaders/earth.frag
+  fonts:
+    - family: Lora
+      fonts:
+        - asset: assets/fonts/Lora.ttf
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
