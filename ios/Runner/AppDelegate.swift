@@ -1,4 +1,5 @@
 import UIKit
+import StoreKit
 import AppTrackingTransparency
 import UnityAds
 import CoreLocation
@@ -76,6 +77,64 @@ class PhotoSaveCallbackTarget: NSObject {
         self.nativeBridgeChannel = bridgeChannel
         bridgeChannel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
             switch call.method {
+            case "verifiedPremiumEntitlements":
+                if #available(iOS 15.0, *) {
+                    Task { @MainActor in
+                        let products: Set<String> = [
+                            "com.ilahi.tefekkur.monthly",
+                            "com.ilahi.tefekkur.annual",
+                            "com.ilahi.tefekkur.lifetime_access"
+                        ]
+                        var rows: [[String: Any]] = []
+                        var unverified = false
+                        for await verification in StoreKit.Transaction.currentEntitlements {
+                            switch verification {
+                            case .verified(let transaction):
+                                guard products.contains(transaction.productID),
+                                      transaction.revocationDate == nil,
+                                      !transaction.isUpgraded else { continue }
+                                let lifetime = transaction.productID == "com.ilahi.tefekkur.lifetime_access"
+                                guard lifetime ? transaction.productType == .nonConsumable
+                                    : transaction.productType == .autoRenewable else { continue }
+                                var row: [String: Any] = [
+                                    "productId": transaction.productID,
+                                    "transactionId": String(transaction.id),
+                                    "originalId": String(transaction.originalID)
+                                ]
+                                if let expiry = transaction.expirationDate {
+                                    row["expiresAt"] = Int64(expiry.timeIntervalSince1970 * 1000)
+                                    // StoreKit currentEntitlements also includes the billing grace period.
+                                    row["gracePeriod"] = !lifetime && expiry <= Date()
+                                } else if !lifetime {
+                                    continue
+                                }
+                                rows.append(row)
+                            case .unverified(let transaction, _):
+                                if products.contains(transaction.productID) { unverified = true }
+                            }
+                        }
+                        if rows.isEmpty && unverified {
+                            result(FlutterError(code: "STOREKIT_UNVERIFIED", message: nil, details: nil))
+                        } else {
+                            result(rows)
+                        }
+                    }
+                } else {
+                    result(FlutterError(code: "STOREKIT_UNAVAILABLE", message: nil, details: nil))
+                }
+            case "syncPremiumPurchases":
+                if #available(iOS 15.0, *) {
+                    Task { @MainActor in
+                        do {
+                            try await AppStore.sync()
+                            result(true)
+                        } catch {
+                            result(FlutterError(code: "STOREKIT_SYNC_FAILED", message: nil, details: nil))
+                        }
+                    }
+                } else {
+                    result(FlutterError(code: "STOREKIT_UNAVAILABLE", message: nil, details: nil))
+                }
             case "enableHourlyLockScreenVerse":
                 if let args = call.arguments as? [String: Any] {
                     let ar = args["arabic"] as? String ?? ""

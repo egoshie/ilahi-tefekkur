@@ -12,7 +12,6 @@ import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'huzur_api_service.dart';
 import 'app_startup_service.dart';
 
 // Resolve messages at display time so a locale change never requires
@@ -37,7 +36,7 @@ class RegionalOffer {
   });
 }
 
-/// The last server-confirmed plan is cached for account-scoped presentation
+/// The last StoreKit-confirmed plan is cached for account-scoped presentation
 /// only. This record never authorizes a paid feature or a purchase.
 class LastVerifiedPremium {
   final String uid;
@@ -202,7 +201,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   };
 
   late final InAppPurchase _iap = InAppPurchase.instance;
-  final HuzurApiService _api = HuzurApiService();
+  static const _storeKitBridge = MethodChannel('com.ilahi.tefekkur/native_bridge');
 
   StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
   StreamSubscription<User?>? _authSub;
@@ -220,7 +219,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   int? _restoringGeneration;
   Future<bool>? _verificationInFlight;
 
-  // StoreKit entitlements alone are never an authorization source.
+  // The verified StoreKit entitlement is scoped to the current signed-in session.
   static bool isCurrentAccountVerified({
     required String? currentUid,
     required String? verifiedUid,
@@ -313,7 +312,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   }
 
   Future<void> _startAuthListener() async {
-    await AppStartupService.ensureFirebaseReady().timeout(
+    await AppStartupService.ensureFirebaseCoreReady().timeout(
       const Duration(seconds: 15),
     );
     if (!mounted || _authSub != null) return;
@@ -324,7 +323,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       final changed = !_accountInitialized || _accountUid != uid;
       _syncAccount(uid);
       if (changed && uid != null) {
-        unawaited(verifyPremiumWithServer());
+        unawaited(verifyStoreKitPremium());
       }
     }, onError: (Object error) {
       _syncAccount(null);
@@ -372,7 +371,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
               const Duration(seconds: 30)) {
         return false;
       }
-      return await verifyPremiumWithServer();
+      return await verifyStoreKitPremium();
     } catch (error) {
       if (mounted) _clearAccess();
       debugPrint('Premium verification: ${error.runtimeType}');
@@ -380,8 +379,16 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
   }
 
-  // Preserve existing callers; local Apple entitlement does not bypass account verification.
+  // Preserve existing callers; only native StoreKit verified transactions grant access.
   Future<bool> ensureStoreKitPremiumAccess() => ensurePremiumAccess();
+
+  // Compatibility for older callers; no network verification is performed.
+  Future<bool> verifyPremiumWithServer({
+    bool allowLegacyClaim = false,
+    String? expectedUid,
+    int? expectedGeneration,
+  }) => verifyStoreKitPremium(expectedUid: expectedUid,
+      expectedGeneration: expectedGeneration);
 
   static DateTime? _date(Object? raw) {
     final n = int.tryParse(raw.toString());
@@ -392,8 +399,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     return DateTime.fromMillisecondsSinceEpoch(n < 100000000000 ? n * 1000 : n);
   }
 
-  // A boolean from /me, local preferences or StoreKit alone cannot grant access.
-  // A verified receipt can supply expiry when /verify omits that field.
+  // Legacy server response parser retained for compatibility tests and callers.
+  // It is not the source of local Premium access in this release.
   static ({String plan, DateTime until})? entitlement(Map<String, dynamic> data,
       {required String uid,
       required DateTime now,
@@ -439,14 +446,31 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     return (plan: plan, until: until);
   }
 
-  static DateTime? _actualExpiry(
-      Map<String, dynamic> data, [SK2Transaction? transaction]) {
-    final values = [
-      data['expires_at'] ?? data['expires_at_ms'] ?? data['expiresAt'],
-      transaction?.expirationDate,
-    ].where((value) => value != null).map(_date).whereType<DateTime>().toList()
-      ..sort();
-    return values.firstOrNull;
+  // Only called with rows from the native verified StoreKit bridge.
+  // currentEntitlements includes active subscriptions in Apple's grace period.
+  static ({String plan, DateTime until, DateTime? expiresAt})? storeKitEntitlement(
+      Map<Object?, Object?> row, DateTime now) {
+    final plan = row['productId'];
+    if (plan is! String || !_productIds.contains(plan)) return null;
+    final expiry = _date(row['expiresAt']);
+    var until = now.add(const Duration(minutes: 2));
+    if (plan != kLifetimeId) {
+      if (expiry == null) return null;
+      if (!expiry.isAfter(now)) {
+        if (row['gracePeriod'] != true) return null;
+      } else if (expiry.isBefore(until)) {
+        until = expiry;
+      }
+    }
+    return (plan: plan, until: until, expiresAt: expiry);
+  }
+
+  Future<List<Map<Object?, Object?>>> _nativeEntitlements() async {
+    final rows = await _storeKitBridge
+        .invokeListMethod<Object?>('verifiedPremiumEntitlements')
+        .timeout(const Duration(seconds: 15));
+    if (rows == null) throw StateError('Missing StoreKit response');
+    return rows.map((row) => Map<Object?, Object?>.from(row as Map)).toList();
   }
 
   Future<void> _grantVerifiedAccess(
@@ -469,14 +493,14 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     if (validity >= const Duration(seconds: 110)) {
       _renew = Timer(const Duration(seconds: 90), () {
         if (!mounted || generation != _accountGeneration) return;
-        unawaited(verifyPremiumWithServer(
+        unawaited(verifyStoreKitPremium(
             expectedUid: uid, expectedGeneration: generation));
       });
     }
     _refresh = Timer(validity, () {
       if (!mounted || generation != _accountGeneration) return;
       _clearAccess(loading: true);
-      unawaited(verifyPremiumWithServer(
+      unawaited(verifyStoreKitPremium(
           expectedUid: uid, expectedGeneration: generation));
     });
     state = state.copyWith(
@@ -495,8 +519,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
   }
 
-  Future<bool> verifyPremiumWithServer({
-    bool allowLegacyClaim = false,
+  Future<bool> verifyStoreKitPremium({
     String? expectedUid,
     int? expectedGeneration,
   }) async {
@@ -523,13 +546,13 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return false;
     }
     final pending = _verificationInFlight;
-    if (!allowLegacyClaim && pending != null) {
+    if (pending != null) {
       final verified = await pending;
       return verified && _sameAccount(uid, generation) && state.isPremium;
     }
     final revision = ++_verificationRevision;
     final request =
-        _verifyForAccount(uid, generation, revision, allowLegacyClaim);
+        _verifyForAccount(uid, generation, revision);
     _verificationInFlight = request;
     try {
       final verified = await request;
@@ -545,7 +568,6 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     String uid,
     int generation,
     int revision,
-    bool allowLegacyClaim,
   ) async {
     bool current() => _sameVerification(uid, generation, revision);
     try {
@@ -562,100 +584,33 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           if (!current()) return false;
         }
       }
-      Map<String, dynamic>? serverStatus;
-      try {
-        serverStatus = await _api.getMyPremiumStatus(expectedUid: uid);
-      } catch (error) {
-        // The account-status endpoint can fail independently of receipt verification.
-        // Continue to StoreKit rather than misclassifying the account as standard.
-        debugPrint('HUZUR_PREMIUM status lookup: ${error.runtimeType}');
-      }
+      final rows = await _nativeEntitlements();
       if (!current()) return false;
-      final access = serverStatus == null
-          ? null
-          : entitlement(serverStatus, uid: uid, now: DateTime.now());
-      if (access != null) {
+      final now = DateTime.now();
+      final grants = rows.map((row) => storeKitEntitlement(row, now))
+          .whereType<({String plan, DateTime until, DateTime? expiresAt})>()
+          .toList();
+      grants.sort((a, b) {
+        if (a.plan == kLifetimeId && b.plan != kLifetimeId) return -1;
+        if (b.plan == kLifetimeId && a.plan != kLifetimeId) return 1;
+        return (b.expiresAt ?? b.until).compareTo(a.expiresAt ?? a.until);
+      });
+      if (grants.isNotEmpty) {
+        final grant = grants.first;
         await _grantVerifiedAccess(
-            access, (t) => t.premiumVerifiedForYourHuzurAccount,
-            _actualExpiry(serverStatus!));
+            (plan: grant.plan, until: grant.until),
+            (t) => t.premiumVerifiedForYourHuzurAccount,
+            grant.expiresAt);
         return true;
       }
-      // A bare status flag needs receipt verification. Preserve only a previous
-      // grant that has not reached its own deadline during a proactive refresh.
-      if ((serverStatus != null && (serverStatus['is_premium'] != true ||
-          serverStatus['verified'] == false ||
-          serverStatus['revoked_at'] != null ||
-          serverStatus['revoked'] == true ||
-          serverStatus['is_active'] == false)) ||
-          !state.isPremium ||
-          !(_validUntil?.isAfter(DateTime.now()) ?? false)) {
-        _clearAccess(loading: true);
-      }
-
-      final transactions = await SK2Transaction.currentEntitlements()
-          .timeout(const Duration(seconds: 15));
+      try {
+        await LastVerifiedPremium.clearForAccount(uid)
+            .timeout(const Duration(seconds: 3));
+      } catch (_) {}
       if (!current()) return false;
-      final candidates = transactions
-          .where((transaction) => _productIds.contains(transaction.productId))
-          .toList();
-      candidates.sort((a, b) {
-        if (a.productId == kLifetimeId && b.productId != kLifetimeId) return -1;
-        if (b.productId == kLifetimeId && a.productId != kLifetimeId) return 1;
-        return _purchaseDateMillis(b).compareTo(_purchaseDateMillis(a));
-      });
-      for (final transaction in candidates) {
-        if (!current()) return false;
-        final receipt = transaction.receiptData;
-        if (receipt == null || receipt.isEmpty) continue;
-        try {
-          final data = await _api.verifyPremiumTransaction(
-            signedTransaction: receipt,
-            allowLegacyClaim: allowLegacyClaim,
-            expectedUid: uid,
-          );
-          if (!current()) return false;
-          final confirmed = entitlement(data,
-              uid: uid, now: DateTime.now(), transaction: transaction);
-          if (confirmed != null) {
-            await _grantVerifiedAccess(
-                confirmed, (t) => t.premiumVerifiedWithAppleAndHuzur,
-                _actualExpiry(data, transaction));
-            return true;
-          }
-        } catch (error) {
-          debugPrint('HUZUR_PREMIUM transaction check: ${error.runtimeType}');
-        }
-      }
-      if (current()) {
-        // Keep only a still-valid, already server-verified grant when the
-        // status endpoint was unreachable. A definitive negative status above
-        // has already cleared it. Never grant from local data alone.
-        if (serverStatus == null && state.isPremium &&
-            (_validUntil?.isAfter(DateTime.now()) ?? false)) {
-          return true;
-        }
-        final revoked = serverStatus != null &&
-            (serverStatus['revoked'] == true ||
-                serverStatus['is_revoked'] == true ||
-                serverStatus['revoked_at'] != null ||
-                serverStatus['revocation_date'] != null ||
-                serverStatus['expired'] == true);
-        final knownStandard = candidates.isEmpty &&
-            serverStatus != null && serverStatus['is_premium'] == false;
-        if (revoked || knownStandard) {
-          try {
-            await LastVerifiedPremium.clearForAccount(uid)
-                .timeout(const Duration(seconds: 3));
-          } catch (_) {}
-          if (!current()) return false;
-        }
-        _clearAccess(
-            clearLastVerifiedPremium: revoked || knownStandard,
-            message: candidates.isEmpty && knownStandard
-                ? (t) => t.noActivePremiumOnThisHuzur
-                : (t) => t.applePurchaseFoundButNotVerified);
-        if (knownStandard) _checkedFreeAt = DateTime.now();
-      }
+      _clearAccess(clearLastVerifiedPremium: true,
+          message: (t) => t.noActivePremiumOnThisHuzur);
+      _checkedFreeAt = DateTime.now();
       return false;
     } catch (error) {
       if (current()) {
@@ -698,11 +653,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
 
     if (!mounted) return;
-    // Start observing accounts without granting access from local StoreKit data.
+    // Start observing accounts and refresh native StoreKit entitlements.
     try {
       await _ensureAuthListener();
       if (AppStartupService.currentUid != null) {
-        unawaited(verifyPremiumWithServer());
+        unawaited(verifyStoreKitPremium());
       }
     } catch (_) {
       if (mounted) _clearAccess(message: (t) => t.premiumConnectionNotReady);
@@ -796,11 +751,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
   }
 
-  int _purchaseDateMillis(SK2Transaction transaction) {
-    return int.tryParse(transaction.purchaseDate) ?? 0;
-  }
-
-  Future<bool> _refreshStoreKitEntitlements() => verifyPremiumWithServer();
+  Future<bool> _refreshStoreKitEntitlements() => verifyStoreKitPremium();
 
   Future<void> activatePlan(String planId) async {
     if (state.isLoading) return;
@@ -894,24 +845,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         return;
       }
 
-      await AppStartupService.ensureFirebaseReady().timeout(
-        const Duration(seconds: 15),
-      );
-
+      // The App Store account owns purchases; no backend account-token
+      // request can prevent checkout. Huzur sign-in remains required.
       if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
-      if (FirebaseAuth.instance.currentUser == null) {
-        state = state.copyWith(
-          isLoading: false,
-          statusMessage: (t) => t.signInWithAppleBeforePurchasing,
-        );
-        return;
-      }
-
-      // The stable UUID is persisted by the backend per Firebase UID.
-      final accountToken =
-          await _api.getPremiumAccountToken(expectedUid: purchaseUid).timeout(
-                const Duration(seconds: 20),
-              );
 
       debugPrint(
         'HUZUR_IAP purchase request: '
@@ -935,7 +871,6 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           .buyNonConsumable(
             purchaseParam: Sk2PurchaseParam(
               productDetails: product,
-              applicationUserName: accountToken,
             ),
           )
           .timeout(const Duration(minutes: 2));
@@ -1059,35 +994,17 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           break;
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
-          // Unsolicited StoreKit restore events must not claim old purchases.
-          // Only the explicitly initiated restore flow allows legacy claims.
           bool exactPurchaseVerified = false;
           try {
-            final transactions = await SK2Transaction.currentEntitlements()
-                .timeout(const Duration(seconds: 15));
-            for (final transaction in transactions) {
-              if (!_sameAccount(uid, generation)) return;
-              if (transaction.productId != purchase.productID) continue;
-              final receipt = transaction.receiptData;
-              if (receipt == null || receipt.isEmpty) continue;
-              try {
-                final data = await _api.verifyPremiumTransaction(
-                  signedTransaction: receipt,
-                  expectedUid: uid,
-                );
-                if (!_sameAccount(uid, generation)) return;
-                if (entitlement(data,
-                        uid: uid,
-                        now: DateTime.now(),
-                        transaction: transaction) !=
-                    null) {
-                  exactPurchaseVerified = true;
-                  break;
-                }
-              } catch (error) {
-                debugPrint('Transaction verification: ${error.runtimeType}');
-              }
-            }
+            final rows = await _nativeEntitlements();
+            if (!_sameAccount(uid, generation)) return;
+            final now = DateTime.now();
+            exactPurchaseVerified = rows.any((row) =>
+                row['productId'] == purchase.productID &&
+                purchase.purchaseID != null &&
+                (row['transactionId'] == purchase.purchaseID ||
+                    row['originalId'] == purchase.purchaseID) &&
+                storeKitEntitlement(row, now) != null);
           } catch (error) {
             debugPrint('StoreKit entitlements: ${error.runtimeType}');
           }
@@ -1102,14 +1019,13 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
             }
           }
           if (!_sameAccount(uid, generation)) return;
-          // Re-read the account's canonical entitlement after the transaction.
-          // Invalidate earlier status requests rather than publishing a stale result.
+          // Re-read the native entitlement after the transaction.
           if (_restoringGeneration != generation) {
-            await verifyPremiumWithServer();
+            await verifyStoreKitPremium();
             if (exactPurchaseVerified &&
                 _sameAccount(uid, generation) &&
                 !state.isPremium) {
-              await verifyPremiumWithServer();
+              await verifyStoreKitPremium();
             }
           }
           break;
@@ -1140,10 +1056,13 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       statusMessage: (t) => t.checkingApplePurchases,
     );
     try {
-      await _iap.restorePurchases().timeout(const Duration(minutes: 2));
+      await _storeKitBridge.invokeMethod<bool>('syncPremiumPurchases')
+          .timeout(const Duration(minutes: 2));
       if (!_sameAccount(uid, generation)) return;
-      await verifyPremiumWithServer(
-        allowLegacyClaim: true,
+      // Ignore any pre-sync verification still in flight.
+      _verificationInFlight = null;
+      _verificationRevision++;
+      await verifyStoreKitPremium(
         expectedUid: uid,
         expectedGeneration: generation,
       );
@@ -1188,7 +1107,6 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _authSub?.cancel();
     _purchaseSub?.cancel();
     _verificationRevision++;
-    _api.close();
     super.dispose();
   }
 }

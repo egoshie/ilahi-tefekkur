@@ -6,6 +6,28 @@ import 'package:ilahi_tefekkur/core/services/quran_background_audio_service.dart
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  group('Native StoreKit Premium', () {
+    test('known products, expiry and grace period', () {
+      final now = DateTime.utc(2026, 12, 13);
+      final future = now.add(const Duration(days: 30));
+      final past = now.subtract(const Duration(days: 1));
+      final row = <Object?, Object?>{
+        'productId': PremiumServiceNotifier.kAnnualId,
+        'expiresAt': future.millisecondsSinceEpoch,
+      };
+      final check = PremiumServiceNotifier.storeKitEntitlement;
+      expect(check(row, now)?.plan, PremiumServiceNotifier.kAnnualId);
+      expect(check(row, now)?.until, now.add(const Duration(minutes: 2)));
+      expect(check({...row, 'expiresAt': past.millisecondsSinceEpoch}, now),
+          isNull);
+      expect(check({...row, 'expiresAt': past.millisecondsSinceEpoch,
+        'gracePeriod': true}, now), isNotNull);
+      expect(check({...row, 'expiresAt': null}, now), isNull);
+      expect(check({...row, 'productId': 'unknown'}, now), isNull);
+      expect(check({'productId': PremiumServiceNotifier.kLifetimeId}, now),
+          isNotNull);
+    });
+  });
   group('Account scoped Premium', () {
     test('last verified plan persists by account but cannot grant access', () async {
       SharedPreferences.setMockInitialValues({});
