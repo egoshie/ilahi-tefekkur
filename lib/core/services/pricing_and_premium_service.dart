@@ -1,5 +1,6 @@
 import '../../l10n/language.dart';
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -36,11 +37,91 @@ class RegionalOffer {
   });
 }
 
+/// The last server-confirmed plan is cached for account-scoped presentation
+/// only. This record never authorizes a paid feature or a purchase.
+class LastVerifiedPremium {
+  final String uid;
+  final String plan;
+  final DateTime checkedAt;
+  final DateTime? expiresAt;
+
+  const LastVerifiedPremium({
+    required this.uid,
+    required this.plan,
+    required this.checkedAt,
+    this.expiresAt,
+  });
+
+  bool activeAt(DateTime now) =>
+      uid.isNotEmpty &&
+      PremiumServiceNotifier._productIds.contains(plan) &&
+      !now.isBefore(checkedAt) &&
+      (expiresAt?.isAfter(now) ??
+          (plan == PremiumServiceNotifier.kLifetimeId));
+
+  static String _key(String uid) =>
+      'huzur.premium.last_verified.v1.${base64Url.encode(utf8.encode(uid))}';
+
+  Map<String, dynamic> toJson() => {
+        'uid': uid,
+        'plan': plan,
+        'checkedAt': checkedAt.toUtc().toIso8601String(),
+        'expiresAt': expiresAt?.toUtc().toIso8601String(),
+      };
+
+  static LastVerifiedPremium? decode(
+      String raw, String uid, DateTime now) {
+    try {
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      if (data['uid'] != uid) return null;
+      final expiry = data['expiresAt'];
+      final snapshot = LastVerifiedPremium(
+        uid: uid,
+        plan: data['plan'] as String,
+        checkedAt: DateTime.parse(data['checkedAt'] as String),
+        expiresAt: expiry == null ? null : DateTime.parse(expiry as String),
+      );
+      return snapshot.activeAt(now) ? snapshot : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<LastVerifiedPremium?> load(String uid) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_key(uid));
+    return raw == null ? null : decode(raw, uid, DateTime.now());
+  }
+
+  Future<void> save() async {
+    final prefs = await SharedPreferences.getInstance();
+    final previous = prefs.getString(_key(uid));
+    final cached = previous == null
+        ? null
+        : decode(previous, uid, DateTime.now());
+    if (cached != null && cached.checkedAt.isAfter(checkedAt)) return;
+    if (!await prefs.setString(_key(uid), jsonEncode(toJson()))) {
+      throw StateError('Could not save last verified plan');
+    }
+  }
+
+  static Future<void> clearForAccount(String uid) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_key(uid));
+  }
+}
+
 class PremiumState {
   final bool isPremium;
   final String? accountUid;
   final bool isSandboxUnlocked;
   final bool isLoading;
+  final bool isEntitlementPending;
+  final LastVerifiedPremium? lastVerifiedPremium;
+
+  bool get hasLastVerifiedPremium =>
+      lastVerifiedPremium?.uid == accountUid &&
+      (lastVerifiedPremium?.activeAt(DateTime.now()) ?? false);
   final bool storeAvailable;
   final String activePlanId;
   final PremiumMessage? statusMessage;
@@ -52,6 +133,8 @@ class PremiumState {
     this.accountUid,
     this.isSandboxUnlocked = false,
     this.isLoading = false,
+    this.isEntitlementPending = false,
+    this.lastVerifiedPremium,
     this.storeAvailable = false,
     required this.activePlanId,
     this.statusMessage,
@@ -65,6 +148,9 @@ class PremiumState {
     bool clearAccount = false,
     bool? isSandboxUnlocked,
     bool? isLoading,
+    bool? isEntitlementPending,
+    LastVerifiedPremium? lastVerifiedPremium,
+    bool clearLastVerifiedPremium = false,
     bool? storeAvailable,
     String? activePlanId,
     PremiumMessage? statusMessage,
@@ -79,6 +165,12 @@ class PremiumState {
       accountUid: clearAccount ? null : accountUid ?? this.accountUid,
       isSandboxUnlocked: isSandboxUnlocked ?? this.isSandboxUnlocked,
       isLoading: isLoading ?? this.isLoading,
+      isEntitlementPending: isEntitlementPending ?? this.isEntitlementPending,
+      lastVerifiedPremium: clearLastVerifiedPremium ||
+              clearAccount ||
+              (accountUid != null && accountUid != this.accountUid)
+          ? null
+          : lastVerifiedPremium ?? this.lastVerifiedPremium,
       storeAvailable: storeAvailable ?? this.storeAvailable,
       activePlanId: clearAccount ||
               (accountUid != null &&
@@ -168,7 +260,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         responseRevision: revision,
       );
 
-  void _clearAccess({PremiumMessage? message, bool loading = false}) {
+  void _clearAccess({PremiumMessage? message, bool loading = false,
+      bool clearLastVerifiedPremium = false}) {
     _refresh?.cancel();
     _renew?.cancel();
     _validUntil = null;
@@ -181,6 +274,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       isSandboxUnlocked: false,
       activePlanId: 'free',
       isLoading: loading,
+      isEntitlementPending: loading,
+      clearLastVerifiedPremium: clearLastVerifiedPremium,
       statusMessage: message,
     );
   }
@@ -196,6 +291,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _restoringGeneration = null;
     _clearAccess(
       loading: uid != null && Platform.isIOS,
+      clearLastVerifiedPremium: true,
       message: uid == null ? null : (t) => t.checkingPremiumForYourHuzurAccount,
     );
   }
@@ -241,6 +337,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           PremiumState(
             isPremium: false,
             isLoading: true,
+            isEntitlementPending: Platform.isIOS,
             activePlanId: 'free',
             regionalOffer: _detectOffer(Platform.localeName),
           ),
@@ -342,27 +439,42 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     return (plan: plan, until: until);
   }
 
-  void _grantVerifiedAccess(
-      ({String plan, DateTime until}) access, PremiumMessage message) {
+  static DateTime? _actualExpiry(
+      Map<String, dynamic> data, [SK2Transaction? transaction]) {
+    final values = [
+      data['expires_at'] ?? data['expires_at_ms'] ?? data['expiresAt'],
+      transaction?.expirationDate,
+    ].where((value) => value != null).map(_date).whereType<DateTime>().toList()
+      ..sort();
+    return values.firstOrNull;
+  }
+
+  Future<void> _grantVerifiedAccess(
+      ({String plan, DateTime until}) access, PremiumMessage message,
+      DateTime? actualExpiry) async {
     _refresh?.cancel();
     _renew?.cancel();
     _verifiedAt = DateTime.now();
     _validUntil = access.until;
     _checkedFreeAt = null;
     final uid = _accountUid;
+    if (uid == null) return;
+    final snapshot = LastVerifiedPremium(
+        uid: uid, plan: access.plan, checkedAt: _verifiedAt!,
+        expiresAt: actualExpiry);
     final generation = _accountGeneration;
     final validity = access.until.difference(_verifiedAt!);
     // Refresh an active session before the short validation window closes.
     // The deadline still revokes access if a network request stalls.
     if (validity >= const Duration(seconds: 110)) {
       _renew = Timer(const Duration(seconds: 90), () {
-        if (uid == null || !mounted || generation != _accountGeneration) return;
+        if (!mounted || generation != _accountGeneration) return;
         unawaited(verifyPremiumWithServer(
             expectedUid: uid, expectedGeneration: generation));
       });
     }
     _refresh = Timer(validity, () {
-      if (uid == null || !mounted || generation != _accountGeneration) return;
+      if (!mounted || generation != _accountGeneration) return;
       _clearAccess(loading: true);
       unawaited(verifyPremiumWithServer(
           expectedUid: uid, expectedGeneration: generation));
@@ -372,8 +484,15 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       isSandboxUnlocked: false,
       activePlanId: access.plan,
       isLoading: false,
+      isEntitlementPending: false,
+      lastVerifiedPremium: snapshot,
       statusMessage: message,
     );
+    try {
+      await snapshot.save().timeout(const Duration(seconds: 3));
+    } catch (error) {
+      debugPrint('Premium snapshot: ${error.runtimeType}');
+    }
   }
 
   Future<bool> verifyPremiumWithServer({
@@ -430,6 +549,19 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   ) async {
     bool current() => _sameVerification(uid, generation, revision);
     try {
+      if (!state.isPremium) {
+        state = state.copyWith(isEntitlementPending: true);
+        try {
+          final cached = await LastVerifiedPremium.load(uid)
+              .timeout(const Duration(seconds: 3));
+          if (!current()) return false;
+          state = state.copyWith(
+              lastVerifiedPremium: cached,
+              clearLastVerifiedPremium: cached == null);
+        } catch (_) {
+          if (!current()) return false;
+        }
+      }
       Map<String, dynamic>? serverStatus;
       try {
         serverStatus = await _api.getMyPremiumStatus(expectedUid: uid);
@@ -443,8 +575,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           ? null
           : entitlement(serverStatus, uid: uid, now: DateTime.now());
       if (access != null) {
-        _grantVerifiedAccess(
-            access, (t) => t.premiumVerifiedForYourHuzurAccount);
+        await _grantVerifiedAccess(
+            access, (t) => t.premiumVerifiedForYourHuzurAccount,
+            _actualExpiry(serverStatus!));
         return true;
       }
       // A bare status flag needs receipt verification. Preserve only a previous
@@ -484,8 +617,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           final confirmed = entitlement(data,
               uid: uid, now: DateTime.now(), transaction: transaction);
           if (confirmed != null) {
-            _grantVerifiedAccess(
-                confirmed, (t) => t.premiumVerifiedWithAppleAndHuzur);
+            await _grantVerifiedAccess(
+                confirmed, (t) => t.premiumVerifiedWithAppleAndHuzur,
+                _actualExpiry(data, transaction));
             return true;
           }
         } catch (error) {
@@ -500,11 +634,27 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
             (_validUntil?.isAfter(DateTime.now()) ?? false)) {
           return true;
         }
+        final revoked = serverStatus != null &&
+            (serverStatus['revoked'] == true ||
+                serverStatus['is_revoked'] == true ||
+                serverStatus['revoked_at'] != null ||
+                serverStatus['revocation_date'] != null ||
+                serverStatus['expired'] == true);
+        final knownStandard = candidates.isEmpty &&
+            serverStatus != null && serverStatus['is_premium'] == false;
+        if (revoked || knownStandard) {
+          try {
+            await LastVerifiedPremium.clearForAccount(uid)
+                .timeout(const Duration(seconds: 3));
+          } catch (_) {}
+          if (!current()) return false;
+        }
         _clearAccess(
-            message: candidates.isEmpty
+            clearLastVerifiedPremium: revoked || knownStandard,
+            message: candidates.isEmpty && knownStandard
                 ? (t) => t.noActivePremiumOnThisHuzur
                 : (t) => t.applePurchaseFoundButNotVerified);
-        _checkedFreeAt = DateTime.now();
+        if (knownStandard) _checkedFreeAt = DateTime.now();
       }
       return false;
     } catch (error) {
@@ -564,6 +714,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         isPremium: false,
         activePlanId: 'free',
         isLoading: false,
+        isEntitlementPending: false,
         storeAvailable: false,
         statusMessage: (t) => t.premiumPurchasesAreCurrentlyAvailableOn,
       );

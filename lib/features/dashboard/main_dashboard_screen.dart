@@ -443,10 +443,13 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     final hijri = HijriCalendar.now();
     final hijriMonth = _hijriMonths[hijri.hMonth] ?? hijri.longMonthName;
 
-    final premiumActive =
-        ref.watch(premiumServiceProvider.select((p) => p.isPremium));
-    final planLabel =
-        premiumActive ? context.l10n.premiumName : context.l10n.standardPlan;
+    final premium = ref.watch(premiumServiceProvider);
+    final premiumActive = premium.isPremium;
+    final planLabel = premiumActive
+        ? context.l10n.premiumName
+        : premium.isEntitlementPending || premium.hasLastVerifiedPremium
+            ? context.l10n.checkingAccess
+            : context.l10n.standardPlan;
     final activeShortVerse = kHourlyShortVerseCatalog[_currentVerse];
     final lang = context.l10n.localeName;
 

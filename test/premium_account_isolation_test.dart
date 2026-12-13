@@ -1,9 +1,40 @@
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ilahi_tefekkur/core/services/pricing_and_premium_service.dart';
 import 'package:ilahi_tefekkur/core/services/quran_background_audio_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('Account scoped Premium', () {
+    test('last verified plan persists by account but cannot grant access', () async {
+      SharedPreferences.setMockInitialValues({});
+      final now = DateTime.now();
+      final snapshot = LastVerifiedPremium(
+          uid: 'account-a',
+          plan: PremiumServiceNotifier.kAnnualId,
+          checkedAt: now,
+          expiresAt: now.add(const Duration(days: 30)));
+      await snapshot.save();
+      expect((await LastVerifiedPremium.load('account-a'))?.expiresAt,
+          snapshot.expiresAt);
+      expect(await LastVerifiedPremium.load('account-b'), isNull);
+      final state = PremiumState(
+          accountUid: 'account-a',
+          activePlanId: 'free',
+          lastVerifiedPremium: snapshot,
+          regionalOffer: const RegionalOffer(localeCode: 'tr', regionLabel: 'TR',
+              currencySymbol: 'TL', monthlyPrice: null, annualPrice: null,
+              lifetimePrice: null));
+      expect(state.hasLastVerifiedPremium, isTrue);
+      expect(state.isPremium, isFalse);
+      expect(state.copyWith(accountUid: 'account-b').hasLastVerifiedPremium, isFalse);
+      expect(state.copyWith(clearAccount: true).hasLastVerifiedPremium, isFalse);
+      expect(LastVerifiedPremium.decode(jsonEncode(snapshot.toJson()),
+          'account-a', now.add(const Duration(days: 31))), isNull);
+      await LastVerifiedPremium.clearForAccount('account-a');
+      expect(await LastVerifiedPremium.load('account-a'), isNull);
+    });
     test('anonymous session cannot inherit Premium', () {
       expect(
           PremiumServiceNotifier.isCurrentAccountVerified(

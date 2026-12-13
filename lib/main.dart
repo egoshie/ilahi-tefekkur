@@ -93,7 +93,8 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
   void initState() {
     super.initState();
     final free =
-        premiumServiceProvider.select((p) => !p.isLoading && !p.isPremium);
+        premiumServiceProvider.select((p) => !p.isLoading && !p.isPremium &&
+             !p.isEntitlementPending && !p.hasLastVerifiedPremium);
     ref.listenManual(free, (_, eligible) {
       if (eligible) {
         unawaited(QuranRewardedAdService.prepare(

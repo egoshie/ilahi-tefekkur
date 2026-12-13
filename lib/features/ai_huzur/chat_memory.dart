@@ -117,6 +117,12 @@ class AccountQuestionRewards {
   }
 
   static void release(String uid) => _reserved.remove(uid);
+
+  static Future<void> clearForAccount(String uid) async {
+    release(uid);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_key(uid));
+  }
 }
 
 class ChatTurn {

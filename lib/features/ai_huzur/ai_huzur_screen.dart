@@ -475,6 +475,10 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
               .ensurePremiumAccess()
               .timeout(const Duration(seconds: 30));
       if (!mounted || !_valid) return;
+      if (!paid && ref.read(premiumServiceProvider).hasLastVerifiedPremium) {
+        _showMessage(t.serverVerificationFailedTryAgain);
+        return;
+      }
       if (!paid && image != null) {
         await LiquidGlassPaywallSheet.show(context);
         return;

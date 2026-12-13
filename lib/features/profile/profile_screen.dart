@@ -4,6 +4,7 @@ import '../ai_huzur/chat_memory.dart';
 import '../../core/services/quran_background_audio_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/app_startup_service.dart';
+import '../../core/services/pricing_and_premium_service.dart';
 import '../../l10n/language.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -230,6 +231,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await Future.wait([
         ChatMemory(user.uid).clear(),
         AiPrivacyConsent.clearForAccount(user.uid),
+        AccountQuestionRewards.clearForAccount(user.uid),
+        LastVerifiedPremium.clearForAccount(user.uid),
         DhikrSyncService.clearForAccount(user.uid),
       ]).timeout(const Duration(seconds: 12));
       final prefs = await SharedPreferences.getInstance();
