@@ -18,7 +18,6 @@ import '../../core/theme/glass_container.dart';
 import '../paywall/liquid_glass_paywall.dart';
 import 'ai_privacy_consent.dart';
 
-const _freeQuestionLimit = 3;
 const _maxQuestionLength = 4000;
 
 const _systemPrompt = '''
@@ -65,7 +64,7 @@ Zikir: Akışkan Zikirmatik, günlük zikir toplamı, zikir hedefleri, özel zik
 Araçlar: GPS yenileme ve Kıble pusulası.
 
 HUZUR ÖZEL:
-Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat'ın 39 ve İncil'in 27 kitabı, 15 büyük kıssada karşılaştırmalı inceleme, reklamsız, sınırsız Kur'an dinleme ve arka plan tilaveti, 3 özel sayaçtan sonra sınırsız özel zikir sayacı, AI Dini Asistan'da sınırsız metin sorusu ve görsel inceleme, Hıfz Pro akıllı tekrar takvimi, Zikir Pro 7/30 günlük istatistikleri. Story Stüdyosu, kilit ekranı ayet widget'ı ve 99 Esmaül Hüsna rehberi ücretsizdir. Misafirler her yeni sure için bir ödüllü reklam izler. Apple ile giriş yapan standart hesaplar ilk üç tam dinlemede reklam izlemez, sonraki her yeni dinleme için bir ödüllü reklam izler. Misafir asistanı her biri bir ödüllü reklamla üç metin sorusu için deneyebilir. Ardından Apple ile giriş gerekir. Standart hesabın ayrıca üç metin hakkı vardır. Asistan menüsünde yeni sohbet başlatılabilir, geçmiş okunabilir ve hafıza silinebilir. Plan ve erişim ayrıntıları Huzur Özel ekranından kontrol edilmelidir. Kullanıcı adına satın alma yapma ve fiyat tahmin etme.
+Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat'ın 39 ve İncil'in 27 kitabı, 15 büyük kıssada karşılaştırmalı inceleme, reklamsız, sınırsız Kur'an dinleme ve arka plan tilaveti, 3 özel sayaçtan sonra sınırsız özel zikir sayacı, AI Dini Asistan'da sınırsız metin sorusu ve görsel inceleme, Hıfz Pro akıllı tekrar takvimi, Zikir Pro 7/30 günlük istatistikleri. Story Stüdyosu, kilit ekranı ayet widget'ı ve 99 Esmaül Hüsna rehberi ücretsizdir. Misafirler her yeni sure için bir ödüllü reklam izler. Apple ile giriş yapan standart hesaplar ilk üç tam dinlemede reklam izlemez, sonraki her yeni dinleme için bir ödüllü reklam izler. AI Dini Asistan için Apple ile giriş zorunludur. Standart hesaplar her metin sorusu için bir ödüllü reklam tamamlar; başarısız yanıtta hak korunur. Huzur Özel üyeleri reklamsız ve sınırsız soru sorabilir. Asistan menüsünde yeni sohbet başlatılabilir, geçmiş okunabilir ve hafıza silinebilir. Plan ve erişim ayrıntıları Huzur Özel ekranından kontrol edilmelidir. Kullanıcı adına satın alma yapma ve fiyat tahmin etme.
 
 UYGULAMADA YÖNLENDİRME:
 Kullanıcı bir bölümü açmak veya nerede olduğunu öğrenmek istediğinde cevabın en sonuna uygun etiketi ekle. Etiketi açıklama; uygulama onu gerçek bir düğmeye dönüştürür.
@@ -81,7 +80,7 @@ Yalnızca kullanıcı yönlendirme istediğinde etiket ekle. Normal dini cevapla
 Dini konular ve Huzur uygulamasının kullanımı dışında kalan soruları nazikçe geri çevir. Var olmayan bir uygulama düğmesi veya özellik tarif etme.
 ''';
 
-final guestAdProvider = Provider((_) => QuranRewardedAdService.showReward);
+final aiAdProvider = Provider((_) => QuranRewardedAdService.showReward);
 
 final chatMemoryProvider =
     Provider.family<ChatMemory, String?>((_, uid) => ChatMemory(uid));
@@ -119,8 +118,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   bool _earned = false;
   String? _sendError;
   late final _assistant = ref.read(assistantProvider);
-  bool _quotaServerReady = false;
-  int _freeQuestionCount = 0;
+  bool _rewardStorageReady = false;
 
   late final _memory = ref.read(chatMemoryProvider(widget.uid));
   List<ChatThread> _threads = [];
@@ -128,7 +126,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   bool _historyReady = false;
   bool _historyFailed = false;
   bool get _guest => widget.uid == null;
-  bool get _blocked => _guest && _freeQuestionCount >= GuestQuestions.limit;
+  bool get _blocked => _guest;
   bool get _busy => _sending || _consentPending;
   bool get _valid => mounted && _assistant.current(widget.uid);
   String get _owner => widget.uid ?? AiPrivacyConsent.guest;
@@ -136,8 +134,10 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_restore());
-    unawaited(_loadQuota());
+    if (!_guest) {
+      unawaited(_restore());
+      unawaited(_loadReward());
+    }
   }
 
   Future<void> _restore() async {
@@ -309,38 +309,22 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
             ])));
   }
 
-  int _count(Map<String, dynamic> data) {
-    final count = data['completedCount'] ?? data['usedCount'];
-    if (count is! int || count < 0) throw AssistantFailure.quota;
-    return count.clamp(0, _freeQuestionLimit);
-  }
-
-  Future<void> _loadQuota() async {
-    if (!mounted) return;
-    if (!_guest) {
-      final premium = ref.read(premiumServiceProvider);
-      if (premium.isPremium && premium.accountUid == widget.uid) {
-        _usageReady = true;
-        return;
-      }
-    }
+  Future<void> _loadReward() async {
+    final uid = widget.uid;
+    if (!mounted || uid == null) return;
     try {
-      final guest = _guest
-          ? await GuestQuestions.read().timeout(const Duration(seconds: 10))
-          : null;
-      final count = guest?.used ??
-          _count(await _assistant.quota(widget.uid!, 'getFreeAiQuestionUsage'));
+      final earned = await AccountQuestionRewards.earned(uid)
+          .timeout(const Duration(seconds: 10));
       if (!mounted) return;
       setState(() {
-        _earned = guest?.earned ?? false;
-        _freeQuestionCount = count;
-        _quotaServerReady = true;
+        _earned = earned;
+        _rewardStorageReady = true;
         _usageReady = true;
       });
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         setState(() {
-          _quotaServerReady = false;
+          _rewardStorageReady = false;
           _usageReady = true;
         });
       }
@@ -368,8 +352,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     }
   }
 
-  Future<bool> _earnGuestQuestion() async {
-    if (!_valid || !_guest) return false;
+  Future<bool> _earnQuestion() async {
+    if (!_valid || _guest) return false;
     final t = context.l10n;
     final yes = await showDialog<bool>(
         context: context,
@@ -385,10 +369,10 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                       child: Text(t.watchAd))
                 ]));
     if (yes != true || !_valid) return false;
-    await _assistant.checkGuestModel(active: () => mounted);
+    await _assistant.checkModel(widget.uid!, active: () => mounted);
     if (!_valid) return false;
     final outcome =
-        await ref.read(guestAdProvider)(stillEligible: () => _valid && _guest);
+        await ref.read(aiAdProvider)(stillEligible: () => _valid && !_guest);
     if (outcome.result == RewardedAdResult.earned) return true;
     if (!_valid) return false;
     final message = switch (outcome.result) {
@@ -458,6 +442,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   }
 
   Future<void> _send() async {
+    if (_guest) return _login();
     final question = _input.text.trim();
     final image = _selectedImage;
     if (!mounted ||
@@ -467,7 +452,6 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         (question.isEmpty && image == null)) {
       return;
     }
-    if (_blocked) return _login();
     if (question.length > _maxQuestionLength) {
       _showMessage(appText.yourQuestionCanContainUpTo(_maxQuestionLength));
       return;
@@ -479,8 +463,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     });
     final uid = widget.uid;
     final t = context.l10n;
-    String? reservation;
-    var reservedGuest = false;
+    var reservedReward = false;
     var completed = false;
     _ChatMessage? response;
     final display = question.isEmpty ? appText.examineThisImage : question;
@@ -496,10 +479,10 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         await LiquidGlassPaywallSheet.show(context);
         return;
       }
-      if (!paid && !_quotaServerReady) {
-        await _loadQuota();
+      if (!paid && !_rewardStorageReady) {
+        await _loadReward();
         if (!mounted || !_valid) return;
-        if (!_quotaServerReady) {
+        if (!_rewardStorageReady) {
           throw AssistantFailure.quota;
         }
       }
@@ -510,27 +493,11 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       }
       await _assistant.prepare(uid);
       if (!_valid) return;
-      if (_guest) {
-        reservedGuest = await GuestQuestions.reserve(_earnGuestQuestion);
-        if (!reservedGuest) {
-          await _loadQuota();
-          return;
-        }
-      } else if (!paid) {
-        final id = 'ai-${DateTime.now().microsecondsSinceEpoch}';
-        reservation = id;
-        final result =
-            await _assistant.quota(uid!, 'reserveFreeAiQuestion', id);
-        if (result['allowed'] != true) {
-          if (!mounted || !_valid) return;
-          reservation = null;
-          final count = _count(result);
-          setState(() => _freeQuestionCount = count);
-          if (count < _freeQuestionLimit) {
-            _showMessage(t.aiPending);
-          } else {
-            await LiquidGlassPaywallSheet.show(context);
-          }
+      if (!paid) {
+        reservedReward =
+            await AccountQuestionRewards.reserve(uid!, _earnQuestion);
+        if (!reservedReward) {
+          await _loadReward();
           return;
         }
       }
@@ -620,23 +587,16 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       }
     } finally {
       try {
-        if (reservedGuest) {
+        if (reservedReward) {
           if (completed) {
-            await GuestQuestions.complete();
+            await AccountQuestionRewards.complete(uid!);
           } else {
-            await GuestQuestions.release();
+            AccountQuestionRewards.release(uid!);
           }
-          await _loadQuota();
-        }
-        if (reservation != null) {
-          final result = await _assistant.quota(
-              uid!,
-              completed ? 'completeFreeAiQuestion' : 'releaseFreeAiQuestion',
-              reservation);
-          _freeQuestionCount = _count(result);
+          await _loadReward();
         }
       } catch (e) {
-        _quotaServerReady = false;
+        _rewardStorageReady = false;
         debugPrint('Assistant usage: ${e.runtimeType}');
         _showMessage(t.couldNotVerifyFreeAiUsage);
       }
@@ -844,28 +804,50 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final premium = _guest ? null : ref.watch(premiumServiceProvider);
+    if (_guest) {
+      final t = context.l10n;
+      return Scaffold(
+        backgroundColor: const Color(0xff0c1718),
+        appBar: AppBar(title: Text(t.huzurFaithAssistant)),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.lock_outline,
+                      size: 48, color: Color(0xffffdd94)),
+                  const SizedBox(height: 16),
+                  Text(t.guestLimit,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontSize: 17)),
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                      onPressed: _busy ? null : _login,
+                      icon: const Icon(Icons.apple),
+                      label: Text(t.continueWithApple)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    final premium = ref.watch(premiumServiceProvider);
 
     final ready =
-        _historyReady && _usageReady && (premium == null || !premium.isLoading);
+        _historyReady && _usageReady && !premium.isLoading;
     final t = context.l10n;
     final quotaLabel = !ready
         ? t.checkingAccess
-        : _guest
-            ? (!_quotaServerReady
+        : premium.isPremium && premium.accountUid == widget.uid
+            ? t.huzurPremiumUnlimitedQuestions
+            : !_rewardStorageReady
                 ? t.cannotVerifyFreeUsage
-                : _blocked
-                    ? t.guestLimit
-                    : _earned
-                        ? t.aiRetryEarned
-                        : t.guestQuota(_freeQuestionCount))
-            : premium != null &&
-                    premium.isPremium &&
-                    premium.accountUid == widget.uid
-                ? t.huzurPremiumUnlimitedQuestions
-                : !_quotaServerReady
-                    ? t.cannotVerifyFreeUsage
-                    : t.freeQuestions(_freeQuestionCount, _freeQuestionLimit);
+                : _earned
+                    ? t.aiRetryEarned
+                    : t.aiRewardRequired;
 
     return Scaffold(
       backgroundColor: const Color(0xff0c1718),

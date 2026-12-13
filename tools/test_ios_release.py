@@ -82,9 +82,11 @@ class ReleaseTests(unittest.TestCase):
         service = (ROOT / "lib/features/ai_huzur/assistant_service.dart").read_text()
         screen = (ROOT / "lib/features/ai_huzur/ai_huzur_screen.dart").read_text()
         server = (ROOT / "functions/index.js").read_text()
+        self.assertIn('AccountQuestionRewards.reserve', screen)
+        self.assertIn('if (uid == null) throw AssistantFailure.session', service)
         region = re.search(r"const REGION = '([^']+)';", server)[1]
         self.assertIn(f"region: '{region}'", service)
         for call in ("getFreeAiQuestionUsage", "reserveFreeAiQuestion",
                      "completeFreeAiQuestion", "releaseFreeAiQuestion"):
-            self.assertIn(f"'{call}'", screen)
+            self.assertNotIn(f"'{call}'", screen)
             self.assertIn(f"exports.{call} =", server)

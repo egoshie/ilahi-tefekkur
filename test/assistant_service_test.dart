@@ -87,10 +87,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('Ad preflight checks the configured model with no user content',
       () async {
-    final service = _Service(null);
+    final service = _Service('signed-in');
     late http.Request probe;
     await http.runWithClient(
-        () => service.checkGuestModel(active: () => true),
+        () => service.checkModel('signed-in', active: () => true),
         () => MockClient((r) async {
               probe = r;
               return http.Response('{"totalTokens":2}', 200);
@@ -98,11 +98,11 @@ void main() {
     expect(
         probe.url.path, endsWith('/${AssistantService.modelName}:countTokens'));
     expect(probe.headers['X-Firebase-AppCheck'], 'check-1');
-    expect(probe.headers['Authorization'], isNull);
+    expect(probe.headers['Authorization'], 'Firebase test-id');
     expect(probe.body, contains('Huzur'));
     expect(probe.body, isNot(contains('systemInstruction')));
   });
-  for (final owner in [null, 'signed-in']) {
+  for (final owner in ['signed-in']) {
     test('AI SDK uses Firebase proxy, App Check and correct auth for $owner',
         () async {
       final service = _Service(owner);
@@ -123,7 +123,7 @@ void main() {
             'https://firebasevertexai.googleapis.com/v1beta/projects/test-project/models/${AssistantService.modelName}:generateContent');
         expect(request.headers['X-Firebase-AppCheck'], 'check-${i + 1}');
         expect(request.headers['Authorization'],
-            owner == null ? isNull : 'Firebase test-id');
+            'Firebase test-id');
         expect(request.headers['x-goog-api-key'], 'public-test-key');
         expect(
             utf8.decode(request.bodyBytes), contains('Namaz nasıl kılınır?'));
@@ -141,12 +141,12 @@ void main() {
       http.Response('<html>', 200),
       http.Response('{"candidates":[', 200),
     ]) {
-      await expectLater(_Service(null).ask((_) async => response),
+      await expectLater(_Service('signed-in').ask((_) async => response),
           throwsA(AssistantFailure.invalid));
     }
   });
   test('A timeout or 429 never generates another request', () async {
-    final service = _Service(null);
+    final service = _Service('signed-in');
     int calls = 0;
     await expectLater(service.ask((_) async {
       calls++;
@@ -157,6 +157,11 @@ void main() {
       return http.Response('busy', 429);
     }), throwsA(AssistantFailure.busy));
     expect(calls, 2);
+  });
+  test('Guest requests fail before reaching the AI SDK', () async {
+    final guest = _Service(null);
+    await expectLater(guest.ask((_) async => throw StateError('network called')),
+        throwsA(AssistantFailure.session));
   });
   test('No silent fallback to a different user or disabled model', () async {
     final service = _Service('a');

@@ -367,7 +367,7 @@ void main() {
                 data: MediaQueryData(
                     size: Size(667, 320),
                     viewInsets: EdgeInsets.only(bottom: 180)),
-                child: AiHuzurScreen(uid: null)))));
+                child: AiHuzurScreen(uid: 'owner')))));
     await w.pumpAndSettle();
     expect(find.byType(TextField).hitTestable(), findsOneWidget);
     expect(w.takeException(), isNull);
@@ -375,14 +375,14 @@ void main() {
   for (final code in ['tr', 'en', 'ar']) {
     final t = lookupAppLocalizations(Locale(code));
     testWidgets(
-        '$code guest drawer opens saved chat, starts new chat and requires confirmation before erasure',
+        '$code signed-in drawer opens saved chat, starts new chat and requires confirmation before erasure',
         (w) async {
       w.view.devicePixelRatio = 1;
       w.view.physicalSize = const Size(320, 568);
       addTearDown(w.view.resetPhysicalSize);
       addTearDown(w.view.resetDevicePixelRatio);
       final memory = _History();
-      await w.pumpWidget(_shell(code, const AiHuzurScreen(uid: null), memory));
+      await w.pumpWidget(_shell(code, const AiHuzurScreen(uid: 'owner'), memory));
       await w.pumpAndSettle();
       expect(find.byType(TextField), findsOneWidget);
       Future<void> choose(String label) async {
@@ -416,9 +416,8 @@ void main() {
       expect(w.takeException(), isNull);
     });
     testWidgets(
-        '$code third guest question replaces composer with Apple sign-in',
+        '$code guest immediately sees Apple sign-in without a composer',
         (w) async {
-      SharedPreferences.setMockInitialValues({GuestQuestions.key: 3});
       await w
           .pumpWidget(_shell(code, const AiHuzurScreen(uid: null), _History()));
       await w.pumpAndSettle();

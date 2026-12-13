@@ -69,6 +69,56 @@ class GuestQuestions {
   }
 }
 
+/// One completed Unity reward belongs to one signed-in account on this device.
+/// The reservation is process-local; the earned credit survives a restart.
+/// This is a client UX gate, not server-side ad verification.
+class AccountQuestionRewards {
+  static final Set<String> _reserved = {};
+  static String _key(String uid) =>
+      'huzur.ai.reward.v1.${base64Url.encode(utf8.encode(uid))}';
+
+  static Future<bool> earned(String uid) async {
+    if (uid.isEmpty) return false;
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_key(uid)) ?? false;
+  }
+
+  static Future<bool> reserve(
+      String uid, Future<bool> Function() earn) async {
+    if (uid.isEmpty || !_reserved.add(uid)) return false;
+    var accepted = false;
+    try {
+      if (!await earned(uid)) {
+        if (!await earn()) return false;
+        final prefs = await SharedPreferences.getInstance();
+        if (!await prefs.setBool(_key(uid), true)) {
+          await prefs.reload();
+          throw StateError('Reward could not be saved');
+        }
+      }
+      accepted = true;
+      return true;
+    } finally {
+      if (!accepted) _reserved.remove(uid);
+    }
+  }
+
+  static Future<void> complete(String uid) async {
+    if (!_reserved.contains(uid)) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!await prefs.setBool(_key(uid), false)) {
+        await prefs.reload();
+        throw StateError('Reward could not be consumed');
+      }
+    } finally {
+      _reserved.remove(uid);
+    }
+  }
+
+  static void release(String uid) => _reserved.remove(uid);
+}
+
 class ChatTurn {
   final String question, answer;
   const ChatTurn(this.question, this.answer);

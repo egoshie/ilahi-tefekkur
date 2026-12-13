@@ -96,18 +96,16 @@ class AssistantService {
 
   bool current(String? uid) => AppStartupService.currentUid == uid;
 
-  // This check runs after consent but before offering a guest an ad. Guests
-  // need device attestation, never an Apple ID or an anonymous Firebase user.
+  // Check the signed-in account and device before showing a rewarded ad.
   Future<void> prepare(String? uid, {bool refresh = false}) async {
+    if (uid == null) throw AssistantFailure.session;
     await AppStartupService.ensureFirebaseReady()
         .timeout(const Duration(seconds: 12));
     if (!current(uid)) throw AssistantFailure.session;
-    if (uid != null) {
-      final token = await FirebaseAuth.instance.currentUser
-          ?.getIdToken(refresh)
-          .timeout(const Duration(seconds: 12));
-      if (token == null || token.isEmpty) throw AssistantFailure.session;
-    }
+    final token = await FirebaseAuth.instance.currentUser
+        ?.getIdToken(refresh)
+        .timeout(const Duration(seconds: 12));
+    if (token == null || token.isEmpty) throw AssistantFailure.session;
     try {
       final check = FirebaseAppCheck.instance;
       var token =
@@ -157,8 +155,8 @@ class AssistantService {
 
   // Verify the same model, API key and attestation path before accepting the
   // first reward. Only a fixed string reaches countTokens, never the draft.
-  Future<void> checkGuestModel({required bool Function() active}) async {
-    await _run(null, active, (client) async {
+  Future<void> checkModel(String uid, {required bool Function() active}) async {
+    await _run(uid, active, (client) async {
       final model =
           FirebaseAI.googleAI(app: app, useLimitedUseAppCheckTokens: true)
               .generativeModel(model: modelName, httpClient: client);
@@ -192,10 +190,11 @@ class AssistantService {
 
   Future<T> _run<T>(String? uid, bool Function() active,
       Future<T> Function(http.Client) operation, Duration timeout) async {
+    if (uid == null) throw AssistantFailure.session;
     bool valid() => active() && current(uid);
     for (var attempt = 0;; attempt++) {
       if (!valid()) throw AssistantFailure.session;
-      final client = _AssistantClient(valid, uid != null);
+      final client = _AssistantClient(valid, true);
       late final AssistantFailure failure;
       try {
         final response = await operation(client).timeout(timeout);

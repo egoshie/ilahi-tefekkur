@@ -23,7 +23,9 @@ class AppStartupService {
     return user.uid;
   }
 
-  static String? get currentUid => appleUid(FirebaseAuth.instance.currentUser);
+  static String? get currentUid => Firebase.apps.isEmpty
+      ? null
+      : appleUid(FirebaseAuth.instance.currentUser);
 
   static Future<void>? _firebaseReady;
   static Future<void>? _backgroundReady;

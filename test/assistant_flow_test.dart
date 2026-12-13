@@ -51,7 +51,7 @@ class _Service extends AssistantService {
   bool failed = true;
   bool modelReady = true;
   @override
-  Future<void> checkGuestModel({required bool Function() active}) async {
+  Future<void> checkModel(String uid, {required bool Function() active}) async {
     if (!modelReady) throw AssistantFailure.configuration;
   }
 
@@ -98,7 +98,7 @@ Future<void> _open(
         assistantProvider.overrideWithValue(service),
         chatMemoryProvider.overrideWith((_, uid) => memory),
         premiumServiceProvider.overrideWith((_) => _Access(paid)),
-        guestAdProvider.overrideWithValue(({required stillEligible}) async {
+        aiAdProvider.overrideWithValue(({required stillEligible}) async {
           service.rewards++;
           return RewardedAdOutcome(stillEligible()
               ? RewardedAdResult.earned
@@ -124,15 +124,26 @@ Future<void> _send(WidgetTester w, [String? question]) async {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  test('Earned rewards are isolated between accounts and consumed once', () async {
+    expect(await AccountQuestionRewards.reserve('A', () async => true), isTrue);
+    expect(await AccountQuestionRewards.reserve('A', () async => true), isFalse);
+    AccountQuestionRewards.release('A');
+    expect(await AccountQuestionRewards.earned('A'), isTrue);
+    expect(await AccountQuestionRewards.earned('B'), isFalse);
+    expect(await AccountQuestionRewards.reserve('A', () async => false), isTrue);
+    await AccountQuestionRewards.complete('A');
+    expect(await AccountQuestionRewards.earned('A'), isFalse);
+    expect(await AccountQuestionRewards.reserve('A', () async => false), isFalse);
+  });
   for (final code in ['tr', 'en', 'ar']) {
     testWidgets(
-        '$code guest timeout keeps reward after reopening, retry saves only one turn',
+        '$code standard timeout keeps reward after reopening, retry saves only one turn',
         (w) async {
       final service = _Service();
       final memory = _Memory();
       final t = lookupAppLocalizations(Locale(code));
       const question = 'Namaz nasıl kılınır?';
-      await _open(w, service, memory, code: code);
+      await _open(w, service, memory, code: code, uid: 'owner');
       await _send(w, question);
       await w.tap(find.text(t.watchAd));
       await w.pumpAndSettle();
@@ -142,14 +153,13 @@ void main() {
       expect(w.widget<TextField>(find.byType(TextField)).controller!.text,
           question);
       expect(service.rewards, 1);
-      expect(await GuestQuestions.used(), 0);
+      expect(await AccountQuestionRewards.earned('owner'), isTrue);
       expect(memory.thread, isNull);
-      await _open(w, service, memory, code: code);
+      await _open(w, service, memory, code: code, uid: 'owner');
       service.failed = false;
       await _send(w, question);
       expect(service.rewards, 1);
-      expect(await GuestQuestions.used(), 1);
-      expect((await GuestQuestions.read()).earned, isFalse);
+      expect(await AccountQuestionRewards.earned('owner'), isFalse);
       expect(memory.thread!.turns.single.question, question);
       expect(find.text('Yanıt geldi.'), findsOneWidget);
       expect(w.takeException(), isNull);
@@ -159,24 +169,24 @@ void main() {
   testWidgets('App Check failure stops before ad or prompt transmission',
       (w) async {
     final service = _Service()..verified = false;
-    await _open(w, service, _Memory());
+    await _open(w, service, _Memory(), uid: 'owner');
     await _send(w, 'Selam');
     expect(service.rewards, 0);
     expect(service.prompts, isEmpty);
     expect(find.textContaining('[AI-device]'), findsOneWidget);
-    expect(await GuestQuestions.used(), 0);
+    expect(await AccountQuestionRewards.earned('owner'), isFalse);
   });
   testWidgets('unavailable model stops before requesting a Unity ad',
       (w) async {
     final service = _Service()..modelReady = false;
-    await _open(w, service, _Memory());
+    await _open(w, service, _Memory(), uid: 'owner');
     await _send(w, 'Selam');
     await w.tap(find.text(appText.watchAd));
     await w.pumpAndSettle();
     expect(service.rewards, 0);
     expect(service.prompts, isEmpty);
     expect(find.textContaining('[AI-configuration]'), findsOneWidget);
-    expect(await GuestQuestions.used(), 0);
+    expect(await AccountQuestionRewards.earned('owner'), isFalse);
   });
   for (final paid in [false, true]) {
     testWidgets(
@@ -188,25 +198,19 @@ void main() {
             ChatThread.start(const ChatTurn('Benim adım Ece', 'Merhaba'));
       await _open(w, service, memory, uid: 'owner', paid: paid);
       await _send(w, 'Adım ne?');
+      if (!paid) {
+        await w.tap(find.text(appText.watchAd));
+        await w.pumpAndSettle();
+      }
       expect(service.completed, 0);
       expect(memory.thread!.turns, hasLength(1));
       service.failed = false;
       await _send(w);
       expect(memory.thread!.turns, hasLength(2));
       expect((service.prompts.last.first as TextPart).text, contains('Ece'));
-      expect(service.rewards, 0);
-      expect(
-          service.actions.where((a) => a != 'getFreeAiQuestionUsage'),
-          paid
-              ? isEmpty
-              : [
-                  'reserveFreeAiQuestion',
-                  'releaseFreeAiQuestion',
-                  'reserveFreeAiQuestion',
-                  'completeFreeAiQuestion'
-                ]);
-      if (paid) expect(service.actions, isEmpty);
-      expect(service.completed, paid ? 0 : 1);
+      expect(service.rewards, paid ? 0 : 1);
+      expect(service.actions, isEmpty);
+      expect(await AccountQuestionRewards.earned('owner'), isFalse);
       expect(w.takeException(), isNull);
     });
   }
