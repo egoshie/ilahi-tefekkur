@@ -42,7 +42,7 @@ jobs:
       - name: Verify catalog
         run: python3 tools/generate_hourly_verse_catalog.py --check
       - name: Resolve Flutter dependencies
-        run: flutter pub get
+        run: python3 tools/ios_dependencies.py pub
       - name: Analyze
         run: flutter analyze --no-pub
       - name: Test

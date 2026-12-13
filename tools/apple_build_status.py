@@ -1,0 +1,107 @@
+"""Read-only App Store Connect check, scoped to the iOS app, release and build."""
+import base64
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+
+def b64url(raw):
+    return base64.urlsafe_b64encode(raw).rstrip(b"=")
+
+
+def raw_signature(der):
+    # ES256 uses two 32-byte integers. OpenSSL produces a short DER sequence.
+    if len(der) < 8 or der[0] != 0x30 or der[1] != len(der) - 2:
+        raise ValueError("Invalid P-256 signature")
+    index = 2
+    result = b""
+    for _ in range(2):
+        if index + 2 > len(der) or der[index] != 2:
+            raise ValueError("Expected DER integer")
+        size = der[index + 1]
+        index += 2
+        number = der[index:index + size]
+        if not 1 <= size <= 33 or len(number) != size or number[0] & 128:
+            raise ValueError("Invalid DER integer")
+        result += int.from_bytes(number, "big").to_bytes(32, "big")
+        index += size
+    if index != len(der):
+        raise ValueError("Invalid trailing data")
+    return result
+
+
+def bearer(key):
+    now = int(time.time())
+    header = {"alg": "ES256", "kid": os.environ["APPSTORE_API_KEY_ID"], "typ": "JWT"}
+    payload = {"iss": os.environ["APPSTORE_API_ISSUER_ID"], "iat": now - 5,
+               "exp": now + 300, "aud": "appstoreconnect-v1"}
+    data = b".".join(b64url(json.dumps(item, separators=(",", ":")).encode())
+                     for item in (header, payload))
+    sig = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(key)],
+                         input=data, stdout=subprocess.PIPE, check=True).stdout
+    return (data + b"." + b64url(raw_signature(sig))).decode("ascii")
+
+
+def get(key, collection, fields):
+    url = "https://api.appstoreconnect.apple.com/v1/" + collection + "?" + urllib.parse.urlencode(fields)
+    for attempt in range(3):
+        request = urllib.request.Request(url)
+        request.add_unredirected_header("Authorization", "Bearer " + bearer(key))
+        try:
+            with urllib.request.urlopen(request, timeout=25) as response:
+                if response.status != 200 or response.url != url:
+                    raise SystemExit("Unexpected App Store Connect response")
+                data = json.load(response)["data"]
+                if not isinstance(data, list):
+                    raise SystemExit("Invalid App Store Connect response")
+                return data
+        except urllib.error.HTTPError as error:
+            if error.code not in {408, 429, 500, 502, 503, 504} or attempt == 2:
+                raise SystemExit(f"App Store Connect {collection} HTTP {error.code}") from None
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 2:
+                raise SystemExit("App Store Connect did not respond") from None
+        time.sleep(5 * (attempt + 1))
+
+
+def check(key, bundle, release, build, mode):
+    apps = get(key, "apps", {"filter[bundleId]": bundle, "limit": 2})
+    if len(apps) != 1 or apps[0]["attributes"]["bundleId"] != bundle:
+        raise SystemExit("Cannot identify the App Store Connect app")
+    filters = {"filter[app]": apps[0]["id"], "filter[version]": build,
+               "filter[preReleaseVersion.version]": release,
+               "filter[preReleaseVersion.platform]": "IOS", "limit": 2}
+    for attempt in range(31):
+        builds = get(key, "builds", filters)
+        if len(builds) > 1 or (builds and builds[0]["attributes"]["version"] != build):
+            raise SystemExit("Ambiguous Apple build result")
+        state = builds[0]["attributes"]["processingState"] if builds else "NOT_VISIBLE"
+        if state not in {"VALID", "PROCESSING", "INVALID", "FAILED", "NOT_VISIBLE"}:
+            raise SystemExit("Unknown Apple build state")
+        print(f"Apple iOS {release} ({build}) {mode}: {state}", flush=True)
+        if mode == "before":
+            if builds:
+                raise SystemExit("Build number already exists. Refusing duplicate upload.")
+            return
+        if state == "VALID":
+            if builds[0]["attributes"].get("expired") is True:
+                raise SystemExit("Apple build is expired")
+            return
+        if state in {"INVALID", "FAILED"}:
+            raise SystemExit("Apple processing failed. Do not resubmit this build number.")
+        if attempt < 30:
+            time.sleep(20)
+    raise SystemExit("Upload sent. Processing unconfirmed. Check Apple before any retry.")
+
+
+if __name__ == "__main__":
+    phase, private_key, marketing_version, number = sys.argv[1:]
+    if phase not in {"before", "after"}:
+        raise SystemExit("Expected before or after")
+    check(Path(private_key), os.environ["APP_BUNDLE_ID"], marketing_version, number, phase)

@@ -14,6 +14,10 @@ permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: huzur-ipa-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-ios:
     name: Archive and export signed iOS app
@@ -89,10 +93,10 @@ jobs:
           set -euo pipefail
           flutter --version
           AUDIO_SESSION_MICROPHONE=0 flutter clean
-          AUDIO_SESSION_MICROPHONE=0 flutter pub get
-          AUDIO_SESSION_MICROPHONE=0 flutter analyze
-          AUDIO_SESSION_MICROPHONE=0 flutter test
-          AUDIO_SESSION_MICROPHONE=0 flutter build ios --config-only --release --no-codesign --dart-define=HUZUR_API_BASE_URL=https://56.228.42.81.nip.io
+          AUDIO_SESSION_MICROPHONE=0 python3 tools/ios_dependencies.py pub
+          AUDIO_SESSION_MICROPHONE=0 flutter analyze --no-pub
+          AUDIO_SESSION_MICROPHONE=0 flutter test --no-pub
+          AUDIO_SESSION_MICROPHONE=0 python3 tools/ios_dependencies.py configure --dart-define=HUZUR_API_BASE_URL=https://56.228.42.81.nip.io
           grep -Fx 'FLUTTER_BUILD_NAME=1.0.0' ios/Flutter/Generated.xcconfig
           grep -Fx 'FLUTTER_BUILD_NUMBER=29.9' ios/Flutter/Generated.xcconfig
           test -d ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage
@@ -272,9 +276,7 @@ jobs:
       - name: Resolve Xcode packages
         run: |
           set -euo pipefail
-          AUDIO_SESSION_MICROPHONE=0 xcodebuild -resolvePackageDependencies \
-            -workspace ios/Runner.xcworkspace \
-            -scheme Runner
+          python3 tools/ios_dependencies.py spm
 
       - name: Archive signed app and widget
         run: |
@@ -462,6 +464,8 @@ jobs:
           IPA_PATH="output/Huzur-1.0.0-29.9.ipa"
           test -s "$IPA_PATH"
 
+          unset APPSTORE_API_PRIVATE_KEY_BASE64
+          python3 tools/apple_build_status.py before "$KEY_FILE" 1.0.0 29.9
           echo "Uploading Huzur IPA to App Store Connect..."
 
           API_PRIVATE_KEYS_DIR="$KEY_DIR" xcrun altool \
@@ -472,6 +476,7 @@ jobs:
             --apiIssuer "$APPSTORE_API_ISSUER_ID"
 
           echo "Apple upload command completed successfully."
+          python3 tools/apple_build_status.py after "$KEY_FILE" 1.0.0 29.9
 
       - name: Remove temporary signing keychain
         if: always()

@@ -7,6 +7,8 @@ on:
       - '.github/workflows/crystal_ios_compile_check.yml'
       - 'pubspec.yaml'
       - 'ios/**'
+      - 'tools/ios_dependencies.py'
+      - 'tools/apple_build_status.py'
       - 'lib/**'
       - 'pubspec.lock'
       - 'assets/**'
@@ -39,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/generate_hourly_verse_catalog.py --check
-          flutter pub get
+          python3 tools/ios_dependencies.py pub
           flutter analyze --no-pub
           flutter test --no-pub
           plutil -lint ios/Runner/Info.plist
@@ -48,10 +50,10 @@ jobs:
       - name: Configure Flutter and widget
         run: |
           set -euo pipefail
-          flutter build ios --config-only --release --no-codesign
+          python3 tools/ios_dependencies.py configure
           sudo gem install xcodeproj --no-document
           ruby ios/fix_and_add_widget.rb
-          xcodebuild -resolvePackageDependencies -workspace ios/Runner.xcworkspace -scheme Runner
+          python3 tools/ios_dependencies.py spm
       - name: Compile without signing or exporting
         run: |
           set -euo pipefail
