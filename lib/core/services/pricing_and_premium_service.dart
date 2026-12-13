@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -212,7 +211,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   int _verificationRevision = 0;
   Timer? _refresh;
   Timer? _renew;
-  Timer? _purchaseWatchdog;
+  int? _purchaseGeneration;
   DateTime? _validUntil;
   DateTime? _verifiedAt;
   DateTime? _checkedFreeAt;
@@ -283,11 +282,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     if (!mounted || (_accountInitialized && _accountUid == uid)) return;
     _accountInitialized = true;
     _accountUid = uid;
-    _purchaseWatchdog?.cancel();
     _accountGeneration++;
     _verificationRevision++;
     _verificationInFlight = null;
     _restoringGeneration = null;
+    _purchaseGeneration = null;
     _clearAccess(
       loading: uid != null && Platform.isIOS,
       clearLastVerifiedPremium: true,
@@ -507,7 +506,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       isPremium: true,
       isSandboxUnlocked: false,
       activePlanId: access.plan,
-      isLoading: false,
+      isLoading: _purchaseGeneration != null || _restoringGeneration != null,
       isEntitlementPending: false,
       lastVerifiedPremium: snapshot,
       statusMessage: message,
@@ -751,12 +750,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
   }
 
-  Future<bool> _refreshStoreKitEntitlements() => verifyStoreKitPremium();
-
+  // Apple owns the purchase UI and its result. A successful request is not
+  // a new entitlement until currentEntitlements confirms the active product.
   Future<void> activatePlan(String planId) async {
-    if (state.isLoading) return;
-    // Never use a previous Huzur account to authorize a new purchase.
-    if (!Platform.isIOS) return;
+    if (!Platform.isIOS || state.isLoading ||
+        _purchaseGeneration != null || _restoringGeneration != null) return;
     try {
       await _ensureAuthListener();
     } catch (_) {
@@ -764,200 +762,88 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return;
     }
     if (!mounted) return;
-    final purchaseUid = AppStartupService.currentUid;
-    _syncAccount(purchaseUid);
-    if (purchaseUid == null) {
+    final uid = AppStartupService.currentUid;
+    _syncAccount(uid);
+    if (uid == null) {
       state = state.copyWith(statusMessage: (t) => t.signInWithAppleForHuzur);
       return;
     }
-    final purchaseGeneration = _accountGeneration;
-
+    final generation = _accountGeneration;
     final storeId = _mapPlanToStoreId(planId);
-
     if (storeId == null) {
-      state = state.copyWith(
-        statusMessage: (t) => t.invalidPremiumPlan,
-      );
+      state = state.copyWith(statusMessage: (t) => t.invalidPremiumPlan);
       return;
     }
-
-    // Aynı aktif aboneliği tekrar satın alma isteği gönderme.
     if (state.isPremium &&
         (state.activePlanId == storeId || state.activePlanId == kLifetimeId)) {
-      state = state.copyWith(
-        isLoading: false,
-        statusMessage: state.activePlanId == kLifetimeId
-            ? (t) => t.lifetimeAccessVerifiedForThisHuzur
-            : (t) => t.thisHuzurAccountHasActivePremium,
-      );
+      state = state.copyWith(statusMessage: (t) => t.activeOnYourAccount);
       return;
     }
-
-    state = state.copyWith(
-      isLoading: true,
-      statusMessage: null,
-    );
-
+    if (_purchaseGeneration != null || _restoringGeneration != null) return;
+    _purchaseGeneration = generation;
+    state = state.copyWith(isLoading: true, statusMessage: null);
+    PremiumMessage? message;
     try {
-      final available =
-          await _iap.isAvailable().timeout(const Duration(seconds: 15));
-      if (!mounted) return;
-      if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
-
-      if (!available) {
-        state = state.copyWith(
-          isLoading: false,
-          statusMessage: (t) => t.appStoreUnavailable,
-        );
-        return;
-      }
-
-      ProductDetails? product = state.storeProducts[storeId];
-
-      if (product == null) {
-        final response = await _iap
-            .queryProductDetails(_productIds)
-            .timeout(const Duration(seconds: 20));
-        if (!mounted) return;
-        if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
-
-        final refreshedProducts = <String, ProductDetails>{};
-
-        for (final item in response.productDetails) {
-          if (_productIds.contains(item.id)) {
-            refreshedProducts[item.id] = item;
-          }
-        }
-
-        state = state.copyWith(
-          storeAvailable: true,
-          storeProducts: refreshedProducts,
-        );
-
-        product = refreshedProducts[storeId];
-      }
-
-      if (product == null) {
-        state = state.copyWith(
-          isLoading: false,
-          statusMessage: (t) => t.selectedPlanNotFoundInApp,
-        );
-        return;
-      }
-
-      // The App Store account owns purchases; no backend account-token
-      // request can prevent checkout. Huzur sign-in remains required.
-      if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
-
-      debugPrint(
-        'HUZUR_IAP purchase request: '
-        'plan=$planId product=${product.id} price=${product.price}',
-      );
-
-      if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
-      // StoreKit can acknowledge a purchase without posting an update.
-      // Release only the busy indicator, never infer entitlement from a timer.
-      _purchaseWatchdog?.cancel();
-      _purchaseWatchdog = Timer(const Duration(minutes: 2), () {
-        if (_sameAccount(purchaseUid, purchaseGeneration) &&
-            state.isLoading &&
-            _restoringGeneration == null) {
-          state = state.copyWith(
-              isLoading: false,
-              statusMessage: (t) => t.waitingForApplePurchase);
-        }
-      });
-      final started = await _iap
-          .buyNonConsumable(
-            purchaseParam: Sk2PurchaseParam(
-              productDetails: product,
-            ),
-          )
-          .timeout(const Duration(minutes: 2));
-
-      if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
-      if (!started) {
-        _purchaseWatchdog?.cancel();
-        state = state.copyWith(
-          isLoading: false,
-          statusMessage: (t) => t.couldNotOpenTheAppStore,
-        );
-      }
-    } on PlatformException catch (error, stackTrace) {
-      if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
-      _purchaseWatchdog?.cancel();
-      debugPrint(
-        'HUZUR_IAP activatePlan failed: '
-        'plan=$planId product=$storeId '
-        'code=${error.code} message=${error.message} '
-        'details=${error.details}\n$stackTrace',
-      );
-
-      final code = error.code;
-      PremiumMessage message = (t) => t.appStoreRequestFailedCode(code);
-
-      if (error.code == 'storekit_duplicate_product_object') {
-        var hasPendingTransaction = false;
-
-        try {
-          final unfinished = await SK2Transaction.unfinishedTransactions();
-
-          hasPendingTransaction = unfinished.any(
-            (transaction) => transaction.productId == storeId,
-          );
-
-          await _refreshStoreKitEntitlements();
-        } catch (diagnosticError, diagnosticStack) {
-          debugPrint(
-            'HUZUR_IAP unfinished transaction check failed: '
-            '$diagnosticError\n$diagnosticStack',
-          );
-        }
-
-        if (state.isPremium &&
-            (state.activePlanId == storeId ||
-                state.activePlanId == kLifetimeId)) {
-          message = (t) => t.thisPlanIsAlreadyActiveOn;
-        } else if (hasPendingTransaction) {
-          message = (t) => t.anAppleTransactionIsPendingRestore;
-        } else {
-          message = (t) => t.appleReportsAnUnfinishedPurchaseRestore;
-        }
+      final outcome = await _storeKitBridge.invokeMethod<String>(
+          'purchasePremiumProduct', {'productId': storeId})
+          .timeout(const Duration(minutes: 3));
+      if (!_sameAccount(uid, generation)) return;
+      _verificationInFlight = null;
+      _verificationRevision++;
+      await verifyStoreKitPremium(expectedUid: uid,
+          expectedGeneration: generation);
+      if (!_sameAccount(uid, generation)) return;
+      if (outcome == 'pending') {
+        message = (t) => t.waitingForApplePurchase;
+      } else if (outcome == 'cancelled') {
+        message = (t) => t.applePurchaseIncomplete;
+      } else if (outcome == 'success') {
+        message = state.isPremium && state.activePlanId == storeId
+            ? (t) => t.premiumVerifiedForYourHuzurAccount
+            : (t) => t.planChangeCheckApple;
       } else {
-        final details =
-            '${error.message ?? ''} ${error.details ?? ''}'.toLowerCase();
-
-        if (details.contains('3532') ||
-            details.contains('already subscribed') ||
-            details.contains('itemalreadyowned')) {
-          try {
-            await _refreshStoreKitEntitlements();
-          } catch (error) {
-            debugPrint('StoreKit refresh: ${error.runtimeType}');
-          }
-
-          message = state.isPremium
-              ? (t) => t.aHuzurPlanIsAlreadyActive
-              : (t) => t.appleFoundAnExistingPurchaseRestore;
-        }
+        message = (t) => t.couldNotStartAppStorePurchase;
       }
+    } on TimeoutException {
+      message = (t) => t.waitingForApplePurchase;
+    } catch (error) {
+      debugPrint('HUZUR_IAP native purchase: ${error.runtimeType}');
+      message = (t) => t.couldNotStartAppStorePurchase;
+    } finally {
+      if (_sameAccount(uid, generation)) {
+        _purchaseGeneration = null;
+        state = state.copyWith(isLoading: false,
+            statusMessage: message ?? state.statusMessage);
+      }
+    }
+  }
 
-      if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
-      state = state.copyWith(
-        isLoading: false,
-        statusMessage: message,
-      );
-    } catch (error, stackTrace) {
-      if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
-      _purchaseWatchdog?.cancel();
-      debugPrint(
-        'HUZUR_IAP unexpected purchase error: $error\n$stackTrace',
-      );
-
-      state = state.copyWith(
-        isLoading: false,
-        statusMessage: (t) => t.couldNotStartAppStorePurchase,
-      );
+  Future<void> manageAppleSubscriptions() async {
+    if (!Platform.isIOS || state.isLoading || _purchaseGeneration != null ||
+        _restoringGeneration != null) return;
+    final uid = AppStartupService.currentUid;
+    if (uid == null) return;
+    final generation = _accountGeneration;
+    _purchaseGeneration = generation;
+    state = state.copyWith(isLoading: true);
+    try {
+      await _storeKitBridge.invokeMethod<bool>('managePremiumSubscriptions')
+          .timeout(const Duration(minutes: 3));
+      if (!_sameAccount(uid, generation)) return;
+      _verificationInFlight = null;
+      _verificationRevision++;
+      await verifyStoreKitPremium(expectedUid: uid,
+          expectedGeneration: generation);
+    } catch (error) {
+      debugPrint('HUZUR_IAP subscription management: ${error.runtimeType}');
+      if (_sameAccount(uid, generation)) {
+        state = state.copyWith(statusMessage: (t) => t.couldNotOpenTheAppStore);
+      }
+    } finally {
+      if (_sameAccount(uid, generation)) {
+        _purchaseGeneration = null;
+        state = state.copyWith(isLoading: false, statusMessage: state.statusMessage);
+      }
     }
   }
 
@@ -973,11 +859,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _syncAccount(uid);
     if (uid == null) return;
     final generation = _accountGeneration;
+    if (_purchaseGeneration != null) return;
     for (final purchase in detailsList) {
       if (!_sameAccount(uid, generation)) return;
       if (!_productIds.contains(purchase.productID)) continue;
-      _purchaseWatchdog?.cancel();
-      switch (purchase.status) {
+        switch (purchase.status) {
         case PurchaseStatus.pending:
           // Ask to Buy can take days. StoreKit will send another event.
           state = state.copyWith(
@@ -1049,7 +935,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return;
     }
     final generation = _accountGeneration;
-    if (_restoringGeneration == generation) return;
+    if (_restoringGeneration == generation || _purchaseGeneration != null) return;
     _restoringGeneration = generation;
     state = state.copyWith(
       isLoading: true,
@@ -1071,7 +957,12 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         _clearAccess(message: (t) => t.couldNotRestorePurchasesTryAgain);
       }
     } finally {
-      if (_restoringGeneration == generation) _restoringGeneration = null;
+      if (_restoringGeneration == generation) {
+        _restoringGeneration = null;
+        if (_sameAccount(uid, generation)) {
+          state = state.copyWith(isLoading: false, statusMessage: state.statusMessage);
+        }
+      }
     }
   }
 
@@ -1103,7 +994,6 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   void dispose() {
     _refresh?.cancel();
     _renew?.cancel();
-    _purchaseWatchdog?.cancel();
     _authSub?.cancel();
     _purchaseSub?.cancel();
     _verificationRevision++;

@@ -61,6 +61,7 @@ class PhotoSaveCallbackTarget: NSObject {
     private var nativeBridgeChannel: FlutterMethodChannel?
     private var cachedArtwork: MPMediaItemArtwork?
     private var remoteCommandsConfigured = false
+    private var premiumStoreBusy = false
 
 
 
@@ -75,7 +76,7 @@ class PhotoSaveCallbackTarget: NSObject {
             .setStreamHandler(HuzurHeadingStream())
         let bridgeChannel = FlutterMethodChannel(name: "com.ilahi.tefekkur/native_bridge", binaryMessenger: engineBridge.applicationRegistrar.messenger())
         self.nativeBridgeChannel = bridgeChannel
-        bridgeChannel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
+        bridgeChannel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
             switch call.method {
             case "verifiedPremiumEntitlements":
                 if #available(iOS 15.0, *) {
@@ -117,6 +118,78 @@ class PhotoSaveCallbackTarget: NSObject {
                             result(FlutterError(code: "STOREKIT_UNVERIFIED", message: nil, details: nil))
                         } else {
                             result(rows)
+                        }
+                    }
+                } else {
+                    result(FlutterError(code: "STOREKIT_UNAVAILABLE", message: nil, details: nil))
+                }
+            case "purchasePremiumProduct":
+                if #available(iOS 15.0, *) {
+                    guard let self = self,
+                          let args = call.arguments as? [String: Any],
+                          let id = args["productId"] as? String,
+                          ["com.ilahi.tefekkur.monthly", "com.ilahi.tefekkur.annual",
+                           "com.ilahi.tefekkur.lifetime_access"].contains(id),
+                          !self.premiumStoreBusy else {
+                        result(FlutterError(code: "STOREKIT_BUSY_OR_INVALID", message: nil, details: nil))
+                        return
+                    }
+                    self.premiumStoreBusy = true
+                    Task { @MainActor in
+                        defer { self.premiumStoreBusy = false }
+                        do {
+                            guard let product = try await Product.products(for: [id]).first,
+                                  product.id == id else {
+                                result(FlutterError(code: "STOREKIT_PRODUCT_NOT_FOUND", message: nil, details: nil))
+                                return
+                            }
+                            let lifetime = id == "com.ilahi.tefekkur.lifetime_access"
+                            guard lifetime ? product.type == .nonConsumable : product.type == .autoRenewable else {
+                                result(FlutterError(code: "STOREKIT_PRODUCT_TYPE", message: nil, details: nil))
+                                return
+                            }
+                            switch try await product.purchase() {
+                            case .success(let verification):
+                                guard case .verified(let transaction) = verification,
+                                      ["com.ilahi.tefekkur.monthly", "com.ilahi.tefekkur.annual",
+                                       "com.ilahi.tefekkur.lifetime_access"].contains(transaction.productID),
+                                      transaction.revocationDate == nil else {
+                                    result(FlutterError(code: "STOREKIT_UNVERIFIED", message: nil, details: nil))
+                                    return
+                                }
+                                await transaction.finish()
+                                result("success")
+                            case .pending:
+                                result("pending")
+                            case .userCancelled:
+                                result("cancelled")
+                            @unknown default:
+                                result(FlutterError(code: "STOREKIT_UNKNOWN_RESULT", message: nil, details: nil))
+                            }
+                        } catch {
+                            result(FlutterError(code: "STOREKIT_PURCHASE_FAILED", message: nil, details: nil))
+                        }
+                    }
+                } else {
+                    result(FlutterError(code: "STOREKIT_UNAVAILABLE", message: nil, details: nil))
+                }
+            case "managePremiumSubscriptions":
+                if #available(iOS 15.0, *) {
+                    guard let self = self, !self.premiumStoreBusy,
+                          let scene = UIApplication.shared.connectedScenes
+                            .compactMap({ $0 as? UIWindowScene })
+                            .first(where: { $0.activationState == .foregroundActive }) else {
+                        result(FlutterError(code: "STOREKIT_BUSY_OR_INACTIVE", message: nil, details: nil))
+                        return
+                    }
+                    self.premiumStoreBusy = true
+                    Task { @MainActor in
+                        defer { self.premiumStoreBusy = false }
+                        do {
+                            try await AppStore.showManageSubscriptions(in: scene)
+                            result(true)
+                        } catch {
+                            result(FlutterError(code: "STOREKIT_MANAGE_FAILED", message: nil, details: nil))
                         }
                     }
                 } else {

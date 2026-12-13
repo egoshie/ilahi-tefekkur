@@ -52,7 +52,7 @@ class _LiquidGlassPaywallSheetState
       final page =
           await http.get(Uri.parse(url)).timeout(const Duration(seconds: 6));
       if (!sheet.mounted) return;
-      if (page.statusCode != 200 || !page.body.contains('1.0.0+20.3')) {
+      if (page.statusCode != 200 || !page.body.contains('1.0.0+29.9')) {
         throw StateError('Use release document');
       }
       final opened = await _nativeChannel.invokeMethod<bool>(
@@ -138,9 +138,9 @@ class _LiquidGlassPaywallSheetState
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Color(0xFF153B3B),
-                        Color(0xFF0A1D2A),
-                        Color(0xFF211A12),
+                        Color(0xFF17453F),
+                        Color(0xFF101D32),
+                        Color(0xFF30221B),
                       ],
                     ),
                     border: Border.all(
@@ -196,8 +196,8 @@ class _LiquidGlassPaywallSheetState
                                   context.l10n.everythingInHuzur,
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w900,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
                                     letterSpacing: -0.35,
                                   ),
                                 ),
@@ -282,68 +282,6 @@ class _LiquidGlassPaywallSheetState
                     ],
                   ),
                 ),
-                const SizedBox(height: 22),
-                Text(
-                  context.l10n.includedWithHuzurPremium,
-                  style: const TextStyle(
-                    color: Color(0xFFFFD77A),
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _buildBenefitCard(
-                  Icons.menu_book_rounded,
-                  context.l10n.scripturesAndComparativeStudy,
-                  context.l10n.exploreOldTestamentBooksNewTestament,
-                ),
-                _buildBenefitCard(
-                  Icons.headphones_rounded,
-                  context.l10n.unlimitedRecitation,
-                  context.l10n.theFirstThreeListensAreFree,
-                ),
-                _buildBenefitCard(
-                  Icons.repeat_rounded,
-                  context.l10n.personalDhikrCounters,
-                  context.l10n.createThreeCustomCountersForFree,
-                ),
-                _buildBenefitCard(
-                  Icons.school_rounded,
-                  context.l10n.hifzProSmartCalendar,
-                  context.l10n.scheduledReviewsBasedOnYourProgress,
-                ),
-                _buildBenefitCard(
-                  Icons.insights_rounded,
-                  context.l10n.dhikrProAdvancedStatistics,
-                  context.l10n.reportsForAndDaysAndHistory,
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  context.l10n.freeForEveryone,
-                  style: const TextStyle(
-                    color: Color(0xFF8EDFCB),
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _buildBenefitCard(
-                  Icons.auto_stories_rounded,
-                  context.l10n.huzurStoryStudio,
-                  context.l10n.createSaveAndShareVersesAnd,
-                ),
-                _buildBenefitCard(
-                  Icons.widgets_rounded,
-                  context.l10n.lockScreenVerseWidget,
-                  context.l10n.seeTheHourlyVerseOrA,
-                ),
-                _buildBenefitCard(
-                  Icons.spa_rounded,
-                  context.l10n.guideToTheNamesOfAllah,
-                  context.l10n.exploreTheNamesOfAllahIn,
-                ),
                 const SizedBox(height: 18),
                 Text(
                   context.l10n.chooseYourPlan,
@@ -361,6 +299,7 @@ class _LiquidGlassPaywallSheetState
                   price: offer.monthlyPrice ?? missingPrice,
                   subtitle: context.l10n.renewsMonthlyManageAnytime,
                   badge: null,
+                  active: premium.isPremium && premium.activePlanId == PremiumServiceNotifier.kMonthlyId,
                 ),
                 const SizedBox(height: 9),
                 _buildPlanCard(
@@ -369,6 +308,7 @@ class _LiquidGlassPaywallSheetState
                   price: offer.annualPrice ?? missingPrice,
                   subtitle: context.l10n.annualSubscriptionManagedInTheApp,
                   badge: context.l10n.recommended,
+                  active: premium.isPremium && premium.activePlanId == PremiumServiceNotifier.kAnnualId,
                 ),
                 const SizedBox(height: 9),
                 _buildPlanCard(
@@ -377,6 +317,7 @@ class _LiquidGlassPaywallSheetState
                   price: offer.lifetimePrice ?? missingPrice,
                   subtitle: context.l10n.onePaymentLifetimeAccess,
                   badge: context.l10n.oneTime,
+                  active: premium.isPremium && premium.activePlanId == PremiumServiceNotifier.kLifetimeId,
                 ),
                 const SizedBox(height: 14),
                 Text(context.l10n.renewalNotice,
@@ -416,7 +357,23 @@ class _LiquidGlassPaywallSheetState
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   onTap: premium.isLoading || selectedPlanAlreadyActive
                       ? null
-                      : () => notifier.activatePlan(_selectedTier),
+                      : () async {
+                          if (_selectedTier == 'lifetime' && premium.isPremium) {
+                            final accepted = await showDialog<bool>(context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: Text(ctx.l10n.lifetimeAccess),
+                                  content: Text(ctx.l10n.lifetimeRenewalWarning),
+                                  actions: [
+                                    TextButton(onPressed: () => Navigator.pop(ctx, false),
+                                        child: Text(ctx.l10n.cancel)),
+                                    FilledButton(onPressed: () => Navigator.pop(ctx, true),
+                                        child: Text(ctx.l10n.getHuzurPremium)),
+                                  ],
+                                ));
+                            if (accepted != true || !mounted) return;
+                          }
+                          await notifier.activatePlan(_selectedTier);
+                        },
                   child: Center(
                     child: premium.isLoading
                         ? const SizedBox(
@@ -442,6 +399,14 @@ class _LiquidGlassPaywallSheetState
                   ),
                 ),
                 const SizedBox(height: 9),
+                if (premium.isPremium) ...[
+                  OutlinedButton.icon(
+                    onPressed: premium.isLoading ? null : notifier.manageAppleSubscriptions,
+                    icon: const Icon(Icons.settings_outlined),
+                    label: Text(context.l10n.manageApplePlans),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 GlassContainer(
                   borderRadius: 16,
                   padding: const EdgeInsets.symmetric(vertical: 12),
@@ -500,6 +465,73 @@ class _LiquidGlassPaywallSheetState
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  context.l10n.includedWithHuzurPremium,
+                  style: const TextStyle(
+                    color: Color(0xFFFFD77A),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _buildBenefitCard(
+                  Icons.menu_book_rounded,
+                  context.l10n.scripturesAndComparativeStudy,
+                  context.l10n.exploreOldTestamentBooksNewTestament,
+                ),
+                _buildBenefitCard(
+                  Icons.headphones_rounded,
+                  context.l10n.unlimitedRecitation,
+                  context.l10n.theFirstThreeListensAreFree,
+                ),
+                _buildBenefitCard(
+                  Icons.public_rounded,
+                  context.l10n.shareAPrayerShort,
+                  context.l10n.premiumPrayerBenefit,
+                ),
+                _buildBenefitCard(
+                  Icons.repeat_rounded,
+                  context.l10n.personalDhikrCounters,
+                  context.l10n.createThreeCustomCountersForFree,
+                ),
+                _buildBenefitCard(
+                  Icons.school_rounded,
+                  context.l10n.hifzProSmartCalendar,
+                  context.l10n.scheduledReviewsBasedOnYourProgress,
+                ),
+                _buildBenefitCard(
+                  Icons.insights_rounded,
+                  context.l10n.dhikrProAdvancedStatistics,
+                  context.l10n.reportsForAndDaysAndHistory,
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  context.l10n.freeForEveryone,
+                  style: const TextStyle(
+                    color: Color(0xFF8EDFCB),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _buildBenefitCard(
+                  Icons.auto_stories_rounded,
+                  context.l10n.huzurStoryStudio,
+                  context.l10n.createSaveAndShareVersesAnd,
+                ),
+                _buildBenefitCard(
+                  Icons.widgets_rounded,
+                  context.l10n.lockScreenVerseWidget,
+                  context.l10n.seeTheHourlyVerseOrA,
+                ),
+                _buildBenefitCard(
+                  Icons.spa_rounded,
+                  context.l10n.guideToTheNamesOfAllah,
+                  context.l10n.exploreTheNamesOfAllahIn,
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -592,6 +624,7 @@ class _LiquidGlassPaywallSheetState
     required String price,
     required String subtitle,
     required String? badge,
+    required bool active,
   }) {
     final isSelected = _selectedTier == id;
 
@@ -600,10 +633,22 @@ class _LiquidGlassPaywallSheetState
       emeraldGlow: isSelected,
       borderRadius: 20,
       padding: const EdgeInsets.all(14),
-      onTap: () => setState(() => _selectedTier = id),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() => _selectedTier = id);
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(children: [
+            Icon(isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                color: isSelected ? const Color(0xFFFFE082) : Colors.white54, size: 20),
+            const Spacer(),
+            if (active) Flexible(child: Text(context.l10n.activeOnYourAccount,
+                textAlign: TextAlign.end,
+                style: const TextStyle(color: Color(0xFF70DDB9), fontSize: 11, fontWeight: FontWeight.w700))),
+          ]),
+          const SizedBox(height: 8),
           if (badge != null) ...[
             Container(
               padding: const EdgeInsets.symmetric(
