@@ -430,9 +430,18 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   ) async {
     bool current() => _sameVerification(uid, generation, revision);
     try {
-      final serverStatus = await _api.getMyPremiumStatus(expectedUid: uid);
+      Map<String, dynamic>? serverStatus;
+      try {
+        serverStatus = await _api.getMyPremiumStatus(expectedUid: uid);
+      } catch (error) {
+        // The account-status endpoint can fail independently of receipt verification.
+        // Continue to StoreKit rather than misclassifying the account as standard.
+        debugPrint('HUZUR_PREMIUM status lookup: ${error.runtimeType}');
+      }
       if (!current()) return false;
-      final access = entitlement(serverStatus, uid: uid, now: DateTime.now());
+      final access = serverStatus == null
+          ? null
+          : entitlement(serverStatus, uid: uid, now: DateTime.now());
       if (access != null) {
         _grantVerifiedAccess(
             access, (t) => t.premiumVerifiedForYourHuzurAccount);
@@ -440,11 +449,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       }
       // A bare status flag needs receipt verification. Preserve only a previous
       // grant that has not reached its own deadline during a proactive refresh.
-      if (serverStatus['is_premium'] != true ||
+      if ((serverStatus != null && (serverStatus['is_premium'] != true ||
           serverStatus['verified'] == false ||
           serverStatus['revoked_at'] != null ||
           serverStatus['revoked'] == true ||
-          serverStatus['is_active'] == false ||
+          serverStatus['is_active'] == false)) ||
           !state.isPremium ||
           !(_validUntil?.isAfter(DateTime.now()) ?? false)) {
         _clearAccess(loading: true);
@@ -484,6 +493,13 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         }
       }
       if (current()) {
+        // Keep only a still-valid, already server-verified grant when the
+        // status endpoint was unreachable. A definitive negative status above
+        // has already cleared it. Never grant from local data alone.
+        if (serverStatus == null && state.isPremium &&
+            (_validUntil?.isAfter(DateTime.now()) ?? false)) {
+          return true;
+        }
         _clearAccess(
             message: candidates.isEmpty
                 ? (t) => t.noActivePremiumOnThisHuzur
@@ -493,6 +509,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return false;
     } catch (error) {
       if (current()) {
+        if (state.isPremium && (_validUntil?.isAfter(DateTime.now()) ?? false)) {
+          return true;
+        }
         _clearAccess(message: (t) => t.serverVerificationFailedTryAgain);
       }
       debugPrint('HUZUR_PREMIUM verification: ${error.runtimeType}');
@@ -501,6 +520,24 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   }
 
   Future<void> _initStoreKit() async {
+    // Listen before Firebase or preferences I/O so early transaction events
+    // are not lost during a cold launch. The handler verifies the account.
+    if (Platform.isIOS) {
+      try {
+        _purchaseSub = _iap.purchaseStream.listen(
+          _onPurchaseUpdate,
+          onError: (Object error) {
+            if (!mounted) return;
+            state = state.copyWith(
+              isLoading: false,
+              statusMessage: (t) => t.appStorePaymentConnectionLost,
+            );
+          },
+        );
+      } catch (error) {
+        debugPrint('HUZUR_PREMIUM listener: ${error.runtimeType}');
+      }
+    }
     // Eski yerel Premium bayrakları artık yetki kaynağı değildir.
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -532,17 +569,6 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       );
       return;
     }
-
-    _purchaseSub = _iap.purchaseStream.listen(
-      _onPurchaseUpdate,
-      onError: (Object error) {
-        if (!mounted) return;
-        state = state.copyWith(
-          isLoading: false,
-          statusMessage: (t) => t.appStorePaymentConnectionLost,
-        );
-      },
-    );
 
     try {
       final available =
