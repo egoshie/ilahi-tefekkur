@@ -7,9 +7,11 @@ on:
       - '.github/workflows/crystal_ios_compile_check.yml'
       - 'pubspec.yaml'
       - 'ios/**'
-      - 'lib/core/services/pricing_and_premium_service.dart'
-      - 'lib/features/paywall/**'
-      - 'lib/l10n/**'
+      - 'lib/**'
+      - 'pubspec.lock'
+      - 'assets/**'
+      - 'docs/*.html'
+      - '.github/workflows/build_ios_ipa.yml'
       - 'test/**'
   workflow_dispatch:
 

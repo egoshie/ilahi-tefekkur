@@ -90,6 +90,38 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn("_api.getPremiumAccountToken", source)
         self.assertNotIn("_iap.buyNonConsumable", source)
 
+    def test_native_transaction_lifecycle_and_community_proof(self):
+        swift = (ROOT / "ios/Runner/AppDelegate.swift").read_text()
+        service = (ROOT / "lib/core/services/pricing_and_premium_service.dart").read_text()
+        api = (ROOT / "lib/core/services/huzur_api_service.dart").read_text()
+        self.assertEqual(swift.count("StoreKit.Transaction.updates"), 1)
+        self.assertNotIn("_iap.purchaseStream", service)
+        for guard in ("StoreKit.Transaction.unfinished", "tx.productID == id",
+                      "tx.revocationDate == nil", "!tx.isUpgraded", ".inGracePeriod",
+                      "status.renewalInfo", "renewal.gracePeriodExpirationDate",
+                      "current.id == tx.id", "verification.jwsRepresentation",
+                      "worker.cancel()", "reply = nil", "premiumEntitlementsChanged"):
+            self.assertIn(guard, swift)
+        for identifier in ("monthly", "annual", "lifetime_access"):
+            self.assertIn("com.ilahi.tefekkur." + identifier, swift)
+            self.assertIn("com.ilahi.tefekkur." + identifier, service)
+        post = api.split("createDuaPost(", 1)[1].split("amenDuaPost(", 1)[0]
+        self.assertLess(post.index("communityProof("), post.index("verifyPremiumTransaction("))
+        self.assertLess(post.index("matchesCommunityEntitlement("), post.index("_duaAuthenticatedPost("))
+        self.assertIn("allowLegacyClaim: false", post)
+        self.assertNotIn('"is_premium":', post)
+
+    def test_current_release_legal_and_validation_gates(self):
+        for name in ("privacy", "eula"):
+            doc = (ROOT / f"docs/{name}.html").read_text()
+            self.assertIn("AI Dini Asistan için Apple ile giriş zorunludur", doc)
+            for phrase in ("misafir asistanı", "misafir sorusu", "Misafir geçmişi"):
+                self.assertNotIn(phrase, doc)
+        build = (ROOT / ".github/workflows/build_ios_ipa.yml").read_text()
+        for required in ("huzur_validation.yml", "crystal_ios_compile_check.yml",
+                         'head_sha="$GITHUB_SHA"', 'test "$state" = success'):
+            self.assertIn(required, build)
+
     def test_ai_project_region_and_calls(self):
         options = (ROOT / "lib/firebase_options.dart").read_text()
         project = json.loads((ROOT / ".firebaserc").read_text())["projects"]["default"]

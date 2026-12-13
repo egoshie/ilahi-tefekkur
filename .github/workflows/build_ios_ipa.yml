@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build-ios:
@@ -31,6 +32,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Require validation and unsigned iOS build for this commit
+        if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for workflow in huzur_validation.yml crystal_ios_compile_check.yml; do
+            state=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs" \
+              -f head_sha="$GITHUB_SHA" -f branch="$GITHUB_REF_NAME" -f per_page=1 \
+              --jq '.workflow_runs[0].conclusion // "not-ready"')
+            echo "$workflow $state"
+            test "$state" = success
+          done
 
       - name: Verify Crystal release readiness
         if: inputs.upload_to_app_store && github.ref == 'refs/heads/feature/huzur-16.2'
