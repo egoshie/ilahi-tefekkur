@@ -1,3 +1,4 @@
+import 'devotional_tools.dart';
 import '../../l10n/geography.dart';
 import '../../l10n/language.dart';
 import "package:flutter/foundation.dart";
@@ -29,7 +30,8 @@ const String _kaabaSvg = '''
 ''';
 
 class QiblaAndToolsScreen extends ConsumerStatefulWidget {
-  const QiblaAndToolsScreen({super.key});
+  final VoidCallback? onDhikr;
+  const QiblaAndToolsScreen({super.key, this.onDhikr});
 
   @override
   ConsumerState<QiblaAndToolsScreen> createState() =>
@@ -165,6 +167,7 @@ class _QiblaAndToolsScreenState extends ConsumerState<QiblaAndToolsScreen> {
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 12, color: Colors.white60))
               ])),
+          DevotionalTools(onDhikr: widget.onDhikr),
         ]);
   }
 }

@@ -1,4 +1,4 @@
-"NSLocationWhenInUseUsageDescription" = "Bulunduğunuz şehrin astronomik ezan vakitlerini ve Kıble açısını hesaplamak için konum izni gereklidir.";
+"NSLocationWhenInUseUsageDescription" = "Konumunuz namaz vakitleri, kıble yönü ve isteğiniz üzerine çevredeki camileri bulmak için kullanılır.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Ezan vakitlerini ve Kıble yönünü kesintisiz güncellemek için konum izni gereklidir.";
 "NSPhotoLibraryAddUsageDescription" = "Oluşturduğunuz ayet ve Esma hikâye kartlarını Fotoğraflar galerisine kaydetmek için izin gereklidir.";
 "NSPhotoLibraryUsageDescription" = "Paylaşım stüdyosunda hikâye kartlarını kaydetmek ve Huzur Dini Asistan ile incelemek için seçtiğiniz fotoğraflara erişilir.";

@@ -1,28 +1,39 @@
+import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ilahi_tefekkur/core/services/notification_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ilahi_tefekkur/core/services/verse_rotation.dart';
 
 void main() {
-  test('widget ayetleri dört kelimeyi aşmaz ve 27 kayıt benzersizdir', () {
-    final service = NotificationAndWidgetService.instance;
-    final verses = List.generate(
-      27,
-      (index) => service.getActiveHourlyVerse(offset: index),
-    );
-
-    expect(verses.map((verse) => verse.ayahKey).toSet(), hasLength(27));
-
-    for (final verse in verses) {
-      expect(verse.arabicShort.trim().split(RegExp(r'\s+')).length,
-          lessThanOrEqualTo(4));
-      expect(verse.turkishShort.trim().split(RegExp(r'\s+')).length,
-          lessThanOrEqualTo(4));
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+  test(
+      'Manual and hourly refresh consume a full shuffled deck before repeating',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    final deck = VerseRotation.restore(prefs, random: Random(73));
+    int hour = 50000;
+    final seen = <int>{};
+    for (int i = 0; i < deck.order.length; i++) {
+      if (i.isOdd) hour++;
+      await deck.update(hour: hour, manual: i.isEven);
+      expect(seen.add(deck.at(hour)), isTrue);
     }
+    expect(seen.length, greaterThanOrEqualTo(366));
+    final reload = VerseRotation.restore(prefs);
+    await reload.update(hour: hour);
+    expect(reload.at(hour), deck.at(hour));
+    await reload.update(hour: hour + deck.order.length);
+    expect(reload.at(hour + deck.order.length), isNot(deck.at(hour)));
   });
 
-  test('elle yenileme bir sonraki seçilmiş ayeti getirir', () {
-    final service = NotificationAndWidgetService.instance;
-    final current = service.getActiveHourlyVerse(offset: 0);
-    final next = service.getActiveHourlyVerse(offset: 1);
-    expect(next.ayahKey, isNot(current.ayahKey));
+  test('Bad saved order is repaired, clock reversal excludes recent verses',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('inspiration.order.v2', ['-1', 'invalid']);
+    final deck = VerseRotation.restore(prefs);
+    final seen = <int>{};
+    for (final h in [30, 31, 32, 30, 29, 31]) {
+      await deck.update(hour: h);
+      expect(seen.add(deck.at(h)), isTrue);
+    }
   });
 }

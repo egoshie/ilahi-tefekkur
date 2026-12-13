@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ABB183001090000000000001 /* hourly_verses.json in Resources */ = {isa = PBXBuildFile; fileRef = ABB183001090000000000002 /* hourly_verses.json */; };
 		ABB182001090000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = ABB182001090000000000002 /* InfoPlist.strings */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
@@ -64,6 +65,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		ABB183001090000000000002 /* hourly_verses.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "../../assets/data/hourly_verses.json"; sourceTree = "<group>"; };
 		ABB182001090000000000003 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		ABB182001090000000000004 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		ABB182001090000000000005 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -182,6 +184,7 @@
 			isa = PBXGroup;
 			children = (
 				FBFC5210E16A93BB92C075CC /* HuzurWidget.swift */,
+				ABB183001090000000000002 /* hourly_verses.json */,
 				2A3F32ADDBC28D8ADAD62D0B /* Info.plist */,
 				0688F8630ABAC86592505A7F /* HuzurWidget.entitlements */,
 			);
@@ -309,6 +312,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ABB183001090000000000001 /* hourly_verses.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -548,7 +552,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18.2;
+				CURRENT_PROJECT_VERSION = 18.3;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ilahi.tefekkur.ilahiTefekkur.RunnerTests;
@@ -565,7 +569,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18.2;
+				CURRENT_PROJECT_VERSION = 18.3;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ilahi.tefekkur.ilahiTefekkur.RunnerTests;
@@ -580,7 +584,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18.2;
+				CURRENT_PROJECT_VERSION = 18.3;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ilahi.tefekkur.ilahiTefekkur.RunnerTests;

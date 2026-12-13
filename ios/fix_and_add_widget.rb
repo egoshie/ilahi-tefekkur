@@ -16,16 +16,22 @@ raise 'Runner target not found' unless runner
 group = project.main_group.find_subpath('HuzurWidget', true)
 group.set_source_tree('<group>')
 group.set_path('HuzurWidget')
-group.clear
-
-swift_ref = group.new_file('HuzurWidget.swift')
-group.new_file('Info.plist')
-group.new_file('HuzurWidget.entitlements')
-widget_privacy_ref = group.new_file('PrivacyInfo.xcprivacy')
+# Reuse checked-in references so the resource phase never points at a
+# removed file when CI prepares the project for a second time.
+widget_file = lambda do |path|
+  group.files.find { |file| file.path == path } || group.new_file(path)
+end
+swift_ref = widget_file.call('HuzurWidget.swift')
+widget_file.call('Info.plist')
+widget_file.call('HuzurWidget.entitlements')
+widget_privacy_ref = widget_file.call('PrivacyInfo.xcprivacy')
+catalog = widget_file.call('../../assets/data/hourly_verses.json')
+raise 'Widget Quran catalog missing' unless catalog.real_path.file?
 
 widget = project.targets.find { |t| t.name == 'HuzurWidgetExtension' }
 widget ||= project.new_target(:app_extension, 'HuzurWidgetExtension', :ios, '16.0')
 
+widget.resources_build_phase.add_file_reference(catalog, true)
 unless widget.resources_build_phase.files_references.include?(widget_privacy_ref)
   widget.resources_build_phase.add_file_reference(widget_privacy_ref, true)
 end

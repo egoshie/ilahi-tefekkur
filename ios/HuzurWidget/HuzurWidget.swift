@@ -22,37 +22,19 @@ struct HuzurVerseEntry: TimelineEntry {
 }
 
 struct HuzurTimelineProvider: TimelineProvider {
-    let verses: [(ar: String, tr: String, ref: String, en: String, key: String)] = [
-        // BEGIN GENERATED HOURLY VERSES
-        ("مَا وَدَّعَكَ رَبُّكَ…", "Rabbin seni terk etmedi…", "Duhâ, 3", "Your Lord has not forsaken you…", "93:3"),
-        ("إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", "Zorlukla beraber kolaylık vardır.", "İnşirah, 6", "With hardship comes ease.", "94:6"),
-        ("إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ", "Allah sabredenlerle beraberdir.", "Bakara, 153", "Allah is with the patient.", "2:153"),
-        ("إِنَّ ٱللَّهَ مَعَنَا", "Allah bizimledir.", "Tevbe, 40", "Allah is with us.", "9:40"),
-        ("كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ", "Her nefis ölümü tadacaktır.", "Âl-i İmrân, 185", "Every soul will taste death.", "3:185"),
-        ("فَإِنِّى قَرِيبٌ", "Şüphesiz Ben çok yakınım.", "Bakara, 186", "I am indeed near.", "2:186"),
-        ("لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ", "Şükrederseniz nimetimi artırırım.", "İbrâhîm, 7", "If you give thanks, I will give you more.", "14:7"),
-        ("إِيَّاكَ نَعْبُدُ…", "Yalnız Sana kulluk ederiz…", "Fâtiha, 5", "You alone we worship…", "1:5"),
-        ("وَإِلَىٰ رَبِّكَ فَٱرْغَب", "Rabbine yönel.", "İnşirah, 8", "Turn to your Lord.", "94:8"),
-        ("فَفِرُّوٓا۟ إِلَى ٱللَّهِ", "Öyleyse Allah'a koşun!", "Zâriyât, 50", "Flee to Allah!", "51:50"),
-        ("إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُتَوَكِّلِينَ", "Allah tevekkül edenleri sever.", "Âl-i İmrân, 159", "Allah loves those who trust Him.", "3:159"),
-        ("إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُحْسِنِينَ", "Allah iyilik edenleri sever.", "Bakara, 195", "Allah loves those who do good.", "2:195"),
-        ("ٱللَّهُ ٱلصَّمَدُ", "Allah Samed'dir.", "İhlâs, 2", "Allah, the Eternal Refuge.", "112:2"),
-        ("وَرَحْمَتِى وَسِعَتْ كُلَّ شَىْءٍ", "Rahmetim her şeyi kuşatmıştır.", "A'râf, 156", "My mercy encompasses all things.", "7:156"),
-        ("ٱللَّهُ لَطِيفٌۢ بِعِبَادِهِۦ", "Allah kullarına çok lütufkârdır.", "Şûrâ, 19", "Allah is gentle with His servants.", "42:19"),
-        ("وَكَفَىٰ بِٱللَّهِ وَكِيلًا", "Vekil olarak Allah yeter.", "Ahzâb, 3", "Allah suffices as trustee.", "33:3"),
-        ("رَّبِّ زِدْنِى عِلْمًا", "Rabbim! İlmimi artır.", "Tâhâ, 114", "My Lord, increase my knowledge.", "20:114"),
-        ("إِنَّ ٱللَّهَ غَفُورٌ رَّحِيمٌ", "Allah çok bağışlayandır, merhametlidir.", "Bakara, 173", "Allah is forgiving and merciful.", "2:173"),
-        ("فَٱللَّهُ خَيْرٌ حَـٰفِظًا", "Allah en hayırlı koruyucudur.", "Yûsuf, 64", "Allah is the best guardian.", "12:64"),
-        ("وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟", "Gevşemeyin, üzülmeyin…", "Âl-i İmrân, 139", "Do not weaken or grieve…", "3:139"),
-        ("وَمَا تَوْفِيقِىٓ إِلَّا بِٱللَّهِ", "Başarım ancak Allah'ın yardımıyladır.", "Hûd, 88", "My success comes only from Allah.", "11:88"),
-        ("إِنَّا نَحْنُ نَزَّلْنَا ٱلذِّكْرَ…", "Zikri biz indirdik…", "Hicr, 9", "We sent down the Reminder…", "15:9"),
-        ("وَإِنَّ ٱللَّهَ لَمَعَ ٱلْمُحْسِنِينَ", "Allah iyilik yapanlarla beraberdir.", "Ankebût, 69", "Allah is with those who do good.", "29:69"),
-        ("وَٱصْبِرْ عَلَىٰ مَآ أَصَابَكَ", "Başına gelene sabret.", "Lokmân, 17", "Bear your trials patiently.", "31:17"),
-        ("أَجْرَهُم بِغَيْرِ حِسَابٍ", "Mükâfatları hesapsız verilecektir.", "Zümer, 10", "Their reward will be beyond measure.", "39:10"),
-        ("إِنَّمَا ٱلْمُؤْمِنُونَ إِخْوَةٌ", "Müminler ancak birbirinin kardeşidir.", "Hucurât, 10", "The believers are brothers.", "49:10"),
-        ("قَدْ أَفْلَحَ مَن تَزَكَّىٰ", "Arınan kimse kurtuluşa ermiştir.", "A'lâ, 14", "Those who purify themselves succeed.", "87:14"),
-        // END GENERATED HOURLY VERSES
-    ]
+    private struct Verse: Decodable {
+        let arabicShort, turkishShort, englishShort, commentary: String
+        let reference, referenceEn, referenceAr: String
+    }
+    private struct Catalog: Decodable { let verses: [Verse] }
+
+    private static let verses: [Verse] = {
+        guard let url = Bundle.main.url(forResource: "hourly_verses", withExtension: "json"),
+              let bytes = try? Data(contentsOf: url),
+              let data = try? JSONDecoder().decode(Catalog.self, from: bytes)
+        else { return [] }
+        return data.verses
+    }()
 
     private func entry(for date: Date, manualOffset: Int) -> HuzurVerseEntry {
         if let shared = UserDefaults(suiteName: "group.com.ilahi.tefekkur"),
@@ -71,27 +53,29 @@ struct HuzurTimelineProvider: TimelineProvider {
             )
         }
 
+        let verses = Self.verses
+        guard !verses.isEmpty else {
+            return HuzurVerseEntry(date: date, arabic: "", turkish: "Huzur", reference: "")
+        }
         let hourSlot = Int(date.timeIntervalSince1970 / 3600.0)
-        let rawIndex = (hourSlot + manualOffset) % verses.count
-        let index = rawIndex < 0 ? rawIndex + verses.count : rawIndex
+        let slot = ((hourSlot + manualOffset) % verses.count + verses.count) % verses.count
+        let order = UserDefaults(suiteName: "group.com.ilahi.tefekkur")?.array(forKey: "hourly_order") as? [Int]
+        let index: Int
+        if let order = order, order.count == verses.count, verses.indices.contains(order[slot]) {
+            index = order[slot]
+        } else {
+            index = slot
+        }
         let verse = verses[index]
-
         return HuzurVerseEntry(
-            date: date,
-            arabic: verse.ar,
-            turkish: localized(verse.tr, verse.en, verse.ar),
-            reference: language == "tr" ? verse.ref : verse.key
+            date: date, arabic: verse.arabicShort,
+            turkish: localized(verse.turkishShort, verse.englishShort, verse.commentary),
+            reference: localized(verse.reference, verse.referenceEn, verse.referenceAr)
         )
     }
 
     func placeholder(in context: Context) -> HuzurVerseEntry {
-        let verse = verses[0]
-        return HuzurVerseEntry(
-            date: Date(),
-            arabic: verse.ar,
-            turkish: localized(verse.tr, verse.en, verse.ar),
-            reference: language == "tr" ? verse.ref : verse.key
-        )
+        entry(for: Date(), manualOffset: 0)
     }
 
     func getSnapshot(
@@ -109,8 +93,7 @@ struct HuzurTimelineProvider: TimelineProvider {
         completion: @escaping (Timeline<HuzurVerseEntry>) -> Void
     ) {
         let now = Date()
-        let calendar = Calendar.current
-        let currentHour = calendar.dateInterval(of: .hour, for: now)?.start ?? now
+        let currentHour = Date(timeIntervalSince1970: floor(now.timeIntervalSince1970 / 3600) * 3600)
         let offset = UserDefaults(suiteName: "group.com.ilahi.tefekkur")?
             .integer(forKey: "hourly_manual_offset") ?? 0
 
@@ -122,11 +105,7 @@ struct HuzurTimelineProvider: TimelineProvider {
             if step == 0 {
                 date = now
             } else {
-                date = calendar.date(
-                    byAdding: .hour,
-                    value: step,
-                    to: currentHour
-                ) ?? now.addingTimeInterval(Double(step) * 3600)
+                date = currentHour.addingTimeInterval(Double(step) * 3600)
             }
             entries.append(entry(for: date, manualOffset: offset))
         }
@@ -180,8 +159,8 @@ struct HuzurKisaAyetWidgetView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.turkish)
                         .font(.system(size: 12, weight: .semibold))
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.62)
+                        .lineLimit(5)
+                        .minimumScaleFactor(0.55)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("— " + entry.reference)
                         .font(.system(size: 9.5, weight: .bold))
@@ -203,7 +182,7 @@ struct HuzurKisaAyetWidgetView: View {
                     Text(entry.turkish)
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundColor(.white)
-                        .lineLimit(family == .systemLarge ? 7 : (family == .systemMedium ? 5 : 3))
+                        .lineLimit(family == .systemLarge ? 12 : 7)
                         .minimumScaleFactor(0.50)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -233,8 +212,8 @@ struct HuzurGenisAyetWidgetView: View {
                     }
                     Text(entry.turkish)
                         .font(.system(size: 11.5, weight: .semibold))
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.62)
+                        .lineLimit(5)
+                        .minimumScaleFactor(0.55)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("— " + entry.reference)
                         .font(.system(size: 9.5, weight: .medium))

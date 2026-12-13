@@ -7,32 +7,43 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import java.util.Calendar
+import org.json.JSONObject
 
 class HourlyVerseReceiver : BroadcastReceiver() {
-    private val shortVerses = arrayOf(
-        Triple("مَا وَدَّعَكَ رَبُّكَ", "Rabbin seni terk etmedi.", "Duhâ, 3"),
-        Triple("إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", "Zorlukla beraber kolaylık vardır.", "İnşirah, 6"),
-        Triple("إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ", "Allah sabredenlerle beraberdir.", "Bakara, 153"),
-        Triple("لَا تَحْزَنْ إِنَّ ٱللَّهَ مَعَنَا", "Üzülme! Allah bizimledir.", "Tevbe, 40"),
-        Triple("فَٱذْكُرُونِىٓ أَذْكُرْكُمْ", "Beni anın ki sizi anayım.", "Bakara, 152"),
-        Triple("وَهُوَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ", "O, her şeye kadirdir.", "Mülk, 1"),
-        Triple("كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ", "Her nefis ölümü tadacaktır.", "Âl-i İmrân, 185"),
-        Triple("فَإِنِّى قَرِيبٌ", "Şüphesiz Ben çok yakınım.", "Bakara, 186"),
-        Triple("لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ", "Şükrederseniz nimetimi artırırım.", "İbrâhîm, 7"),
-        Triple("وَإِلَىٰ رَبِّكَ فَٱرْغَب", "Yalnızca Rabbine yönel.", "İnşirah, 8")
-    )
-
     override fun onReceive(context: Context, intent: Intent) {
-        val hourIndex = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) % shortVerses.size
-        val picked = shortVerses[hourIndex]
+        val work = goAsync()
+        kotlin.concurrent.thread {
+            try {
+                refresh(context)
+            } catch (e: Exception) {
+                android.util.Log.w("Huzur", "Widget: " + e.javaClass.simpleName)
+            } finally {
+                work.finish()
+            }
+        }
+    }
 
+    private fun refresh(context: Context) {
         val prefs = context.getSharedPreferences("ilahi_widget_prefs", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("pinned", false)) return
+        val data = context.assets.open("flutter_assets/assets/data/hourly_verses.json")
+            .bufferedReader().use { it.readText() }
+        val verses = JSONObject(data).getJSONArray("verses")
+        if (verses.length() == 0) return
+        val slot = ((System.currentTimeMillis() / 3600000 + prefs.getInt("offset", 0)) % verses.length()).toInt()
+        val order = prefs.getString("order", "")?.split(",")
+        val index = order?.getOrNull(slot)?.toIntOrNull()?.takeIf { it in 0 until verses.length() } ?: slot
+        val row = verses.getJSONObject(index)
+        val lang = prefs.getString("language", "tr")
+        val meaning = when (lang) { "ar" -> "commentary"; "en" -> "englishShort"; else -> "turkishShort" }
+        val citation = when (lang) { "ar" -> "referenceAr"; "en" -> "referenceEn"; else -> "reference" }
+        val picked = Triple(row.getString("arabicShort"), row.getString(meaning), row.getString(citation))
+        val badge = when (lang) { "ar" -> "إلهام اليوم"; "en" -> "Daily inspiration"; else -> "Günün İlhamı" }
         prefs.edit()
             .putString("arabic", picked.first)
             .putString("translation", picked.second)
             .putString("reference", picked.third)
-            .putString("badge", "SAATLİK KISA AYET")
+            .putString("badge", badge)
             .apply()
 
         VerseWidgetProvider.pushUpdateAll(context)
@@ -43,7 +54,7 @@ class HourlyVerseReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "Kilit Ekranı Saatlik Kısa Ayet Kartı",
+                badge,
                 NotificationManager.IMPORTANCE_LOW
             )
             manager.createNotificationChannel(channel)

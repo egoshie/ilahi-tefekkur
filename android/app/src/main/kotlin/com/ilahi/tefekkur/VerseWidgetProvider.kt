@@ -24,13 +24,13 @@ class VerseWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val prefs = context.getSharedPreferences("ilahi_widget_prefs", Context.MODE_PRIVATE)
-            val arabic = prefs.getString("arabic", "مَا وَدَّعَكَ رَبُّكَ")
-            val translation = prefs.getString("translation", "Rabbin seni terk etmedi.")
-            val reference = prefs.getString("reference", "Duhâ, 3")
+            val arabic = prefs.getString("arabic", "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")
+            val translation = prefs.getString("translation", "Rahmân ve Rahîm olan Allah’ın adıyla.")
+            val reference = prefs.getString("reference", "Fâtiha 1:1")
             val badge = prefs.getString("badge", "SAATLİK KISA AYET")
 
             val views = RemoteViews(context.packageName, R.layout.verse_widget_layout)
-            views.setTextViewText(R.id.widget_badge, "İLAHİ TEFEKKÜR • $badge")
+            views.setTextViewText(R.id.widget_badge, "Huzur • $badge")
             views.setTextViewText(R.id.widget_arabic, arabic)
             views.setTextViewText(R.id.widget_translation, "\"$translation\"")
             views.setTextViewText(R.id.widget_reference, "— $reference")

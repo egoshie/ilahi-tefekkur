@@ -1,0 +1,40 @@
+Kur’an • Quran • القرآن
+https://api.alquran.cloud/v1/quran/
+Arabic • quran-uthmani • Tanzil Project https://tanzil.net/
+TR • tr.yazir • Elmalılı Muhammed Hamdi Yazır
+EN • en.pickthall • Mohammed Marmaduke Pickthall
+AR • ar.jalalayn • تفسير الجلالين • الجلال المحلي والجلال السيوطي
+Page and juz numbers follow the 604-page Mushaf in this edition.
+  Copyright (C) 2007-2021 Tanzil Project
+  License: Creative Commons Attribution 3.0
+
+  This copy of the Quran text is carefully produced, highly
+  verified and continuously monitored by a group of specialists
+  in Tanzil Project.
+
+  TERMS OF USE:
+
+  - Permission is granted to copy and distribute verbatim copies
+    of this text, but CHANGING IT IS NOT ALLOWED.
+
+  - This Quran text can be used in any website or application,
+    provided that its source (Tanzil Project) is clearly indicated,
+    and a link is made to tanzil.net to enable users to keep
+    track of changes.
+
+  - This copyright notice shall be included in all verbatim copies
+    of the text, and shall be reproduced appropriately in all files
+    derived from or containing substantial portion of this text.
+
+  Please check updates at: http://tanzil.net/updates/
+
+Kutsal Kitap • Bible • الكتاب المقدس
+TR • Yorumsuz Türkçe Çeviri (YTC) © 2023–2025 İsmail Serinken and eBible.org
+https://ebible.org/turytc/ • CC BY-ND 4.0
+https://creativecommons.org/licenses/by-nd/4.0/
+EN • World English Bible • https://ebible.org/engwebp/ • Public domain
+AR • فان دايك • https://ebible.org/arb-vd/ • Public domain
+עברית • Westminster Leningrad Codex • https://ebible.org/hebwlc/ • Public domain
+Ελληνικά • Greek Majority Text • https://ebible.org/grcmt/ • Public domain
+Texts from https://ebible.org/Scriptures/ in verse-per-line format, unchanged.
+Numbering varies by edition. Empty verse markers are not renumbered.

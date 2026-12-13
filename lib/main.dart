@@ -107,7 +107,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
       ),
       const SacredTextsScreen(),
       const FluidTasbihScreen(),
-      const QiblaAndToolsScreen(),
+      QiblaAndToolsScreen(onDhikr: () => _selectTab(2)),
       const HifzAcademyScreen(),
       const DailyPlannerScreen(),
     ];

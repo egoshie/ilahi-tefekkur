@@ -64,7 +64,7 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Bulunduğunuz şehrin astronomik ezan vakitlerini ve Kıble açısını hesaplamak için konum izni gereklidir.</string>
+	<string>Konumunuz namaz vakitleri, kıble yönü ve isteğiniz üzerine çevredeki camileri bulmak için kullanılır.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Ezan vakitlerini ve Kıble yönünü kesintisiz güncellemek için konum izni gereklidir.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

@@ -18,6 +18,17 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "openMaps" -> {
+                        val url = call.argument<String>("url")
+                        if (url == null || !url.startsWith("https://www.google.com/maps/")) {
+                            result.success(false)
+                        } else {
+                            result.success(runCatching {
+                                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+                                true
+                            }.getOrDefault(false))
+                        }
+                    }
                     "enableHourlyLockScreenVerse" -> {
                         val arabic = call.argument<String>("arabic") ?: ""
                         val translation = call.argument<String>("translation") ?: ""
@@ -26,6 +37,10 @@ class MainActivity : FlutterActivity() {
 
                         val prefs = getSharedPreferences("ilahi_widget_prefs", Context.MODE_PRIVATE)
                         prefs.edit()
+                            .putString("language", call.argument<String>("language") ?: "tr")
+                            .putBoolean("pinned", call.argument<String>("source") == "pinned")
+                            .putInt("offset", call.argument<Int>("offset") ?: 0)
+                            .putString("order", call.argument<List<Int>>("order")?.joinToString(",") ?: prefs.getString("order", ""))
                             .putString("arabic", arabic)
                             .putString("translation", translation)
                             .putString("reference", reference)
@@ -44,7 +59,7 @@ class MainActivity : FlutterActivity() {
                         )
                         alarmManager.setInexactRepeating(
                             AlarmManager.RTC,
-                            System.currentTimeMillis() + AlarmManager.INTERVAL_HOUR,
+                            (System.currentTimeMillis() / AlarmManager.INTERVAL_HOUR + 1) * AlarmManager.INTERVAL_HOUR,
                             AlarmManager.INTERVAL_HOUR,
                             pendingIntent
                         )

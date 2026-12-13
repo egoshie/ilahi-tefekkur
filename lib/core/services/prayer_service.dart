@@ -159,6 +159,7 @@ class PrayerEngineState {
   });
 }
 
+final prayerAlertsProvider = StateProvider<bool>((ref) => false);
 final prayerEngineProvider =
     StateNotifierProvider<PrayerEngineNotifier, PrayerEngineState>((ref) {
   return PrayerEngineNotifier();
@@ -170,6 +171,7 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
   CalculationMethodChoice _method = CalculationMethodChoice.diyanet;
   String _maqam = "Hicaz Makamı";
   int _preReminder = 30;
+  bool _reminderChanged = false;
   PrayerPeriod? _manualPreviewPeriod;
   bool _cityWasExplicitlyChanged = false;
 
@@ -188,7 +190,13 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
   Future<void> _restoreSavedCity() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (!mounted || _cityWasExplicitlyChanged) return;
+      if (!mounted) return;
+      final savedReminder = prefs.getInt('prayer.preReminder');
+      if (!_reminderChanged && savedReminder != null) {
+        _preReminder = savedReminder.clamp(0, 180);
+        _refresh();
+      }
+      if (_cityWasExplicitlyChanged) return;
 
       final name = prefs.getString('huzur_selected_city_name');
       final country = prefs.getString('huzur_selected_city_country');
@@ -255,7 +263,14 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
   }
 
   void setPreReminder(int minutes) {
-    _preReminder = minutes;
+    _reminderChanged = true;
+    _preReminder = minutes.clamp(0, 180);
+    unawaited(SharedPreferences.getInstance()
+        .then((p) => p.setInt('prayer.preReminder', _preReminder))
+        .catchError((Object e) {
+      debugPrint('Prayer preferences: ${e.runtimeType}');
+      return false;
+    }));
     _refresh();
   }
 
@@ -335,36 +350,48 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
   Future<LocationResult> detectGpsLocation() =>
       _gpsRequest ??= _locate().whenComplete(() => _gpsRequest = null);
 
-  Future<LocationResult> _locate() async {
+  static Future<({LocationResult status, Position? position})>
+      currentPosition() async {
     const limit = Duration(seconds: 12);
-    final previous = _city;
     try {
       if (!await Geolocator.isLocationServiceEnabled().timeout(limit)) {
-        return LocationResult.disabled;
+        return (status: LocationResult.disabled, position: null);
       }
-      var perm = await Geolocator.checkPermission().timeout(limit);
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission()
+      var permission = await Geolocator.checkPermission().timeout(limit);
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission()
             .timeout(const Duration(seconds: 30));
       }
-      if (perm == LocationPermission.deniedForever) {
-        return LocationResult.blocked;
+      if (permission == LocationPermission.deniedForever) {
+        return (status: LocationResult.blocked, position: null);
       }
-      if (perm != LocationPermission.always &&
-          perm != LocationPermission.whileInUse) {
-        return LocationResult.denied;
+      if (permission != LocationPermission.always &&
+          permission != LocationPermission.whileInUse) {
+        return (status: LocationResult.denied, position: null);
       }
       final pos = await Geolocator.getCurrentPosition(
               locationSettings: const LocationSettings(timeLimit: limit))
           .timeout(limit);
-      if (!mounted ||
-          previous != _city ||
-          !pos.latitude.isFinite ||
+      if (!pos.latitude.isFinite ||
           !pos.longitude.isFinite ||
           pos.latitude.abs() > 90 ||
           pos.longitude.abs() > 180) {
-        return LocationResult.unavailable;
+        throw const FormatException();
       }
+      return (status: LocationResult.updated, position: pos);
+    } catch (e) {
+      debugPrint('GPS: ${e.runtimeType}');
+      return (status: LocationResult.unavailable, position: null);
+    }
+  }
+
+  Future<LocationResult> _locate() async {
+    final previous = _city;
+    try {
+      final result = await currentPosition();
+      final pos = result.position;
+      if (pos == null) return result.status;
+      if (!mounted || previous != _city) return LocationResult.unavailable;
       CityPreset? closest;
       double distance = 65000;
       for (final preset in kGlobalCityPresets) {

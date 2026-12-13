@@ -1,5 +1,6 @@
 import UIKit
 import CoreLocation
+import MapKit
 import Flutter
 import AVFoundation
 import MediaPlayer
@@ -89,6 +90,9 @@ class PhotoSaveCallbackTarget: NSObject {
                         sh.set(ar, forKey: "hourly_arabic")
                         sh.set(tr, forKey: "hourly_translation")
                         sh.set(rf, forKey: "hourly_reference")
+                        if let order = args["order"] as? [Int] {
+                            sh.set(order, forKey: "hourly_order")
+                        }
                         sh.set(offset, forKey: "hourly_manual_offset")
                         sh.set(args["language"] as? String ?? "tr", forKey: "hourly_language")
                         sh.synchronize()
@@ -100,6 +104,36 @@ WidgetCenter.shared.reloadAllTimelines()
 }
                 }
                 result(true)
+            case "nearbyMosques":
+                guard let args = call.arguments as? [String: Any],
+                      let lat = args["lat"] as? Double, let lon = args["lon"] as? Double,
+                      let query = args["query"] as? String else { result([]); return }
+                let request = MKLocalSearch.Request()
+                request.naturalLanguageQuery = query
+                request.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: lat, longitude: lon),
+                                                     latitudinalMeters: 12000, longitudinalMeters: 12000)
+                let search = MKLocalSearch(request: request)
+                search.start { response, error in
+                    if let error = error as? MKError, error.code == .placemarkNotFound {
+                        result([])
+                        return
+                    }
+                    guard let items = response?.mapItems else {
+                        result(FlutterError(code: "MAP_SEARCH", message: nil, details: nil))
+                        return
+                    }
+                    let rows: [[String: Any]] = items.map { item in
+                        let point = item.placemark.coordinate
+                        return ["lat": point.latitude, "lon": point.longitude, "name": item.name ?? query]
+                    }
+                    result(rows)
+                }
+            case "openMaps":
+                guard let args = call.arguments as? [String: Any],
+                      let raw = args["url"] as? String, let url = URL(string: raw),
+                      url.scheme == "https", url.host == "maps.apple.com"
+                else { result(false); return }
+                UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
             case "getLocalTimeZone":
                 result(TimeZone.current.identifier)
             case "openExternalUrl":

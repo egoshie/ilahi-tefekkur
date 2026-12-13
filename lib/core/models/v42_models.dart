@@ -111,7 +111,10 @@ class HourlyShortVerse {
   final String ayahKey;
   final String arabicShort;
   final String turkishShort;
-  final String? englishShort;
+  final String englishShort;
+  final String commentary;
+  final String referenceEn;
+  final String referenceAr;
   final String reference;
 
   const HourlyShortVerse({
@@ -119,9 +122,22 @@ class HourlyShortVerse {
     required this.ayahKey,
     required this.arabicShort,
     required this.turkishShort,
-    this.englishShort,
+    required this.englishShort,
+    required this.commentary,
+    required this.referenceEn,
+    required this.referenceAr,
     required this.reference,
   });
+  String meaning(String lang) => switch (lang) {
+        'ar' => commentary,
+        'en' => englishShort,
+        _ => turkishShort
+      };
+  String citation(String lang) => switch (lang) {
+        'ar' => referenceAr,
+        'en' => referenceEn,
+        _ => reference
+      };
 }
 
 class CrossReferenceTopic {

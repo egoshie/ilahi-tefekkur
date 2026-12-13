@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import '../../l10n/language.dart';
 import 'dart:ui' as ui;
 
@@ -6,7 +7,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'glass_container.dart';
+import 'package:share_plus/share_plus.dart';
+import 'dart:math' as math;
 
 const String _huzurShareMarkSvg = r'''
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -31,34 +33,18 @@ const String _huzurShareMarkSvg = r'''
 </svg>
 ''';
 
-const String _huzurGoldVerifiedSvg = r'''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <defs>
-    <linearGradient id="verifiedGold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFF4BF"/>
-      <stop offset="0.35" stop-color="#E4BD66"/>
-      <stop offset="0.72" stop-color="#BD8730"/>
-      <stop offset="1" stop-color="#825516"/>
-    </linearGradient>
-  </defs>
-  <path d="M12 1.15l2.35 1.65 2.86-.12 1.25 2.57 2.57 1.25-.12 2.86L22.55 12l-1.64 2.35.12 2.86-2.57 1.25-1.25 2.57-2.86-.12L12 22.55l-2.35-1.64-2.86.12-1.25-2.57-2.57-1.25.12-2.86L1.45 12l1.64-2.35-.12-2.86 2.57-1.25 1.25-2.57 2.86.12z"
-        fill="url(#verifiedGold)" stroke="#F8E2A0" stroke-width=".55"/>
-  <path d="M7.15 12.15l3.05 3.05 6.75-6.8" fill="none"
-        stroke="#2B1D08" stroke-width="2.05" stroke-linecap="round"
-        stroke-linejoin="round"/>
-</svg>
-''';
-
 class StoryShareSheet extends StatefulWidget {
   final String arabic;
   final String turkishText;
   final String reference;
+  final String? category;
 
   const StoryShareSheet({
     super.key,
     required this.arabic,
     required this.turkishText,
     required this.reference,
+    this.category,
   });
 
   static Future<void> show(
@@ -72,11 +58,13 @@ class StoryShareSheet extends StatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (_) => StoryShareSheet(
         arabic: arabic,
         turkishText: turkishText ?? turkish ?? '',
         reference: reference,
+        category: category,
       ),
     );
   }
@@ -85,557 +73,499 @@ class StoryShareSheet extends StatefulWidget {
   State<StoryShareSheet> createState() => _StoryShareSheetState();
 }
 
+typedef HuzurStoryShareSheet = StoryShareSheet;
+
+enum _Destination { instagram, system, photos, whatsapp }
+
+enum StudioTheme {
+  emerald(0xff0e4539, 0xff031d1c, 0xffffda88),
+  sky(0xff192b54, 0xff030914, 0xffc2daff),
+  parchment(0xfffcf2d8, 0xffe8d3ab, 0xff775121),
+  kaaba(0xff704735, 0xff151525, 0xffffce84),
+  glass(0xff07374c, 0xff212449, 0xff9fffea);
+
+  final int top, bottom, accent;
+  const StudioTheme(this.top, this.bottom, this.accent);
+}
+
 class _StoryShareSheetState extends State<StoryShareSheet> {
-  final GlobalKey _repaintKey = GlobalKey();
+  static const channel = MethodChannel('com.ilahi.tefekkur/media');
+  static const link = 'https://56.228.42.81.nip.io/open';
+  final boundary = GlobalKey();
+  StudioTheme tone = StudioTheme.emerald;
+  bool story = true, arabic = true, brand = true, serif = true, busy = false;
+  TextAlign alignment = TextAlign.center;
+  String? feedback;
 
-  static const MethodChannel _mediaChannel =
-      MethodChannel('com.ilahi.tefekkur/media');
-  static const String _huzurOpenLink = 'https://56.228.42.81.nip.io/open';
-
-  static const double _storyWidth = 360;
-  static const double _storyHeight = 640;
-
-  bool _isExporting = false;
-  String? _feedbackMessage;
-
-  Future<Uint8List?> _captureStoryPng() async {
+  Future<void> _share(_Destination route) async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      feedback = null;
+    });
     try {
       await WidgetsBinding.instance.endOfFrame;
-
-      final boundary = _repaintKey.currentContext?.findRenderObject()
-          as RenderRepaintBoundary?;
-
-      if (boundary == null || boundary.debugNeedsPaint) {
-        return null;
+      final box =
+          boundary.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (box == null || !mounted) return;
+      final image = await box.toImage(pixelRatio: 3.0);
+      late final Uint8List bytes;
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        if (data == null) throw const FormatException();
+        bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      } finally {
+        image.dispose();
       }
-
-      final image = await boundary.toImage(pixelRatio: 3);
-      final byteData = await image.toByteData(
-        format: ui.ImageByteFormat.png,
-      );
-      final result = byteData?.buffer.asUint8List();
-      image.dispose();
-
-      return result;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Future<void> _shareToSocial({required String target}) async {
-    if (_isExporting) return;
-
-    setState(() {
-      _isExporting = true;
-      _feedbackMessage = null;
-    });
-
-    HapticFeedback.mediumImpact();
-
-    try {
-      final pngBytes = await _captureStoryPng();
-
-      if (pngBytes == null) {
-        throw Exception(appText.couldNotCreateTheImage);
-      }
-
-      if (target == appText.instagramStory) {
-        final ok = await _mediaChannel.invokeMethod<bool>(
-              'shareToInstagramStory',
-              {'bytes': pngBytes},
-            ) ??
-            false;
-
-        if (mounted) {
-          setState(() {
-            _feedbackMessage = ok
-                ? appText.yourHuzurStoryIsReadyIn
-                : appText.couldNotOpenInstagramCheckThat;
-          });
+      if (!mounted) return;
+      final t = context.l10n;
+      if (route != _Destination.system) {
+        final method = switch (route) {
+          _Destination.instagram => 'shareToInstagramStory',
+          _Destination.photos => 'saveImageToGallery',
+          _ => 'shareToWhatsAppDirect',
+        };
+        bool ok = false;
+        try {
+          ok = await channel.invokeMethod<bool>(method, {
+                'bytes': bytes,
+                if (route == _Destination.whatsapp)
+                  'text':
+                      t.shareText(widget.turkishText, widget.reference, link)
+              }).timeout(const Duration(seconds: 25)) ??
+              false;
+        } on MissingPluginException {
+          ok = false;
+        } on PlatformException {
+          ok = false;
         }
-      } else {
-        final caption = appText.shareText((widget.turkishText).toString(),
-            (widget.reference).toString(), (_huzurOpenLink).toString());
-
-        await _mediaChannel.invokeMethod<bool>(
-          'saveImageToGallery',
-          {'bytes': pngBytes},
-        );
-
-        final ok = await _mediaChannel.invokeMethod<bool>(
-              'shareToWhatsAppDirect',
-              {'bytes': pngBytes, 'text': caption},
-            ) ??
-            false;
-
-        if (mounted) {
-          setState(() {
-            _feedbackMessage = ok
-                ? appText.whatsappSharingOpened
-                : appText.couldNotOpenWhatsapp;
-          });
+        if (ok || route == _Destination.photos) {
+          feedback = switch (route) {
+            _Destination.instagram => t.yourHuzurStoryIsReadyIn,
+            _Destination.photos =>
+              ok ? t.savedTheImageToPhotos : t.couldNotSaveTheImage,
+            _ => t.whatsappSharingOpened
+          };
+          return;
         }
       }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _feedbackMessage = appText.couldNotShareThisItem);
+      if (!mounted) return;
+      final anchor = context.findRenderObject() as RenderBox;
+      final result = await Share.shareXFiles(
+          [XFile.fromData(bytes, mimeType: 'image/png')],
+          fileNameOverrides: ['Huzur-${story ? "story" : "post"}.png'],
+          sharePositionOrigin: anchor.localToGlobal(Offset.zero) & anchor.size);
+      if (result.status == ShareResultStatus.unavailable) {
+        feedback = t.couldNotShareThisItem;
       }
+    } catch (e) {
+      debugPrint('Studio export: ${e.runtimeType}');
+      if (mounted) feedback = context.l10n.couldNotShareThisItem;
     } finally {
-      if (mounted) setState(() => _isExporting = false);
+      if (mounted) setState(() => busy = false);
     }
-  }
-
-  Future<void> _copyHuzurOpenLink() async {
-    await Clipboard.setData(const ClipboardData(text: _huzurOpenLink));
-    if (!mounted) return;
-    HapticFeedback.selectionClick();
-    setState(() {
-      _feedbackMessage = appText.huzurLinkCopiedAddItWith;
-    });
-  }
-
-  Future<void> _saveDirectlyToGallery() async {
-    if (_isExporting) return;
-
-    setState(() {
-      _isExporting = true;
-      _feedbackMessage = null;
-    });
-
-    try {
-      final pngBytes = await _captureStoryPng();
-
-      if (pngBytes == null) {
-        throw Exception(appText.couldNotCreateTheImage);
-      }
-
-      final saved = await _mediaChannel.invokeMethod<bool>(
-            'saveImageToGallery',
-            {'bytes': pngBytes},
-          ) ??
-          false;
-
-      if (mounted) {
-        setState(() {
-          _feedbackMessage = saved
-              ? appText.savedTheImageToPhotos
-              : appText.couldNotSaveTheImage;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _feedbackMessage = appText.couldNotSaveToPhotos);
-      }
-    } finally {
-      if (mounted) setState(() => _isExporting = false);
-    }
-  }
-
-  String _shareReferenceLabel() {
-    final value = widget.reference.trim();
-    if (value.isEmpty) return '';
-
-    // Current Quran call sites send "Surah Name, verse number".
-    // Present that as a clean, readable reference without altering other books.
-    final quranReference = RegExp(r'^(.+?)\s*,\s*(\d+)\s*$').firstMatch(value);
-    if (quranReference != null) {
-      return context.l10n.verseReference((quranReference.group(1)).toString(),
-          (quranReference.group(2)).toString());
-    }
-    return value;
-  }
-
-  Widget _buildStoryCard() {
-    const gold = Color(0xFFD8B56A);
-    const mutedGold = Color(0xFFB99A5B);
-    const quote = Color(0xFFF5F3EE);
-    final displayText = widget.turkishText.trim().isNotEmpty
-        ? widget.turkishText.trim()
-        : widget.arabic.trim();
-    final isArabicFallback = widget.turkishText.trim().isEmpty;
-    final reference = _shareReferenceLabel();
-
-    return RepaintBoundary(
-      key: _repaintKey,
-      child: SizedBox(
-        width: _storyWidth,
-        height: _storyHeight,
-        child: ColoredBox(
-          color: Colors.black,
-          child: Center(
-            child: Container(
-              width: 318,
-              height: 354,
-              padding: const EdgeInsets.fromLTRB(21, 20, 21, 20),
-              decoration: BoxDecoration(
-                color: const Color(0xFF050505),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFF252525), width: 1),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 39,
-                        height: 39,
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFF0B0B0B),
-                          border: Border.all(
-                            color: const Color(0xFF393021),
-                            width: 1,
-                          ),
-                        ),
-                        child: SvgPicture.string(_huzurShareMarkSvg),
-                      ),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: Text(
-                          context.l10n.huzurApp,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFF4F1EA),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.15,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      SvgPicture.string(
-                        _huzurGoldVerifiedSvg,
-                        width: 17,
-                        height: 17,
-                      ),
-                      const Spacer(),
-                      SvgPicture.string(
-                        _huzurShareMarkSvg,
-                        width: 27,
-                        height: 27,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 27),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Directionality(
-                        textDirection: isArabicFallback
-                            ? TextDirection.rtl
-                            : TextDirection.ltr,
-                        child: _StoryAutoFitText(
-                          text: displayText,
-                          textAlign: TextAlign.start,
-                          maxLines: 12,
-                          maxFontSize: 20.5,
-                          minFontSize: 13.5,
-                          style: const TextStyle(
-                            color: quote,
-                            height: 1.48,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.18,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (reference.isNotEmpty) ...[
-                    const SizedBox(height: 18),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 2,
-                          height: 18,
-                          decoration: BoxDecoration(
-                            color: gold,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text(
-                            reference,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: mutedGold,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              height: 1.35,
-                              letterSpacing: 0.05,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final screen = MediaQuery.sizeOf(context);
-
-    return SafeArea(
-      top: false,
-      child: Container(
-        height: screen.height * 0.94,
-        decoration: const BoxDecoration(
-          color: Color(0xFF030B18),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 13),
-            Container(
-              width: 43,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.white30,
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 15, 20, 8),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.auto_awesome,
-                    color: Color(0xFFFFE082),
-                    size: 19,
-                  ),
-                  const SizedBox(width: 9),
-                  Text(
-                    context.l10n.huzurStoryStudio,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const Spacer(),
-                  const Text(
-                    '9:16',
-                    style: TextStyle(
-                      color: Color(0xFFFFA21A),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
-                    ),
-                  ),
+    final t = context.l10n;
+    final names = [
+      t.goldGreen,
+      t.stars,
+      t.paper,
+      t.kaabaSky,
+      t.crystalTemplate
+    ];
+    final options = SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 18),
+        child: Column(children: [
+          Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
+            ChoiceChip(
+                label: Text(t.storyFormat),
+                selected: story,
+                onSelected: (_) => setState(() => story = true)),
+            ChoiceChip(
+                label: Text(t.postFormat),
+                selected: !story,
+                onSelected: (_) => setState(() => story = false))
+          ]),
+          Wrap(spacing: 6, alignment: WrapAlignment.center, children: [
+            for (final option in StudioTheme.values)
+              ChoiceChip(
+                  avatar: CircleAvatar(
+                      backgroundColor: Color(option.top),
+                      child: Icon(
+                          [
+                            Icons.spa_outlined,
+                            Icons.dark_mode,
+                            Icons.auto_stories,
+                            Icons.mosque,
+                            Icons.blur_on
+                          ][option.index],
+                          size: 16,
+                          color: Color(option.accent))),
+                  selected: tone == option,
+                  label: Text(names[option.index]),
+                  onSelected: (_) => setState(() => tone = option))
+          ]),
+          Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                TextButton.icon(
+                    onPressed: () => setState(() => serif = !serif),
+                    icon: const Icon(Icons.font_download_outlined),
+                    label: Text(serif ? t.serifStyle : t.modernStyle)),
+                for (final (align, label, icon) in [
+                  (TextAlign.start, t.alignStart, Icons.format_align_left),
+                  (TextAlign.center, t.alignCenter, Icons.format_align_center),
+                  (TextAlign.end, t.alignEnd, Icons.format_align_right)
+                ])
+                  IconButton(
+                      tooltip: label,
+                      isSelected: alignment == align,
+                      color: align == alignment
+                          ? const Color(0xffffd585)
+                          : Colors.white54,
+                      onPressed: () => setState(() => alignment = align),
+                      icon: Icon(icon)),
+              ]),
+          Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
+            if (widget.arabic.isNotEmpty && widget.turkishText.isNotEmpty)
+              FilterChip(
+                  selected: arabic,
+                  label: Text(t.arabicText),
+                  onSelected: (v) => setState(() => arabic = v)),
+            FilterChip(
+                selected: brand,
+                label: Text(t.brandLabel),
+                onSelected: (v) => setState(() => brand = v))
+          ]),
+          const SizedBox(height: 8),
+          if (feedback != null) Text(feedback!, textAlign: TextAlign.center),
+          Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                if (story)
+                  FilledButton.icon(
+                      onPressed: () => _share(_Destination.instagram),
+                      icon: const Icon(Icons.camera_alt_outlined),
+                      label: Text(t.instagramStory)),
+                FilledButton.tonalIcon(
+                    onPressed: () => _share(_Destination.system),
+                    icon: const Icon(Icons.ios_share),
+                    label: Text(t.systemShare)),
+                if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                  IconButton(
+                      tooltip: t.downloadImage,
+                      onPressed: () => _share(_Destination.photos),
+                      icon: const Icon(Icons.download_rounded)),
+                  IconButton(
+                      tooltip: 'WhatsApp',
+                      onPressed: () => _share(_Destination.whatsapp),
+                      icon: const Icon(Icons.chat_bubble_outline))
                 ],
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width =
-                        (constraints.maxWidth - 36).clamp(120.0, 360.0);
-                    return SizedBox(
-                      width: width,
-                      child: AspectRatio(
-                        aspectRatio: 9 / 16,
-                        child: FittedBox(
-                          fit: BoxFit.contain,
-                          child: _buildStoryCard(),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            if (_feedbackMessage != null)
+                IconButton(
+                    tooltip: t.copyApp,
+                    onPressed: () async {
+                      await Clipboard.setData(const ClipboardData(text: link));
+                      if (mounted) {
+                        setState(() => feedback = t.huzurLinkCopiedAddItWith);
+                      }
+                    },
+                    icon: const Icon(Icons.link))
+              ])
+        ]));
+    final preview = Padding(
+        padding: const EdgeInsets.all(8),
+        child: FittedBox(
+            child: RepaintBoundary(
+                key: boundary,
+                child: StudioPrint(
+                    theme: tone,
+                    story: story,
+                    serif: serif,
+                    brand: brand,
+                    alignment: alignment,
+                    arabic: arabic || widget.turkishText.isEmpty
+                        ? widget.arabic
+                        : '',
+                    translation: widget.turkishText,
+                    reference: widget.reference,
+                    category: widget.category))));
+    return FractionallySizedBox(
+        heightFactor: .96,
+        child: Material(
+            color: const Color(0xff101a1e),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            child: SafeArea(
+                child: Column(children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 5, 18, 5),
-                child: Text(
-                  _feedbackMessage!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFFFFA21A),
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GlassContainer(
-                          borderRadius: 15,
-                          emeraldGlow: true,
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          onTap: _isExporting
-                              ? null
-                              : () => _shareToSocial(
-                                  target: context.l10n.instagramStory),
-                          child: Center(
-                            child: Text(
-                              context.l10n.instagramStoryShort,
-                              style: const TextStyle(
-                                color: Color(0xFFFFA21A),
-                                fontWeight: FontWeight.w800,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: GlassContainer(
-                          borderRadius: 15,
-                          goldAccentBorder: true,
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          onTap: _isExporting
-                              ? null
-                              : () => _shareToSocial(
-                                  target: context.l10n.whatsappStatus),
-                          child: Center(
-                            child: Text(
-                              context.l10n.whatsappStatus,
-                              style: const TextStyle(
-                                color: Color(0xFFFFE082),
-                                fontWeight: FontWeight.w800,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 9),
-                  GlassContainer(
-                    borderRadius: 15,
-                    emeraldGlow: true,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    onTap: _isExporting ? null : _copyHuzurOpenLink,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.link_rounded,
-                            color: Color(0xFFFFA21A), size: 17),
-                        const SizedBox(width: 7),
-                        Text(
-                          context.l10n.copyTheOpenInHuzurLink,
-                          style: const TextStyle(
-                            color: Color(0xFFFFE082),
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 9),
-                  GlassContainer(
-                    borderRadius: 15,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    onTap: _isExporting ? null : _saveDirectlyToGallery,
-                    child: Center(
-                      child: _isExporting
-                          ? const SizedBox(
-                              width: 17,
-                              height: 17,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Color(0xFFFFA21A),
-                              ),
-                            )
-                          : Text(
-                              context.l10n.saveToPhotos,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
+                  padding: const EdgeInsetsDirectional.only(start: 18),
+                  child: Row(children: [
+                    Expanded(
+                        child: Text(t.studio,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
                                 fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    context.l10n.pasteTheCopiedHuzurLinkInto,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white38, fontSize: 9),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+                                fontSize: 18,
+                                color: Color(0xffffdc99)))),
+                    Text(story ? '1080 × 1920' : '1080 × 1350',
+                        textScaler: TextScaler.noScaling,
+                        style: const TextStyle(fontSize: 12)),
+                    const CloseButton()
+                  ])),
+              if (busy) const LinearProgressIndicator(),
+              Expanded(
+                  child: AbsorbPointer(
+                      absorbing: busy,
+                      child: Flex(
+                          direction: MediaQuery.orientationOf(context) ==
+                                  Orientation.landscape
+                              ? Axis.horizontal
+                              : Axis.vertical,
+                          children: [
+                            Expanded(flex: 6, child: preview),
+                            Expanded(flex: 5, child: options)
+                          ])))
+            ]))));
   }
 }
 
-// HUZUR_17_3_STORY_LINK
-typedef HuzurStoryShareSheet = StoryShareSheet;
-
-class _StoryAutoFitText extends StatelessWidget {
-  final String text;
-  final TextStyle style;
-  final TextAlign textAlign;
-  final int maxLines;
-  final double maxFontSize;
-  final double minFontSize;
-
-  const _StoryAutoFitText({
-    required this.text,
-    required this.style,
-    required this.textAlign,
-    required this.maxLines,
-    required this.maxFontSize,
-    required this.minFontSize,
-  });
-
+/// The preview is scaled outside the repaint boundary. Export dimensions are
+/// independent of device density, text size, rotation and split-screen width.
+class StudioPrint extends StatelessWidget {
+  final StudioTheme theme;
+  final bool story, serif, brand;
+  final TextAlign alignment;
+  final String arabic, translation, reference;
+  final String? category;
+  const StudioPrint(
+      {super.key,
+      required this.theme,
+      required this.story,
+      required this.arabic,
+      required this.translation,
+      required this.reference,
+      this.category,
+      this.serif = true,
+      this.brand = true,
+      this.alignment = TextAlign.center});
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        var size = maxFontSize;
-        final direction = Directionality.of(context);
-
-        while (size > minFontSize) {
-          final painter = TextPainter(
-            text: TextSpan(
-              text: text,
-              style: style.copyWith(fontSize: size),
-            ),
-            textDirection: direction,
-            textAlign: textAlign,
-            maxLines: maxLines,
-          )..layout(maxWidth: constraints.maxWidth);
-
-          if (!painter.didExceedMaxLines &&
-              painter.height <= constraints.maxHeight) {
-            break;
-          }
-          size -= 0.5;
-        }
-
-        return Text(
-          text,
-          textAlign: textAlign,
-          maxLines: maxLines,
-          overflow: TextOverflow.ellipsis,
-          style: style.copyWith(fontSize: size),
-        );
-      },
-    );
+    final paper = theme == StudioTheme.parchment;
+    final color = Color(theme.accent);
+    final kaaba = theme == StudioTheme.kaaba;
+    final trBible = category == 'bible' && context.l10n.localeName == 'tr';
+    final source = trBible
+        ? 'YTC © 2023–2025 İsmail Serinken · eBible.org · CC BY-ND 4.0'
+        : category == 'original' || category == 'bible'
+            ? 'eBible.org'
+            : category == 'quran'
+                ? 'Tanzil Project · tanzil.net'
+                : '';
+    return SizedBox(
+        width: 360,
+        height: story ? 640 : 450,
+        child: MediaQuery.withNoTextScaling(
+            child: CustomPaint(
+                painter: _Backdrop(theme),
+                child: Padding(
+                    padding: EdgeInsets.fromLTRB(32, story ? 68 : 32, 32,
+                        kaaba ? (story ? 111 : 88) : (story ? 66 : 31)),
+                    child: Column(children: [
+                      if (brand)
+                        Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (!paper)
+                                SvgPicture.string(_huzurShareMarkSvg,
+                                    width: 27),
+                              const SizedBox(width: 6),
+                              Text('H U Z U R',
+                                  style: TextStyle(
+                                      color: color,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      letterSpacing: 2))
+                            ]),
+                      const SizedBox(height: 14),
+                      Expanded(
+                          child: Center(
+                              child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: SizedBox(
+                                      width: 294,
+                                      child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            if (arabic.isNotEmpty)
+                                              Text(arabic,
+                                                  textAlign: alignment,
+                                                  textDirection:
+                                                      TextDirection.rtl,
+                                                  style: TextStyle(
+                                                      color: color,
+                                                      fontFamily: serif
+                                                          ? 'Geeza Pro'
+                                                          : null,
+                                                      height: 1.64,
+                                                      fontSize: 29,
+                                                      fontWeight:
+                                                          FontWeight.w600)),
+                                            if (arabic.isNotEmpty &&
+                                                translation.isNotEmpty)
+                                              Padding(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(vertical: 15),
+                                                  child: Center(
+                                                      child: Container(
+                                                          height: 1,
+                                                          width: 48,
+                                                          color: color))),
+                                            if (translation.isNotEmpty)
+                                              Text(translation,
+                                                  textAlign: alignment,
+                                                  style: TextStyle(
+                                                      color: paper
+                                                          ? const Color(
+                                                              0xff382516)
+                                                          : const Color(
+                                                              0xfffffaed),
+                                                      height: 1.44,
+                                                      fontSize: arabic.isEmpty
+                                                          ? 29
+                                                          : 21,
+                                                      fontFamily: serif
+                                                          ? 'Georgia'
+                                                          : null,
+                                                      fontWeight: serif
+                                                          ? FontWeight.w400
+                                                          : FontWeight.w600)),
+                                          ]))))),
+                      const SizedBox(height: 12),
+                      FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(reference,
+                              style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: color))),
+                      if (source.isNotEmpty)
+                        Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Text(source,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 9, color: color)))
+                    ])))));
   }
+}
+
+class _Backdrop extends CustomPainter {
+  final StudioTheme theme;
+  _Backdrop(this.theme);
+  @override
+  void paint(Canvas c, Size s) {
+    final r = Offset.zero & s;
+    final gold = Color(theme.accent);
+    c.drawRect(
+        r,
+        Paint()
+          ..shader = LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(theme.top), Color(theme.bottom)]).createShader(r));
+    if (theme == StudioTheme.sky || theme == StudioTheme.kaaba) {
+      final rand = math.Random(121);
+      for (int i = 0; i < 255; i++) {
+        final p =
+            Offset(rand.nextDouble() * s.width, rand.nextDouble() * s.height);
+        c.drawCircle(p, rand.nextDouble() * 1.05,
+            Paint()..color = gold.withValues(alpha: rand.nextDouble() * .5));
+      }
+      final moon = Offset(s.width * .78, 52);
+      c.drawPath(
+          Path.combine(
+              PathOperation.difference,
+              Path()..addOval(Rect.fromCircle(center: moon, radius: 16)),
+              Path()
+                ..addOval(Rect.fromCircle(
+                    center: moon + const Offset(6, -5), radius: 15))),
+          Paint()..color = gold);
+    }
+    if (theme == StudioTheme.glass) {
+      for (final center in [const Offset(40, 28), Offset(314, s.height - 33)]) {
+        c.drawCircle(
+            center,
+            180,
+            Paint()
+              ..shader = RadialGradient(colors: [
+                center.dx < 100
+                    ? const Color(0xff389790)
+                    : const Color(0xff785995),
+                Colors.transparent
+              ]).createShader(Rect.fromCircle(center: center, radius: 180)));
+      }
+      c.drawRRect(
+          RRect.fromRectAndRadius(r.deflate(17), const Radius.circular(32)),
+          Paint()..color = Colors.white.withValues(alpha: .09));
+    } else if (theme == StudioTheme.emerald || theme == StudioTheme.parchment) {
+      for (final y in [0.0, s.height]) {
+        c.save();
+        c.translate(180, y);
+        for (int i = 0; i < 16; i++) {
+          c.rotate(math.pi / 8);
+          c.drawOval(
+              const Rect.fromLTWH(-14, -79, 28, 79),
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..color = gold.withValues(alpha: .25));
+        }
+        c.restore();
+      }
+    }
+    if (theme == StudioTheme.kaaba) {
+      c.save();
+      c.translate(180, s.height - 10);
+      for (final side in [-1.0, 1.0]) {
+        c.save();
+        c.scale(side, 1);
+        c.drawPath(
+            Path()
+              ..moveTo(0, -54)
+              ..lineTo(45, -66)
+              ..lineTo(45, -1)
+              ..lineTo(0, -1)
+              ..close(),
+            Paint()
+              ..color =
+                  side < 0 ? const Color(0xff090911) : const Color(0xff191620));
+        c.drawLine(
+            const Offset(0, -43),
+            const Offset(45, -55),
+            Paint()
+              ..strokeWidth = 4
+              ..color = gold);
+        c.restore();
+      }
+      c.drawRect(const Rect.fromLTWH(11, -30, 11, 22), Paint()..color = gold);
+      c.restore();
+    }
+    for (final d in [10.0, 15.0]) {
+      c.drawRRect(
+          RRect.fromRectAndRadius(r.deflate(d),
+              Radius.circular(theme == StudioTheme.glass ? 34 : 10)),
+          Paint()
+            ..color = gold.withValues(alpha: d == 10 ? .55 : .24)
+            ..style = PaintingStyle.stroke);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Backdrop old) => theme != old.theme;
 }

@@ -29,10 +29,12 @@ class _GlobalSacredSearchViewState extends State<GlobalSacredSearchView> {
     if (widget.query.trim().length < 2) {
       return Future.value(const []);
     }
-    return GlobalSacredSearchService().search(
-      widget.query,
-      includeBible: widget.includeBible,
-    );
+    return GlobalSacredSearchService()
+        .search(
+          widget.query,
+          includeBible: widget.includeBible,
+        )
+        .timeout(const Duration(seconds: 20));
   }
 
   @override

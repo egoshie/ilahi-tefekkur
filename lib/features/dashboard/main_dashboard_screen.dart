@@ -1,3 +1,5 @@
+import '../../core/data/hourly_verses.g.dart';
+import '../../core/services/verse_rotation.dart';
 import '../../l10n/geography.dart';
 import '../../l10n/readings.dart';
 import '../../l10n/language.dart';
@@ -7,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hijri/hijri_calendar.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/app_theme_service.dart';
@@ -40,8 +42,10 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _waveController;
   Timer? _hourlyChecker;
-  int _manualVerseOffset = 0;
-  bool _alarmConfirmed = false;
+  VerseRotation? _rotation;
+  Future<void> _widgetQueue = Future.value();
+  int _currentVerse = 0;
+  bool get _alarmConfirmed => ref.read(prayerAlertsProvider);
   bool _widgetPinnedFeedback = false;
   int _lastWidgetHourSeed = -1;
   ProviderSubscription<PrayerEngineState>? _prayerScheduleSubscription;
@@ -69,10 +73,9 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
       vsync: this,
       duration: const Duration(seconds: 5),
     );
-    _lastWidgetHourSeed = _currentHourSeed();
-    _initSilentWidgetSync();
+    _syncVerse();
     ref.listenManual(languageProvider, (previous, next) {
-      unawaited(_initSilentWidgetSync());
+      _syncVerse();
       unawaited(_refreshPrayerNotifications());
     });
     _restorePrayerNotificationState();
@@ -91,26 +94,33 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     _hourlyChecker = Timer.periodic(const Duration(minutes: 1), (_) {
       if (!mounted) return;
       setState(() {});
-      final hourSeed = _currentHourSeed();
-      if (hourSeed != _lastWidgetHourSeed) {
-        _lastWidgetHourSeed = hourSeed;
-        NotificationAndWidgetService.instance.syncHourlyVerseToWidget(
-          manualOffset: _manualVerseOffset,
-        );
-      }
+      if (VerseRotation.hour != _lastWidgetHourSeed) _syncVerse();
     });
   }
 
-  Future<void> _initSilentWidgetSync() async {
-    final prefs = await SharedPreferences.getInstance();
-    final offset = prefs.getInt('hourly_verse_offset') ?? 0;
-    if (mounted) {
-      setState(() => _manualVerseOffset = offset);
-    }
-    _lastWidgetHourSeed = _currentHourSeed();
-    await NotificationAndWidgetService.instance.syncHourlyVerseToWidget(
-      manualOffset: offset,
-    );
+  void _syncVerse({bool manual = false}) {
+    _widgetQueue = _widgetQueue.then((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      final rotation = _rotation ??= VerseRotation.restore(prefs);
+      final hour = VerseRotation.hour;
+      await rotation.update(hour: hour, manual: manual);
+      if (!mounted) return;
+      setState(() {
+        _lastWidgetHourSeed = hour;
+        _currentVerse = rotation.at(hour);
+        if (manual) _widgetPinnedFeedback = false;
+      });
+      await NotificationAndWidgetService.instance
+          .syncHourlyVerseToWidget(
+            manualOffset: rotation.offset,
+            order: rotation.order,
+            forceAuto: manual,
+          )
+          .timeout(const Duration(seconds: 4));
+    }).catchError((Object error) {
+      debugPrint('Verse sync: ${error.runtimeType}');
+    });
   }
 
   Future<void> _restorePrayerNotificationState() async {
@@ -119,7 +129,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
 
     if (!mounted || !enabled) return;
 
-    setState(() => _alarmConfirmed = true);
+    ref.read(prayerAlertsProvider.notifier).state = true;
     await _refreshPrayerNotifications();
   }
 
@@ -187,6 +197,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _updateWaveMotion();
+    if (state == AppLifecycleState.resumed) _syncVerse();
     if (state == AppLifecycleState.resumed && _alarmConfirmed) {
       unawaited(_refreshPrayerNotifications());
     }
@@ -199,12 +210,6 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     _waveController.dispose();
     _hourlyChecker?.cancel();
     super.dispose();
-  }
-
-  int _currentHourSeed() {
-    final now = DateTime.now();
-    final hourStart = DateTime(now.year, now.month, now.day, now.hour);
-    return hourStart.millisecondsSinceEpoch ~/ 3600000;
   }
 
   String _formatDuration(Duration d) {
@@ -422,6 +427,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(prayerAlertsProvider);
     final prayerState = ref.watch(prayerEngineProvider);
     final prayerNotifier = ref.read(prayerEngineProvider.notifier);
     final progress = ref.watch(userProgressProvider);
@@ -432,8 +438,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     final hijri = HijriCalendar.now();
     final hijriMonth = _hijriMonths[hijri.hMonth] ?? hijri.longMonthName;
 
-    final activeShortVerse = NotificationAndWidgetService.instance
-        .getActiveHourlyVerse(offset: _manualVerseOffset);
+    final activeShortVerse = kHourlyShortVerseCatalog[_currentVerse];
+    final lang = context.l10n.localeName;
 
     return ListView(
       physics: const BouncingScrollPhysics(),
@@ -703,7 +709,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           await NotificationAndWidgetService.instance
                               .disablePrayerNotifications();
                           if (!mounted) return;
-                          setState(() => _alarmConfirmed = false);
+                          ref.read(prayerAlertsProvider.notifier).state = false;
                           messenger.showSnackBar(
                             SnackBar(
                               content: Text(
@@ -718,7 +724,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           requestPermission: true,
                         );
                         if (!mounted) return;
-                        setState(() => _alarmConfirmed = scheduled);
+                        ref.read(prayerAlertsProvider.notifier).state =
+                            scheduled;
 
                         messenger.showSnackBar(
                           SnackBar(
@@ -771,9 +778,10 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
           padding: const EdgeInsets.all(20),
           onTap: () => HuzurStoryShareSheet.show(
             context,
+            category: 'quran',
             arabic: activeShortVerse.arabicShort,
-            turkish: activeShortVerse.turkishShort,
-            reference: activeShortVerse.reference,
+            turkish: activeShortVerse.meaning(lang),
+            reference: activeShortVerse.citation(lang),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -792,7 +800,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                     ),
                   ),
                   Text(
-                    activeShortVerse.reference,
+                    activeShortVerse.citation(lang),
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -807,8 +815,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 child: Text(
                   activeShortVerse.arabicShort,
                   textAlign: TextAlign.right,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  textDirection: TextDirection.rtl,
                   style: const TextStyle(
                     fontSize: 25,
                     height: 1.5,
@@ -818,18 +825,15 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 ),
               ),
               const SizedBox(height: 10),
-              if (context.l10n.localeName != 'ar')
-                Text(
-                  '"${activeShortVerse.turkishShort}"',
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w600,
-                    height: 1.42,
-                    color: Colors.white,
-                  ),
+              Text(
+                '"${activeShortVerse.meaning(lang)}"',
+                style: const TextStyle(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w600,
+                  height: 1.42,
+                  color: Colors.white,
                 ),
+              ),
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -837,17 +841,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                     child: GlassContainer(
                       borderRadius: 15,
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      onTap: () async {
-                        setState(() {
-                          _manualVerseOffset++;
-                          _widgetPinnedFeedback = false;
-                        });
-                        await NotificationAndWidgetService.instance
-                            .syncHourlyVerseToWidget(
-                          manualOffset: _manualVerseOffset,
-                          forceAuto: true,
-                        );
-                      },
+                      onTap: () => _syncVerse(manual: true),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -880,11 +874,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         HapticFeedback.mediumImpact();
                         final pinSucceeded = await NotificationAndWidgetService
                             .instance
-                            .pinCustomVerseToWidget(
-                          arabic: activeShortVerse.arabicShort,
-                          turkish: activeShortVerse.turkishShort,
-                          reference: activeShortVerse.reference,
-                        );
+                            .pinCustomVerseToWidget(activeShortVerse.ayahKey);
                         if (mounted) {
                           setState(() => _widgetPinnedFeedback = pinSucceeded);
                         }
@@ -925,9 +915,10 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       onTap: () => HuzurStoryShareSheet.show(
                         context,
+                        category: 'quran',
                         arabic: activeShortVerse.arabicShort,
-                        turkish: activeShortVerse.turkishShort,
-                        reference: activeShortVerse.reference,
+                        turkish: activeShortVerse.meaning(lang),
+                        reference: activeShortVerse.citation(lang),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,

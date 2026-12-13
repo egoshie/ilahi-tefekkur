@@ -1,3 +1,5 @@
+import 'mushaf_reader.dart';
+import 'bible_reader.dart';
 import '../../l10n/readings.dart';
 import '../../l10n/language.dart';
 import 'dart:async';
@@ -42,28 +44,11 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
   bool _loadingQuran = false;
   bool _rewardAdLoading = false;
 
-  late BibleBookMeta _selectedTorahBook;
-  int _selectedTorahChapter = 1;
-  List<BibleVerseItem> _torahVerses = [];
-  bool _loadingTorah = false;
-
-  late BibleBookMeta _selectedGospelBook;
-  int _selectedGospelChapter = 1;
-  List<BibleVerseItem> _gospelVerses = [];
-  bool _loadingGospel = false;
+  BibleVerseItem? _passage;
 
   @override
   void initState() {
     super.initState();
-    final torahBooks = DatabaseService.kAllBibleBooks
-        .where((b) => b.testament == 'torah')
-        .toList();
-    final gospelBooks = DatabaseService.kAllBibleBooks
-        .where((b) => b.testament == 'gospel')
-        .toList();
-    _selectedTorahBook = torahBooks.first;
-    _selectedGospelBook = gospelBooks.first;
-
     ref.listenManual(
       premiumServiceProvider.select((p) => !p.isLoading && !p.isPremium),
       (_, free) {
@@ -73,18 +58,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     );
     ref.listenManual(languageProvider, (_, next) {
       if (!mounted) return;
-      for (final key in ['torah', 'gospel']) {
-        _chapterRequests[key] = (_chapterRequests[key] ?? 0) + 1;
-      }
       _quranRequest++;
-      _torahVerses = [];
-      _gospelVerses = [];
-      _loadingTorah = false;
-      _loadingGospel = false;
-      if ((_selectedTab == 'torah' || _selectedTab == 'gospel') &&
-          ref.read(premiumServiceProvider).isPremium) {
-        unawaited(_loadBibleChapter(_selectedTab));
-      }
       unawaited(_loadInitialCatalogs());
     });
     _loadInitialCatalogs();
@@ -92,7 +66,6 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
 
   int _catalogRequest = 0;
   int _quranRequest = 0;
-  final _chapterRequests = <String, int>{};
   bool _quranLoadFailed = false;
 
   Future<void> _loadInitialCatalogs() async {
@@ -159,40 +132,6 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     }
   }
 
-  Future<void> _loadBibleChapter(String testament) async {
-    final request = (_chapterRequests[testament] ?? 0) + 1;
-    _chapterRequests[testament] = request;
-    final torah = testament == 'torah';
-    setState(() {
-      if (torah) {
-        _loadingTorah = true;
-        _torahVerses = [];
-      } else {
-        _loadingGospel = true;
-        _gospelVerses = [];
-      }
-    });
-    List<BibleVerseItem> verses;
-    try {
-      verses = await ref.read(databaseServiceProvider).fetchBibleChapter(
-            torah ? _selectedTorahBook : _selectedGospelBook,
-            torah ? _selectedTorahChapter : _selectedGospelChapter,
-          );
-    } catch (_) {
-      verses = [];
-    }
-    if (!mounted || _chapterRequests[testament] != request) return;
-    setState(() {
-      if (torah) {
-        _torahVerses = verses;
-        _loadingTorah = false;
-      } else {
-        _gospelVerses = verses;
-        _loadingGospel = false;
-      }
-    });
-  }
-
   @override
   void dispose() {
     _searchController.dispose();
@@ -212,14 +151,6 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     return _ayahs.where((a) {
       final combined =
           '${a.surahName} ${a.numberInSurah} ${a.turkishText} ${a.arabicText}';
-      return TurkishSearchNormalizer.matches(combined, _searchQuery);
-    }).toList();
-  }
-
-  List<BibleVerseItem> _filterBibleVerses(List<BibleVerseItem> source) {
-    if (_searchQuery.trim().isEmpty) return source;
-    return source.where((v) {
-      final combined = '${v.bookName} ${v.chapter}:${v.verse} ${v.turkishText}';
       return TurkishSearchNormalizer.matches(combined, _searchQuery);
     }).toList();
   }
@@ -333,7 +264,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
           Expanded(
             child: Stack(
               children: [
-                _buildActiveTabView(includeBible: premium.isPremium),
+                if (!isLockedTab)
+                  _buildActiveTabView(includeBible: premium.isPremium),
                 if (isLockedTab) _buildBlurredPremiumLockOverlay(context),
               ],
             ),
@@ -347,6 +279,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     switch (_selectedTab) {
       case 'global_search':
         return GlobalSacredSearchView(
+          key: ValueKey((includeBible, context.l10n.localeName)),
           query: _searchQuery,
           includeBible: includeBible,
           onOpen: _openGlobalSearchResult,
@@ -356,9 +289,12 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       case 'saved':
         return _buildSavedVersesView();
       case 'torah':
-        return _buildBibleLiveReader('torah');
       case 'gospel':
-        return _buildBibleLiveReader('gospel');
+        return BibleReader(
+            key: ValueKey((_selectedTab, context.l10n.localeName)),
+            testament: _selectedTab,
+            query: _searchQuery,
+            target: _passage);
       case 'cross_ref':
         return _buildCrossReferenceView();
       default:
@@ -381,42 +317,55 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         _searchController.clear();
       });
       _loadSurahAyahs(matches.first.number);
+      if (result.ayah != null) {
+        _mushaf(matches.first.number, result.ayah!.numberInSurah);
+      }
       return;
     }
 
     final verse = result.bibleVerse;
-    if (verse == null) return;
-
-    final books = DatabaseService.kAllBibleBooks
-        .where((book) => book.bookId == verse.bookId)
-        .toList();
-    if (books.isEmpty) return;
-
-    final book = books.first;
+    if (verse == null || !ref.read(premiumServiceProvider).isPremium) return;
     setState(() {
-      _selectedTab = book.testament;
+      _passage = verse;
+      _selectedTab = DatabaseService.kAllBibleBooks[verse.bookId - 1].testament;
       _searchQuery = '';
       _searchController.clear();
-      if (book.testament == 'torah') {
-        _selectedTorahBook = book;
-        _selectedTorahChapter = verse.chapter;
-      } else {
-        _selectedGospelBook = book;
-        _selectedGospelChapter = verse.chapter;
-      }
     });
-    _loadBibleChapter(book.testament);
+  }
+
+  void _mushaf(int surah, [int verse = 1]) {
+    Navigator.push(
+        context,
+        LiquidPageRoute<void>(
+            builder: (_) => MushafReader(surah: surah, verse: verse)));
+  }
+
+  Future<void> _sources() async {
+    final text = await rootBundle.loadString('assets/scripture/SOURCES.txt');
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        builder: (c) => FractionallySizedBox(
+            heightFactor: .8,
+            child: SingleChildScrollView(
+                padding: const EdgeInsets.all(22),
+                child:
+                    SelectableText(text, textDirection: TextDirection.ltr))));
   }
 
   Widget _buildTraditionTab(String id, String title, bool showLock) {
     final selected = _selectedTab == id;
     return GestureDetector(
       onTap: () {
-        setState(() => _selectedTab = id);
-        if ((id == 'torah' && !_loadingTorah && _torahVerses.isEmpty) ||
-            (id == 'gospel' && !_loadingGospel && _gospelVerses.isEmpty)) {
-          _loadBibleChapter(id);
-        }
+        if (id == _selectedTab) return;
+        setState(() {
+          _passage = null;
+          _selectedTab = id;
+          _searchController.clear();
+          _searchQuery = '';
+        });
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -641,6 +590,21 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         SliverList.list(children: [
+          Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(children: [
+                Expanded(
+                    child: FilledButton.tonalIcon(
+                        onPressed: _selectedSurah == null
+                            ? null
+                            : () => _mushaf(_selectedSurah!.number),
+                        icon: const Icon(Icons.auto_stories),
+                        label: Text(context.l10n.mushaf))),
+                IconButton(
+                    tooltip: context.l10n.sourcesLabel,
+                    onPressed: _sources,
+                    icon: const Icon(Icons.info_outline))
+              ])),
           GlassContainer(
             borderRadius: 14,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -989,13 +953,17 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                               color: const Color(0xFFFFA21A),
                               onTap: () async {
                                 HapticFeedback.mediumImpact();
-                                await NotificationAndWidgetService.instance
+                                final ok = await NotificationAndWidgetService
+                                    .instance
                                     .pinCustomVerseToWidget(
-                                  arabic: a.arabicText,
-                                  turkish: a.turkishText,
-                                  reference:
-                                      "${a.surahName}, ${a.numberInSurah}",
-                                );
+                                        '${a.surahNumber}:${a.numberInSurah}');
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content: Text(ok
+                                            ? context.l10n.onWidget
+                                            : context.l10n
+                                                .couldNotCompleteThisActionTry)));
                               },
                             ),
                             const SizedBox(width: 6),
@@ -1007,7 +975,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                                 arabic: a.arabicText,
                                 turkish: a.turkishText,
                                 reference: "${a.surahName}, ${a.numberInSurah}",
-                                category: context.l10n.holyQuranShort,
+                                category: 'quran',
                               ),
                             ),
                           ],
@@ -1019,6 +987,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                       alignment: AlignmentDirectional.centerEnd,
                       child: Text(
                         a.arabicText,
+                        textDirection: TextDirection.rtl,
                         textAlign: TextAlign.right,
                         style: TextStyle(
                           fontSize: 22,
@@ -1083,6 +1052,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
           padding: const EdgeInsets.all(16),
           onTap: () => StoryShareSheet.show(
             context,
+            category: item.tradition,
             arabic: item.arabic,
             turkishText: item.turkish,
             reference: item.reference,
@@ -1153,222 +1123,6 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
           size: 14,
         ),
       ),
-    );
-  }
-
-  Widget _buildBibleLiveReader(String testament) {
-    final books = DatabaseService.kAllBibleBooks
-        .where((b) => b.testament == testament)
-        .toList();
-    final activeBook =
-        testament == 'torah' ? _selectedTorahBook : _selectedGospelBook;
-    final activeChapter =
-        testament == 'torah' ? _selectedTorahChapter : _selectedGospelChapter;
-    final rawVerses = testament == 'torah' ? _torahVerses : _gospelVerses;
-    final verses = _filterBibleVerses(rawVerses);
-    final loading = testament == 'torah' ? _loadingTorah : _loadingGospel;
-
-    return Column(
-      children: [
-        GlassContainer(
-          borderRadius: 18,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => _showBibleBookPicker(context, testament, books),
-                  child: Row(
-                    children: [
-                      const BespokeVectorIcon(
-                        type: BespokeIconType.sacredScroll,
-                        color: Color(0xFFFFE082),
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          context.l10n
-                              .chapter(bookTitle(activeBook), activeChapter),
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFFFFE082),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Row(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      if (activeChapter > 1) {
-                        setState(() {
-                          if (testament == 'torah') {
-                            _selectedTorahChapter--;
-                          } else {
-                            _selectedGospelChapter--;
-                          }
-                        });
-                        _loadBibleChapter(testament);
-                      }
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        context.l10n.previousChapter,
-                        style: const TextStyle(fontSize: 11),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  GestureDetector(
-                    onTap: () {
-                      if (activeChapter < activeBook.totalChapters) {
-                        setState(() {
-                          if (testament == 'torah') {
-                            _selectedTorahChapter++;
-                          } else {
-                            _selectedGospelChapter++;
-                          }
-                        });
-                        _loadBibleChapter(testament);
-                      }
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFA21A).withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        context.l10n.nextChapter,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFFFA21A),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: loading
-              ? const Center(
-                  child: CircularProgressIndicator(color: Color(0xFFFFE082)),
-                )
-              : rawVerses.isEmpty
-                  ? Center(
-                      child: TextButton.icon(
-                          onPressed: () => _loadBibleChapter(testament),
-                          icon: const Icon(Icons.refresh),
-                          label: Text('${context.l10n.contentUnavailable} ${context.l10n.tryAgain}')))
-                  : ListView.separated(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.only(bottom: 24),
-                      itemCount: verses.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final v = verses[index];
-                        return GlassContainer(
-                          borderRadius: 20,
-                          padding: const EdgeInsets.all(15),
-                          onTap: () => StoryShareSheet.show(
-                            context,
-                            arabic: v.originalScript,
-                            turkishText: v.turkishText,
-                            reference: "${v.bookName} ${v.chapter}:${v.verse}",
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    "${v.bookName} ${v.chapter}:${v.verse}",
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFFFFE082),
-                                    ),
-                                  ),
-                                  Row(
-                                    children: [
-                                      _buildActionButton(
-                                        icon: BespokeIconType.widgetSpark,
-                                        color: const Color(0xFFFFA21A),
-                                        onTap: () {
-                                          HapticFeedback.mediumImpact();
-                                          NotificationAndWidgetService.instance
-                                              .pinCustomVerseToWidget(
-                                            arabic: v.originalScript,
-                                            turkish: v.turkishText,
-                                            reference:
-                                                "${v.bookName} ${v.chapter}:${v.verse}",
-                                          );
-                                        },
-                                      ),
-                                      const SizedBox(width: 6),
-                                      _buildActionButton(
-                                        icon: BespokeIconType.instagramStory,
-                                        color: const Color(0xFFFFE082),
-                                        onTap: () => StoryShareSheet.show(
-                                          context,
-                                          arabic: v.originalScript,
-                                          turkishText: v.turkishText,
-                                          reference:
-                                              "${v.bookName} ${v.chapter}:${v.verse}",
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              if (v.originalScript.isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                Align(
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  child: Text(
-                                    v.originalScript,
-                                    textAlign: TextAlign.right,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      color: Color(0xFFFFF8E1),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 8),
-                              Text(
-                                v.turkishText,
-                                style:
-                                    const TextStyle(fontSize: 14, height: 1.45),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-        ),
-      ],
     );
   }
 
@@ -1539,75 +1293,6 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                   ),
                 );
               },
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _showBibleBookPicker(
-    BuildContext context,
-    String testament,
-    List<BibleBookMeta> books,
-  ) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.75,
-          maxChildSize: 0.90,
-          minChildSize: 0.5,
-          builder: (context, ctrl) {
-            return GlassContainer(
-              borderRadius: 30,
-              enableBlur: true,
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    testament == 'torah'
-                        ? context.l10n.torahBooksShort
-                        : context.l10n.gospelBooksShort,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  Expanded(
-                    child: ListView.builder(
-                      controller: ctrl,
-                      itemCount: books.length,
-                      itemBuilder: (context, i) {
-                        final b = books[i];
-                        return ListTile(
-                          title: Text(
-                            "${b.bookId}. ${bookTitle(b)}",
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          subtitle:
-                              Text(context.l10n.chapters(b.totalChapters)),
-                          onTap: () {
-                            Navigator.pop(context);
-                            setState(() {
-                              if (testament == 'torah') {
-                                _selectedTorahBook = b;
-                                _selectedTorahChapter = 1;
-                              } else {
-                                _selectedGospelBook = b;
-                                _selectedGospelChapter = 1;
-                              }
-                            });
-                            _loadBibleChapter(testament);
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
             );
           },
         );
