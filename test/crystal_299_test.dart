@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:ilahi_tefekkur/features/world/world_country_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilahi_tefekkur/core/services/huzur_api_service.dart';
@@ -130,6 +131,30 @@ void main() {
     expect(engine.state.methodChoice, CalculationMethodChoice.egyptian);
     expect(engine.state.timeUntilNext.isNegative, isFalse);
     expect(engine.upcomingPrayerNotificationTimes(days: 2), isNotEmpty);
+  });
+  test(
+      'World dropdown deduplicates country codes and fails safely on bad ranking data',
+      () {
+    final rows = WorldCountryPanel.countries([
+      {'country_code': 'tr', 'country_name': 'Türkiye'},
+      {'country_code': ' TR '},
+    ]);
+    expect(rows.single['country_code'], 'TR');
+    expect(rows.single['country_name'], 'Türkiye');
+    expect(WorldCountryPanel.countries([], ranked: true), isEmpty);
+    expect(
+        WorldCountryPanel.countries([
+          {'country_code': 'TR', 'total_count': '10'}
+        ], ranked: true)
+            .single['total_count'],
+        10);
+    for (final invalid in [null, -1, 'bad', {}, []]) {
+      expect(
+          () => WorldCountryPanel.countries([
+                {'country_code': 'TR', 'total_count': invalid}
+              ], ranked: true),
+          throwsFormatException);
+    }
   });
   for (final dark in [true, false]) {
     testWidgets('Hidden surfaces skip blur in dark=$dark mode', (w) async {

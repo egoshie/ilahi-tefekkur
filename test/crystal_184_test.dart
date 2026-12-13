@@ -35,6 +35,9 @@ class _History extends ChatMemory {
 class _Player extends Fake implements AudioPlayer {
   final events = StreamController<PlayerState>();
   final urls = <String>[];
+  Completer<void>? playbackEnd;
+  @override
+  ProcessingState get processingState => ProcessingState.ready;
   @override
   Stream<PlayerState> get playerStateStream => events.stream;
   @override
@@ -60,6 +63,7 @@ class _Player extends Fake implements AudioPlayer {
   @override
   Future<void> play() async {
     playing = true;
+    await playbackEnd?.future;
   }
 
   @override
@@ -240,6 +244,22 @@ void main() {
       await player.end();
       expect(player.urls, ['test-0', 'test-1']);
       expect(await audio.startSurahPlaylist(tracks), isFalse);
+    });
+    test('A remote resume acknowledges playback before the track ends',
+        () async {
+      expect(
+          await audio.startSurahPlaylist(tracks,
+              requestReward: () async => true),
+          isTrue);
+      await audio.pause();
+      player.playbackEnd = Completer<void>();
+      try {
+        await audio.resume().timeout(const Duration(seconds: 1));
+        expect(player.playing, isTrue);
+        expect(audio.state.isPlaying, isTrue);
+      } finally {
+        player.playbackEnd!.complete();
+      }
     });
     test(
         'Only complete free plays count. A and B have separate budgets, Premium never requests a reward',

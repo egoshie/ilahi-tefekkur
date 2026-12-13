@@ -65,13 +65,14 @@ class DhikrSyncService {
       _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
         (_) => unawaited(syncPending()),
         onError: (Object error, StackTrace stackTrace) {
-          debugPrint('Huzur Firebase Auth listener hatası: $error');
+          debugPrint(
+              'Huzur Firebase Auth listener hatası: ${error.runtimeType}');
           debugPrintStack(stackTrace: stackTrace);
         },
       );
       unawaited(syncPending());
     } catch (error, stackTrace) {
-      debugPrint('Huzur zikir Auth bağlantısı beklemede: $error');
+      debugPrint('Huzur zikir Auth bağlantısı beklemede: ${error.runtimeType}');
       debugPrintStack(stackTrace: stackTrace);
     } finally {
       _authListenerStarting = false;
@@ -194,7 +195,7 @@ class DhikrSyncService {
 
       _scheduleSync();
     } catch (error) {
-      debugPrint("Huzur zikir kuyruğu kaydedilemedi: $error");
+      debugPrint("Huzur zikir kuyruğu kaydedilemedi: ${error.runtimeType}");
     }
   }
 
@@ -251,14 +252,15 @@ class DhikrSyncService {
             await _writeQueue(uid, queue);
           });
         } catch (error) {
-          debugPrint("Huzur senkronizasyonu beklemede: $error");
+          debugPrint("Huzur senkronizasyonu beklemede: ${error.runtimeType}");
           break;
         } finally {
           _inFlight.remove(id);
         }
       }
     } catch (error) {
-      debugPrint("Huzur senkronizasyon kuyruğu okunamadı: $error");
+      debugPrint(
+          "Huzur senkronizasyon kuyruğu okunamadı: ${error.runtimeType}");
     } finally {
       _syncing = false;
     }

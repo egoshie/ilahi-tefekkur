@@ -132,7 +132,8 @@ class DailyPlannerNotifier extends StateNotifier<DailyPlanState> {
     state = DailyPlanState(dayKey: dayKey, isLoading: true);
 
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SharedPreferences.getInstance()
+          .timeout(const Duration(seconds: 8));
       final raw = prefs.getString(_storageKey(dayKey));
 
       List<DailyPlanTask> tasks;
@@ -212,7 +213,8 @@ class DailyPlannerNotifier extends StateNotifier<DailyPlanState> {
 
   Future<void> _persist() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SharedPreferences.getInstance()
+          .timeout(const Duration(seconds: 8));
       if (!mounted) return;
       await prefs.setString(
         _storageKey(state.dayKey),

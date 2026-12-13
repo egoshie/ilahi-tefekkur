@@ -212,7 +212,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       _composerRoute = null;
     } catch (error) {
       _message(appText.couldNotVerifyPremiumTryAgain);
-      debugPrint('Huzur Dua Premium kontrolü: $error');
+      debugPrint('Huzur Dua Premium kontrolü: ${error.runtimeType}');
     } finally {
       if (mounted) setState(() => _checkingPremium = false);
     }
@@ -514,7 +514,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       } else {
         _message(appText.couldNotSayAmeenTryAgain);
       }
-      debugPrint('Huzur Âmin işlemi: $error');
+      debugPrint('Huzur Âmin işlemi: ${error.runtimeType}');
     } finally {
       if (mounted) setState(() => _busyPosts.remove(postId));
     }
@@ -548,7 +548,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       }
     } catch (error) {
       _message(appText.couldNotSubmitReport);
-      debugPrint('Huzur dua şikâyeti: $error');
+      debugPrint('Huzur dua şikâyeti: ${error.runtimeType}');
     } finally {
       if (mounted) setState(() => _busyPosts.remove(postId));
     }
@@ -587,7 +587,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       await _loadPosts();
     } catch (error) {
       _message(appText.couldNotBlockUserTryAgain);
-      debugPrint('Huzur kullanıcı engelleme: $error');
+      debugPrint('Huzur kullanıcı engelleme: ${error.runtimeType}');
     }
   }
 
@@ -621,7 +621,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       await _loadPosts();
     } catch (error) {
       _message(appText.couldNotDeleteYourPrayerTry);
-      debugPrint('Huzur dua silme: $error');
+      debugPrint('Huzur dua silme: ${error.runtimeType}');
     }
   }
 
@@ -698,7 +698,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                                     _message(appText.userUnblocked);
                                   } catch (error) {
                                     _message(appText.couldNotUnblockUser);
-                                    debugPrint('Huzur engel kaldırma: $error');
+                                    debugPrint(
+                                        'Huzur engel kaldırma: ${error.runtimeType}');
                                   }
                                 },
                           child: Text(appText.unblock),
@@ -714,7 +715,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       );
     } catch (error) {
       _message(appText.couldNotLoadBlockedUsers);
-      debugPrint('Huzur engellenen kullanıcılar: $error');
+      debugPrint('Huzur engellenen kullanıcılar: ${error.runtimeType}');
     }
   }
 

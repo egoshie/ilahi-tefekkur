@@ -114,6 +114,7 @@ class QuranBackgroundAudioNotifier
   final Future<bool> Function() _isPremium;
   final AudioPlayer _player;
   final String? Function() _currentUid;
+  static const _controlTimeout = Duration(seconds: 6);
   Timer? _sleepTimer;
   StreamSubscription<PlayerState>? _playerStateSub;
   StreamSubscription<Duration>? _posSub;
@@ -190,8 +191,12 @@ class QuranBackgroundAudioNotifier
         (state.completedSurahCount + 1).clamp(0, freeSurahPlaybackLimit);
     state = state.copyWith(completedSurahCount: nextCount);
     try {
-      final prefs = await SharedPreferences.getInstance();
-      if (!await prefs.setInt(counterKey(uid), nextCount)) {
+      final prefs =
+          await SharedPreferences.getInstance().timeout(_controlTimeout);
+      if (!mounted || _uid != uid || _currentUid() != uid) return;
+      if (!await prefs
+          .setInt(counterKey(uid), nextCount)
+          .timeout(_controlTimeout)) {
         throw StateError('write');
       }
     } catch (e) {
@@ -272,8 +277,10 @@ class QuranBackgroundAudioNotifier
 
   Future<void> _handlePlaybackCompleted() async {
     if (state.repeatMode == QuranRepeatMode.ayah) {
-      await _player.seek(Duration.zero);
-      unawaited(_player.play().catchError(_audioError));
+      final revision = _trackRevision;
+      await _player.seek(Duration.zero).timeout(_controlTimeout);
+      if (!mounted || revision != _trackRevision) return;
+      _beginPlayback(revision);
       return;
     }
 
@@ -302,10 +309,11 @@ class QuranBackgroundAudioNotifier
   Future<void> _ensureBackgroundSession() async {
     if (_sessionReady) return;
     try {
-      final session = await AudioSession.instance;
-      await session.configure(const AudioSessionConfiguration.music());
-      await session.setActive(true);
-      _sessionReady = true;
+      final session = await AudioSession.instance.timeout(_controlTimeout);
+      await session
+          .configure(const AudioSessionConfiguration.music())
+          .timeout(_controlTimeout);
+      _sessionReady = await session.setActive(true).timeout(_controlTimeout);
     } catch (error) {
       debugPrint('Audio session: ${error.runtimeType}');
     }
@@ -381,10 +389,10 @@ class QuranBackgroundAudioNotifier
       try {
         await _player.setUrl(url).timeout(const Duration(seconds: 20));
         if (!mounted || revision != _trackRevision) return;
-        await _player.setSpeed(state.playbackSpeed);
+        await _player.setSpeed(state.playbackSpeed).timeout(_controlTimeout);
         if (!mounted || revision != _trackRevision) return;
         // play() completes on pause or end, not when playback starts.
-        unawaited(_player.play().catchError(_audioError));
+        _beginPlayback(revision);
         if (mounted && revision == _trackRevision) {
           await _syncIosNowPlayingCenter();
         }
@@ -395,6 +403,14 @@ class QuranBackgroundAudioNotifier
       }
     }
     _audioError(StateError('Audio unavailable'));
+  }
+
+  // just_audio completes play() only after a pause or end, not at start.
+  // Do not hold a native remote command open for the duration of the track.
+  void _beginPlayback(int revision) {
+    unawaited(_player.play().catchError((Object error) {
+      if (mounted && _trackRevision == revision) _audioError(error);
+    }));
   }
 
   Future<void> togglePlayPause() async {
@@ -421,7 +437,7 @@ class QuranBackgroundAudioNotifier
         _player.processingState == ProcessingState.completed) {
       return;
     }
-    await _player.play();
+    _beginPlayback(_trackRevision);
     if (!mounted || !_player.playing) return;
     state = state.copyWith(isPlaying: true);
     await _syncIosNowPlayingCenter();
@@ -432,7 +448,7 @@ class QuranBackgroundAudioNotifier
       _countThisPlay = false;
       if (_player.hasNext) {
         await _player.seekToNext();
-        await _player.play();
+        _beginPlayback(_trackRevision);
       } else {
         await playAyahAtIndex(state.currentIndex + 1);
       }
@@ -443,7 +459,7 @@ class QuranBackgroundAudioNotifier
     if (state.currentIndex - 1 >= 0) {
       if (_player.hasPrevious) {
         await _player.seekToPrevious();
-        await _player.play();
+        _beginPlayback(_trackRevision);
       } else {
         await playAyahAtIndex(state.currentIndex - 1);
       }
@@ -488,7 +504,7 @@ class QuranBackgroundAudioNotifier
 
     state = state.copyWith(sleepTimerMinutes: minutes);
     _sleepTimer = Timer(Duration(minutes: minutes), () {
-      stop();
+      unawaited(stop().catchError(_audioError));
     });
   }
 
@@ -496,13 +512,15 @@ class QuranBackgroundAudioNotifier
     _sleepTimer?.cancel();
     _sleepTimer = null;
     final revision = ++_trackRevision;
-    await _player.stop();
+    await _player.stop().timeout(_controlTimeout).catchError(_audioError);
     if (!mounted || revision != _trackRevision) return;
     state = QuranAudioPlaybackState(
       completedSurahCount: state.completedSurahCount,
     );
     try {
-      await _mediaChannel.invokeMethod('clearNowPlaying');
+      await _mediaChannel
+          .invokeMethod('clearNowPlaying')
+          .timeout(_controlTimeout);
     } catch (error) {
       debugPrint('Audio session: ${error.runtimeType}');
     }
@@ -524,7 +542,7 @@ class QuranBackgroundAudioNotifier
             ? state.duration.inSeconds.toDouble()
             : 12.0,
         'elapsedSeconds': state.position.inSeconds.toDouble(),
-      });
+      }).timeout(_controlTimeout);
     } catch (error) {
       debugPrint('Audio session: ${error.runtimeType}');
     }

@@ -34,7 +34,10 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
   Future<void> _loadCatalog() async {
     final request = ++_generation;
     try {
-      final items = await ref.read(databaseServiceProvider).fetchAllSurahs();
+      final items = await ref
+          .read(databaseServiceProvider)
+          .fetchAllSurahs()
+          .timeout(const Duration(seconds: 20));
       if (!mounted || request != _generation) return;
 
       setState(() {
@@ -63,6 +66,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
   }
 
   Future<void> _loadSurah(SurahMeta surah) async {
+    final request = ++_generation;
     setState(() {
       _selectedSurah = surah;
       _loading = true;
@@ -71,17 +75,19 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
     });
 
     try {
-      final items =
-          await ref.read(databaseServiceProvider).fetchSurahAyahs(surah.number);
+      final items = await ref
+          .read(databaseServiceProvider)
+          .fetchSurahAyahs(surah.number)
+          .timeout(const Duration(seconds: 20));
 
-      if (!mounted || _selectedSurah != surah) return;
+      if (!mounted || request != _generation || _selectedSurah != surah) return;
       if (items.isEmpty) throw const FormatException();
       setState(() {
         _ayahs = items;
         _loading = false;
       });
     } catch (_) {
-      if (!mounted || _selectedSurah != surah) return;
+      if (!mounted || request != _generation || _selectedSurah != surah) return;
       setState(() {
         _loading = false;
         _error = appText.couldNotLoadThisSurahCheck;

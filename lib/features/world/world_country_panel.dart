@@ -6,9 +6,40 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/huzur_api_service.dart';
+import '../../core/services/app_startup_service.dart';
 import '../../core/services/user_progress_service.dart';
 
 class WorldCountryPanel extends StatefulWidget {
+  // Parse before building the dropdown. Flutter requires one item per value.
+  static List<Map<String, dynamic>> countries(Object? data,
+      {bool ranked = false}) {
+    if (data is! List) throw const FormatException();
+    final rows = <String, Map<String, dynamic>>{};
+    for (final item in data) {
+      if (item is! Map || item['country_code'] is! String) {
+        throw const FormatException();
+      }
+      final code = (item['country_code'] as String).trim().toUpperCase();
+      if (!RegExp(r'^[A-Z]{2}$').hasMatch(code)) throw const FormatException();
+      rows.putIfAbsent(
+          code,
+          () => {
+                'country_code': code,
+                'country_name': item['country_name'] is String
+                    ? item['country_name']
+                    : code,
+                if (ranked) 'total_count': count(item['total_count']),
+              });
+    }
+    return rows.values.toList();
+  }
+
+  static int count(Object? raw) {
+    final n = int.tryParse(raw?.toString() ?? '');
+    if (n == null || n < 0) throw const FormatException();
+    return n;
+  }
+
   final int refreshToken;
 
   const WorldCountryPanel({
@@ -36,6 +67,8 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
   bool _loading = true;
   String? _error;
   int _loadGeneration = 0;
+  bool _saving = false;
+  static const _localLimit = Duration(seconds: 6);
 
   @override
   void initState() {
@@ -54,8 +87,7 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
   Future<void> _loadData() async {
     final generation = ++_loadGeneration;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final savedCode = prefs.getString(_countryKey) ?? 'TR';
+      final prefs = await SharedPreferences.getInstance().timeout(_localLimit);
 
       final results = await Future.wait([
         _api.getCountries(),
@@ -65,16 +97,16 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
       final countryResponse = results[0];
       final rankingResponse = results[1];
 
-      final countries = (countryResponse['countries'] as List? ?? [])
-          .map((item) => Map<String, dynamic>.from(item as Map))
-          .toList();
-
-      final ranking = (rankingResponse['countries'] as List? ?? [])
-          .map((item) => Map<String, dynamic>.from(item as Map))
-          .toList();
+      final countries =
+          WorldCountryPanel.countries(countryResponse['countries']);
+      final ranking = WorldCountryPanel.countries(rankingResponse['countries'],
+          ranked: true);
+      final total = WorldCountryPanel.count(rankingResponse['total_count']);
+      if (countries.isEmpty) throw const FormatException();
 
       if (!mounted || generation != _loadGeneration) return;
 
+      final savedCode = prefs.getString(_countryKey) ?? 'TR';
       final availableCodes = countries
           .map((item) => item['country_code']?.toString())
           .whereType<String>()
@@ -84,21 +116,17 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
         _countries = countries;
         _ranking = ranking;
         _selectedCode = availableCodes.contains(savedCode) ? savedCode : 'TR';
-        _totalCount = (rankingResponse['total_count'] as num?)?.toInt() ?? 0;
+        _totalCount = total;
         _error = null;
         _loading = false;
       });
-
-      if (_selectedCode != savedCode) {
-        await prefs.setString(_countryKey, _selectedCode);
-      }
     } catch (error) {
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _error = appText.worldDataUnavailable;
         _loading = false;
       });
-      debugPrint('Huzur World yükleme hatası: $error');
+      debugPrint('Huzur World yükleme hatası: ${error.runtimeType}');
     }
   }
 
@@ -108,18 +136,26 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
   }
 
   Future<void> _selectCountry(String code) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_countryKey, code);
-
-    if (!mounted) return;
-    setState(() => _selectedCode = code);
-
-    // Oturum açıksa profil ülkesini de sunucuya kaydet.
-    // Oturum yoksa yerel seçim korunur.
+    if (_saving) return;
+    final uid = AppStartupService.currentUid;
+    setState(() => _saving = true);
     try {
-      await _api.updateMyCountry(code);
+      final prefs = await SharedPreferences.getInstance().timeout(_localLimit);
+      if (!mounted || uid != AppStartupService.currentUid) return;
+      if (!await prefs.setString(_countryKey, code).timeout(_localLimit)) {
+        throw StateError('Country preference');
+      }
+      if (!mounted || uid != AppStartupService.currentUid) return;
+      setState(() => _selectedCode = code);
+      if (uid != null) await _api.updateMyCountry(code, expectedUid: uid);
     } catch (error) {
-      debugPrint('Huzur ülke profili senkronizasyonu beklemede: $error');
+      debugPrint('World country: ${error.runtimeType}');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(context.l10n.couldNotCompleteThisActionTry)));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -242,7 +278,7 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
                     maxLines: 1, overflow: TextOverflow.ellipsis),
               );
             }).toList(),
-            onChanged: _loading
+            onChanged: _loading || _saving
                 ? null
                 : (code) {
                     if (code != null) unawaited(_selectCountry(code));
@@ -295,7 +331,7 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
               final index = entry.key;
               final item = entry.value;
               final code = item['country_code']?.toString() ?? '';
-              final count = (item['total_count'] as num?)?.toInt() ?? 0;
+              final count = item['total_count'] as int;
 
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 7),
@@ -321,14 +357,18 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
                         ),
                       ),
                     ),
-                    Text(
+                    Flexible(
+                        child: Text(
                       count.toString(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
                       style: const TextStyle(
                         color: _turquoise,
                         fontWeight: FontWeight.w800,
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
-                    ),
+                    )),
                   ],
                 ),
               );

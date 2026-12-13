@@ -103,7 +103,8 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
             await db.updateTasbihCount(id, pendingCount);
             await prefs.remove(backupKey);
           } catch (error) {
-            debugPrint('Huzur zikir yerel sayacı kurtarma beklemede: $error');
+            debugPrint(
+                'Huzur zikir yerel sayacı kurtarma beklemede: ${error.runtimeType}');
           }
         } else {
           await prefs.remove(backupKey);
@@ -125,7 +126,7 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
       );
       unawaited(_dhikrSyncService.syncPending());
     } catch (error, stackTrace) {
-      debugPrint('Huzur zikir kayıtları yüklenemedi: $error');
+      debugPrint('Huzur zikir kayıtları yüklenemedi: ${error.runtimeType}');
       debugPrintStack(stackTrace: stackTrace);
       if (mounted) {
         state = state.copyWith(
@@ -172,7 +173,7 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
       await _persistIncrement(current, nextCount, owner);
       if (!completer.isCompleted) completer.complete(nextCount);
     }).catchError((Object error, StackTrace stackTrace) {
-      debugPrint('Huzur zikir kaydı kuyruğu: $error');
+      debugPrint('Huzur zikir kaydı kuyruğu: ${error.runtimeType}');
       debugPrintStack(stackTrace: stackTrace);
       if (!completer.isCompleted) completer.complete(nextCount);
     });
@@ -189,7 +190,7 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
         prefs = await SharedPreferences.getInstance();
         await prefs.setInt(backupKey, nextCount);
       } catch (error) {
-        debugPrint('Huzur zikir yedek sayacı yazılamadı: $error');
+        debugPrint('Huzur zikir yedek sayacı yazılamadı: ${error.runtimeType}');
       }
 
       try {
@@ -199,7 +200,7 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
         if (prefs != null) await prefs.remove(backupKey);
       } catch (error) {
         // Keep the SharedPreferences backup so the next launch can recover it.
-        debugPrint('Huzur zikir SQLite kaydı beklemede: $error');
+        debugPrint('Huzur zikir SQLite kaydı beklemede: ${error.runtimeType}');
       }
     }
 
@@ -208,13 +209,14 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
           .read(zikirProAnalyticsProvider.notifier)
           .recordTap(record.title);
     } catch (error) {
-      debugPrint('Huzur Zikir Pro geçmişi kaydedilemedi: $error');
+      debugPrint('Huzur Zikir Pro geçmişi kaydedilemedi: ${error.runtimeType}');
     }
 
     try {
       await _ref.read(userProgressProvider.notifier).incrementDailyDhikr(1);
     } catch (error) {
-      debugPrint('Huzur günlük zikir toplamı kaydedilemedi: $error');
+      debugPrint(
+          'Huzur günlük zikir toplamı kaydedilemedi: ${error.runtimeType}');
     }
 
     if (owner == null) return;
@@ -228,7 +230,8 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
             _ref.read(prayerEngineProvider).selectedCity.country,
       );
     } catch (error) {
-      debugPrint('Huzur Dünya zikir kuyruğu kaydedilemedi: $error');
+      debugPrint(
+          'Huzur Dünya zikir kuyruğu kaydedilemedi: ${error.runtimeType}');
     }
   }
 
@@ -260,13 +263,14 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
           await prefs.remove(_pendingCountKey(current.id!));
         }
       } catch (error, stackTrace) {
-        debugPrint('Huzur zikir sıfırlama kaydı beklemede: $error');
+        debugPrint(
+            'Huzur zikir sıfırlama kaydı beklemede: ${error.runtimeType}');
         debugPrintStack(stackTrace: stackTrace);
       } finally {
         if (!completer.isCompleted) completer.complete();
       }
     }).catchError((Object error, StackTrace stackTrace) {
-      debugPrint('Huzur zikir sıfırlama kuyruğu: $error');
+      debugPrint('Huzur zikir sıfırlama kuyruğu: ${error.runtimeType}');
       if (!completer.isCompleted) completer.complete();
     });
 

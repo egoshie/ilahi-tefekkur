@@ -89,31 +89,14 @@ class HuzurApiService {
     );
   }
 
-  Future<void> updateMyCountry(String countryCode) async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
-
-    final idToken = await user.getIdToken().timeout(const Duration(seconds: 7));
-    final appCheckToken = await FirebaseAppCheck.instance
-        .getToken()
-        .timeout(const Duration(seconds: 7));
-
-    if (idToken == null ||
-        idToken.isEmpty ||
-        appCheckToken == null ||
-        appCheckToken.isEmpty) {
-      throw const HuzurApiException("Güvenlik tokenları alınamadı.");
-    }
-
+  Future<void> updateMyCountry(String countryCode,
+      {required String expectedUid}) async {
+    final headers = await _accountHeaders(expectedUid: expectedUid);
+    headers['Content-Type'] = 'application/json';
     final response = await _client
         .put(
           _validatedBaseUri().resolve("/v1/me/country"),
-          headers: {
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-            "Authorization": "Bearer $idToken",
-            "X-Firebase-AppCheck": appCheckToken,
-          },
+          headers: headers,
           body: jsonEncode({"country_code": countryCode}),
         )
         .timeout(const Duration(seconds: 15));
@@ -127,47 +110,21 @@ class HuzurApiService {
   }
 
   Future<Map<String, dynamic>> getCurrentUser() async {
-    if (_baseUrl.isEmpty) {
-      throw StateError("HUZUR_API_BASE_URL henüz yapılandırılmadı.");
+    final uid = AppStartupService.currentUid;
+    if (uid == null) {
+      throw const HuzurApiException('Oturum gerekli.', statusCode: 401);
     }
-
-    final baseUri = Uri.tryParse(_baseUrl);
-    if (baseUri == null || baseUri.scheme != "https" || baseUri.host.isEmpty) {
-      throw StateError("Huzur API adresi geçerli bir HTTPS adresi olmalı.");
-    }
-
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      throw const HuzurApiException(
-        "Bu işlem için giriş yapmalısın.",
-        statusCode: 401,
-      );
-    }
-
-    final idToken = await user.getIdToken().timeout(const Duration(seconds: 7));
-    if (idToken == null || idToken.isEmpty) {
-      throw const HuzurApiException("Firebase oturum tokenı alınamadı.");
-    }
-
-    final appCheckToken = await FirebaseAppCheck.instance
-        .getToken()
-        .timeout(const Duration(seconds: 7));
-    if (appCheckToken == null || appCheckToken.isEmpty) {
-      throw const HuzurApiException("App Check tokenı alınamadı.");
-    }
-
-    final uri = baseUri.resolve("/v1/me");
-
+    final headers = await _accountHeaders(expectedUid: uid);
     try {
-      final response = await _client.get(
-        uri,
-        headers: {
-          "Accept": "application/json",
-          "Authorization": "Bearer $idToken",
-          "X-Firebase-AppCheck": appCheckToken,
-        },
-      ).timeout(const Duration(seconds: 15));
-
+      final response = await _client
+          .get(
+            _validatedBaseUri().resolve("/v1/me"),
+            headers: headers,
+          )
+          .timeout(const Duration(seconds: 15));
+      if (AppStartupService.currentUid != uid) {
+        throw const HuzurApiException('Oturum değişti.', statusCode: 401);
+      }
       if (response.statusCode != 200) {
         throw HuzurApiException(
           "Huzur sunucusu isteği kabul etmedi.",
