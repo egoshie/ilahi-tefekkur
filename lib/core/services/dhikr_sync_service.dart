@@ -11,13 +11,25 @@ import "app_startup_service.dart";
 import "user_progress_service.dart";
 
 class DhikrSyncService {
-  static const String _queueKey = "huzur_dhikr_sync_queue_v1";
+  // Older records do not identify an owner. Never upload them under a
+  // subsequently signed-in account. The local counters are independent.
+  static String queueKey(String uid) =>
+      'huzur_dhikr_sync_queue_v2_${base64Url.encode(utf8.encode(uid))}';
+
+  String? get currentOwner => _authSubscription == null || _disposed
+      ? null
+      : AppStartupService.currentUid;
+
+  static Future<void> clearForAccount(String uid) => _locked(() async {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(queueKey(uid));
+      });
 
   final HuzurApiService _api = HuzurApiService();
   final Random _random = Random.secure();
   final Set<String> _inFlight = <String>{};
 
-  Future<void> _queueTail = Future<void>.value();
+  static Future<void> _queueTail = Future<void>.value();
   Timer? _debounce;
   late final Timer _retryTimer;
   StreamSubscription<User?>? _authSubscription;
@@ -66,7 +78,7 @@ class DhikrSyncService {
     }
   }
 
-  Future<T> _locked<T>(Future<T> Function() action) {
+  static Future<T> _locked<T>(Future<T> Function() action) {
     final completer = Completer<T>();
 
     _queueTail = _queueTail.then((_) async {
@@ -114,9 +126,9 @@ class DhikrSyncService {
         "${hex.substring(20, 32)}";
   }
 
-  Future<List<Map<String, dynamic>>> _readQueue() async {
+  Future<List<Map<String, dynamic>>> _readQueue(String uid) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_queueKey);
+    final raw = prefs.getString(queueKey(uid));
 
     if (raw == null || raw.isEmpty) return <Map<String, dynamic>>[];
 
@@ -130,13 +142,18 @@ class DhikrSyncService {
         .toList();
   }
 
-  Future<void> _writeQueue(List<Map<String, dynamic>> items) async {
+  Future<void> _writeQueue(String uid, List<Map<String, dynamic>> items) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_queueKey, jsonEncode(items));
+    final key = queueKey(uid);
+    final saved = items.isEmpty
+        ? await prefs.remove(key)
+        : await prefs.setString(key, jsonEncode(items));
+    if (!saved) throw StateError('Dhikr queue write failed');
   }
 
-  Future<void> recordDhikr({required String countryName}) async {
-    if (_disposed) return;
+  Future<void> recordDhikr(
+      {required String countryName, required String uid}) async {
+    if (currentOwner != uid) return;
 
     final countryCode = _countryCode(countryName);
     if (countryCode == null) {
@@ -148,7 +165,8 @@ class DhikrSyncService {
       final dayKey = huzurIstanbulDayKey();
 
       await _locked(() async {
-        final queue = await _readQueue();
+        if (currentOwner != uid) return;
+        final queue = await _readQueue(uid);
 
         final index = queue.lastIndexWhere((item) {
           final id = item["request_id"] as String;
@@ -171,7 +189,7 @@ class DhikrSyncService {
           });
         }
 
-        await _writeQueue(queue);
+        await _writeQueue(uid, queue);
       });
 
       _scheduleSync();
@@ -192,12 +210,14 @@ class DhikrSyncService {
 
   Future<void> syncPending() async {
     if (_disposed || _syncing) return;
+    final uid = currentOwner;
+    if (uid == null) return;
     _syncing = true;
 
     try {
-      while (!_disposed) {
+      while (currentOwner == uid) {
         final item = await _locked<Map<String, dynamic>?>(() async {
-          final queue = await _readQueue();
+          final queue = await _readQueue(uid);
 
           for (final entry in queue) {
             final id = entry["request_id"] as String;
@@ -216,6 +236,7 @@ class DhikrSyncService {
 
         try {
           final response = await _api.syncDhikrBatch(
+            expectedUid: uid,
             requestId: id,
             count: item["count"] as int,
             countryCode: item["country_code"] as String,
@@ -225,9 +246,9 @@ class DhikrSyncService {
           if (response["accepted"] != true) break;
 
           await _locked(() async {
-            final queue = await _readQueue();
+            final queue = await _readQueue(uid);
             queue.removeWhere((entry) => entry["request_id"] == id);
-            await _writeQueue(queue);
+            await _writeQueue(uid, queue);
           });
         } catch (error) {
           debugPrint("Huzur senkronizasyonu beklemede: $error");

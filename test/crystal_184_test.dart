@@ -293,10 +293,13 @@ void main() {
     expect(await GuestQuestions.used(), 0);
     for (int n = 1; n <= 3; n++) {
       expect(await GuestQuestions.reserve(earned), isTrue);
+      expect(await GuestQuestions.used(), n - 1);
+      expect((await GuestQuestions.read()).earned, isTrue);
+      await GuestQuestions.complete();
       expect(await GuestQuestions.used(), n);
     }
     expect(await GuestQuestions.reserve(earned), isFalse);
-    expect(ads, 4);
+    expect(ads, 3);
   });
   test('A second tap cannot start a second reward for the same question',
       () async {
@@ -305,6 +308,10 @@ void main() {
     expect(await GuestQuestions.reserve(() async => true), isFalse);
     reward.complete(true);
     expect(await first, isTrue);
+    expect(await GuestQuestions.reserve(() async => true), isFalse);
+    expect(await GuestQuestions.used(), 0);
+    await GuestQuestions.complete();
+    await GuestQuestions.complete();
     expect(await GuestQuestions.used(), 1);
   });
   test(
@@ -328,6 +335,7 @@ void main() {
     expect(context, contains('question 119'));
     expect(context, isNot(contains('private A')));
     await GuestQuestions.reserve(() async => true);
+    await GuestQuestions.complete();
     await open(null).clear();
     expect(await open(null).read(), isEmpty);
     expect(await open('A').read(), hasLength(1));

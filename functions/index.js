@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const admin = require('firebase-admin');
+const {initializeApp} = require('firebase-admin/app');
+const {getFirestore, FieldValue, Timestamp} = require('firebase-admin/firestore');
 const {setGlobalOptions} = require('firebase-functions/v2');
 const {onCall, onRequest, HttpsError} =
   require('firebase-functions/v2/https');
@@ -18,10 +19,9 @@ const {
   Status,
 } = require('@apple/app-store-server-library');
 
-admin.initializeApp();
+initializeApp();
 
-const db = admin.firestore();
-const {FieldValue, Timestamp} = admin.firestore;
+const db = getFirestore();
 
 const REGION = 'europe-west3';
 const BUNDLE_ID = 'com.ilahi.tefekkur.ilahiTefekkur';
@@ -34,8 +34,7 @@ const PRODUCT_IDS = new Set([
 
 const LIFETIME_ID = 'com.ilahi.tefekkur.lifetime_access';
 
-const FREE_AI_QUESTION_LIMIT = 3;
-const FREE_AI_RESERVATION_TTL_MS = 15 * 60 * 1000;
+const {updateQuota} = require('./ai-quota');
 
 const APPLE_APP_ID = defineString('APPLE_APP_ID', {
   default: '',
@@ -63,7 +62,7 @@ setGlobalOptions({
 });
 
 function requireUser(request) {
-  if (!request.auth) {
+  if (!request.auth?.uid) {
     throw new HttpsError(
       'unauthenticated',
       'Bu işlem için oturum açmalısın.',
@@ -86,7 +85,7 @@ function istanbulDayKey(date = new Date()) {
 }
 
 function requireAppCheck(request) {
-  if (!request.app) {
+  if (!request.app || request.app.alreadyConsumed) {
     throw new HttpsError(
       'permission-denied',
       'Uygulama doğrulaması başarısız.',
@@ -110,7 +109,7 @@ function decodeJwsPayload(jws) {
     return JSON.parse(
       Buffer.from(jws.split('.')[1], 'base64url').toString('utf8'),
     );
-  } catch (_) {
+  } catch {
     throw new HttpsError(
       'invalid-argument',
       'Apple işlem verisi okunamadı.',
@@ -284,21 +283,6 @@ async function getCurrentAppleEntitlement(transaction, environment, verifier) {
   return null;
 }
 
-function getActiveAiReservations(raw, now = Date.now()) {
-  const active = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return active;
-  for (const [requestId, createdAt] of Object.entries(raw)) {
-    if (
-      /^[A-Za-z0-9_-]{12,80}$/.test(requestId) &&
-      Number.isFinite(Number(createdAt)) &&
-      now - Number(createdAt) < FREE_AI_RESERVATION_TTL_MS
-    ) {
-      active[requestId] = Number(createdAt);
-    }
-  }
-  return active;
-}
-
 function makeTransactionOwnerRef(originalTransactionId) {
   return db.collection('appleTransactionOwners').doc(
     originalTransactionId,
@@ -426,165 +410,38 @@ exports.verifyPremium = onCall(
   },
 );
 
-exports.getFreeAiQuestionUsage = onCall(
-  {enforceAppCheck: true, consumeAppCheckToken: true},
-  async (request) => {
-    const uid = requireUser(request);
-    requireAppCheck(request);
-    const usageRef = db.collection('freeAiUsage').doc(uid);
-
-    return db.runTransaction(async (tx) => {
-      const snap = await tx.get(usageRef);
-      const data = snap.exists ? snap.data() : {};
-      const completed = Math.max(0, Number(data.completedCount || 0));
-      const reservations = getActiveAiReservations(data.reservations);
-      tx.set(usageRef, {
-        completedCount: completed,
-        reservations,
-        updatedAt: FieldValue.serverTimestamp(),
-      }, {merge: true});
-      const usedCount = completed + Object.keys(reservations).length;
-      return {
-        usedCount,
-        completedCount: completed,
-        remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
-        limit: FREE_AI_QUESTION_LIMIT,
-      };
-    });
-  },
-);
-
-exports.reserveFreeAiQuestion = onCall(
-  {enforceAppCheck: true, consumeAppCheckToken: true},
-  async (request) => {
-    const uid = requireUser(request);
-    requireAppCheck(request);
-    const requestId = String(request.data?.requestId || '');
-    if (!/^[A-Za-z0-9_-]{12,80}$/.test(requestId)) {
-      throw new HttpsError('invalid-argument', 'AI istek kimliği geçersiz.');
-    }
-    const usageRef = db.collection('freeAiUsage').doc(uid);
-
-    return db.runTransaction(async (tx) => {
-      const snap = await tx.get(usageRef);
-      const data = snap.exists ? snap.data() : {};
-      const completed = Math.max(0, Number(data.completedCount || 0));
-      const reservations = getActiveAiReservations(data.reservations);
-      if (reservations[requestId]) {
-        const usedCount = completed + Object.keys(reservations).length;
-        return {
-          allowed: true,
-          duplicate: true,
-          usedCount,
-          remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
-        };
+// Keep reservations and completed answers separate. Replacing the entire map
+// is essential: Firestore's recursive merge retains removed sibling keys.
+function aiQuota(operation) {
+  return onCall(
+    {enforceAppCheck: true, consumeAppCheckToken: true},
+    async (request) => {
+      const uid = requireUser(request);
+      requireAppCheck(request);
+      const id = request.data?.requestId;
+      if (operation !== 'read' &&
+          (typeof id !== 'string' || !/^[A-Za-z0-9_-]{12,80}$/.test(id))) {
+        throw new HttpsError('invalid-argument', 'AI istek kimliği geçersiz.');
       }
+      const ref = db.collection('freeAiUsage').doc(uid);
+      return db.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        const {state, response} = updateQuota(snap.data(), operation, id);
+        if (operation !== 'read') {
+          tx.set(ref, {...state, updatedAt: FieldValue.serverTimestamp()}, {
+            mergeFields: [...Object.keys(state), 'updatedAt'],
+          });
+        }
+        return response;
+      });
+    },
+  );
+}
 
-      const currentUsed = completed + Object.keys(reservations).length;
-      if (currentUsed >= FREE_AI_QUESTION_LIMIT) {
-        tx.set(usageRef, {
-          completedCount: completed,
-          reservations,
-          updatedAt: FieldValue.serverTimestamp(),
-        }, {merge: true});
-        return {
-          allowed: false,
-          usedCount: currentUsed,
-          remaining: 0,
-        };
-      }
-
-      reservations[requestId] = Date.now();
-      tx.set(usageRef, {
-        completedCount: completed,
-        reservations,
-        updatedAt: FieldValue.serverTimestamp(),
-      }, {merge: true});
-      const usedCount = completed + Object.keys(reservations).length;
-      return {
-        allowed: true,
-        duplicate: false,
-        usedCount,
-        remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
-      };
-    });
-  },
-);
-
-exports.completeFreeAiQuestion = onCall(
-  {enforceAppCheck: true, consumeAppCheckToken: true},
-  async (request) => {
-    const uid = requireUser(request);
-    requireAppCheck(request);
-    const requestId = String(request.data?.requestId || '');
-    if (!/^[A-Za-z0-9_-]{12,80}$/.test(requestId)) {
-      throw new HttpsError('invalid-argument', 'AI istek kimliği geçersiz.');
-    }
-    const usageRef = db.collection('freeAiUsage').doc(uid);
-
-    return db.runTransaction(async (tx) => {
-      const snap = await tx.get(usageRef);
-      const data = snap.exists ? snap.data() : {};
-      const completed = Math.max(0, Number(data.completedCount || 0));
-      const reservations = getActiveAiReservations(data.reservations);
-      if (reservations[requestId]) {
-        delete reservations[requestId];
-        const nextCompleted = Math.min(FREE_AI_QUESTION_LIMIT, completed + 1);
-        tx.set(usageRef, {
-          completedCount: nextCompleted,
-          reservations,
-          updatedAt: FieldValue.serverTimestamp(),
-        }, {merge: true});
-        const usedCount = nextCompleted + Object.keys(reservations).length;
-        return {
-          usedCount,
-          completedCount: nextCompleted,
-          remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
-          completed: true,
-        };
-      }
-      const usedCount = completed + Object.keys(reservations).length;
-      return {
-        usedCount,
-        completedCount: completed,
-        remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
-        completed: false,
-      };
-    });
-  },
-);
-
-exports.releaseFreeAiQuestion = onCall(
-  {enforceAppCheck: true, consumeAppCheckToken: true},
-  async (request) => {
-    const uid = requireUser(request);
-    requireAppCheck(request);
-    const requestId = String(request.data?.requestId || '');
-    if (!/^[A-Za-z0-9_-]{12,80}$/.test(requestId)) {
-      throw new HttpsError('invalid-argument', 'AI istek kimliği geçersiz.');
-    }
-    const usageRef = db.collection('freeAiUsage').doc(uid);
-
-    return db.runTransaction(async (tx) => {
-      const snap = await tx.get(usageRef);
-      const data = snap.exists ? snap.data() : {};
-      const completed = Math.max(0, Number(data.completedCount || 0));
-      const reservations = getActiveAiReservations(data.reservations);
-      delete reservations[requestId];
-      tx.set(usageRef, {
-        completedCount: completed,
-        reservations,
-        updatedAt: FieldValue.serverTimestamp(),
-      }, {merge: true});
-      const usedCount = completed + Object.keys(reservations).length;
-      return {
-        usedCount,
-        completedCount: completed,
-        remaining: Math.max(0, FREE_AI_QUESTION_LIMIT - usedCount),
-      };
-    });
-  },
-);
+exports.getFreeAiQuestionUsage = aiQuota('read');
+exports.reserveFreeAiQuestion = aiQuota('reserve');
+exports.completeFreeAiQuestion = aiQuota('complete');
+exports.releaseFreeAiQuestion = aiQuota('release');
 
 exports.createDua = onCall(
   {enforceAppCheck: true, consumeAppCheckToken: true},

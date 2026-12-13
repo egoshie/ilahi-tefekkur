@@ -103,7 +103,7 @@
 	<string>Huzur</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
-	<!-- Release 1.0.0+20.0 follows pubspec via Flutter so Runner and WidgetKit stay in sync. -->
+	<!-- Release 1.0.0+20.1 follows pubspec via Flutter so Runner and WidgetKit stay in sync. -->
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
@@ -152,7 +152,6 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
-		<string>fetch</string>
 	</array>
 </dict>
 </plist>

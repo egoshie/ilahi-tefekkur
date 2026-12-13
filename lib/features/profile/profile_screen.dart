@@ -1,4 +1,5 @@
 import 'developer_story.dart';
+import '../../core/services/dhikr_sync_service.dart';
 import '../ai_huzur/chat_memory.dart';
 import '../../core/services/quran_background_audio_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -226,8 +227,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await user.delete().timeout(const Duration(seconds: 30));
 
       // Bu hesaba ait yerel AI iznini ve AI kullanım sayacını temizle.
-      await ChatMemory(user.uid).clear();
-      await AiPrivacyConsent.clearForAccount(user.uid);
+      await Future.wait([
+        ChatMemory(user.uid).clear(),
+        AiPrivacyConsent.clearForAccount(user.uid),
+        DhikrSyncService.clearForAccount(user.uid),
+      ]).timeout(const Duration(seconds: 12));
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(QuranBackgroundAudioNotifier.counterKey(user.uid));
 

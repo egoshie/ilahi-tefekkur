@@ -23,13 +23,13 @@ jobs:
           node-version: '22'
       - name: Check legacy functions and independent store
         run: |
-          node --check functions/index.js
+          npm ci --prefix functions --ignore-scripts --no-fund --no-audit
+          npm run lint --prefix functions
+          npm test --prefix functions
           node --check huzur-server/store.mjs
           node --test huzur-server/test/*.test.mjs
-      - name: Test backend migration inventory
-        run: python3 -m unittest discover -s tools -p 'test_backend_migration_audit.py'
-      - name: Test inert identity snapshot preparation
-        run: python3 -m unittest discover -s tools -p 'test_prepare_crystal_identity.py'
+      - name: Test migration tools and iOS release files
+        run: python3 -m unittest discover -s tools -p 'test_*.py'
   validate-flutter:
     runs-on: ubuntu-latest
     timeout-minutes: 25

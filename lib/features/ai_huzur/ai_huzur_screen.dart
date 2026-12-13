@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_functions/cloud_functions.dart';
+import 'assistant_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +13,7 @@ import 'chat_memory.dart';
 import '../../core/services/quran_rewarded_ad_service.dart';
 
 import '../../core/services/pricing_and_premium_service.dart';
-import '../../core/services/app_startup_service.dart';
+
 import '../../core/theme/glass_container.dart';
 import '../paywall/liquid_glass_paywall.dart';
 import 'ai_privacy_consent.dart';
@@ -81,8 +81,14 @@ Yalnızca kullanıcı yönlendirme istediğinde etiket ekle. Normal dini cevapla
 Dini konular ve Huzur uygulamasının kullanımı dışında kalan soruları nazikçe geri çevir. Var olmayan bir uygulama düğmesi veya özellik tarif etme.
 ''';
 
+final guestAdProvider = Provider((_) => QuranRewardedAdService.showReward);
+
 final chatMemoryProvider =
     Provider.family<ChatMemory, String?>((_, uid) => ChatMemory(uid));
+
+Widget _brokenImage(BuildContext c, Object e, StackTrace? trace) =>
+    Icon(Icons.broken_image_outlined,
+        semanticLabel: c.l10n.couldNotSelectTheImageTry);
 
 class AiHuzurScreen extends ConsumerStatefulWidget {
   final ValueChanged<int>? onNavigateToTab;
@@ -110,6 +116,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   bool _sending = false;
   bool _consentPending = false;
   bool _usageReady = false;
+  bool _earned = false;
+  String? _sendError;
+  late final _assistant = ref.read(assistantProvider);
   bool _quotaServerReady = false;
   int _freeQuestionCount = 0;
 
@@ -121,15 +130,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   bool get _guest => widget.uid == null;
   bool get _blocked => _guest && _freeQuestionCount >= GuestQuestions.limit;
   bool get _busy => _sending || _consentPending;
-  bool get _valid => mounted && AppStartupService.currentUid == widget.uid;
+  bool get _valid => mounted && _assistant.current(widget.uid);
   String get _owner => widget.uid ?? AiPrivacyConsent.guest;
-
-  GenerativeModel get _model => FirebaseAI.googleAI().generativeModel(
-      model: 'gemini-3.5-flash-lite',
-      systemInstruction: Content.system(
-          '$_systemPrompt\nAnswer in ${appText.localeName == "ar" ? "Arabic" : appText.localeName == "en" ? "English" : "Turkish"}.'),
-      generationConfig:
-          GenerationConfig(temperature: .3, maxOutputTokens: 8192));
 
   @override
   void initState() {
@@ -139,6 +141,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   }
 
   Future<void> _restore() async {
+    _historyReady = false;
     try {
       final list = await _memory.read().timeout(const Duration(seconds: 10));
       if (!mounted) return;
@@ -160,6 +163,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       _historyReady = true;
       _historyFailed = false;
       _current = thread;
+      _sendError = null;
       _selectedImage = null;
       _messages
         ..clear()
@@ -190,7 +194,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     if (!mounted || yes != true || _busy) return;
     setState(() => _consentPending = true);
     try {
-      await _memory.clear();
+      await _memory.clear().timeout(const Duration(seconds: 10));
       if (!mounted) return;
       _threads.clear();
       _open(null);
@@ -204,11 +208,15 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
 
   Future<void> _withdraw() async {
     if (_busy) return;
+    setState(() => _consentPending = true);
     try {
-      await AiPrivacyConsent.setConsent(_owner, false);
+      await AiPrivacyConsent.setConsent(_owner, false)
+          .timeout(const Duration(seconds: 10));
       _showMessage(appText.consentWithdrawnNoNewAiRequests);
     } catch (_) {
       _showMessage(appText.couldNotSaveYourPrivacyChoice);
+    } finally {
+      if (mounted) setState(() => _consentPending = false);
     }
   }
 
@@ -251,10 +259,13 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                           }),
               if (_historyFailed)
                 TextButton(
-                    onPressed: () {
-                      close();
-                      _restore();
-                    },
+                    onPressed: _busy || !_historyReady
+                        ? null
+                        : () {
+                            close();
+                            setState(() => _historyReady = false);
+                            _restore();
+                          },
                     child: Text(t.retry)),
               if (_threads.isEmpty && !_historyFailed)
                 Padding(
@@ -298,29 +309,31 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
             ])));
   }
 
-  Future<Map<String, dynamic>> _callAiQuota(String functionName,
-      [Map<String, dynamic>? payload]) async {
-    if (_guest || AppStartupService.currentUid != widget.uid) {
-      throw StateError('Session changed');
-    }
-    final callable = FirebaseFunctions.instanceFor(region: 'europe-west3')
-        .httpsCallable(functionName,
-            options: HttpsCallableOptions(limitedUseAppCheckToken: true));
-    final result =
-        await callable.call(payload).timeout(const Duration(seconds: 15));
-    if (result.data is! Map) throw const FormatException();
-    return Map<String, dynamic>.from(result.data as Map);
+  int _count(Map<String, dynamic> data) {
+    final count = data['completedCount'] ?? data['usedCount'];
+    if (count is! int || count < 0) throw AssistantFailure.quota;
+    return count.clamp(0, _freeQuestionLimit);
   }
 
   Future<void> _loadQuota() async {
+    if (!mounted) return;
+    if (!_guest) {
+      final premium = ref.read(premiumServiceProvider);
+      if (premium.isPremium && premium.accountUid == widget.uid) {
+        _usageReady = true;
+        return;
+      }
+    }
     try {
-      final count = _guest
-          ? await GuestQuestions.used()
-          : ((await _callAiQuota('getFreeAiQuestionUsage'))['usedCount'] as num)
-              .toInt();
+      final guest = _guest
+          ? await GuestQuestions.read().timeout(const Duration(seconds: 10))
+          : null;
+      final count = guest?.used ??
+          _count(await _assistant.quota(widget.uid!, 'getFreeAiQuestionUsage'));
       if (!mounted) return;
       setState(() {
-        _freeQuestionCount = count.clamp(0, _freeQuestionLimit);
+        _earned = guest?.earned ?? false;
+        _freeQuestionCount = count;
         _quotaServerReady = true;
         _usageReady = true;
       });
@@ -372,10 +385,12 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                       child: Text(t.watchAd))
                 ]));
     if (yes != true || !_valid) return false;
-    final outcome = await QuranRewardedAdService.showReward(
-        stillEligible: () => _valid && _guest);
+    await _assistant.checkGuestModel(active: () => mounted);
     if (!_valid) return false;
+    final outcome =
+        await ref.read(guestAdProvider)(stillEligible: () => _valid && _guest);
     if (outcome.result == RewardedAdResult.earned) return true;
+    if (!_valid) return false;
     final message = switch (outcome.result) {
       RewardedAdResult.disabled => t.aiAdsDisabled,
       RewardedAdResult.unavailable => t.aiAdUnavailable,
@@ -448,6 +463,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     if (!mounted ||
         _busy ||
         !_historyReady ||
+        !_usageReady ||
         (question.isEmpty && image == null)) {
       return;
     }
@@ -457,16 +473,19 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
-    setState(() => _consentPending = true);
+    setState(() {
+      _consentPending = true;
+      _sendError = null;
+    });
+    final uid = widget.uid;
+    final t = context.l10n;
     String? reservation;
     var reservedGuest = false;
     var completed = false;
     _ChatMessage? response;
     final display = question.isEmpty ? appText.examineThisImage : question;
     try {
-      await AppStartupService.ensureFirebaseReady()
-          .timeout(const Duration(seconds: 15));
-      if (!mounted || !_valid) return;
+      if (!_valid) return;
       final paid = !_guest &&
           await ref
               .read(premiumServiceProvider.notifier)
@@ -481,8 +500,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         await _loadQuota();
         if (!mounted || !_valid) return;
         if (!_quotaServerReady) {
-          _showMessage(appText.couldNotVerifyFreeAiUsage);
-          return;
+          throw AssistantFailure.quota;
         }
       }
       if (!mounted ||
@@ -490,6 +508,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
           !_valid) {
         return;
       }
+      await _assistant.prepare(uid);
+      if (!_valid) return;
       if (_guest) {
         reservedGuest = await GuestQuestions.reserve(_earnGuestQuestion);
         if (!reservedGuest) {
@@ -498,16 +518,21 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         }
       } else if (!paid) {
         final id = 'ai-${DateTime.now().microsecondsSinceEpoch}';
+        reservation = id;
         final result =
-            await _callAiQuota('reserveFreeAiQuestion', {'requestId': id});
+            await _assistant.quota(uid!, 'reserveFreeAiQuestion', id);
         if (result['allowed'] != true) {
           if (!mounted || !_valid) return;
-          setState(() =>
-              _freeQuestionCount = (result['usedCount'] as num?)?.toInt() ?? 3);
-          await LiquidGlassPaywallSheet.show(context);
+          reservation = null;
+          final count = _count(result);
+          setState(() => _freeQuestionCount = count);
+          if (count < _freeQuestionLimit) {
+            _showMessage(t.aiPending);
+          } else {
+            await LiquidGlassPaywallSheet.show(context);
+          }
           return;
         }
-        reservation = id;
       }
       if (!_valid || !await AiPrivacyConsent.hasConsent(_owner) || !_valid) {
         return;
@@ -526,13 +551,18 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         final bytes =
             await image.readAsBytes().timeout(const Duration(seconds: 15));
         final path = image.path.toLowerCase();
-        parts.add(InlineDataPart(
-            path.endsWith('.png')
-                ? 'image/png'
-                : path.endsWith('.webp')
-                    ? 'image/webp'
-                    : 'image/jpeg',
-            bytes));
+        if (bytes.isEmpty || bytes.length > 15 * 1024 * 1024) {
+          _showMessage(t.couldNotSelectTheImageTry);
+          return;
+        }
+        final mime = switch (path.split('.').last) {
+          'png' => 'image/png',
+          'webp' => 'image/webp',
+          'heif' => 'image/heif',
+          'heic' => 'image/heic',
+          _ => 'image/jpeg',
+        };
+        parts.add(InlineDataPart(mime, bytes));
       }
       if (!mounted || !_valid) return;
       final reply = _ChatMessage(text: '', isUser: false, isTyping: true);
@@ -546,24 +576,21 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         _messages.add(reply);
       });
       _scrollToBottom();
-      final stream = _model.generateContentStream(
-          [Content.multi(parts)]).timeout(const Duration(minutes: 3));
-      await for (final chunk in stream) {
-        if (!mounted || !_valid) return;
-        final text = chunk.text ?? '';
-        if (text.isEmpty) continue;
-        setState(() {
-          reply.text += text;
-          reply.isTyping = false;
-        });
-        _scrollToBottom();
-      }
-      if (!mounted || !_valid) return;
-      final answer = reply.text.trim();
-      if (answer.isEmpty) {
-        reply.text = appText.theAssistantCouldNotAnswerTry;
-        return;
-      }
+      final language = switch (t.localeName) {
+        'ar' => 'Arabic',
+        'en' => 'English',
+        _ => 'Turkish',
+      };
+      final answer = await _assistant.generate(
+          uid, '$_systemPrompt\nAnswer in $language.', parts,
+          active: () => mounted);
+      if (!_valid) return;
+      if (_cleanMessageText(answer).isEmpty) throw AssistantFailure.invalid;
+      setState(() {
+        reply.text = answer;
+        reply.isTyping = false;
+      });
+      _scrollToBottom();
       completed = true;
       final turn = ChatTurn(display, answer);
       final chat = _current?.append(turn) ?? ChatThread.start(turn);
@@ -571,41 +598,47 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       _threads.removeWhere((item) => item.id == chat.id);
       _threads.insert(0, chat);
       try {
-        await _memory.save(chat);
+        await _memory.save(chat).timeout(const Duration(seconds: 10));
       } catch (_) {
         _showMessage(appText.chatSaveFailed);
       }
     } catch (e) {
-      debugPrint('Assistant: ${e.runtimeType}');
+      final failure = AssistantFailure.from(e);
+      debugPrint('Assistant: ${failure.name}');
       if (mounted) {
-        if (response == null) {
-          _showMessage(e is TimeoutException
-              ? appText.requestTimedOutTryAgain
-              : appText.couldNotCompleteThisActionTry);
-        } else if (response.text.trim().isNotEmpty) {
-          response.text += appText.theAnswerWasInterruptedTryAgain;
-        } else {
-          response.text = e is TimeoutException
-              ? appText.responseTimedOutTryAgain
-              : appText.couldNotConnectToTheAssistant;
+        if (response != null) {
+          // Keep the draft, not a failed turn, in the composer.
+          setState(() {
+            _messages.removeLast();
+            _messages.removeLast();
+            _input.text = question;
+            _selectedImage = image;
+          });
         }
+        setState(
+            () => _sendError = '${failure.message(t)} [AI-${failure.name}]');
       }
     } finally {
       try {
         if (reservedGuest) {
-          if (!completed) await GuestQuestions.release();
-          _freeQuestionCount = await GuestQuestions.used();
+          if (completed) {
+            await GuestQuestions.complete();
+          } else {
+            await GuestQuestions.release();
+          }
+          await _loadQuota();
         }
         if (reservation != null) {
-          final result = await _callAiQuota(
+          final result = await _assistant.quota(
+              uid!,
               completed ? 'completeFreeAiQuestion' : 'releaseFreeAiQuestion',
-              {'requestId': reservation});
-          _freeQuestionCount =
-              (result['usedCount'] as num).toInt().clamp(0, _freeQuestionLimit);
+              reservation);
+          _freeQuestionCount = _count(result);
         }
       } catch (e) {
         _quotaServerReady = false;
         debugPrint('Assistant usage: ${e.runtimeType}');
+        _showMessage(t.couldNotVerifyFreeAiUsage);
       }
       if (mounted) {
         setState(() {
@@ -619,7 +652,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   }
 
   Future<void> _sendSuggestedQuestion(String prompt) async {
-    if (_sending || _consentPending) return;
+    if (_busy || !_historyReady || !_usageReady) return;
     _input.text = prompt;
     await _send();
   }
@@ -819,7 +852,13 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     final quotaLabel = !ready
         ? t.checkingAccess
         : _guest
-            ? (_blocked ? t.guestLimit : t.guestQuota(_freeQuestionCount))
+            ? (!_quotaServerReady
+                ? t.cannotVerifyFreeUsage
+                : _blocked
+                    ? t.guestLimit
+                    : _earned
+                        ? t.aiRetryEarned
+                        : t.guestQuota(_freeQuestionCount))
             : premium != null &&
                     premium.isPremium &&
                     premium.accountUid == widget.uid
@@ -836,7 +875,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
           final compact = bounds.maxHeight < 260;
           return Column(
             children: [
-              if (bounds.maxHeight >= 145)
+              if (bounds.maxHeight >= 215 ||
+                  (_sendError == null && bounds.maxHeight >= 145))
                 Row(children: [
                   Builder(
                       builder: (c) => IconButton(
@@ -866,7 +906,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             color: Color(0xffffbc6b), fontSize: 12))),
-              if (_consentPending && !_sending) const LinearProgressIndicator(),
+              if (_consentPending && !_sending && bounds.maxHeight > 40)
+                const LinearProgressIndicator(),
               Expanded(
                 child: _messages.length == 1
                     ? _buildWelcomeScreen()
@@ -884,13 +925,28 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                             message: message,
                             actionLabel:
                                 action == null ? null : _actionLabel(action),
-                            onAction: action == null
+                            onAction: action == null ||
+                                    (action != 'premium' &&
+                                        widget.onNavigateToTab == null)
                                 ? null
                                 : () => _openAssistantAction(action),
                           );
                         },
                       ),
               ),
+              if (_sendError != null)
+                ConstrainedBox(
+                    constraints:
+                        BoxConstraints(maxHeight: bounds.maxHeight * .16),
+                    child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 5),
+                        child: Semantics(
+                            liveRegion: true,
+                            child: Text(_sendError!,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                    fontSize: 12, color: Color(0xffffc8ab)))))),
               if (_blocked && !_sending)
                 Padding(
                     padding: const EdgeInsets.all(12),
@@ -920,6 +976,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                                       borderRadius: BorderRadius.circular(10),
                                       child: Image.file(
                                         File(_selectedImage!.path),
+                                        errorBuilder: _brokenImage,
                                         width: 54,
                                         height: 54,
                                         fit: BoxFit.cover,
@@ -934,7 +991,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                                     ),
                                     IconButton(
                                       tooltip: context.l10n.removeImage,
-                                      onPressed: _sending
+                                      onPressed: _busy
                                           ? null
                                           : () => setState(
                                                 () => _selectedImage = null,
@@ -975,7 +1032,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                                 Expanded(
                                   child: TextField(
                                     controller: _input,
-                                    enabled: !_busy && _historyReady,
+                                    enabled:
+                                        !_busy && _historyReady && _usageReady,
                                     minLines: 1,
                                     maxLines: 4,
                                     maxLength: _maxQuestionLength,
@@ -1015,7 +1073,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                                 ),
                                 IconButton(
                                   onPressed:
-                                      _busy || !_historyReady ? null : _send,
+                                      _busy || !_historyReady || !_usageReady
+                                          ? null
+                                          : _send,
                                   icon: Icon(
                                     Icons.arrow_upward_rounded,
                                     color: _sending
@@ -1155,6 +1215,7 @@ class _MessageBubble extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       child: Image.file(
                         File(message.imagePath!),
+                        errorBuilder: _brokenImage,
                         width: 260,
                         height: 190,
                         fit: BoxFit.cover,

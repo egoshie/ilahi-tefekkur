@@ -29,8 +29,9 @@ class AppStartupService {
   static Future<void>? _backgroundReady;
 
   static Future<void> ensureFirebaseReady() {
-    return _firebaseReady ??=
-        _initializeFirebase().catchError((Object error, StackTrace stack) {
+    return _firebaseReady ??= _initializeFirebase()
+        .timeout(const Duration(seconds: 20))
+        .catchError((Object error, StackTrace stack) {
       _firebaseReady = null;
       Error.throwWithStackTrace(error, stack);
     });
@@ -70,7 +71,9 @@ class AppStartupService {
     }
 
     try {
-      await NotificationAndWidgetService.instance.initialize();
+      await NotificationAndWidgetService.instance
+          .initialize()
+          .timeout(const Duration(seconds: 15));
     } catch (error, stackTrace) {
       debugPrint('Huzur notification startup failed: $error');
       debugPrintStack(stackTrace: stackTrace);

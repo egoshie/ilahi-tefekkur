@@ -1,0 +1,213 @@
+import 'dart:async';
+
+import 'package:firebase_ai/firebase_ai.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ilahi_tefekkur/core/services/pricing_and_premium_service.dart';
+import 'package:ilahi_tefekkur/core/services/quran_rewarded_ad_service.dart';
+import 'package:ilahi_tefekkur/features/ai_huzur/ai_huzur_screen.dart';
+import 'package:ilahi_tefekkur/features/ai_huzur/ai_privacy_consent.dart';
+import 'package:ilahi_tefekkur/features/ai_huzur/assistant_service.dart';
+import 'package:ilahi_tefekkur/features/ai_huzur/chat_memory.dart';
+import 'package:ilahi_tefekkur/l10n/language.dart';
+
+class _Access extends StateNotifier<PremiumState>
+    implements PremiumServiceNotifier {
+  _Access(bool paid)
+      : super(PremiumState(
+            isPremium: paid,
+            accountUid: 'owner',
+            activePlanId: paid ? 'annual' : 'free',
+            regionalOffer: const RegionalOffer(
+                localeCode: 'tr',
+                regionLabel: 'TR',
+                currencySymbol: 'TL',
+                monthlyPrice: '',
+                annualPrice: '',
+                lifetimePrice: '')));
+  @override
+  Future<bool> ensurePremiumAccess() async => state.isPremium;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Memory extends ChatMemory {
+  _Memory() : super(null);
+  ChatThread? thread;
+  @override
+  Future<List<ChatThread>> read() async => [if (thread != null) thread!];
+  @override
+  Future<void> save(ChatThread chat) async => thread = chat;
+}
+
+class _Service extends AssistantService {
+  final actions = <String>[];
+  final prompts = <List<Part>>[];
+  int rewards = 0;
+  int completed = 0;
+  bool verified = true;
+  bool failed = true;
+  bool modelReady = true;
+  @override
+  Future<void> checkGuestModel({required bool Function() active}) async {
+    if (!modelReady) throw AssistantFailure.configuration;
+  }
+
+  @override
+  bool current(String? uid) => true;
+  @override
+  Future<void> prepare(String? uid, {bool refresh = false}) async {
+    if (!verified) throw AssistantFailure.device;
+  }
+
+  @override
+  Future<Map<String, dynamic>> quota(String uid, String function,
+      [String? id]) async {
+    actions.add(function);
+    if (function == 'completeFreeAiQuestion') completed++;
+    return {
+      'completedCount': completed,
+      'usedCount': completed + 1,
+      'allowed': true
+    };
+  }
+
+  @override
+  Future<String> generate(String? uid, String instruction, List<Part> parts,
+      {required bool Function() active}) async {
+    prompts.add(parts);
+    if (failed) throw TimeoutException('private error');
+    return 'Yanıt geldi.';
+  }
+}
+
+Future<void> _open(
+  WidgetTester w,
+  _Service service,
+  _Memory memory, {
+  String code = 'tr',
+  String? uid,
+  bool paid = false,
+}) async {
+  await AiPrivacyConsent.setConsent(uid ?? AiPrivacyConsent.guest, true);
+  await w.pumpWidget(ProviderScope(
+      key: UniqueKey(),
+      overrides: [
+        assistantProvider.overrideWithValue(service),
+        chatMemoryProvider.overrideWith((_, uid) => memory),
+        premiumServiceProvider.overrideWith((_) => _Access(paid)),
+        guestAdProvider.overrideWithValue(({required stillEligible}) async {
+          service.rewards++;
+          return RewardedAdOutcome(stillEligible()
+              ? RewardedAdResult.earned
+              : RewardedAdResult.dismissed);
+        }),
+      ],
+      child: MaterialApp(
+        locale: Locale(code),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: AiHuzurScreen(uid: uid),
+      )));
+  await w.pumpAndSettle();
+}
+
+Future<void> _send(WidgetTester w, [String? question]) async {
+  if (question != null) await w.enterText(find.byType(TextField), question);
+  await w.tap(find.byIcon(Icons.arrow_upward_rounded));
+  await w.pump();
+  await w.pump(const Duration(milliseconds: 400));
+  if (find.byType(AlertDialog).evaluate().isEmpty) await w.pumpAndSettle();
+}
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+  for (final code in ['tr', 'en', 'ar']) {
+    testWidgets(
+        '$code guest timeout keeps reward after reopening, retry saves only one turn',
+        (w) async {
+      final service = _Service();
+      final memory = _Memory();
+      final t = lookupAppLocalizations(Locale(code));
+      const question = 'Namaz nasıl kılınır?';
+      await _open(w, service, memory, code: code);
+      await _send(w, question);
+      await w.tap(find.text(t.watchAd));
+      await w.pumpAndSettle();
+      expect(find.textContaining('[AI-timeout]'), findsOneWidget);
+      expect(find.textContaining('private error'), findsNothing);
+      expect(find.text(t.aiRetryEarned), findsOneWidget);
+      expect(w.widget<TextField>(find.byType(TextField)).controller!.text,
+          question);
+      expect(service.rewards, 1);
+      expect(await GuestQuestions.used(), 0);
+      expect(memory.thread, isNull);
+      await _open(w, service, memory, code: code);
+      service.failed = false;
+      await _send(w, question);
+      expect(service.rewards, 1);
+      expect(await GuestQuestions.used(), 1);
+      expect((await GuestQuestions.read()).earned, isFalse);
+      expect(memory.thread!.turns.single.question, question);
+      expect(find.text('Yanıt geldi.'), findsOneWidget);
+      expect(w.takeException(), isNull);
+    });
+  }
+
+  testWidgets('App Check failure stops before ad or prompt transmission',
+      (w) async {
+    final service = _Service()..verified = false;
+    await _open(w, service, _Memory());
+    await _send(w, 'Selam');
+    expect(service.rewards, 0);
+    expect(service.prompts, isEmpty);
+    expect(find.textContaining('[AI-device]'), findsOneWidget);
+    expect(await GuestQuestions.used(), 0);
+  });
+  testWidgets('unavailable model stops before requesting a Unity ad',
+      (w) async {
+    final service = _Service()..modelReady = false;
+    await _open(w, service, _Memory());
+    await _send(w, 'Selam');
+    await w.tap(find.text(appText.watchAd));
+    await w.pumpAndSettle();
+    expect(service.rewards, 0);
+    expect(service.prompts, isEmpty);
+    expect(find.textContaining('[AI-configuration]'), findsOneWidget);
+    expect(await GuestQuestions.used(), 0);
+  });
+  for (final paid in [false, true]) {
+    testWidgets(
+        'signed in paid=$paid releases failed question and retains context',
+        (w) async {
+      final service = _Service();
+      final memory = _Memory()
+        ..thread =
+            ChatThread.start(const ChatTurn('Benim adım Ece', 'Merhaba'));
+      await _open(w, service, memory, uid: 'owner', paid: paid);
+      await _send(w, 'Adım ne?');
+      expect(service.completed, 0);
+      expect(memory.thread!.turns, hasLength(1));
+      service.failed = false;
+      await _send(w);
+      expect(memory.thread!.turns, hasLength(2));
+      expect((service.prompts.last.first as TextPart).text, contains('Ece'));
+      expect(service.rewards, 0);
+      expect(
+          service.actions.where((a) => a != 'getFreeAiQuestionUsage'),
+          paid
+              ? isEmpty
+              : [
+                  'reserveFreeAiQuestion',
+                  'releaseFreeAiQuestion',
+                  'reserveFreeAiQuestion',
+                  'completeFreeAiQuestion'
+                ]);
+      if (paid) expect(service.actions, isEmpty);
+      expect(service.completed, paid ? 0 : 1);
+      expect(w.takeException(), isNull);
+    });
+  }
+}

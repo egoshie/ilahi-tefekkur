@@ -3,34 +3,69 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The guest quota is independent of transcripts, consent and account quotas.
-/// A reservation survives process termination. Empty/failed requests release it.
+/// One durable record for the number of answers and a single, unspent reward.
+/// Closing the screen/process while waiting for Firebase cannot spend it.
 class GuestQuestions {
   static const limit = 3;
   static const key = 'huzur.ai.guest.used.v1';
+  static const _record = 'huzur.ai.guest.v2';
   static bool _busy = false;
-  static Future<int> used() async {
+  static int? _reserved;
+
+  static Future<({int used, bool earned})> read() async {
     final prefs = await SharedPreferences.getInstance();
-    return (prefs.getInt(key) ?? 0).clamp(0, limit);
+    final saved = prefs.getString(_record);
+    if (saved == null) {
+      return (used: (prefs.getInt(key) ?? 0).clamp(0, limit), earned: false);
+    }
+    final data = jsonDecode(saved) as Map<String, dynamic>;
+    final count = (data['used'] as int).clamp(0, limit);
+    return (used: count, earned: count < limit && data['earned'] == true);
+  }
+
+  static Future<int> used() async => (await read()).used;
+
+  static Future<void> _write(int count, bool earned) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setString(
+        _record, jsonEncode({'used': count, 'earned': earned}))) {
+      await prefs.reload();
+      throw StateError('Guest quota could not be saved');
+    }
   }
 
   static Future<bool> reserve(Future<bool> Function() earn) async {
     if (_busy) return false;
     _busy = true;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final count = await used();
-      if (count >= limit || !await earn()) return false;
-      return await prefs.setInt(key, count + 1);
+      final state = await read();
+      if (state.used >= limit) return false;
+      if (!state.earned) {
+        if (!await earn()) return false;
+        await _write(state.used, true);
+      }
+      _reserved = state.used;
+      return true;
+    } finally {
+      if (_reserved == null) _busy = false;
+    }
+  }
+
+  static Future<void> complete() async {
+    final count = _reserved;
+    if (count == null) return;
+    _reserved = null;
+    try {
+      await _write(count + 1, false);
     } finally {
       _busy = false;
     }
   }
 
   static Future<void> release() async {
-    final prefs = await SharedPreferences.getInstance();
-    final n = await used();
-    if (n > 0) await prefs.setInt(key, n - 1);
+    if (_reserved == null) return;
+    _reserved = null;
+    _busy = false;
   }
 }
 
@@ -102,6 +137,9 @@ class ChatMemory {
         }
       } on FormatException {
         continue;
+      } on FileSystemException {
+        if (await file.exists()) rethrow;
+        continue;
       } on TypeError {
         continue;
       }
@@ -128,7 +166,7 @@ class ChatMemory {
       });
 
   static final _intro = RegExp(
-      r"(\b(my name is|i am|i'm|call me|benim adım|ben |adım|bana |ismim|hatırla|remember)\b|اسمي|أنا |تذكر|نادني)",
+      r"(\b(my name is|i am|i'm|call me|benim adım|ben|adım|bana|ismim|hatırla|remember)\b|اسمي|أنا |تذكر|نادني)",
       caseSensitive: false,
       unicode: true);
 

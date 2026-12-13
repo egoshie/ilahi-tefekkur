@@ -165,7 +165,7 @@ WidgetCenter.shared.reloadAllTimelines()
                       let url = URL(string: raw), url.scheme == "https",
                       url.host == "egoshie.github.io" else { result(false); return }
                 UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
-            default: result(true)
+            default: result(FlutterMethodNotImplemented)
             }
         }
         let mChannel = FlutterMethodChannel(name: "com.ilahi.tefekkur/media", binaryMessenger: engineBridge.applicationRegistrar.messenger())
@@ -190,7 +190,7 @@ WidgetCenter.shared.reloadAllTimelines()
             case "saveImageToGallery":
                 guard let args = call.arguments as? [String: Any], let td = args["bytes"] as? FlutterStandardTypedData, let img = UIImage(data: td.data) else { result(false); return }
                 self.savePhotoToLibrary(image: img, result: result)
-            default: result(true)
+            default: result(FlutterMethodNotImplemented)
             }
         }
 

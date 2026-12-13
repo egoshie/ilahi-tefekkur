@@ -68,7 +68,7 @@ class HuzurApiService {
       );
     }
 
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const HuzurApiException("Sunucudan geçersiz yanıt alındı.");
     }
@@ -172,7 +172,7 @@ class HuzurApiService {
         );
       }
 
-      final decoded = jsonDecode(response.body);
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! Map<String, dynamic>) {
         throw const HuzurApiException("Sunucudan geçersiz yanıt alındı.");
       }
@@ -186,49 +186,17 @@ class HuzurApiService {
   }
 
   Future<Map<String, dynamic>> syncDhikrBatch({
+    required String expectedUid,
     required String requestId,
     required int count,
     required String countryCode,
     required String dayKey,
   }) async {
-    if (_baseUrl.isEmpty) {
-      throw StateError("HUZUR_API_BASE_URL henüz yapılandırılmadı.");
-    }
-
-    final baseUri = Uri.tryParse(_baseUrl);
-    if (baseUri == null || baseUri.scheme != "https" || baseUri.host.isEmpty) {
-      throw StateError("Huzur API adresi geçerli bir HTTPS adresi olmalı.");
-    }
-
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      throw const HuzurApiException(
-        "Senkronizasyon için giriş yapılmalı.",
-        statusCode: 401,
-      );
-    }
-
-    final idToken = await user.getIdToken().timeout(const Duration(seconds: 7));
-    final appCheckToken = await FirebaseAppCheck.instance
-        .getToken()
-        .timeout(const Duration(seconds: 7));
-
-    if (idToken == null ||
-        idToken.isEmpty ||
-        appCheckToken == null ||
-        appCheckToken.isEmpty) {
-      throw const HuzurApiException("Güvenlik tokenları alınamadı.");
-    }
-
+    final headers = await _accountHeaders(expectedUid: expectedUid);
     final response = await _client
         .post(
-          baseUri.resolve("/v1/dhikr/batches"),
-          headers: {
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-            "Authorization": "Bearer $idToken",
-            "X-Firebase-AppCheck": appCheckToken,
-          },
+          _validatedBaseUri().resolve("/v1/dhikr/batches"),
+          headers: {...headers, "Content-Type": "application/json"},
           body: jsonEncode({
             "request_id": requestId,
             "count": count,
@@ -245,7 +213,7 @@ class HuzurApiService {
       );
     }
 
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const HuzurApiException("Sunucu yanıtı okunamadı.");
     }
@@ -253,7 +221,7 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, String>> _duaAuthHeaders({String? expectedUid}) async {
+  Future<Map<String, String>> _accountHeaders({String? expectedUid}) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || (expectedUid != null && user.uid != expectedUid)) {
       throw const HuzurApiException(
@@ -288,8 +256,9 @@ class HuzurApiService {
   Future<Map<String, dynamic>> _duaAuthenticatedPost(
     String path, {
     Map<String, dynamic>? body,
+    String? expectedUid,
   }) async {
-    final headers = await _duaAuthHeaders();
+    final headers = await _accountHeaders(expectedUid: expectedUid);
 
     if (body != null) {
       headers["Content-Type"] = "application/json";
@@ -307,7 +276,7 @@ class HuzurApiService {
       String? apiCode;
       String? serverDetail;
       try {
-        final errorJson = jsonDecode(response.body);
+        final errorJson = jsonDecode(utf8.decode(response.bodyBytes));
         if (errorJson is Map<String, dynamic>) {
           apiCode = (errorJson['code'] ?? errorJson['error'])?.toString();
           serverDetail =
@@ -324,7 +293,7 @@ class HuzurApiService {
       );
     }
 
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const HuzurApiException("Sunucudan geçersiz yanıt alındı.");
     }
@@ -341,7 +310,7 @@ class HuzurApiService {
     }
 
     // Authenticated feed requests allow the server to apply this user's block list.
-    final headers = await _duaAuthHeaders();
+    final headers = await _accountHeaders();
     final uri = _validatedBaseUri()
         .resolve("/v1/dua/posts")
         .replace(queryParameters: {"limit": limit.toString()});
@@ -356,7 +325,7 @@ class HuzurApiService {
       );
     }
 
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const HuzurApiException("Dua akışından geçersiz yanıt alındı.");
     }
@@ -377,15 +346,18 @@ class HuzurApiService {
   }
 
   Future<Map<String, dynamic>> amenDuaPost(String postId) {
-    return _duaAuthenticatedPost("/v1/dua/posts/$postId/amin");
+    return _duaAuthenticatedPost(
+        "/v1/dua/posts/${Uri.encodeComponent(postId)}/amin");
   }
 
   Future<Map<String, dynamic>> registerFcmToken({
     required String token,
+    required String expectedUid,
     required String platform,
   }) {
     return _duaAuthenticatedPost(
       "/v1/me/fcm-token",
+      expectedUid: expectedUid,
       body: {"token": token, "platform": platform},
     );
   }
@@ -395,13 +367,13 @@ class HuzurApiService {
     required String reason,
   }) {
     return _duaAuthenticatedPost(
-      "/v1/dua/posts/$postId/report",
+      "/v1/dua/posts/${Uri.encodeComponent(postId)}/report",
       body: {"reason": reason},
     );
   }
 
   Future<Map<String, dynamic>> getBlockedDuaUsers() async {
-    final headers = await _duaAuthHeaders();
+    final headers = await _accountHeaders();
     final response = await _client
         .get(_validatedBaseUri().resolve("/v1/dua/blocks"), headers: headers)
         .timeout(const Duration(seconds: 15));
@@ -411,7 +383,7 @@ class HuzurApiService {
         statusCode: response.statusCode,
       );
     }
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const HuzurApiException("Engelleme yanıtı okunamadı.");
     }
@@ -425,7 +397,7 @@ class HuzurApiService {
   }
 
   Future<Map<String, dynamic>> unblockDuaUser(String publicId) async {
-    final headers = await _duaAuthHeaders();
+    final headers = await _accountHeaders();
     final uri = _validatedBaseUri().resolve(
       "/v1/dua/users/${Uri.encodeComponent(publicId)}/block",
     );
@@ -438,7 +410,7 @@ class HuzurApiService {
         statusCode: response.statusCode,
       );
     }
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const HuzurApiException("Engel kaldırma yanıtı okunamadı.");
     }
@@ -447,7 +419,7 @@ class HuzurApiService {
 
   Future<Map<String, dynamic>> deleteMyAccount(
       {required String expectedUid}) async {
-    final headers = await _duaAuthHeaders(expectedUid: expectedUid);
+    final headers = await _accountHeaders(expectedUid: expectedUid);
     final response = await _client
         .delete(_validatedBaseUri().resolve("/v1/me"), headers: headers)
         .timeout(const Duration(seconds: 30));
@@ -457,7 +429,7 @@ class HuzurApiService {
         statusCode: response.statusCode,
       );
     }
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic> || decoded["deleted"] != true) {
       throw const HuzurApiException(
           "Hesap silme sunucu tarafından doğrulanamadı.");
@@ -466,7 +438,7 @@ class HuzurApiService {
   }
 
   Future<Map<String, dynamic>> deleteDuaPost(String postId) async {
-    final headers = await _duaAuthHeaders();
+    final headers = await _accountHeaders();
     final uri = _validatedBaseUri().resolve(
       "/v1/dua/posts/${Uri.encodeComponent(postId)}",
     );
@@ -479,7 +451,7 @@ class HuzurApiService {
         statusCode: response.statusCode,
       );
     }
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic> || decoded["deleted"] != true) {
       throw const HuzurApiException("Dua silme işlemi doğrulanamadı.");
     }
@@ -534,7 +506,7 @@ class HuzurApiService {
       );
     }
 
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const HuzurApiException(
           "Premium sunucusundan geçersiz yanıt alındı.");
@@ -574,7 +546,7 @@ class HuzurApiService {
       );
     }
 
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const HuzurApiException("Premium doğrulama yanıtı okunamadı.");
     }
@@ -596,7 +568,7 @@ class HuzurApiService {
       );
     }
 
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const HuzurApiException("Premium hesap yanıtı okunamadı.");
     }

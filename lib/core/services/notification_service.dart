@@ -198,14 +198,15 @@ class NotificationAndWidgetService {
     if (_initialized) return;
     tz.initializeTimeZones();
     try {
-      final deviceTimeZone =
-          await _nativeChannel.invokeMethod<String>('getLocalTimeZone');
+      final deviceTimeZone = await _nativeChannel
+          .invokeMethod<String>('getLocalTimeZone')
+          .timeout(const Duration(seconds: 5));
 
       if (deviceTimeZone != null && deviceTimeZone.trim().isNotEmpty) {
         tz.setLocalLocation(tz.getLocation(deviceTimeZone));
       }
-    } catch (_) {
-      // Yerel saat dilimi sonraki native köprü adımında etkinleştirilecek.
+    } catch (error) {
+      debugPrint('Device time zone: ${error.runtimeType}');
     }
     const androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');

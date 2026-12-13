@@ -166,9 +166,10 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
       todayTotalCount: state.todayTotalCount + 1,
     );
 
+    final owner = _dhikrSyncService.currentOwner;
     final completer = Completer<int>();
     _persistenceTail = _persistenceTail.then((_) async {
-      await _persistIncrement(current, nextCount);
+      await _persistIncrement(current, nextCount, owner);
       if (!completer.isCompleted) completer.complete(nextCount);
     }).catchError((Object error, StackTrace stackTrace) {
       debugPrint('Huzur zikir kaydı kuyruğu: $error');
@@ -178,7 +179,8 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
     return completer.future;
   }
 
-  Future<void> _persistIncrement(TasbihRecord record, int nextCount) async {
+  Future<void> _persistIncrement(
+      TasbihRecord record, int nextCount, String? owner) async {
     final id = record.id;
     if (id != null) {
       final backupKey = _pendingCountKey(id);
@@ -215,11 +217,13 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
       debugPrint('Huzur günlük zikir toplamı kaydedilemedi: $error');
     }
 
+    if (owner == null) return;
     try {
       final worldPrefs = await SharedPreferences.getInstance();
       final selectedCountryCode =
           worldPrefs.getString('huzur_world_country_code');
       await _dhikrSyncService.recordDhikr(
+        uid: owner,
         countryName: selectedCountryCode ??
             _ref.read(prayerEngineProvider).selectedCity.country,
       );
