@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/v42_models.dart';
 import 'pricing_and_premium_service.dart';
+import 'app_startup_service.dart';
 
 enum QuranRepeatMode { off, ayah, surah }
 
@@ -80,9 +81,13 @@ class QuranAudioPlaybackState {
 final quranAudioProvider = StateNotifierProvider<QuranBackgroundAudioNotifier,
     QuranAudioPlaybackState>((ref) {
   final premiumNotifier = ref.read(premiumServiceProvider.notifier);
-  return QuranBackgroundAudioNotifier(
+  final notifier = QuranBackgroundAudioNotifier(
+    uid: ref.read(premiumServiceProvider).accountUid,
     isPremium: premiumNotifier.ensurePremiumAccess,
   );
+  ref.listen(premiumServiceProvider.select((s) => s.accountUid),
+      (_, uid) => notifier.switchAccount(uid));
+  return notifier;
 });
 
 class QuranBackgroundAudioNotifier
@@ -90,23 +95,27 @@ class QuranBackgroundAudioNotifier
   static const int freeSurahPlaybackLimit = 3;
 
   static bool canStartPlaylist({
+    required String? uid,
     required bool isPremium,
     required int completedSurahCount,
     bool earnedReward = false,
   }) {
-    return isPremium ||
-        completedSurahCount < freeSurahPlaybackLimit ||
-        earnedReward;
+    return earnedReward ||
+        (uid != null &&
+            uid.trim().isNotEmpty &&
+            (isPremium ||
+                (completedSurahCount >= 0 &&
+                    completedSurahCount < freeSurahPlaybackLimit)));
   }
 
   static const MethodChannel _mediaChannel =
       MethodChannel('com.ilahi.tefekkur/media');
 
   final Future<bool> Function() _isPremium;
-  final AudioPlayer _player = AudioPlayer();
+  final AudioPlayer _player;
+  final String? Function() _currentUid;
   Timer? _sleepTimer;
   StreamSubscription<PlayerState>? _playerStateSub;
-  StreamSubscription<int?>? _indexSub;
   StreamSubscription<Duration>? _posSub;
   StreamSubscription<Duration?>? _durSub;
   bool _sessionReady = false;
@@ -114,39 +123,84 @@ class QuranBackgroundAudioNotifier
   bool _playbackCountLoaded = false;
   bool _startingPlaylist = false;
   int _trackRevision = 0;
-  static const String _completedSurahsKey = 'huzur_completed_surah_plays_v1';
+  String? _uid;
+  int _generation = 0;
+  bool _countThisPlay = false;
+  bool _finishing = false;
 
   QuranBackgroundAudioNotifier({
+    String? uid,
+    AudioPlayer? player,
+    String? Function()? currentUid,
     Future<bool> Function()? isPremium,
-  })  : _isPremium = isPremium ?? (() async => false),
+  })  : _uid = uid,
+        _player = player ?? AudioPlayer(),
+        _currentUid = currentUid ?? (() => AppStartupService.currentUid),
+        _isPremium = isPremium ?? (() async => false),
         super(const QuranAudioPlaybackState()) {
-    ensurePlaybackCountLoaded();
+    unawaited(ensurePlaybackCountLoaded());
     _initAudioEngine();
   }
 
+  void switchAccount(String? uid) {
+    if (!mounted || uid == _uid) return;
+    _generation++;
+    _uid = uid;
+    _playbackCountLoaded = false;
+    _countThisPlay = false;
+    if (state.hasActiveSession) unawaited(stop().catchError(_audioError));
+    state = const QuranAudioPlaybackState();
+    unawaited(ensurePlaybackCountLoaded());
+  }
+
+  static String counterKey(String uid) => 'huzur.surah.completed.v2.$uid';
+
   Future<void> ensurePlaybackCountLoaded() async {
     if (_playbackCountLoaded) return;
-
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    state = state.copyWith(
-      completedSurahCount: prefs.getInt(_completedSurahsKey) ?? 0,
-    );
-    _playbackCountLoaded = true;
+    final uid = _uid;
+    if (uid == null) return;
+    final generation = _generation;
+    try {
+      final prefs = await SharedPreferences.getInstance()
+          .timeout(const Duration(seconds: 5));
+      if (!mounted || _generation != generation) return;
+      final count = prefs.getInt(counterKey(uid)) ?? 0;
+      state = state.copyWith(
+          completedSurahCount: count.clamp(0, freeSurahPlaybackLimit));
+      _playbackCountLoaded = true;
+    } catch (e) {
+      debugPrint('Recitation counter: ${e.runtimeType}');
+      if (mounted && _generation == generation) {
+        state = state.copyWith(completedSurahCount: freeSurahPlaybackLimit);
+      }
+    }
   }
 
   Future<void> _recordCompletedSurah() async {
-    if (_completionRecordedForPlaylist || state.playlist.isEmpty) return;
-
+    final uid = _uid;
+    if (uid == null ||
+        !_countThisPlay ||
+        _completionRecordedForPlaylist ||
+        !state.hasActiveSession ||
+        state.currentIndex != state.playlist.length - 1) {
+      return;
+    }
     _completionRecordedForPlaylist = true;
-    await ensurePlaybackCountLoaded();
-
-    if (!mounted) return;
-    final nextCount = state.completedSurahCount + 1;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_completedSurahsKey, nextCount);
-
-    if (mounted) state = state.copyWith(completedSurahCount: nextCount);
+    final nextCount =
+        (state.completedSurahCount + 1).clamp(0, freeSurahPlaybackLimit);
+    state = state.copyWith(completedSurahCount: nextCount);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!await prefs.setInt(counterKey(uid), nextCount)) {
+        throw StateError('write');
+      }
+    } catch (e) {
+      debugPrint('Recitation counter save: ${e.runtimeType}');
+      if (mounted && uid == _uid) {
+        state =
+            state.copyWith(errorMessage: appText.couldNotCompleteThisActionTry);
+      }
+    }
   }
 
   Future<void> _initAudioEngine() async {
@@ -192,16 +246,8 @@ class QuranBackgroundAudioNotifier
       _syncIosNowPlayingCenter();
     }, onError: _audioError);
 
-    _indexSub = _player.currentIndexStream.listen((idx) {
-      if (!mounted) return;
-      if (idx != null && idx >= 0 && idx < state.playlist.length) {
-        state = state.copyWith(
-          currentIndex: idx,
-        );
-        _syncIosNowPlayingCenter();
-      }
-    }, onError: _audioError);
-
+    // Each ayah is a separate setUrl. just_audio reports source index 0 for
+    // each URL, not its position in the surah. Only our playlist owns that index.
     _posSub = _player.positionStream.listen((pos) {
       if (mounted) state = state.copyWith(position: pos);
     }, onError: _audioError);
@@ -227,7 +273,7 @@ class QuranBackgroundAudioNotifier
   Future<void> _handlePlaybackCompleted() async {
     if (state.repeatMode == QuranRepeatMode.ayah) {
       await _player.seek(Duration.zero);
-      await _player.play();
+      unawaited(_player.play().catchError(_audioError));
       return;
     }
 
@@ -236,14 +282,21 @@ class QuranBackgroundAudioNotifier
       return;
     }
 
-    if (state.repeatMode == QuranRepeatMode.surah) {
-      await playAyahAtIndex(0);
-      return;
-    }
-
+    if (_finishing) return;
+    _finishing = true;
     final revision = _trackRevision;
-    await _recordCompletedSurah();
-    if (mounted && revision == _trackRevision) await stop();
+    final repeat = state.repeatMode == QuranRepeatMode.surah;
+    final playlist = state.playlist;
+    try {
+      await _recordCompletedSurah();
+      if (!mounted || revision != _trackRevision) return;
+      // Never open a new ad from the background. A replay has to clear the
+      // same gate, even when the previous playlist was unlocked by a reward.
+      if (repeat && _uid != null && await startSurahPlaylist(playlist)) return;
+      if (mounted && revision == _trackRevision) await stop();
+    } finally {
+      _finishing = false;
+    }
   }
 
   Future<void> _ensureBackgroundSession() async {
@@ -263,34 +316,44 @@ class QuranBackgroundAudioNotifier
     int startIndex = 0,
     Future<bool> Function()? requestReward,
   }) async {
-    if (ayahs.isEmpty || _startingPlaylist) return false;
+    if (!mounted || ayahs.isEmpty || _startingPlaylist) return false;
     _startingPlaylist = true;
     final playlist = List<LiveAyahItem>.of(ayahs);
     final index = startIndex.clamp(0, playlist.length - 1);
     try {
-      await ensurePlaybackCountLoaded();
-      if (!mounted) return false;
+      final generation = _generation;
+      final uid = _uid;
       final hasPremium = await _isPremium();
-      if (!mounted) return false;
-      if (!canStartPlaylist(
+      if (!mounted || generation != _generation) return false;
+      bool current() =>
+          mounted && generation == _generation && _currentUid() == uid;
+      await ensurePlaybackCountLoaded();
+      if (!current()) return false;
+      final free = canStartPlaylist(
+        uid: uid,
         isPremium: hasPremium,
         completedSurahCount: state.completedSurahCount,
-      )) {
+      );
+      if (!free) {
         if (requestReward == null) return false;
         if (_player.playing) await pause();
-        if (!mounted || !await requestReward() || !mounted) return false;
+        if (!current() || !await requestReward() || !current()) return false;
       }
+      _countThisPlay = free && !hasPremium && index == 0;
       _completionRecordedForPlaylist = false;
       state = state.copyWith(
         playlist: playlist,
         currentIndex: index,
         errorMessage: null,
       );
+      await playAyahAtIndex(index);
+      return mounted && state.hasActiveSession && state.errorMessage == null;
+    } catch (e) {
+      _audioError(e);
+      return false;
     } finally {
       _startingPlaylist = false;
     }
-    await playAyahAtIndex(index);
-    return true;
   }
 
   Future<void> playAyahAtIndex(int index) async {
@@ -320,7 +383,8 @@ class QuranBackgroundAudioNotifier
         if (!mounted || revision != _trackRevision) return;
         await _player.setSpeed(state.playbackSpeed);
         if (!mounted || revision != _trackRevision) return;
-        await _player.play();
+        // play() completes on pause or end, not when playback starts.
+        unawaited(_player.play().catchError(_audioError));
         if (mounted && revision == _trackRevision) {
           await _syncIosNowPlayingCenter();
         }
@@ -351,7 +415,12 @@ class QuranBackgroundAudioNotifier
 
   Future<void> resume() async {
     await _ensureBackgroundSession();
-    if (!mounted || !state.hasActiveSession) return;
+    if (!mounted ||
+        !state.hasActiveSession ||
+        _finishing ||
+        _player.processingState == ProcessingState.completed) {
+      return;
+    }
     await _player.play();
     if (!mounted || !_player.playing) return;
     state = state.copyWith(isPlaying: true);
@@ -360,6 +429,7 @@ class QuranBackgroundAudioNotifier
 
   Future<void> skipToNext() async {
     if (state.currentIndex + 1 < state.playlist.length) {
+      _countThisPlay = false;
       if (_player.hasNext) {
         await _player.seekToNext();
         await _player.play();
@@ -387,6 +457,7 @@ class QuranBackgroundAudioNotifier
     final target = position < Duration.zero
         ? Duration.zero
         : (position > state.duration ? state.duration : position);
+    if (target > state.position) _countThisPlay = false;
     await _player.seek(target);
   }
 
@@ -465,7 +536,6 @@ class QuranBackgroundAudioNotifier
     _mediaChannel.setMethodCallHandler(null);
     _sleepTimer?.cancel();
     _playerStateSub?.cancel();
-    _indexSub?.cancel();
     _posSub?.cancel();
     _durSub?.cancel();
     _player.dispose();

@@ -22,6 +22,7 @@ import '../../core/theme/glass_container.dart';
 import '../../core/theme/liquid_glass_theme.dart';
 import '../../core/theme/story_share_sheet.dart';
 import '../paywall/liquid_glass_paywall.dart';
+import '../profile/profile_screen.dart';
 import 'global_sacred_search_view.dart';
 
 enum _AdChoice { enable, disable, privacy }
@@ -340,21 +341,6 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
             builder: (_) => MushafReader(surah: surah, verse: verse)));
   }
 
-  Future<void> _sources() async {
-    final text = await rootBundle.loadString('assets/scripture/SOURCES.txt');
-    if (!mounted) return;
-    await showModalBottomSheet<void>(
-        context: context,
-        useSafeArea: true,
-        isScrollControlled: true,
-        builder: (c) => FractionallySizedBox(
-            heightFactor: .8,
-            child: SingleChildScrollView(
-                padding: const EdgeInsets.all(22),
-                child:
-                    SelectableText(text, textDirection: TextDirection.ltr))));
-  }
-
   Widget _buildTraditionTab(String id, String title, bool showLock) {
     final selected = _selectedTab == id;
     return GestureDetector(
@@ -417,6 +403,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
 
   Future<bool> _requestSurahReward() async {
     if (!mounted || _rewardAdLoading || _preferencesOpen) return false;
+    final owner = ref.read(premiumServiceProvider).accountUid;
     final action = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -424,15 +411,30 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         scrollable: true,
         title: Text(appText.keepListeningForFree,
             style: const TextStyle(color: Color(0xFFFFE082))),
-        content: Text(
-          appText.watchOneRewardedAdToThe,
-          style: const TextStyle(color: Colors.white70),
-        ),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(appText.watchOneRewardedAdToThe,
+              style: const TextStyle(color: Colors.white70)),
+          const SizedBox(height: 14),
+          GlassContainer(
+              emeraldGlow: true,
+              borderRadius: 18,
+              padding: const EdgeInsets.all(14),
+              child: Text(
+                  owner == null
+                      ? appText.guestListeningNote
+                      : appText.memberListeningNote,
+                  style:
+                      const TextStyle(height: 1.5, color: Color(0xffffebc1))))
+        ]),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: Text(appText.cancel),
           ),
+          if (owner == null)
+            TextButton(
+                onPressed: () => Navigator.pop(dialogContext, 'account'),
+                child: Text(appText.continueWithApple)),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, 'premium'),
             child: Text(appText.premiumName),
@@ -445,15 +447,27 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       ),
     );
     if (!mounted) return false;
+    if (action == 'account') {
+      await Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
+      return false;
+    }
     if (action == 'premium') {
       await LiquidGlassPaywallSheet.show(context);
       return false;
     }
-    if (action != 'ad') return false;
+    final access = ref.read(premiumServiceProvider);
+    if (action != 'ad' || owner != access.accountUid || access.isPremium) {
+      return false;
+    }
     setState(() => _rewardAdLoading = true);
     QuranTestAdResult result;
     try {
-      result = await QuranRewardedAdService.showTestReward();
+      result = await QuranRewardedAdService.showReward(stillEligible: () {
+        if (!mounted) return false;
+        final current = ref.read(premiumServiceProvider);
+        return current.accountUid == owner && !current.isPremium;
+      });
     } catch (_) {
       result = QuranTestAdResult.unavailable;
     } finally {
@@ -575,9 +589,11 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         )));
     final audioNotifier = ref.read(quranAudioProvider.notifier);
     final premium = ref.watch(premiumServiceProvider);
-    final remaining = (QuranBackgroundAudioNotifier.freeSurahPlaybackLimit -
-            audioState.completedSurahCount)
-        .clamp(0, QuranBackgroundAudioNotifier.freeSurahPlaybackLimit);
+    final remaining = premium.accountUid == null
+        ? 0
+        : (QuranBackgroundAudioNotifier.freeSurahPlaybackLimit -
+                audioState.completedSurahCount)
+            .clamp(0, QuranBackgroundAudioNotifier.freeSurahPlaybackLimit);
 
     final matchedSurahs = _matchingSurahs;
     final ayahsToDisplay = _filteredAyahs;
@@ -600,10 +616,6 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                             : () => _mushaf(_selectedSurah!.number),
                         icon: const Icon(Icons.auto_stories),
                         label: Text(context.l10n.mushaf))),
-                IconButton(
-                    tooltip: context.l10n.sourcesLabel,
-                    onPressed: _sources,
-                    icon: const Icon(Icons.info_outline))
               ])),
           GlassContainer(
             borderRadius: 14,
@@ -626,9 +638,12 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                             ? context.l10n.huzurPremiumAdFreeListening
                             : premium.isLoading
                                 ? context.l10n.checkingPremiumStatus
-                                : remaining > 0
-                                    ? context.l10n.adFreeListensLeft(remaining)
-                                    : context.l10n.freePlanWatchAnAdTo,
+                                : premium.accountUid == null
+                                    ? context.l10n.guestListenLabel
+                                    : remaining > 0
+                                        ? context.l10n
+                                            .adFreeListensLeft(remaining)
+                                        : context.l10n.freePlanWatchAnAdTo,
                     style: const TextStyle(
                       fontSize: 11.5,
                       color: Color(0xFFFFE082),

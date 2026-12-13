@@ -38,6 +38,7 @@ class RegionalOffer {
 
 class PremiumState {
   final bool isPremium;
+  final String? accountUid;
   final bool isSandboxUnlocked;
   final bool isLoading;
   final bool storeAvailable;
@@ -47,7 +48,8 @@ class PremiumState {
   final Map<String, ProductDetails> storeProducts;
 
   const PremiumState({
-    required this.isPremium,
+    bool isPremium = false,
+    this.accountUid,
     this.isSandboxUnlocked = false,
     this.isLoading = false,
     this.storeAvailable = false,
@@ -55,10 +57,12 @@ class PremiumState {
     this.statusMessage,
     required this.regionalOffer,
     this.storeProducts = const {},
-  });
+  }) : isPremium = isPremium && accountUid != null && accountUid != '';
 
   PremiumState copyWith({
     bool? isPremium,
+    String? accountUid,
+    bool clearAccount = false,
     bool? isSandboxUnlocked,
     bool? isLoading,
     bool? storeAvailable,
@@ -68,11 +72,20 @@ class PremiumState {
     Map<String, ProductDetails>? storeProducts,
   }) {
     return PremiumState(
-      isPremium: isPremium ?? this.isPremium,
+      isPremium: !clearAccount &&
+          (isPremium ??
+              (this.isPremium &&
+                  (accountUid == null || accountUid == this.accountUid))),
+      accountUid: clearAccount ? null : accountUid ?? this.accountUid,
       isSandboxUnlocked: isSandboxUnlocked ?? this.isSandboxUnlocked,
       isLoading: isLoading ?? this.isLoading,
       storeAvailable: storeAvailable ?? this.storeAvailable,
-      activePlanId: activePlanId ?? this.activePlanId,
+      activePlanId: clearAccount ||
+              (accountUid != null &&
+                  accountUid != this.accountUid &&
+                  isPremium != true)
+          ? 'free'
+          : activePlanId ?? this.activePlanId,
       statusMessage: statusMessage,
       regionalOffer: regionalOffer ?? this.regionalOffer,
       storeProducts: storeProducts ?? this.storeProducts,
@@ -96,7 +109,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     kLifetimeId,
   };
 
-  final InAppPurchase _iap = InAppPurchase.instance;
+  late final InAppPurchase _iap = InAppPurchase.instance;
   final HuzurApiService _api = HuzurApiService();
 
   StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
@@ -106,6 +119,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   bool _accountInitialized = false;
   int _accountGeneration = 0;
   int _verificationRevision = 0;
+  Timer? _refresh;
+  Timer? _renew;
+  DateTime? _validUntil;
   DateTime? _verifiedAt;
   DateTime? _checkedFreeAt;
   int? _restoringGeneration;
@@ -117,13 +133,16 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     required String? verifiedUid,
     required bool serverVerified,
   }) =>
-      currentUid != null && currentUid == verifiedUid && serverVerified;
+      currentUid != null &&
+      currentUid.trim().isNotEmpty &&
+      currentUid == verifiedUid &&
+      serverVerified;
 
   bool _sameAccount(String uid, int generation) =>
       mounted &&
       _accountUid == uid &&
       _accountGeneration == generation &&
-      FirebaseAuth.instance.currentUser?.uid == uid;
+      AppStartupService.currentUid == uid;
 
   static bool acceptsVerificationResult({
     required String? currentUid,
@@ -149,10 +168,15 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       );
 
   void _clearAccess({PremiumMessage? message, bool loading = false}) {
+    _refresh?.cancel();
+    _renew?.cancel();
+    _validUntil = null;
     _verifiedAt = null;
     _checkedFreeAt = null;
     state = state.copyWith(
       isPremium: false,
+      accountUid: _accountUid,
+      clearAccount: _accountUid == null,
       isSandboxUnlocked: false,
       activePlanId: 'free',
       isLoading: loading,
@@ -169,7 +193,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _verificationInFlight = null;
     _restoringGeneration = null;
     _clearAccess(
-      loading: uid != null,
+      loading: uid != null && Platform.isIOS,
       message: uid == null ? null : (t) => t.checkingPremiumForYourHuzurAccount,
     );
   }
@@ -195,15 +219,17 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       const Duration(seconds: 15),
     );
     if (!mounted || _authSub != null) return;
-    _syncAccount(FirebaseAuth.instance.currentUser?.uid);
+    _syncAccount(AppStartupService.currentUid);
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (!mounted) return;
-      final changed = !_accountInitialized || _accountUid != user?.uid;
-      _syncAccount(user?.uid);
-      if (changed && user != null) {
+      final uid = AppStartupService.appleUid(user);
+      final changed = !_accountInitialized || _accountUid != uid;
+      _syncAccount(uid);
+      if (changed && uid != null) {
         unawaited(verifyPremiumWithServer());
       }
     }, onError: (Object error) {
+      _syncAccount(null);
       debugPrint('Premium session: ${error.runtimeType}');
     });
   }
@@ -225,12 +251,14 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     try {
       await _ensureAuthListener();
       if (!mounted) return false;
-      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final uid = AppStartupService.currentUid;
       _syncAccount(uid);
       if (uid == null) return false;
       final verifiedAt = _verifiedAt;
+      final now = DateTime.now();
       if (verifiedAt != null &&
-          DateTime.now().difference(verifiedAt) < const Duration(minutes: 2) &&
+          !now.isBefore(verifiedAt) &&
+          (_validUntil?.isAfter(now) ?? false) &&
           isCurrentAccountVerified(
             currentUid: uid,
             verifiedUid: _accountUid,
@@ -247,6 +275,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       }
       return await verifyPremiumWithServer();
     } catch (error) {
+      if (mounted) _clearAccess();
       debugPrint('Premium verification: ${error.runtimeType}');
       return false;
     }
@@ -255,20 +284,91 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   // Preserve existing callers; local Apple entitlement does not bypass account verification.
   Future<bool> ensureStoreKitPremiumAccess() => ensurePremiumAccess();
 
-  String _verifiedPlan(Map<String, dynamic> data) {
-    final candidate = data['product_id'] ?? data['active_plan_id'];
-    return candidate is String && _productIds.contains(candidate)
-        ? candidate
-        : 'verified';
+  static DateTime? _date(Object? raw) {
+    final n = int.tryParse(raw.toString());
+    if (n == null) {
+      return raw is String && raw.contains('T') ? DateTime.tryParse(raw) : null;
+    }
+    if (n <= 0 || n > 8640000000000000) return null;
+    return DateTime.fromMillisecondsSinceEpoch(n < 100000000000 ? n * 1000 : n);
   }
 
-  void _grantVerifiedAccess(String plan, PremiumMessage message) {
+  // A boolean from /me, local preferences or StoreKit alone cannot grant access.
+  // A verified receipt can supply expiry when /verify omits that field.
+  static ({String plan, DateTime until})? entitlement(Map<String, dynamic> data,
+      {required String uid,
+      required DateTime now,
+      SK2Transaction? transaction}) {
+    final plan = data['product_id'] ?? data['active_plan_id'];
+    if (uid.trim().isEmpty ||
+        plan is! String ||
+        !_productIds.contains(plan) ||
+        data['verified'] != true ||
+        data['is_premium'] != true ||
+        data['preview_only'] == true ||
+        data['revoked'] == true ||
+        data['is_revoked'] == true ||
+        data['revoked_at'] != null ||
+        data['revocation_date'] != null ||
+        data['active'] == false ||
+        data['is_active'] == false ||
+        data['expired'] == true ||
+        (data['status'] != null &&
+            !{'active', 'verified', 'grace_period'}.contains(data['status'])) ||
+        (data['uid'] != null && data['uid'] != uid) ||
+        (data['firebase_uid'] != null && data['firebase_uid'] != uid) ||
+        (transaction != null &&
+            (transaction.productId != plan ||
+                transaction.error != null ||
+                (transaction.receiptData?.isEmpty ?? true)))) {
+      return null;
+    }
+    var until = now.add(const Duration(minutes: 2));
+    final expiry =
+        data['expires_at'] ?? data['expires_at_ms'] ?? data['expiresAt'];
+    if (plan != kLifetimeId &&
+        expiry == null &&
+        transaction?.expirationDate == null) {
+      return null;
+    }
+    for (final value in [expiry, transaction?.expirationDate]) {
+      if (value == null) continue;
+      final end = _date(value);
+      if (end == null || !end.isAfter(now)) return null;
+      if (end.isBefore(until)) until = end;
+    }
+    return (plan: plan, until: until);
+  }
+
+  void _grantVerifiedAccess(
+      ({String plan, DateTime until}) access, PremiumMessage message) {
+    _refresh?.cancel();
+    _renew?.cancel();
     _verifiedAt = DateTime.now();
+    _validUntil = access.until;
     _checkedFreeAt = null;
+    final uid = _accountUid;
+    final generation = _accountGeneration;
+    final validity = access.until.difference(_verifiedAt!);
+    // Refresh an active session before the short validation window closes.
+    // The deadline still revokes access if a network request stalls.
+    if (validity >= const Duration(seconds: 110)) {
+      _renew = Timer(const Duration(seconds: 90), () {
+        if (uid == null || !mounted || generation != _accountGeneration) return;
+        unawaited(verifyPremiumWithServer(
+            expectedUid: uid, expectedGeneration: generation));
+      });
+    }
+    _refresh = Timer(validity, () {
+      if (uid == null || !mounted || generation != _accountGeneration) return;
+      _clearAccess(loading: true);
+      unawaited(verifyPremiumWithServer(
+          expectedUid: uid, expectedGeneration: generation));
+    });
     state = state.copyWith(
       isPremium: true,
       isSandboxUnlocked: false,
-      activePlanId: plan,
+      activePlanId: access.plan,
       isLoading: false,
       statusMessage: message,
     );
@@ -290,7 +390,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return false;
     }
     if (!mounted) return false;
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = AppStartupService.currentUid;
     _syncAccount(uid);
     if (uid == null) {
       _clearAccess(message: (t) => t.signInToHuzurToAccess);
@@ -330,15 +430,26 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     try {
       final serverStatus = await _api.getMyPremiumStatus(expectedUid: uid);
       if (!current()) return false;
-      if (serverStatus['is_premium'] == true) {
-        _grantVerifiedAccess(_verifiedPlan(serverStatus),
-            (t) => t.premiumVerifiedForYourHuzurAccount);
+      final access = entitlement(serverStatus, uid: uid, now: DateTime.now());
+      if (access != null) {
+        _grantVerifiedAccess(
+            access, (t) => t.premiumVerifiedForYourHuzurAccount);
         return true;
       }
-      // Explicit negative server response revokes any previous local access.
-      _clearAccess(loading: true);
+      // A bare status flag needs receipt verification. Preserve only a previous
+      // grant that has not reached its own deadline during a proactive refresh.
+      if (serverStatus['is_premium'] != true ||
+          serverStatus['verified'] == false ||
+          serverStatus['revoked_at'] != null ||
+          serverStatus['revoked'] == true ||
+          serverStatus['is_active'] == false ||
+          !state.isPremium ||
+          !(_validUntil?.isAfter(DateTime.now()) ?? false)) {
+        _clearAccess(loading: true);
+      }
 
-      final transactions = await SK2Transaction.currentEntitlements();
+      final transactions = await SK2Transaction.currentEntitlements()
+          .timeout(const Duration(seconds: 15));
       if (!current()) return false;
       final candidates = transactions
           .where((transaction) => _productIds.contains(transaction.productId))
@@ -359,13 +470,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
             expectedUid: uid,
           );
           if (!current()) return false;
-          final productId = data['product_id'];
-          if (data['verified'] == true &&
-              data['is_premium'] == true &&
-              productId is String &&
-              _productIds.contains(productId)) {
+          final confirmed = entitlement(data,
+              uid: uid, now: DateTime.now(), transaction: transaction);
+          if (confirmed != null) {
             _grantVerifiedAccess(
-                productId, (t) => t.premiumVerifiedWithAppleAndHuzur);
+                confirmed, (t) => t.premiumVerifiedWithAppleAndHuzur);
             return true;
           }
         } catch (error) {
@@ -400,17 +509,17 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
 
     if (!mounted) return;
-    _purchaseSub = _iap.purchaseStream.listen(
-      _onPurchaseUpdate,
-      onError: (Object error) {
-        if (!mounted) return;
-        state = state.copyWith(
-          isLoading: false,
-          statusMessage: (t) => t.appStorePaymentConnectionLost,
-        );
-      },
-    );
+    // Start observing accounts without granting access from local StoreKit data.
+    try {
+      await _ensureAuthListener();
+      if (AppStartupService.currentUid != null) {
+        unawaited(verifyPremiumWithServer());
+      }
+    } catch (_) {
+      if (mounted) _clearAccess(message: (t) => t.premiumConnectionNotReady);
+    }
 
+    if (!mounted) return;
     if (!Platform.isIOS) {
       state = state.copyWith(
         isPremium: false,
@@ -422,15 +531,16 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return;
     }
 
-    // Start observing accounts without granting access from local StoreKit data.
-    try {
-      await _ensureAuthListener();
-      if (FirebaseAuth.instance.currentUser != null) {
-        unawaited(verifyPremiumWithServer());
-      }
-    } catch (_) {
-      if (mounted) _clearAccess(message: (t) => t.premiumConnectionNotReady);
-    }
+    _purchaseSub = _iap.purchaseStream.listen(
+      _onPurchaseUpdate,
+      onError: (Object error) {
+        if (!mounted) return;
+        state = state.copyWith(
+          isLoading: false,
+          statusMessage: (t) => t.appStorePaymentConnectionLost,
+        );
+      },
+    );
 
     try {
       final available = await _iap.isAvailable();
@@ -521,7 +631,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return;
     }
     if (!mounted) return;
-    final purchaseUid = FirebaseAuth.instance.currentUser?.uid;
+    final purchaseUid = AppStartupService.currentUid;
     _syncAccount(purchaseUid);
     if (purchaseUid == null) {
       state = state.copyWith(statusMessage: (t) => t.signInWithAppleForHuzur);
@@ -540,9 +650,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
     // Aynı aktif aboneliği tekrar satın alma isteği gönderme.
     if (state.isPremium &&
-        (state.activePlanId == storeId ||
-            state.activePlanId == kLifetimeId ||
-            state.activePlanId == 'verified')) {
+        (state.activePlanId == storeId || state.activePlanId == kLifetimeId)) {
       state = state.copyWith(
         isLoading: false,
         statusMessage: state.activePlanId == kLifetimeId
@@ -724,7 +832,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return;
     }
     if (!mounted) return;
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = AppStartupService.currentUid;
     _syncAccount(uid);
     if (uid == null) return;
     final generation = _accountGeneration;
@@ -751,7 +859,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           // Only the explicitly initiated restore flow allows legacy claims.
           bool exactPurchaseVerified = false;
           try {
-            final transactions = await SK2Transaction.currentEntitlements();
+            final transactions = await SK2Transaction.currentEntitlements()
+                .timeout(const Duration(seconds: 15));
             for (final transaction in transactions) {
               if (!_sameAccount(uid, generation)) return;
               if (transaction.productId != purchase.productID) continue;
@@ -763,9 +872,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
                   expectedUid: uid,
                 );
                 if (!_sameAccount(uid, generation)) return;
-                if (data['verified'] == true &&
-                    data['is_premium'] == true &&
-                    data['product_id'] == purchase.productID) {
+                if (entitlement(data,
+                        uid: uid,
+                        now: DateTime.now(),
+                        transaction: transaction) !=
+                    null) {
                   exactPurchaseVerified = true;
                   break;
                 }
@@ -809,7 +920,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return;
     }
     if (!mounted) return;
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = AppStartupService.currentUid;
     _syncAccount(uid);
     if (uid == null) {
       _clearAccess(message: (t) => t.signInToHuzurToRestore);
@@ -865,6 +976,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
   @override
   void dispose() {
+    _refresh?.cancel();
+    _renew?.cancel();
     _authSub?.cancel();
     _purchaseSub?.cancel();
     _verificationRevision++;

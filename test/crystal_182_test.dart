@@ -49,6 +49,7 @@ class _Access extends StateNotifier<PremiumState>
   _Access(bool premium)
       : super(PremiumState(
             isPremium: premium,
+            accountUid: premium ? "verified-session" : null,
             activePlanId: premium ? 'annual' : '',
             regionalOffer: const RegionalOffer(
                 localeCode: 'tr',

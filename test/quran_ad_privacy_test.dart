@@ -76,6 +76,13 @@ void main() {
     expect(calls, isEmpty);
   });
 
+  test('A closed route or changed account prevents any ad request', () async {
+    expect(await QuranRewardedAdService.showReward(stillEligible: () => false),
+        QuranTestAdResult.unavailable);
+    expect(stub.updates, 0);
+    expect(calls, isEmpty);
+  });
+
   test('Disabled ads stay disabled when Google privacy options are opened',
       () async {
     await QuranRewardedAdService.setTestAdsAllowed(false);
@@ -84,7 +91,7 @@ void main() {
     expect(await QuranRewardedAdService.privacyOptionsStatus(),
         PrivacyOptionsRequirementStatus.required);
     expect(await QuranRewardedAdService.showPrivacyOptionsForm(), isTrue);
-    expect(await QuranRewardedAdService.showTestReward(),
+    expect(await QuranRewardedAdService.showReward(stillEligible: () => true),
         QuranTestAdResult.disabled);
     expect(calls, [options]);
     expect(stub.permissionChecks, 0);
@@ -111,7 +118,7 @@ void main() {
     });
     final shown = QuranRewardedAdService.showPrivacyOptionsForm();
     expect(await QuranRewardedAdService.showPrivacyOptionsForm(), isFalse);
-    expect(await QuranRewardedAdService.showTestReward(),
+    expect(await QuranRewardedAdService.showReward(stillEligible: () => true),
         QuranTestAdResult.unavailable);
     close.complete();
     expect(await shown, isTrue);
@@ -126,7 +133,7 @@ void main() {
       return null;
     });
     expect(await QuranRewardedAdService.showPrivacyOptionsForm(), isFalse);
-    expect(await QuranRewardedAdService.showTestReward(),
+    expect(await QuranRewardedAdService.showReward(stillEligible: () => true),
         QuranTestAdResult.unavailable);
     expect(calls, [options, consent]);
     expect(stub.permissionChecks, 1);
@@ -134,7 +141,7 @@ void main() {
 
   test('Consent update error prevents the ad form and ad request', () async {
     stub.updateFails = true;
-    expect(await QuranRewardedAdService.showTestReward(),
+    expect(await QuranRewardedAdService.showReward(stillEligible: () => true),
         QuranTestAdResult.unavailable);
     expect(stub.permissionChecks, 0);
     expect(calls, isEmpty);

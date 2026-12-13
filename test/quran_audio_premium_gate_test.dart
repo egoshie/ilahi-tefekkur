@@ -7,6 +7,7 @@ void main() {
       for (var count = 0; count < 3; count++) {
         expect(
           QuranBackgroundAudioNotifier.canStartPlaylist(
+            uid: 'account-a',
             isPremium: false,
             completedSurahCount: count,
           ),
@@ -18,6 +19,7 @@ void main() {
     test('Üç tamamlanmış sureden sonra ücretsiz erişim kapanır', () {
       expect(
         QuranBackgroundAudioNotifier.canStartPlaylist(
+          uid: 'account-a',
           isPremium: false,
           completedSurahCount: 3,
         ),
@@ -28,6 +30,7 @@ void main() {
     test('Premium kullanıcı için dinleme sınırı yoktur', () {
       expect(
         QuranBackgroundAudioNotifier.canStartPlaylist(
+          uid: 'account-a',
           isPremium: true,
           completedSurahCount: 10000,
         ),

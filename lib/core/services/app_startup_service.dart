@@ -12,6 +12,19 @@ import 'notification_service.dart';
 class AppStartupService {
   AppStartupService._();
 
+  // Only a registered Apple session owns Huzur account benefits.
+  static String? appleUid(User? user) {
+    if (user == null ||
+        user.isAnonymous ||
+        user.uid.trim().isEmpty ||
+        !user.providerData.any((p) => p.providerId == 'apple.com')) {
+      return null;
+    }
+    return user.uid;
+  }
+
+  static String? get currentUid => appleUid(FirebaseAuth.instance.currentUser);
+
   static Future<void>? _firebaseReady;
   static Future<void>? _backgroundReady;
 

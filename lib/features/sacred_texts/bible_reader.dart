@@ -272,19 +272,6 @@ class _BibleReaderState extends State<BibleReader> {
                   label: Text(t.resumeAt(
                       '${bookTitle(DatabaseService.kAllBibleBooks[saved.book - 1])} ${saved.chapter}:${saved.verse}')))
           ]),
-          Text(
-              original
-                  ? (book.bookId < 40
-                      ? 'Westminster Leningrad Codex'
-                      : 'Greek Majority Text')
-                  : switch (t.localeName) {
-                      'tr' =>
-                        'YTC © 2023–2025 İsmail Serinken • eBible.org · CC BY-ND 4.0',
-                      'en' => 'World English Bible · eBible.org',
-                      _ => 'فان دايك · eBible.org'
-                    },
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11))
         ]));
   }
 

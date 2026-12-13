@@ -7,6 +7,7 @@ void main() {
       for (var completed = 0; completed < 3; completed++) {
         expect(
           QuranBackgroundAudioNotifier.canStartPlaylist(
+            uid: 'account-a',
             isPremium: false,
             completedSurahCount: completed,
           ),
@@ -19,6 +20,7 @@ void main() {
       for (final completed in [3, 4, 100]) {
         expect(
           QuranBackgroundAudioNotifier.canStartPlaylist(
+            uid: 'account-a',
             isPremium: false,
             completedSurahCount: completed,
           ),
@@ -26,6 +28,7 @@ void main() {
         );
         expect(
           QuranBackgroundAudioNotifier.canStartPlaylist(
+            uid: 'account-a',
             isPremium: false,
             completedSurahCount: completed,
             earnedReward: true,
@@ -38,6 +41,7 @@ void main() {
     test('premium bypasses ad requirement', () {
       expect(
         QuranBackgroundAudioNotifier.canStartPlaylist(
+          uid: 'account-a',
           isPremium: true,
           completedSurahCount: 100,
         ),

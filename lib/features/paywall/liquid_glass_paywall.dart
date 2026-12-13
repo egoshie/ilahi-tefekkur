@@ -73,8 +73,7 @@ class _LiquidGlassPaywallSheetState
 
     final selectedPlanAlreadyActive = premium.isPremium &&
         (premium.activePlanId == selectedStoreId ||
-            premium.activePlanId == PremiumServiceNotifier.kLifetimeId ||
-            premium.activePlanId == 'verified');
+            premium.activePlanId == PremiumServiceNotifier.kLifetimeId);
 
     final activePlanName =
         premium.activePlanId == PremiumServiceNotifier.kMonthlyId

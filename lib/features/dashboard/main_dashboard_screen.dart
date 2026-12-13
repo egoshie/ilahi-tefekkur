@@ -1,3 +1,4 @@
+import '../../core/services/pricing_and_premium_service.dart';
 import '../../core/data/hourly_verses.g.dart';
 import '../../core/services/verse_rotation.dart';
 import '../../l10n/geography.dart';
@@ -197,7 +198,11 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _updateWaveMotion();
-    if (state == AppLifecycleState.resumed) _syncVerse();
+    if (state == AppLifecycleState.resumed) {
+      _syncVerse();
+      unawaited(
+          ref.read(premiumServiceProvider.notifier).ensurePremiumAccess());
+    }
     if (state == AppLifecycleState.resumed && _alarmConfirmed) {
       unawaited(_refreshPrayerNotifications());
     }
@@ -438,6 +443,10 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     final hijri = HijriCalendar.now();
     final hijriMonth = _hijriMonths[hijri.hMonth] ?? hijri.longMonthName;
 
+    final premiumActive =
+        ref.watch(premiumServiceProvider.select((p) => p.isPremium));
+    final planLabel =
+        premiumActive ? context.l10n.premiumName : context.l10n.standardPlan;
     final activeShortVerse = kHourlyShortVerseCatalog[_currentVerse];
     final lang = context.l10n.localeName;
 
@@ -494,24 +503,28 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
               onTap: () => LiquidGlassPaywallSheet.show(context),
               child: compactHeader
                   ? Tooltip(
-                      message: context.l10n.premiumName,
-                      child: const BespokeVectorIcon(
-                        type: BespokeIconType.crownGem,
-                        color: Color(0xFFFFE082),
-                        size: 20,
-                      ),
+                      message: planLabel,
+                      child: premiumActive
+                          ? const BespokeVectorIcon(
+                              type: BespokeIconType.crownGem,
+                              color: Color(0xFFFFE082),
+                              size: 20,
+                            )
+                          : const Icon(Icons.layers_outlined,
+                              size: 20, color: Colors.white70),
                     )
                   : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const BespokeVectorIcon(
-                          type: BespokeIconType.crownGem,
-                          color: Color(0xFFFFE082),
-                          size: 15,
-                        ),
-                        const SizedBox(width: 6),
+                        if (premiumActive)
+                          const BespokeVectorIcon(
+                            type: BespokeIconType.crownGem,
+                            color: Color(0xFFFFE082),
+                            size: 15,
+                          ),
+                        if (premiumActive) const SizedBox(width: 6),
                         Text(
-                          context.l10n.premiumName,
+                          planLabel,
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,

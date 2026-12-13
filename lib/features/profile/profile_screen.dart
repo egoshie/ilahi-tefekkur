@@ -1,3 +1,7 @@
+import 'developer_story.dart';
+import '../ai_huzur/chat_memory.dart';
+import '../../core/services/quran_background_audio_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/app_startup_service.dart';
 import '../../l10n/language.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -201,7 +205,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await user.delete();
 
       // Bu hesaba ait yerel AI iznini ve AI kullanım sayacını temizle.
+      await ChatMemory(user.uid).clear();
       await AiPrivacyConsent.clearForAccount(user.uid);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(QuranBackgroundAudioNotifier.counterKey(user.uid));
 
       if (mounted) {
         Navigator.of(context).popUntil((route) => route.isFirst);
@@ -238,6 +245,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         const LanguageSelector(),
+        const DeveloperStoryCard(),
+        const ScriptureLicenses(),
         _card(
           Column(
             children: [
@@ -274,9 +283,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                    minHeight: 52, minWidth: double.infinity),
                 child: ElevatedButton.icon(
                   onPressed: _busy ? null : _signInWithApple,
                   icon: const Icon(Icons.apple),
@@ -310,6 +319,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 34),
       children: [
         const LanguageSelector(),
+        const DeveloperStoryCard(),
+        const ScriptureLicenses(),
         _card(
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -543,6 +554,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 padding: const EdgeInsets.all(20),
                 children: [
                   const LanguageSelector(),
+                  const DeveloperStoryCard(),
+                  const ScriptureLicenses(),
                   if (snapshot.hasError) ...[
                     Text(context.l10n.profileUnavailable,
                         textAlign: TextAlign.center),

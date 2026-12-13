@@ -102,8 +102,11 @@ class QuranRewardedAdService {
         .timeout(const Duration(seconds: 20));
   }
 
-  static Future<QuranTestAdResult> showTestReward() async {
-    if (_busy || !_supported) {
+  static Future<QuranTestAdResult> showReward(
+      {required bool Function() stillEligible}) async {
+    // Consent, loading and presentation are asynchronous. Do not carry a reward
+    // across a sign-in, subscription change or closed screen.
+    if (_busy || !_supported || !stillEligible()) {
       return QuranTestAdResult.unavailable;
     }
     _busy = true;
@@ -112,6 +115,7 @@ class QuranRewardedAdService {
       if (!await testAdsAllowed()) return QuranTestAdResult.disabled;
       if (!await _canRequestAds()) return QuranTestAdResult.unavailable;
       if (!await testAdsAllowed()) return QuranTestAdResult.disabled;
+      if (!stillEligible()) return QuranTestAdResult.unavailable;
       if (!_initialized) {
         await MobileAds.instance.updateRequestConfiguration(
           RequestConfiguration(
@@ -124,6 +128,7 @@ class QuranRewardedAdService {
             .timeout(const Duration(seconds: 15));
         _initialized = true;
       }
+      if (!stillEligible()) return QuranTestAdResult.unavailable;
       final loaded = Completer<RewardedAd?>();
       try {
         await RewardedAd.load(
@@ -160,6 +165,7 @@ class QuranRewardedAdService {
       }
       if (ad == null) return QuranTestAdResult.unavailable;
       if (!await testAdsAllowed()) return QuranTestAdResult.disabled;
+      if (!stillEligible()) return QuranTestAdResult.unavailable;
       final closed = Completer<QuranTestAdResult>();
       var earned = false;
       ad.fullScreenContentCallback = FullScreenContentCallback(
@@ -177,7 +183,9 @@ class QuranRewardedAdService {
         },
       );
       await ad.show(onUserEarnedReward: (_, __) => earned = true);
-      return await closed.future;
+      final result = await closed.future.timeout(const Duration(minutes: 5),
+          onTimeout: () => QuranTestAdResult.unavailable);
+      return stillEligible() ? result : QuranTestAdResult.unavailable;
     } catch (_) {
       return QuranTestAdResult.unavailable;
     } finally {
