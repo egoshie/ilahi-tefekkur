@@ -16,8 +16,8 @@ void main() {
           checkedAt: now,
           expiresAt: now.add(const Duration(days: 30)));
       await snapshot.save();
-      expect((await LastVerifiedPremium.load('account-a'))?.expiresAt,
-          snapshot.expiresAt);
+      final restored = await LastVerifiedPremium.load('account-a');
+      expect(restored?.expiresAt?.isAtSameMomentAs(snapshot.expiresAt!), isTrue);
       expect(await LastVerifiedPremium.load('account-b'), isNull);
       final state = PremiumState(
           accountUid: 'account-a',

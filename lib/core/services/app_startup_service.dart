@@ -27,8 +27,20 @@ class AppStartupService {
       ? null
       : appleUid(FirebaseAuth.instance.currentUser);
 
+  static Future<void>? _coreReady;
   static Future<void>? _firebaseReady;
   static Future<void>? _backgroundReady;
+
+  // Account restoration and the login UI must not depend on successful
+  // App Check attestation. Network features still await the full readiness.
+  static Future<void> ensureFirebaseCoreReady() {
+    return _coreReady ??= _initializeCore()
+        .timeout(const Duration(seconds: 15))
+        .catchError((Object error, StackTrace stack) {
+      _coreReady = null;
+      Error.throwWithStackTrace(error, stack);
+    });
+  }
 
   static Future<void> ensureFirebaseReady() {
     return _firebaseReady ??= _initializeFirebase()
@@ -42,18 +54,22 @@ class AppStartupService {
   // Emit the restored session as soon as Firebase is ready. Waiting for the
   // first auth event alone leaves screens blocked if the plugin is unavailable.
   static Stream<User?> authChanges() async* {
-    await ensureFirebaseReady().timeout(const Duration(seconds: 12));
+    await ensureFirebaseCoreReady().timeout(const Duration(seconds: 12));
     final auth = FirebaseAuth.instance;
     yield auth.currentUser;
     yield* auth.authStateChanges();
   }
 
-  static Future<void> _initializeFirebase() async {
+  static Future<void> _initializeCore() async {
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
     }
+  }
+
+  static Future<void> _initializeFirebase() async {
+    await ensureFirebaseCoreReady();
     await FirebaseAppCheck.instance.activate(
       providerApple: const AppleDeviceCheckProvider(),
     );

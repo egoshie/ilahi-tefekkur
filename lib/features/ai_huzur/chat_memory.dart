@@ -116,7 +116,9 @@ class AccountQuestionRewards {
     }
   }
 
-  static void release(String uid) => _reserved.remove(uid);
+  static void release(String uid) {
+    _reserved.remove(uid);
+  }
 
   static Future<void> clearForAccount(String uid) async {
     release(uid);

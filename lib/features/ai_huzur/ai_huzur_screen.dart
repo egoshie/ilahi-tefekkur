@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'chat_memory.dart';
 import '../../core/services/quran_rewarded_ad_service.dart';
+import '../../core/services/app_startup_service.dart';
 
 import '../../core/services/pricing_and_premium_service.dart';
 
@@ -335,6 +336,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     if (_busy) return;
     setState(() => _consentPending = true);
     try {
+      await AppStartupService.ensureFirebaseCoreReady();
+      if (!mounted) return;
       final provider = AppleAuthProvider()
         ..addScope('email')
         ..addScope('name');
