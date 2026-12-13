@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import '../../l10n/language.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/daily_planner_service.dart';
@@ -10,14 +11,14 @@ class DailyPlannerScreen extends ConsumerWidget {
   static const Color _mint = Color(0xFFFFA21A);
 
   String _weekday(int weekday) {
-    const days = [
-      'Pazartesi',
-      'Salı',
-      'Çarşamba',
-      'Perşembe',
-      'Cuma',
-      'Cumartesi',
-      'Pazar',
+    final days = [
+      appText.monday,
+      appText.tuesday,
+      appText.wednesday,
+      appText.thursday,
+      appText.friday,
+      appText.saturday,
+      appText.sunday,
     ];
     return days[weekday - 1];
   }
@@ -47,7 +48,7 @@ class DailyPlannerScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Yeni görev',
+                  context.l10n.newTask,
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
@@ -66,7 +67,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                     Navigator.pop(sheetContext);
                   },
                   decoration: InputDecoration(
-                    hintText: 'Örneğin: Bir sayfa kitap oku',
+                    hintText: context.l10n.forExampleReadOnePage,
                     filled: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -84,7 +85,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                       Navigator.pop(sheetContext);
                     },
                     icon: const Icon(Icons.add),
-                    label: const Text('Görevi ekle'),
+                    label: Text(context.l10n.addThisTask),
                   ),
                 ),
               ],
@@ -97,13 +98,13 @@ class DailyPlannerScreen extends ConsumerWidget {
 
   IconData _categoryIcon(String category) {
     switch (category) {
-      case 'Kur’an':
+      case 'default_quran':
         return Icons.menu_book_outlined;
-      case 'Hıfz':
+      case 'default_hifz':
         return Icons.auto_stories_outlined;
-      case 'Zikir':
+      case 'default_dhikr':
         return Icons.fingerprint;
-      case 'Tefekkür':
+      case 'default_reflection':
         return Icons.spa_outlined;
       default:
         return Icons.check_circle_outline;
@@ -129,9 +130,9 @@ class DailyPlannerScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'HUZUR • GÜNLÜK RİTİM',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.huzurDailyRoutine,
+                    style: const TextStyle(
                       color: _mint,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -140,7 +141,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    'Günlük Planım',
+                    context.l10n.myDailyPlan,
                     style: TextStyle(
                       color: foreground,
                       fontSize: 23,
@@ -159,7 +160,7 @@ class DailyPlannerScreen extends ConsumerWidget {
               ),
             ),
             IconButton.filledTonal(
-              tooltip: 'Görev ekle',
+              tooltip: context.l10n.addTask,
               onPressed: () => _showAddTask(context, ref, isDark),
               icon: const Icon(Icons.add_rounded),
             ),
@@ -190,7 +191,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Bugünkü ilerlemen',
+                        context.l10n.todaySProgress,
                         style: TextStyle(
                           color: foreground,
                           fontWeight: FontWeight.w800,
@@ -231,7 +232,8 @@ class DailyPlannerScreen extends ConsumerWidget {
                     const SizedBox(width: 7),
                     Expanded(
                         child: Text(
-                      '${plan.completedCount} / ${plan.tasks.length} görev tamamlandı',
+                      context.l10n.completedTasks(
+                          plan.completedCount, plan.tasks.length),
                       style: TextStyle(
                         color: muted,
                         fontSize: 12,
@@ -248,7 +250,7 @@ class DailyPlannerScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Bugünün görevleri',
+                  context.l10n.todaySTasks,
                   style: TextStyle(
                     color: foreground,
                     fontSize: 16,
@@ -259,7 +261,7 @@ class DailyPlannerScreen extends ConsumerWidget {
               TextButton.icon(
                 onPressed: () => _showAddTask(context, ref, isDark),
                 icon: const Icon(Icons.add, size: 17),
-                label: const Text('Ekle'),
+                label: Text(context.l10n.addLabel),
               ),
             ],
           ),
@@ -268,7 +270,7 @@ class DailyPlannerScreen extends ConsumerWidget {
             GlassContainer(
               padding: const EdgeInsets.all(20),
               child: Text(
-                'Bugün için görev bulunmuyor. Yeni bir görev ekleyebilirsin.',
+                context.l10n.noTasksTodayAddOneTo,
                 style: TextStyle(color: muted),
               ),
             ),
@@ -315,7 +317,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 12),
                     Icon(
-                      _categoryIcon(task.category),
+                      _categoryIcon(task.id),
                       color: task.completed ? _mint : muted,
                       size: 19,
                     ),
@@ -325,7 +327,14 @@ class DailyPlannerScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            task.title,
+                            switch (task.id) {
+                              'default_quran' => context.l10n.taskQuran,
+                              'default_hifz' => context.l10n.taskHifz,
+                              'default_dhikr' => context.l10n.taskDhikr,
+                              'default_reflection' =>
+                                context.l10n.taskReflection,
+                              _ => task.title,
+                            },
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -339,7 +348,13 @@ class DailyPlannerScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            task.category,
+                            switch (task.id) {
+                              'default_quran' => context.l10n.quran,
+                              'default_hifz' => context.l10n.hifz,
+                              'default_dhikr' => context.l10n.dhikr,
+                              'default_reflection' => context.l10n.reflection,
+                              _ => context.l10n.personal,
+                            },
                             style: TextStyle(
                               color: muted,
                               fontSize: 10,
@@ -348,9 +363,9 @@ class DailyPlannerScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    if (task.category == 'Kişisel')
+                    if (task.id.startsWith('custom_'))
                       IconButton(
-                        tooltip: 'Görevi sil',
+                        tooltip: context.l10n.deleteTask,
                         visualDensity: VisualDensity.compact,
                         onPressed: () => notifier.removeTask(task.id),
                         icon: Icon(
@@ -367,7 +382,7 @@ class DailyPlannerScreen extends ConsumerWidget {
           const SizedBox(height: 10),
           Center(
             child: Text(
-              'Planın bu cihazda saklanır. Yeni gün için ayrı bir liste açılır.',
+              context.l10n.yourPlanStaysOnThisDevice,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: muted,

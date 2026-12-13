@@ -1,5 +1,7 @@
+import '../../l10n/readings.dart';
+import '../../l10n/language.dart';
 import 'dart:math' as math;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/pricing_and_premium_service.dart';
@@ -76,15 +78,16 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
               child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                "Sayacı Sıfırla",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              Text(
+                context.l10n.resetCounter,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              const Text(
-                "Mevcut zikir sayacını sıfırlamak istediğinize emin misiniz?",
+              Text(
+                context.l10n.resetTheCurrentDhikrCounter,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: Colors.white70),
+                style: const TextStyle(fontSize: 13, color: Colors.white70),
               ),
               const SizedBox(height: 16),
               Row(
@@ -94,8 +97,9 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                       borderRadius: 14,
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       onTap: () => Navigator.pop(ctx),
-                      child: const Center(
-                        child: Text("Vazgeç", style: TextStyle(fontSize: 12.5)),
+                      child: Center(
+                        child: Text(context.l10n.cancel,
+                            style: const TextStyle(fontSize: 12.5)),
                       ),
                     ),
                   ),
@@ -111,10 +115,10 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                             .read(tasbihSessionProvider.notifier)
                             .resetActiveCount();
                       },
-                      child: const Center(
+                      child: Center(
                         child: Text(
-                          "Sıfırla",
-                          style: TextStyle(
+                          context.l10n.reset,
+                          style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFFFFE082),
@@ -150,17 +154,17 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
   String _meaningFor(String title) {
     switch (title.toLowerCase()) {
       case 'sübhanallah':
-        return 'Allah eksik sıfatlardan münezzehtir.';
+        return context.l10n.gloryBeToAllahFreeOf;
       case 'elhamdülillah':
-        return 'Hamd, âlemlerin Rabbi Allah’a mahsustur.';
+        return context.l10n.allPraiseBelongsToAllahLord;
       case 'allahü ekber':
       case 'allahu ekber':
-        return 'Allah en yücedir.';
+        return context.l10n.allahIsTheGreatest;
       case 'lâ ilâhe illallah':
       case 'la ilahe illallah':
-        return 'Allah’tan başka ilah yoktur.';
+        return context.l10n.thereIsNoDeityButAllah;
       default:
-        return 'Kalbini zikirle huzura yönelt.';
+        return context.l10n.findPeaceInRememberingAllah;
     }
   }
 
@@ -191,7 +195,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
               ),
               const SizedBox(height: 14),
               Text(
-                session.loadError ?? 'Zikir kayıtları bulunamadı.',
+                session.loadError ?? context.l10n.noDhikrRecordsFound,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70, fontSize: 14),
               ),
@@ -202,9 +206,9 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
                 onTap: session.isLoading ? null : () => notifier.loadSession(),
-                child: const Text(
-                  'Yeniden dene',
-                  style: TextStyle(
+                child: Text(
+                  context.l10n.retry,
+                  style: const TextStyle(
                     color: Color(0xFFFFC15A),
                     fontWeight: FontWeight.w800,
                   ),
@@ -232,14 +236,15 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Zikirmatik',
-                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900),
+                  context.l10n.dhikrCounter,
+                  style: const TextStyle(
+                      fontSize: 25, fontWeight: FontWeight.w900),
                 ),
               ),
               PopupMenuButton<int>(
-                tooltip: 'Zikir listem',
+                tooltip: context.l10n.myDhikrList,
                 onSelected: (index) => notifier.selectIndex(index),
                 itemBuilder: (context) => List<PopupMenuEntry<int>>.generate(
                   session.records.length,
@@ -248,7 +253,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                     return PopupMenuItem<int>(
                       value: index,
                       child: Text(
-                          '${record.title}  ${record.count}/${record.target}'),
+                          '${displayDhikr(record.title)}  ${record.count}/${record.target}'),
                     );
                   },
                 ),
@@ -303,7 +308,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
           Column(
             children: [
               Text(
-                activeTasbih.title,
+                displayDhikr(activeTasbih.title),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -346,9 +351,9 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                           color: Colors.white,
                         ),
                       ),
-                      const Text(
-                        'TUR',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.round,
+                        style: const TextStyle(
                           color: Colors.white60,
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
@@ -370,9 +375,9 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      const Text(
-                        'HEDEF',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.goal,
+                        style: const TextStyle(
                           color: Colors.white60,
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
@@ -446,9 +451,9 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                                         ),
                                       ),
                                       const SizedBox(height: 7),
-                                      const Text(
-                                        'ZİKİR',
-                                        style: TextStyle(
+                                      Text(
+                                        context.l10n.dhikrShort,
+                                        style: const TextStyle(
                                           color: Colors.white60,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w800,
@@ -477,17 +482,17 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                   borderRadius: 30,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   onTap: () => _moveRecord(-1),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.chevron_left_rounded, size: 25),
-                      SizedBox(width: 3),
+                      const Icon(Icons.chevron_left_rounded, size: 25),
+                      const SizedBox(width: 3),
                       Flexible(
                           child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text('Önceki',
-                                  style:
-                                      TextStyle(fontWeight: FontWeight.w800)))),
+                              child: Text(context.l10n.previous,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w800)))),
                     ],
                   ),
                 ),
@@ -516,21 +521,21 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                   ],
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   onTap: () => _moveRecord(1),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Flexible(
                           child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                'Sonraki',
-                                style: TextStyle(
+                                context.l10n.nextLabel,
+                                style: const TextStyle(
                                   color: Color(0xFF21160A),
                                   fontWeight: FontWeight.w900,
                                 ),
                               ))),
-                      SizedBox(width: 3),
-                      Icon(
+                      const SizedBox(width: 3),
+                      const Icon(
                         Icons.chevron_right_rounded,
                         color: Color(0xFF21160A),
                         size: 25,
@@ -548,7 +553,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
             runSpacing: 6,
             children: [
               Text(
-                'Bugün ${session.todayTotalCount} zikir',
+                context.l10n.dhikrToday(session.todayTotalCount),
                 style: const TextStyle(
                   color: Colors.white54,
                   fontSize: 10.5,
@@ -557,9 +562,9 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
               ),
               GestureDetector(
                 onTap: () => EsmaulHusnaSheet.show(context),
-                child: const Text(
-                  '99 Esmaül Hüsna',
-                  style: TextStyle(
+                child: Text(
+                  context.l10n.namesOfAllahShort,
+                  style: const TextStyle(
                     color: Color(0xFFFFC15A),
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
@@ -597,26 +602,26 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
               child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                "Yeni Zikir Hedefi Oluştur",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              Text(
+                context.l10n.createADhikrGoal,
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
               ),
               const SizedBox(height: 10),
               TextField(
                 onChanged: (value) => title = value.trim(),
-                decoration: const InputDecoration(hintText: "Zikir Başlığı"),
+                decoration: InputDecoration(hintText: context.l10n.dhikrName),
               ),
               TextFormField(
                 initialValue: arabic,
                 onChanged: (value) => arabic = value,
-                decoration: const InputDecoration(hintText: "Arapça Hat"),
+                decoration: InputDecoration(hintText: context.l10n.arabicText),
               ),
               TextFormField(
                 initialValue: targetText,
                 onChanged: (value) => targetText = value,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                    hintText: "Hedef Sayı (Örn: 33, 99, 100)"),
+                decoration: InputDecoration(hintText: context.l10n.targetCount),
               ),
               const SizedBox(height: 14),
               GlassContainer(
@@ -626,17 +631,18 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                 onTap: () async {
                   final target = int.tryParse(targetText) ?? 33;
                   await ref.read(tasbihSessionProvider.notifier).addCustomDhikr(
-                        title: title.isEmpty ? "Özel Zikir" : title,
+                        title: title.isEmpty ? context.l10n.customDhikr : title,
                         arabic: arabic.trim(),
                         target: target,
                       );
                   if (ctx.mounted) Navigator.pop(ctx);
                 },
-                child: const Center(
+                child: Center(
                   child: Text(
-                    "Kaydet ve Başla",
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, color: Color(0xFFFFA21A)),
+                    context.l10n.saveAndStart,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFFFFA21A)),
                   ),
                 ),
               ),

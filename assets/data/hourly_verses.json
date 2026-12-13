@@ -8,7 +8,8 @@
       "arabicShort": "مَا وَدَّعَكَ رَبُّكَ…",
       "turkishShort": "Rabbin seni terk etmedi…",
       "reference": "Duhâ, 3",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Your Lord has not forsaken you…"
     },
     {
       "index": 1,
@@ -16,7 +17,8 @@
       "arabicShort": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
       "turkishShort": "Zorlukla beraber kolaylık vardır.",
       "reference": "İnşirah, 6",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "With hardship comes ease."
     },
     {
       "index": 2,
@@ -24,7 +26,8 @@
       "arabicShort": "إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ",
       "turkishShort": "Allah sabredenlerle beraberdir.",
       "reference": "Bakara, 153",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Allah is with the patient."
     },
     {
       "index": 3,
@@ -32,7 +35,8 @@
       "arabicShort": "إِنَّ ٱللَّهَ مَعَنَا",
       "turkishShort": "Allah bizimledir.",
       "reference": "Tevbe, 40",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Allah is with us."
     },
     {
       "index": 4,
@@ -56,7 +60,8 @@
       "arabicShort": "كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ",
       "turkishShort": "Her nefis ölümü tadacaktır.",
       "reference": "Âl-i İmrân, 185",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Every soul will taste death."
     },
     {
       "index": 7,
@@ -112,7 +117,8 @@
       "arabicShort": "فَإِنِّى قَرِيبٌ",
       "turkishShort": "Şüphesiz Ben çok yakınım.",
       "reference": "Bakara, 186",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "I am indeed near."
     },
     {
       "index": 14,
@@ -120,7 +126,8 @@
       "arabicShort": "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",
       "turkishShort": "Şükrederseniz nimetimi artırırım.",
       "reference": "İbrâhîm, 7",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "If you give thanks, I will give you more."
     },
     {
       "index": 15,
@@ -136,7 +143,8 @@
       "arabicShort": "إِيَّاكَ نَعْبُدُ…",
       "turkishShort": "Yalnız Sana kulluk ederiz…",
       "reference": "Fâtiha, 5",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "You alone we worship…"
     },
     {
       "index": 17,
@@ -160,7 +168,8 @@
       "arabicShort": "وَإِلَىٰ رَبِّكَ فَٱرْغَب",
       "turkishShort": "Rabbine yönel.",
       "reference": "İnşirah, 8",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Turn to your Lord."
     },
     {
       "index": 20,
@@ -184,7 +193,8 @@
       "arabicShort": "فَفِرُّوٓا۟ إِلَى ٱللَّهِ",
       "turkishShort": "Öyleyse Allah'a koşun!",
       "reference": "Zâriyât, 50",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Flee to Allah!"
     },
     {
       "index": 23,
@@ -192,7 +202,8 @@
       "arabicShort": "إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُتَوَكِّلِينَ",
       "turkishShort": "Allah tevekkül edenleri sever.",
       "reference": "Âl-i İmrân, 159",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Allah loves those who trust Him."
     },
     {
       "index": 24,
@@ -200,7 +211,8 @@
       "arabicShort": "إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُحْسِنِينَ",
       "turkishShort": "Allah iyilik edenleri sever.",
       "reference": "Bakara, 195",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Allah loves those who do good."
     },
     {
       "index": 25,
@@ -224,7 +236,8 @@
       "arabicShort": "ٱللَّهُ ٱلصَّمَدُ",
       "turkishShort": "Allah Samed'dir.",
       "reference": "İhlâs, 2",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Allah, the Eternal Refuge."
     },
     {
       "index": 28,
@@ -248,7 +261,8 @@
       "arabicShort": "وَرَحْمَتِى وَسِعَتْ كُلَّ شَىْءٍ",
       "turkishShort": "Rahmetim her şeyi kuşatmıştır.",
       "reference": "A'râf, 156",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "My mercy encompasses all things."
     },
     {
       "index": 31,
@@ -256,7 +270,8 @@
       "arabicShort": "ٱللَّهُ لَطِيفٌۢ بِعِبَادِهِۦ",
       "turkishShort": "Allah kullarına çok lütufkârdır.",
       "reference": "Şûrâ, 19",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Allah is gentle with His servants."
     },
     {
       "index": 32,
@@ -288,7 +303,8 @@
       "arabicShort": "وَكَفَىٰ بِٱللَّهِ وَكِيلًا",
       "turkishShort": "Vekil olarak Allah yeter.",
       "reference": "Ahzâb, 3",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Allah suffices as trustee."
     },
     {
       "index": 36,
@@ -296,7 +312,8 @@
       "arabicShort": "رَّبِّ زِدْنِى عِلْمًا",
       "turkishShort": "Rabbim! İlmimi artır.",
       "reference": "Tâhâ, 114",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "My Lord, increase my knowledge."
     },
     {
       "index": 37,
@@ -304,7 +321,8 @@
       "arabicShort": "إِنَّ ٱللَّهَ غَفُورٌ رَّحِيمٌ",
       "turkishShort": "Allah çok bağışlayandır, merhametlidir.",
       "reference": "Bakara, 173",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Allah is forgiving and merciful."
     },
     {
       "index": 38,
@@ -312,7 +330,8 @@
       "arabicShort": "فَٱللَّهُ خَيْرٌ حَـٰفِظًا",
       "turkishShort": "Allah en hayırlı koruyucudur.",
       "reference": "Yûsuf, 64",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Allah is the best guardian."
     },
     {
       "index": 39,
@@ -336,7 +355,8 @@
       "arabicShort": "وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟",
       "turkishShort": "Gevşemeyin, üzülmeyin…",
       "reference": "Âl-i İmrân, 139",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Do not weaken or grieve…"
     },
     {
       "index": 42,
@@ -360,7 +380,8 @@
       "arabicShort": "وَمَا تَوْفِيقِىٓ إِلَّا بِٱللَّهِ",
       "turkishShort": "Başarım ancak Allah'ın yardımıyladır.",
       "reference": "Hûd, 88",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "My success comes only from Allah."
     },
     {
       "index": 45,
@@ -376,7 +397,8 @@
       "arabicShort": "إِنَّا نَحْنُ نَزَّلْنَا ٱلذِّكْرَ…",
       "turkishShort": "Zikri biz indirdik…",
       "reference": "Hicr, 9",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "We sent down the Reminder…"
     },
     {
       "index": 47,
@@ -456,7 +478,8 @@
       "arabicShort": "وَإِنَّ ٱللَّهَ لَمَعَ ٱلْمُحْسِنِينَ",
       "turkishShort": "Allah iyilik yapanlarla beraberdir.",
       "reference": "Ankebût, 69",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Allah is with those who do good."
     },
     {
       "index": 57,
@@ -464,7 +487,8 @@
       "arabicShort": "وَٱصْبِرْ عَلَىٰ مَآ أَصَابَكَ",
       "turkishShort": "Başına gelene sabret.",
       "reference": "Lokmân, 17",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Bear your trials patiently."
     },
     {
       "index": 58,
@@ -480,7 +504,8 @@
       "arabicShort": "أَجْرَهُم بِغَيْرِ حِسَابٍ",
       "turkishShort": "Mükâfatları hesapsız verilecektir.",
       "reference": "Zümer, 10",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Their reward will be beyond measure."
     },
     {
       "index": 60,
@@ -504,7 +529,8 @@
       "arabicShort": "إِنَّمَا ٱلْمُؤْمِنُونَ إِخْوَةٌ",
       "turkishShort": "Müminler ancak birbirinin kardeşidir.",
       "reference": "Hucurât, 10",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "The believers are brothers."
     },
     {
       "index": 63,
@@ -544,7 +570,8 @@
       "arabicShort": "قَدْ أَفْلَحَ مَن تَزَكَّىٰ",
       "turkishShort": "Arınan kimse kurtuluşa ermiştir.",
       "reference": "A'lâ, 14",
-      "widgetEligible": true
+      "widgetEligible": true,
+      "englishShort": "Those who purify themselves succeed."
     },
     {
       "index": 68,

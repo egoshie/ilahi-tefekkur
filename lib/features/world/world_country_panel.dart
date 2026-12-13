@@ -1,18 +1,18 @@
+import '../../l10n/geography.dart';
+import '../../l10n/language.dart';
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/huzur_api_service.dart';
 import '../../core/services/user_progress_service.dart';
 
 class WorldCountryPanel extends StatefulWidget {
-  final ValueChanged<List<Map<String, dynamic>>>? onRankingChanged;
   final int refreshToken;
 
   const WorldCountryPanel({
     super.key,
-    this.onRankingChanged,
     this.refreshToken = 0,
   });
 
@@ -60,7 +60,7 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
       final results = await Future.wait([
         _api.getCountries(),
         _api.getWorldRanking(dayKey: huzurIstanbulDayKey()),
-      ]);
+      ]).timeout(const Duration(seconds: 18));
 
       final countryResponse = results[0];
       final rankingResponse = results[1];
@@ -89,36 +89,13 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
         _loading = false;
       });
 
-      final totalsByCode = <String, int>{};
-      for (final item in ranking) {
-        final code = item['country_code']?.toString().toUpperCase() ?? '';
-        if (code.isNotEmpty) {
-          totalsByCode[code] = (item['total_count'] as num?)?.toInt() ?? 0;
-        }
-      }
-
-      final mapMarkers = countries
-          .map((country) {
-            final code =
-                country['country_code']?.toString().toUpperCase() ?? '';
-            return <String, dynamic>{
-              'country_code': code,
-              'country_name': country['country_name']?.toString() ?? code,
-              'total_count': totalsByCode[code] ?? 0,
-            };
-          })
-          .where((item) => (item['country_code'] as String).isNotEmpty)
-          .toList();
-
-      widget.onRankingChanged?.call(mapMarkers);
-
       if (_selectedCode != savedCode) {
         await prefs.setString(_countryKey, _selectedCode);
       }
     } catch (error) {
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
-        _error = 'Dünya verileri şu anda yüklenemedi.';
+        _error = appText.worldDataUnavailable;
         _loading = false;
       });
       debugPrint('Huzur World yükleme hatası: $error');
@@ -149,7 +126,7 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
   String _countryName(String code) {
     for (final country in _countries) {
       if (country['country_code']?.toString() == code) {
-        return country['country_name']?.toString() ?? code;
+        return regionName(code, country['country_name']?.toString() ?? code);
       }
     }
     return code;
@@ -180,10 +157,10 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'HUZUR DÜNYA SIRALAMASI',
-                  style: TextStyle(
+                  context.l10n.huzurWorldRanking,
+                  style: const TextStyle(
                     color: _gold,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -193,15 +170,15 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
               ),
               IconButton(
                 onPressed: _loading ? null : _refresh,
-                tooltip: 'Yenile',
+                tooltip: context.l10n.refresh,
                 icon: const Icon(Icons.refresh_rounded, color: _turquoise),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'DÜNYA GENELİNDE BUGÜNKÜ ZİKİR',
-            style: TextStyle(
+          Text(
+            context.l10n.dhikrWorldwideToday,
+            style: const TextStyle(
               color: Colors.white54,
               fontSize: 10,
               fontWeight: FontWeight.w700,
@@ -219,9 +196,9 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
             ),
           ),
           const Divider(color: Colors.white12, height: 26),
-          const Text(
-            'ÜLKENİ SEÇ',
-            style: TextStyle(
+          Text(
+            context.l10n.yourCountry,
+            style: const TextStyle(
               color: _gold,
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -251,17 +228,18 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
                 borderSide: const BorderSide(color: _gold),
               ),
             ),
-            hint: const Text(
-              'Ülke seç',
-              style: TextStyle(color: Colors.white54),
+            hint: Text(
+              context.l10n.selectCountry,
+              style: const TextStyle(color: Colors.white54),
             ),
             items: _countries.map((country) {
               final code = country['country_code'].toString();
-              final name = country['country_name'].toString();
+              final name = regionName(code, country['country_name'].toString());
 
               return DropdownMenuItem<String>(
                 value: code,
-                child: Text('$name ($code)'),
+                child: Text('$name ($code)',
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
               );
             }).toList(),
             onChanged: _loading
@@ -271,9 +249,9 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
                   },
           ),
           const SizedBox(height: 20),
-          const Text(
-            'BUGÜNÜN ÜLKE SIRALAMASI',
-            style: TextStyle(
+          Text(
+            context.l10n.todaySCountryRanking,
+            style: const TextStyle(
               color: _gold,
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -297,19 +275,19 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
                 ),
                 TextButton(
                   onPressed: _refresh,
-                  child: const Text(
-                    'Tekrar dene',
-                    style: TextStyle(color: _gold),
+                  child: Text(
+                    context.l10n.tryAgain,
+                    style: const TextStyle(color: _gold),
                   ),
                 ),
               ],
             )
           else if (_ranking.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 15),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 15),
               child: Text(
-                'Bugün henüz dünya sıralamasına yansıyan zikir yok.',
-                style: TextStyle(color: Colors.white60, fontSize: 12),
+                context.l10n.noDhikrRecordedInTodayS,
+                style: const TextStyle(color: Colors.white60, fontSize: 12),
               ),
             )
           else
@@ -356,9 +334,9 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
               );
             }),
           const SizedBox(height: 5),
-          const Text(
-            'Sıralama günlük olarak sunucudan güncellenir.',
-            style: TextStyle(color: Colors.white38, fontSize: 10),
+          Text(
+            context.l10n.rankingsUpdateDailyFromTheServer,
+            style: const TextStyle(color: Colors.white38, fontSize: 10),
           ),
         ],
       ),

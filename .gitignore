@@ -33,3 +33,4 @@ service-account*.json
 *.sqlite3
 *.symbols
 /docs_backup_20261101_201908/
+/lib/l10n/generated/

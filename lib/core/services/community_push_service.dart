@@ -22,23 +22,27 @@ class CommunityPushService {
   bool _initialized = false;
   bool _pushPermissionGranted = false;
 
+  void _onError(Object e) {
+    debugPrint('Community notification: ${e.runtimeType}');
+  }
+
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
 
     _messageSubscription = FirebaseMessaging.onMessage.listen((message) {
-      unawaited(_showForegroundMessage(message));
-    });
+      unawaited(_showForegroundMessage(message).catchError(_onError));
+    }, onError: _onError);
 
     // Legacy FCM tokens are required by the current backend.
     // ignore: deprecated_member_use
     _tokenSubscription = _messaging.onTokenRefresh.listen((token) {
       unawaited(_registerToken(token));
-    });
+    }, onError: _onError);
 
     _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (user != null) unawaited(_requestPermissionAndRegister());
-    });
+    }, onError: _onError);
 
     // Ask only after sign-in; users who never use account-backed community
     // features are not prompted for a community push permission.
@@ -58,7 +62,7 @@ class CommunityPushService {
       );
       _pushPermissionGranted =
           settings.authorizationStatus == AuthorizationStatus.authorized ||
-          settings.authorizationStatus == AuthorizationStatus.provisional;
+              settings.authorizationStatus == AuthorizationStatus.provisional;
 
       if (!_pushPermissionGranted) return;
 

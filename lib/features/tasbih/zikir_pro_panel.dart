@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import '../../l10n/language.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/pricing_and_premium_service.dart';
@@ -21,14 +22,15 @@ class ZikirProPanel extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.insights_rounded, color: Color(0xFFFFD77A), size: 18),
-              SizedBox(width: 7),
+              const Icon(Icons.insights_rounded,
+                  color: Color(0xFFFFD77A), size: 18),
+              const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  'Zikir Pro • İstatistikler',
-                  style: TextStyle(
+                  context.l10n.dhikrProStatistics,
+                  style: const TextStyle(
                     color: Color(0xFFFFD77A),
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -39,19 +41,19 @@ class ZikirProPanel extends ConsumerWidget {
           ),
           const SizedBox(height: 7),
           if (premium.isLoading)
-            const Text('Premium erişimi kontrol ediliyor…',
-                style: TextStyle(color: Colors.white60, fontSize: 10.5))
+            Text(context.l10n.checkingPremiumAccessShort,
+                style: const TextStyle(color: Colors.white60, fontSize: 10.5))
           else if (!premium.isPremium) ...[
-            const Text(
-              '7 ve 30 günlük zikir raporları, günlük hedefler ve sayaç bazlı geçmiş.',
-              style: TextStyle(
+            Text(
+              context.l10n.reportsForAndDaysDailyGoals,
+              style: const TextStyle(
                   color: Colors.white70, fontSize: 10.5, height: 1.35),
             ),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
                 onPressed: () => LiquidGlassPaywallSheet.show(context),
-                child: const Text('Huzur Özel’i keşfet'),
+                child: Text(context.l10n.exploreHuzurPremium),
               ),
             ),
           ] else if (analytics.isLoading)
@@ -60,11 +62,12 @@ class ZikirProPanel extends ConsumerWidget {
             Row(
               children: [
                 _Metric(
-                    value: '${analytics.totalForDays(7)}', label: 'Son 7 gün'),
+                    value: '${analytics.totalForDays(7)}',
+                    label: context.l10n.lastDays),
                 const SizedBox(width: 8),
                 _Metric(
                     value: '${analytics.totalForDays(30)}',
-                    label: 'Son 30 gün'),
+                    label: context.l10n.lastDaysShort),
               ],
             ),
             const SizedBox(height: 8),
@@ -106,9 +109,9 @@ class ZikirProPanel extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 3),
-            const Text(
-              'Geçmiş, 17.6 sürümünden itibaren bu cihazda kaydedilir.',
-              style: TextStyle(color: Colors.white38, fontSize: 9),
+            Text(
+              context.l10n.historyIsSavedOnThisDevice,
+              style: const TextStyle(color: Colors.white38, fontSize: 9),
             ),
           ],
         ],

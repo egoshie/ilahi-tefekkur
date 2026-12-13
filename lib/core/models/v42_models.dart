@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class SurahMeta {
   final int number;
@@ -111,6 +111,7 @@ class HourlyShortVerse {
   final String ayahKey;
   final String arabicShort;
   final String turkishShort;
+  final String? englishShort;
   final String reference;
 
   const HourlyShortVerse({
@@ -118,6 +119,7 @@ class HourlyShortVerse {
     required this.ayahKey,
     required this.arabicShort,
     required this.turkishShort,
+    this.englishShort,
     required this.reference,
   });
 }
@@ -345,11 +347,6 @@ class UserProgressState {
   final List<SavedVerseRef> favorites;
   final List<SavedVerseRef> bookmarks;
   final int dailyDhikrCount;
-  final int missedPrayers;
-  final int initialPrayers;
-  final int dailyPrayerPace;
-  final int missedFasts;
-  final Set<int> completedJuzs;
 
   const UserProgressState({
     this.schemaVersion = currentSchemaVersion,
@@ -357,11 +354,6 @@ class UserProgressState {
     this.favorites = const [],
     this.bookmarks = const [],
     this.dailyDhikrCount = 0,
-    this.missedPrayers = 18,
-    this.initialPrayers = 60,
-    this.dailyPrayerPace = 2,
-    this.missedFasts = 4,
-    this.completedJuzs = const {},
   });
 
   bool isFavorite(String key) => favorites.any((e) => e.key == key);
@@ -373,11 +365,6 @@ class UserProgressState {
     List<SavedVerseRef>? favorites,
     List<SavedVerseRef>? bookmarks,
     int? dailyDhikrCount,
-    int? missedPrayers,
-    int? initialPrayers,
-    int? dailyPrayerPace,
-    int? missedFasts,
-    Set<int>? completedJuzs,
   }) {
     return UserProgressState(
       schemaVersion: schemaVersion ?? this.schemaVersion,
@@ -385,11 +372,6 @@ class UserProgressState {
       favorites: favorites ?? this.favorites,
       bookmarks: bookmarks ?? this.bookmarks,
       dailyDhikrCount: dailyDhikrCount ?? this.dailyDhikrCount,
-      missedPrayers: missedPrayers ?? this.missedPrayers,
-      initialPrayers: initialPrayers ?? this.initialPrayers,
-      dailyPrayerPace: dailyPrayerPace ?? this.dailyPrayerPace,
-      missedFasts: missedFasts ?? this.missedFasts,
-      completedJuzs: completedJuzs ?? this.completedJuzs,
     );
   }
 }

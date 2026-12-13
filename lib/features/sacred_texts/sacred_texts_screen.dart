@@ -1,8 +1,10 @@
+import '../../l10n/readings.dart';
+import '../../l10n/language.dart';
 import 'dart:async';
 import 'dart:ui';
 import 'package:google_mobile_ads/google_mobile_ads.dart'
     show PrivacyOptionsRequirementStatus;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/v42_models.dart';
@@ -69,27 +71,47 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       },
       fireImmediately: true,
     );
+    ref.listenManual(languageProvider, (_, next) {
+      if (!mounted) return;
+      for (final key in ['torah', 'gospel']) {
+        _chapterRequests[key] = (_chapterRequests[key] ?? 0) + 1;
+      }
+      _quranRequest++;
+      _torahVerses = [];
+      _gospelVerses = [];
+      _loadingTorah = false;
+      _loadingGospel = false;
+      if ((_selectedTab == 'torah' || _selectedTab == 'gospel') &&
+          ref.read(premiumServiceProvider).isPremium) {
+        unawaited(_loadBibleChapter(_selectedTab));
+      }
+      unawaited(_loadInitialCatalogs());
+    });
     _loadInitialCatalogs();
   }
 
+  int _catalogRequest = 0;
   int _quranRequest = 0;
   final _chapterRequests = <String, int>{};
   bool _quranLoadFailed = false;
 
   Future<void> _loadInitialCatalogs() async {
+    final generation = ++_catalogRequest;
     setState(() {
       _loadingQuran = true;
       _quranLoadFailed = false;
     });
     try {
       final surahs = await ref.read(databaseServiceProvider).fetchAllSurahs();
-      if (!mounted) return;
-      if (surahs.isEmpty) throw StateError('Sure kataloğu boş.');
+      if (!mounted || generation != _catalogRequest) return;
+      if (surahs.isEmpty) throw StateError(appText.emptySurahCatalog);
       _surahs = surahs;
-      _selectedSurah = surahs.first;
-      await _loadSurahAyahs(surahs.first.number);
+      _selectedSurah = surahs.firstWhere(
+          (s) => s.number == _selectedSurah?.number,
+          orElse: () => surahs.first);
+      await _loadSurahAyahs(_selectedSurah!.number);
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || generation != _catalogRequest) return;
       setState(() {
         _loadingQuran = false;
         _quranLoadFailed = true;
@@ -220,14 +242,14 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!compact) ...[
-            const Text(
-              "İlahi Kitaplar & Tefekkür Kütüphanesi",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            Text(
+              context.l10n.scriptureLibrary,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 4),
-            const Text(
-              "Kur'ân-ı Kerîm • Tevrat • İncil • Karşılaştırmalı Kıssalar",
-              style: TextStyle(fontSize: 12, color: Colors.white70),
+            Text(
+              context.l10n.quranTorahGospelComparativeStories,
+              style: const TextStyle(fontSize: 12, color: Colors.white70),
             ),
             const SizedBox(height: 10),
           ],
@@ -249,10 +271,10 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                     textInputAction: TextInputAction.search,
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    decoration: const InputDecoration(
-                      hintText: "Sure adı, numarası veya ayet kelimesi ara...",
-                      hintStyle:
-                          TextStyle(color: Colors.white54, fontSize: 12.5),
+                    decoration: InputDecoration(
+                      hintText: context.l10n.searchBySurahNameNumberOr,
+                      hintStyle: const TextStyle(
+                          color: Colors.white54, fontSize: 12.5),
                       border: InputBorder.none,
                     ),
                     onChanged: (val) => setState(() => _searchQuery = val),
@@ -268,9 +290,9 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                       _searchController.clear();
                       setState(() => _searchQuery = '');
                     },
-                    child: const Text(
-                      "Temizle",
-                      style: TextStyle(
+                    child: Text(
+                      context.l10n.clearLabel,
+                      style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                         color: Color(0xFFFFE082),
@@ -291,18 +313,18 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.only(right: 16),
               children: [
-                _buildTraditionTab("quran", "Kur'ân-ı Kerîm", false),
+                _buildTraditionTab("quran", context.l10n.holyQuranShort, false),
                 const SizedBox(width: 8),
                 _buildTraditionTab(
-                    "torah", "Tevrat (39 Kitap)", !premium.isPremium),
+                    "torah", context.l10n.torahBooks, !premium.isPremium),
                 const SizedBox(width: 8),
                 _buildTraditionTab(
-                    "gospel", "İncil (27 Kitap)", !premium.isPremium),
+                    "gospel", context.l10n.gospelBooks, !premium.isPremium),
                 const SizedBox(width: 8),
                 _buildTraditionTab(
-                    "cross_ref", "Karşılaştırma", !premium.isPremium),
+                    "cross_ref", context.l10n.compare, !premium.isPremium),
                 const SizedBox(width: 8),
-                _buildTraditionTab("saved", "Favorilerim", false),
+                _buildTraditionTab("saved", context.l10n.myFavorites, false),
               ],
             ),
           ),
@@ -451,26 +473,24 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF211B14),
         scrollable: true,
-        title: const Text('Ücretsiz dinlemeye devam et',
-            style: TextStyle(color: Color(0xFFFFE082))),
-        content: const Text(
-          'Bir ödüllü reklamı sonuna kadar izleyerek seçtiğin sureyi '
-          'ücretsiz dinleyebilirsin. Huzur Özel üyeleri reklamsız dinler.\n\n'
-          'Kur’an okumak her zaman ücretsizdir.',
-          style: TextStyle(color: Colors.white70),
+        title: Text(appText.keepListeningForFree,
+            style: const TextStyle(color: Color(0xFFFFE082))),
+        content: Text(
+          appText.watchOneRewardedAdToThe,
+          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Vazgeç'),
+            child: Text(appText.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, 'premium'),
-            child: const Text('Huzur Özel'),
+            child: Text(appText.premiumName),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, 'ad'),
-            child: const Text('Reklam izle'),
+            child: Text(appText.watchAd),
           ),
         ],
       ),
@@ -494,16 +514,16 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     if (result == QuranTestAdResult.earned) return true;
     final message = switch (result) {
       QuranTestAdResult.dismissed =>
-        'Reklam tamamlanmadı. Dinleme hakkı açılmadı.',
-      QuranTestAdResult.disabled => 'Bu cihazda ödüllü reklamlar kapalı.',
-      QuranTestAdResult.unavailable =>
-        'Reklam şu anda kullanılamıyor. Dinle düğmesine tekrar dokunabilirsin.',
+        appText.adIncompleteListeningWasNotUnlocked,
+      QuranTestAdResult.disabled => appText.rewardedAdsAreDisabledOnThis,
+      QuranTestAdResult.unavailable => appText.adUnavailableTapListenToTry,
       QuranTestAdResult.earned => '',
     };
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(message),
       action: result == QuranTestAdResult.disabled
-          ? SnackBarAction(label: 'Tercihler', onPressed: _showAdPreferences)
+          ? SnackBarAction(
+              label: appText.preferences, onPressed: _showAdPreferences)
           : null,
     ));
     return false;
@@ -522,18 +542,15 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           backgroundColor: const Color(0xFF211B14),
-          title: const Text('Ödüllü reklam tercihleri'),
+          title: Text(appText.rewardedAdPreferences),
           scrollable: true,
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Bu cihazda ödüllü reklamlar ${allowed ? 'açık' : 'kapalı'}. '
-                'Bu ayar Google gizlilik seçimlerini değiştirmez. '
-                'Kur’an okumak her zaman ücretsizdir.\n\n'
-                'Reklam sağlayıcısı teknik bağlantı bilgilerini işleyebilir. '
-                'Dua, ibadet ve sohbet içerikleri reklam isteğine eklenmez.',
+                appText.adPreferencesBody(
+                    allowed ? appText.enabledLabel : appText.disabledLabel),
               ),
               FutureBuilder<PrivacyOptionsRequirementStatus>(
                 future: status,
@@ -543,11 +560,10 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                       return TextButton(
                         onPressed: () =>
                             Navigator.pop(dialogContext, _AdChoice.privacy),
-                        child: const Text('Google gizlilik seçenekleri'),
+                        child: Text(appText.googlePrivacyOptions),
                       );
                     case PrivacyOptionsRequirementStatus.unknown:
-                      return const Text(
-                          'Gizlilik seçenekleri kontrol edilemedi. Lütfen tekrar dene.');
+                      return Text(appText.couldNotCheckPrivacyOptionsTry);
                     case PrivacyOptionsRequirementStatus.notRequired:
                       return const SizedBox.shrink();
                     case null:
@@ -560,14 +576,14 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Vazgeç')),
+                child: Text(appText.cancel)),
             TextButton(
                 onPressed: () =>
                     Navigator.pop(dialogContext, _AdChoice.disable),
-                child: const Text('Reklamları kapat')),
+                child: Text(appText.disableAds)),
             TextButton(
                 onPressed: () => Navigator.pop(dialogContext, _AdChoice.enable),
-                child: const Text('Reklamları aç')),
+                child: Text(appText.enableAds)),
           ],
         ),
       );
@@ -575,9 +591,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       if (choice == _AdChoice.privacy) {
         final shown = await QuranRewardedAdService.showPrivacyOptionsForm();
         if (!shown && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(
-                'Google gizlilik seçenekleri açılamadı. Lütfen tekrar dene.'),
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(appText.couldNotOpenGooglePrivacyOptions),
           ));
         }
         return;
@@ -587,14 +602,13 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       await QuranRewardedAdService.setTestAdsAllowed(enabled);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(enabled
-            ? 'Ödüllü reklamlar açıldı.'
-            : 'Ödüllü reklamlar kapatıldı.'),
+        content: Text(
+            enabled ? appText.rewardedAdsEnabled : appText.rewardedAdsDisabled),
       ));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Reklam tercihi şu anda kaydedilemedi.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(appText.couldNotSaveYourAdPreference),
       ));
     } finally {
       _preferencesOpen = false;
@@ -643,14 +657,14 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                 Expanded(
                   child: Text(
                     _rewardAdLoading
-                        ? 'Reklam hazırlanıyor…'
+                        ? context.l10n.preparingAd
                         : premium.isPremium
-                            ? 'Huzur Özel • Reklamsız dinleme'
+                            ? context.l10n.huzurPremiumAdFreeListening
                             : premium.isLoading
-                                ? 'Premium durumu kontrol ediliyor'
+                                ? context.l10n.checkingPremiumStatus
                                 : remaining > 0
-                                    ? 'Kalan reklamsız sure hakkı: $remaining / 3'
-                                    : 'Ücretsiz plan • Reklam izleyerek dinleyebilirsin',
+                                    ? context.l10n.adFreeListensLeft(remaining)
+                                    : context.l10n.freePlanWatchAnAdTo,
                     style: const TextStyle(
                       fontSize: 11.5,
                       color: Color(0xFFFFE082),
@@ -670,11 +684,12 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
             ),
           if (!premium.isPremium)
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
                 onPressed: _rewardAdLoading ? null : _showAdPreferences,
-                child: const Text('Ödüllü reklam tercihleri',
-                    style: TextStyle(fontSize: 11.5, color: Color(0xFFFFE082))),
+                child: Text(context.l10n.rewardedAdPreferences,
+                    style: const TextStyle(
+                        fontSize: 11.5, color: Color(0xFFFFE082))),
               ),
             ),
           const SizedBox(height: 8),
@@ -710,7 +725,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                       ),
                       child: Center(
                         child: Text(
-                          "Sureye Git: ${s.number}. ${s.nameTurkish}",
+                          context.l10n.goToSurah(s.number, s.nameTurkish),
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
@@ -744,8 +759,11 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                         Expanded(
                           child: Text(
                             _selectedSurah != null
-                                ? "${_selectedSurah!.number}. ${_selectedSurah!.nameTurkish} (${_selectedSurah!.ayahCount} Ayet)"
-                                : "Sure Seçin (1-114)",
+                                ? context.l10n.versesCaption(
+                                    _selectedSurah!.number,
+                                    _selectedSurah!.nameTurkish,
+                                    _selectedSurah!.ayahCount)
+                                : context.l10n.selectASurah,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
@@ -806,8 +824,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                                 const SizedBox(width: 6),
                                 Text(
                                   isCurrentSurahPlaying && audioState.isPlaying
-                                      ? "Duraklat"
-                                      : "Sureyi Dinle",
+                                      ? context.l10n.pause
+                                      : context.l10n.listenToSurah,
                                   style: const TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold),
@@ -845,7 +863,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                   _loadSurahAyahs(surah.number);
                 }
               },
-              child: const Text('Sure yüklenemedi. Yeniden dene'),
+              child: Text(context.l10n.couldNotLoadSurahRetry),
             ),
           ))
         else
@@ -875,7 +893,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                       runSpacing: 8,
                       children: [
                         Text(
-                          "${a.surahName} • Ayet ${a.numberInSurah}",
+                          context.l10n.verse(a.surahName, a.numberInSurah),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -989,7 +1007,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                                 arabic: a.arabicText,
                                 turkish: a.turkishText,
                                 reference: "${a.surahName}, ${a.numberInSurah}",
-                                category: "Kur'ân-ı Kerîm",
+                                category: context.l10n.holyQuranShort,
                               ),
                             ),
                           ],
@@ -998,7 +1016,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                     ),
                     const SizedBox(height: 12),
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: Text(
                         a.arabicText,
                         textAlign: TextAlign.right,
@@ -1037,14 +1055,15 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     ];
 
     if (combined.isEmpty) {
-      return const Center(
+      return Center(
         child: GlassContainer(
           borderRadius: 24,
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            "Henüz favori veya yer imi eklemediniz.\nAyet kartlarındaki kalp veya yer imi ikonuna dokunarak kaydedebilirsiniz.",
+            context.l10n.noFavoritesOrBookmarksYetTap,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: Colors.white70, height: 1.5),
+            style: const TextStyle(
+                fontSize: 13, color: Colors.white70, height: 1.5),
           ),
         ),
       );
@@ -1092,7 +1111,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
               if (item.arabic.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: Text(
                     item.arabic,
                     textAlign: TextAlign.right,
@@ -1169,7 +1188,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          "${activeBook.nameTurkish} • Bab $activeChapter",
+                          context.l10n
+                              .chapter(bookTitle(activeBook), activeChapter),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
@@ -1203,9 +1223,9 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                         color: Colors.white.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
-                        "Önceki Bab",
-                        style: TextStyle(fontSize: 11),
+                      child: Text(
+                        context.l10n.previousChapter,
+                        style: const TextStyle(fontSize: 11),
                       ),
                     ),
                   ),
@@ -1230,9 +1250,9 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                         color: const Color(0xFFFFA21A).withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
-                        "Sonraki Bab",
-                        style: TextStyle(
+                      child: Text(
+                        context.l10n.nextChapter,
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFFFFA21A),
@@ -1251,101 +1271,109 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
               ? const Center(
                   child: CircularProgressIndicator(color: Color(0xFFFFE082)),
                 )
-              : ListView.separated(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 24),
-                  itemCount: verses.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    final v = verses[index];
-                    return GlassContainer(
-                      borderRadius: 20,
-                      padding: const EdgeInsets.all(15),
-                      onTap: () => StoryShareSheet.show(
-                        context,
-                        arabic: v.originalScript,
-                        turkishText: v.turkishText,
-                        reference: "${v.bookName} ${v.chapter}:${v.verse}",
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              : rawVerses.isEmpty
+                  ? Center(
+                      child: TextButton.icon(
+                          onPressed: () => _loadBibleChapter(testament),
+                          icon: const Icon(Icons.refresh),
+                          label: Text('${context.l10n.contentUnavailable} ${context.l10n.tryAgain}')))
+                  : ListView.separated(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.only(bottom: 24),
+                      itemCount: verses.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        final v = verses[index];
+                        return GlassContainer(
+                          borderRadius: 20,
+                          padding: const EdgeInsets.all(15),
+                          onTap: () => StoryShareSheet.show(
+                            context,
+                            arabic: v.originalScript,
+                            turkishText: v.turkishText,
+                            reference: "${v.bookName} ${v.chapter}:${v.verse}",
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                "${v.bookName} ${v.chapter}:${v.verse}",
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFFFFE082),
-                                ),
-                              ),
                               Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  _buildActionButton(
-                                    icon: BespokeIconType.widgetSpark,
-                                    color: const Color(0xFFFFA21A),
-                                    onTap: () {
-                                      HapticFeedback.mediumImpact();
-                                      NotificationAndWidgetService.instance
-                                          .pinCustomVerseToWidget(
-                                        arabic: v.originalScript,
-                                        turkish: v.turkishText,
-                                        reference:
-                                            "${v.bookName} ${v.chapter}:${v.verse}",
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(width: 6),
-                                  _buildActionButton(
-                                    icon: BespokeIconType.instagramStory,
-                                    color: const Color(0xFFFFE082),
-                                    onTap: () => StoryShareSheet.show(
-                                      context,
-                                      arabic: v.originalScript,
-                                      turkishText: v.turkishText,
-                                      reference:
-                                          "${v.bookName} ${v.chapter}:${v.verse}",
+                                  Text(
+                                    "${v.bookName} ${v.chapter}:${v.verse}",
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFFFFE082),
                                     ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      _buildActionButton(
+                                        icon: BespokeIconType.widgetSpark,
+                                        color: const Color(0xFFFFA21A),
+                                        onTap: () {
+                                          HapticFeedback.mediumImpact();
+                                          NotificationAndWidgetService.instance
+                                              .pinCustomVerseToWidget(
+                                            arabic: v.originalScript,
+                                            turkish: v.turkishText,
+                                            reference:
+                                                "${v.bookName} ${v.chapter}:${v.verse}",
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(width: 6),
+                                      _buildActionButton(
+                                        icon: BespokeIconType.instagramStory,
+                                        color: const Color(0xFFFFE082),
+                                        onTap: () => StoryShareSheet.show(
+                                          context,
+                                          arabic: v.originalScript,
+                                          turkishText: v.turkishText,
+                                          reference:
+                                              "${v.bookName} ${v.chapter}:${v.verse}",
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
+                              if (v.originalScript.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: Text(
+                                    v.originalScript,
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      color: Color(0xFFFFF8E1),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 8),
+                              Text(
+                                v.turkishText,
+                                style:
+                                    const TextStyle(fontSize: 14, height: 1.45),
+                              ),
                             ],
                           ),
-                          if (v.originalScript.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: Text(
-                                v.originalScript,
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  color: Color(0xFFFFF8E1),
-                                ),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 8),
-                          Text(
-                            v.turkishText,
-                            style: const TextStyle(fontSize: 14, height: 1.45),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                        );
+                      },
+                    ),
         ),
       ],
     );
   }
 
   Widget _buildCrossReferenceView() {
-    const allTopics = DatabaseService.kCrossReferenceTopics;
+    final allTopics = localizedTopics(DatabaseService.kCrossReferenceTopics);
     final topics = _searchQuery.trim().isEmpty
         ? allTopics
         : allTopics
@@ -1383,14 +1411,14 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                 style: const TextStyle(fontSize: 12, color: Colors.white70),
               ),
               const SizedBox(height: 12),
-              _buildComparisonCard("KUR'ÂN-I KERÎM (${cr.quranKey})",
+              _buildComparisonCard(context.l10n.quranShort(cr.quranKey),
                   cr.quranText, const Color(0xFFFFA21A)),
               const SizedBox(height: 8),
-              _buildComparisonCard("TEVRAT (${cr.torahRef})", cr.torahText,
-                  const Color(0xFFFFE082)),
+              _buildComparisonCard(context.l10n.torah(cr.torahRef),
+                  cr.torahText, const Color(0xFFFFE082)),
               const SizedBox(height: 8),
-              _buildComparisonCard("İNCİL (${cr.gospelRef})", cr.gospelText,
-                  const Color(0xFF80D8FF)),
+              _buildComparisonCard(context.l10n.gospel(cr.gospelRef),
+                  cr.gospelText, const Color(0xFF80D8FF)),
             ],
           ),
         );
@@ -1450,9 +1478,9 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        "114 Sure Fihristi",
-                        style: TextStyle(
+                      Text(
+                        context.l10n.indexOfSurahs,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 10),
@@ -1465,11 +1493,10 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                           textInputAction: TextInputAction.search,
                           onTapOutside: (_) =>
                               FocusManager.instance.primaryFocus?.unfocus(),
-                          decoration: const InputDecoration(
-                            hintText:
-                                "Sure adı veya numarası yazın (örn: duha, yasin)...",
-                            hintStyle:
-                                TextStyle(color: Colors.white54, fontSize: 12),
+                          decoration: InputDecoration(
+                            hintText: context.l10n.enterSurahNameOrNumber,
+                            hintStyle: const TextStyle(
+                                color: Colors.white54, fontSize: 12),
                             border: InputBorder.none,
                           ),
                           onChanged: (v) =>
@@ -1490,7 +1517,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold),
                               ),
-                              subtitle: Text("${s.ayahCount} Ayet"),
+                              subtitle: Text(context.l10n
+                                  .versesCaptionDetail(s.ayahCount)),
                               trailing: Text(
                                 s.nameArabic,
                                 style: const TextStyle(
@@ -1542,8 +1570,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                 children: [
                   Text(
                     testament == 'torah'
-                        ? "Tevrat Kitapları (39 Kitap)"
-                        : "İncil Kitapları (27 Kitap)",
+                        ? context.l10n.torahBooksShort
+                        : context.l10n.gospelBooksShort,
                     style: const TextStyle(
                         fontSize: 16, fontWeight: FontWeight.bold),
                   ),
@@ -1556,10 +1584,11 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                         final b = books[i];
                         return ListTile(
                           title: Text(
-                            "${b.bookId}. ${b.nameTurkish}",
+                            "${b.bookId}. ${bookTitle(b)}",
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          subtitle: Text("Toplam ${b.totalChapters} Bab"),
+                          subtitle:
+                              Text(context.l10n.chapters(b.totalChapters)),
                           onTap: () {
                             Navigator.pop(context);
                             setState(() {
@@ -1609,20 +1638,20 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                   size: 34,
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  "Tevrat, İncil & Karşılaştırmalı İnceleme",
+                Text(
+                  context.l10n.torahGospelAndComparisons,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFFFFE082),
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  "114 Sure Kur'ân-ı Kerîm'i okuyabilir, ilk 3 sureyi ücretsiz dinleyebilirsiniz. Sonraki sureler için ödüllü reklam izleyebilir veya Huzur Özel ile reklamsız dinleyebilirsiniz. Tevrat, İncil ve Karşılaştırma modülleri de Premium kapsamındadır.",
+                Text(
+                  context.l10n.readAllSurahsAndListenThree,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                       fontSize: 13, color: Colors.white70, height: 1.4),
                 ),
                 const SizedBox(height: 18),
@@ -1632,9 +1661,9 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                   padding:
                       const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
                   onTap: () => LiquidGlassPaywallSheet.show(context),
-                  child: const Text(
-                    "Huzur Özel'i Etkinleştir",
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.activateHuzurPremium,
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFFFFA21A),

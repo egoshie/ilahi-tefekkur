@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import "dart:async";
 import 'package:flutter/foundation.dart';
 
@@ -129,7 +130,7 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
       if (mounted) {
         state = state.copyWith(
           isLoading: false,
-          loadError: 'Zikir kayıtları yüklenemedi. Yeniden deneyebilirsin.',
+          loadError: appText.counterLoadFailed,
         );
       }
     } finally {
@@ -141,13 +142,13 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
     if (index < 0 || index >= state.records.length) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('v42_tasbih_active_idx', index);
-    state = state.copyWith(activeIndex: index);
+    if (mounted) state = state.copyWith(activeIndex: index);
   }
 
   Future<void> toggleHaptic(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('v42_tasbih_haptic', enabled);
-    state = state.copyWith(hapticEnabled: enabled);
+    if (mounted) state = state.copyWith(hapticEnabled: enabled);
   }
 
   Future<int> incrementActive() {
@@ -281,9 +282,11 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
 
     await db.addCustomTasbih(title, esma.arabic, esma.dhikrCount);
     final refreshed = await db.getTasbihRecords();
+    if (!mounted || refreshed.isEmpty) return;
     final newIdx = refreshed.length - 1;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('v42_tasbih_active_idx', newIdx);
+    if (!mounted) return;
 
     state = state.copyWith(
       records: refreshed,
@@ -299,6 +302,7 @@ class TasbihSessionNotifier extends StateNotifier<TasbihSessionState> {
     final db = _ref.read(databaseServiceProvider);
     await db.addCustomTasbih(title, arabic, target);
     final refreshed = await db.getTasbihRecords();
+    if (!mounted || refreshed.isEmpty) return;
     final newIdx = refreshed.length - 1;
     state = state.copyWith(
       records: refreshed,

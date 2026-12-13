@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import '../../l10n/readings.dart';
+import '../../l10n/language.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/v42_models.dart';
@@ -38,7 +40,8 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
   String _searchQuery = '';
 
   List<EsmaulHusnaItem> get _filteredEsmas {
-    const List<EsmaulHusnaItem> all = OfflineSacredRepository.kAll99EsmaulHusna;
+    final all = localizedNames(OfflineSacredRepository.kAll99EsmaulHusna,
+        OfflineSacredRepository.kSurahNamesTr);
     if (_searchQuery.trim().isEmpty) return all;
 
     return all.where((item) {
@@ -80,20 +83,21 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "99 Esmaül Hüsna",
-                        style: TextStyle(
+                        context.l10n.namesOfAllahShort,
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
-                        "İlahi isimler, anlamları, kaynakları ve zikir hedefleri",
-                        style: TextStyle(fontSize: 12, color: Colors.white70),
+                        context.l10n.divineNamesMeaningsSourcesAndDhikr,
+                        style: const TextStyle(
+                            fontSize: 12, color: Colors.white70),
                       ),
                     ],
                   ),
@@ -107,7 +111,7 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      "${list.length} İsim",
+                      context.l10n.namesShort(list.length),
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -136,9 +140,9 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                         textInputAction: TextInputAction.search,
                         onTapOutside: (_) =>
                             FocusManager.instance.primaryFocus?.unfocus(),
-                        decoration: const InputDecoration(
-                          hintText: "Esma adı, anlamı veya numara ara...",
-                          hintStyle: TextStyle(
+                        decoration: InputDecoration(
+                          hintText: context.l10n.searchByNameMeaningOrNumber,
+                          hintStyle: const TextStyle(
                             color: Colors.white54,
                             fontSize: 12.5,
                           ),
@@ -203,7 +207,8 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            "Zikir Adedi: ${esma.dhikrCount} • Kaynak: ${esma.reference}",
+                            context.l10n
+                                .dhikrSource(esma.dhikrCount, esma.reference),
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -223,24 +228,25 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                                     HapticFeedback.mediumImpact();
                                     await ref
                                         .read(tasbihSessionProvider.notifier)
-                                        .startEsmaTarget(esma);
+                                        .startEsmaTarget(OfflineSacredRepository
+                                            .kAll99EsmaulHusna[esma.id - 1]);
                                     if (context.mounted) {
                                       Navigator.of(context).pop();
                                     }
                                     widget.onNavigateToTasbih?.call();
                                   },
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      BespokeVectorIcon(
+                                      const BespokeVectorIcon(
                                         type: BespokeIconType.tasbihRipple,
                                         color: Color(0xFFFFA21A),
                                         size: 15,
                                       ),
-                                      SizedBox(width: 6),
+                                      const SizedBox(width: 6),
                                       Text(
-                                        "Zikre Başla",
-                                        style: TextStyle(
+                                        context.l10n.startDhikr,
+                                        style: const TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
                                           color: Color(0xFFFFA21A),
@@ -263,22 +269,22 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                                       arabic: esma.arabic,
                                       turkishText:
                                           "${esma.transliteration}: ${esma.turkishMeaning}",
-                                      reference:
-                                          "Esmaül Hüsna #${esma.id} (${esma.reference})",
+                                      reference: context.l10n
+                                          .nameOfAllah(esma.id, esma.reference),
                                     );
                                   },
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      BespokeVectorIcon(
+                                      const BespokeVectorIcon(
                                         type: BespokeIconType.instagramStory,
                                         color: Color(0xFFFFE082),
                                         size: 15,
                                       ),
-                                      SizedBox(width: 6),
+                                      const SizedBox(width: 6),
                                       Text(
-                                        "Hikâye Paylaş",
-                                        style: TextStyle(
+                                        context.l10n.shareStory,
+                                        style: const TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
                                           color: Color(0xFFFFE082),

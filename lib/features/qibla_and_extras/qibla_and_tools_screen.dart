@@ -1,18 +1,17 @@
+import '../../l10n/geography.dart';
+import '../../l10n/language.dart';
+import "package:flutter/foundation.dart";
+import "package:geolocator/geolocator.dart";
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geomag/geomag.dart';
 import '../../core/services/prayer_service.dart';
-import '../../core/services/user_progress_service.dart';
 import '../../core/theme/glass_container.dart';
-import '../../core/theme/liquid_glass_theme.dart';
-import 'ambiance_pro_panel.dart';
 
 const String _kaabaSvg = '''
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -37,771 +36,401 @@ class QiblaAndToolsScreen extends ConsumerStatefulWidget {
       _QiblaAndToolsScreenState();
 }
 
+const _gold = Color(0xffffd58c);
+const _jade = Color(0xff72e5d2);
+
+double headingDelta(double to, double from) => (to - from + 180) % 360 - 180;
+
+class CompassFilter {
+  double? heading;
+  bool aligned = false;
+  bool unreliable = true;
+
+  bool update(double sample, double? accuracy, double bearing) {
+    if (!sample.isFinite) return false;
+    final last = heading;
+    final change = last == null ? 0.0 : headingDelta(sample, last);
+    // Keep an unwrapped angle across north. Follow intentional turns faster.
+    heading =
+        last == null ? sample : last + change * (change.abs() > 16 ? .48 : .18);
+    unreliable =
+        accuracy == null || !accuracy.isFinite || accuracy < 0 || accuracy > 20;
+    final wasAligned = aligned;
+    aligned = !unreliable &&
+        headingDelta(bearing, heading!).abs() <= (wasAligned ? 9 : 5);
+    return !wasAligned && aligned;
+  }
+}
+
+final compassStreamProvider =
+    Provider.autoDispose<Stream<CompassEvent>?>((ref) {
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    return const EventChannel('huzur/heading')
+        .receiveBroadcastStream()
+        .map((value) => CompassEvent.fromList((value as List).cast<double>()));
+  }
+  return FlutterCompass.events;
+});
+
 class _QiblaAndToolsScreenState extends ConsumerState<QiblaAndToolsScreen> {
-  StreamSubscription<CompassEvent>? _compassSub;
-  double _magneticHeading = 0.0;
-  double _magneticDeclination = 0.0;
-  double? _sensorAccuracy;
-  bool _sensorActive = false;
-  bool _sensorUnavailable = false;
-  bool _isQiblaAligned = false;
-  String? _declinationCityKey;
+  bool _locating = false;
+  LocationResult? _result;
+
+  Future<void> _locate() async {
+    setState(() {
+      _locating = true;
+      _result = null;
+    });
+    final result =
+        await ref.read(prayerEngineProvider.notifier).detectGpsLocation();
+    if (mounted) {
+      setState(() {
+        _locating = false;
+        _result = result;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (city, bearing) = ref.watch(
+        prayerEngineProvider.select((p) => (p.selectedCity, p.qiblaDirection)));
+    final result = _result;
+    return ListView(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 34),
+        children: [
+          Text(context.l10n.qiblaCompass,
+              style:
+                  const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 14),
+          GlassContainer(
+              goldAccentBorder: true,
+              emeraldGlow: true,
+              borderRadius: 32,
+              padding: const EdgeInsets.all(16),
+              child: _Dial(key: ObjectKey(city), city: city, bearing: bearing)),
+          const SizedBox(height: 12),
+          GlassContainer(
+              padding: const EdgeInsets.all(16),
+              child: Column(children: [
+                Row(children: [
+                  Icon(city.gps ? Icons.gps_fixed : Icons.location_city,
+                      color: _jade),
+                  const SizedBox(width: 12),
+                  Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                        Text(placeName(city.name),
+                            style: const TextStyle(
+                                fontSize: 17, fontWeight: FontWeight.bold)),
+                        Text(
+                            city.gps
+                                ? context.l10n.savedGpsLocation
+                                : context.l10n.selectedCity,
+                            style: const TextStyle(color: Colors.white70))
+                      ])),
+                  IconButton(
+                      tooltip: context.l10n.refreshLocation,
+                      onPressed: _locating ? null : _locate,
+                      icon: const Icon(Icons.my_location, color: _gold))
+                ]),
+                if (result != null)
+                  Text(gpsMessage(result), textAlign: TextAlign.center),
+                if (result == LocationResult.blocked ||
+                    result == LocationResult.disabled)
+                  TextButton(
+                      onPressed: () async {
+                        try {
+                          final ok = await (result == LocationResult.blocked
+                              ? Geolocator.openAppSettings()
+                              : Geolocator.openLocationSettings());
+                          if (ok) return;
+                        } catch (e) {
+                          debugPrint('Location settings: ${e.runtimeType}');
+                        }
+                        if (mounted) {
+                          setState(() => _result = LocationResult.unavailable);
+                        }
+                      },
+                      child: Text(context.l10n.openSettings)),
+                const Divider(color: Colors.white12),
+                TextButton.icon(
+                    onPressed: _locating ? null : _locate,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(_locating
+                        ? context.l10n.findingLocation
+                        : context.l10n.refreshViaGps)),
+                Text(context.l10n.tapTheLocationOnTheHome,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 12, color: Colors.white60))
+              ])),
+        ]);
+  }
+}
+
+class _Dial extends ConsumerStatefulWidget {
+  final CityPreset city;
+  final double bearing;
+  const _Dial({super.key, required this.city, required this.bearing});
+  @override
+  ConsumerState<_Dial> createState() => _DialState();
+}
+
+class _DialState extends ConsumerState<_Dial> with WidgetsBindingObserver {
+  StreamSubscription<CompassEvent>? _sub;
+  Timer? _watch;
+  CompassFilter _filter = CompassFilter();
+  bool _failed = false, _active = false, _foreground = true;
+  double _dec = 0;
+  bool _declinationValid = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    try {
+      _dec = GeoMag()
+          .calculate(
+              widget.city.latitude, widget.city.longitude, 0, DateTime.now())
+          .dec;
+      if (!_dec.isFinite) throw const FormatException();
+    } catch (_) {
+      _declinationValid = false;
+      _dec = 0;
+    }
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!TickerMode.valuesOf(context).enabled) {
-      _compassSub?.cancel();
-      _compassSub = null;
+    _active = TickerMode.valuesOf(context).enabled;
+    _sync();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    _sync();
+    if (mounted) setState(() {});
+  }
+
+  void _stop() {
+    _watch?.cancel();
+    _sub?.cancel();
+    _sub = null;
+    _filter = CompassFilter();
+  }
+
+  void _fail() {
+    if (!mounted || _failed) return;
+    setState(() {
+      _failed = true;
+      _filter = CompassFilter();
+    });
+  }
+
+  void _sync() {
+    if (!_active || !_foreground) {
+      _stop();
       return;
     }
-    if (_compassSub != null) return;
-
-    final events = FlutterCompass.events;
+    if (_sub != null) return;
+    _failed = false;
+    final events = ref.read(compassStreamProvider);
     if (events == null) {
-      _sensorUnavailable = true;
+      _failed = true;
       return;
     }
-
-    _compassSub = events.listen(
-      (event) {
-        final heading = event.heading;
-
-        if (!mounted) return;
-
-        if (heading == null || !heading.isFinite) {
-          setState(() {
-            _sensorActive = false;
-            _sensorUnavailable = true;
-            _isQiblaAligned = false;
-          });
-          return;
-        }
-
-        final currentPrayerState = ref.read(prayerEngineProvider);
-        final city = currentPrayerState.selectedCity;
-        final cityKey = '${city.latitude}_${city.longitude}';
-
-        if (_declinationCityKey != cityKey) {
-          _declinationCityKey = cityKey;
-          try {
-            _magneticDeclination = GeoMag()
-                .calculate(city.latitude, city.longitude, 0, DateTime.now())
-                .dec;
-          } catch (_) {
-            _magneticDeclination = 0.0;
-          }
-        }
-
-        final normalizedHeading = (heading + 360.0) % 360.0;
-        final correctedHeading =
-            (normalizedHeading + _magneticDeclination + 360.0) % 360.0;
-        final signedError =
-            ((currentPrayerState.qiblaDirection - correctedHeading + 540.0) %
-                    360.0) -
-                180.0;
-        final absoluteError = signedError.abs();
-
-        // Histerezis: hizalanma 6° içinde başlar, 10° dışına çıkınca biter.
-        final nextAligned =
-            _isQiblaAligned ? absoluteError <= 10.0 : absoluteError <= 6.0;
-
-        if (!_isQiblaAligned && nextAligned) {
-          HapticFeedback.mediumImpact();
-        }
-
-        setState(() {
-          _magneticHeading = normalizedHeading;
-          _sensorAccuracy = event.accuracy;
-          _sensorActive = true;
-          _sensorUnavailable = false;
-          _isQiblaAligned = nextAligned;
-        });
-      },
-      onError: (_) {
-        if (!mounted) return;
-        setState(() {
-          _sensorActive = false;
-          _sensorUnavailable = true;
-          _isQiblaAligned = false;
-        });
-      },
-    );
+    _watch = Timer(const Duration(seconds: 6), _fail);
+    _sub = events.listen((event) {
+      if (!mounted) return;
+      final value = event.heading;
+      if (value == null || !value.isFinite) {
+        _fail();
+        return;
+      }
+      _watch?.cancel();
+      final feedback = _filter.update(value + _dec,
+          _declinationValid ? event.accuracy : null, widget.bearing);
+      if (feedback) unawaited(HapticFeedback.mediumImpact());
+      setState(() => _failed = false);
+    }, onDone: _fail, onError: (Object error) => _fail());
   }
 
   @override
   void dispose() {
-    _compassSub?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _stop();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final prayerState = ref.watch(prayerEngineProvider);
-    final prayerNotifier = ref.read(prayerEngineProvider.notifier);
-    final progress = ref.watch(userProgressProvider);
-    final progressNotifier = ref.read(userProgressProvider.notifier);
-
-    final city = prayerState.selectedCity;
-    final cityKey = '${city.latitude}_${city.longitude}';
-
-    if (_declinationCityKey != cityKey) {
-      _declinationCityKey = cityKey;
-      try {
-        _magneticDeclination = GeoMag()
-            .calculate(city.latitude, city.longitude, 0, DateTime.now())
-            .dec;
-      } catch (_) {
-        _magneticDeclination = 0.0;
-      }
-    }
-
-    // Pusula manyetik kuzeyi verir. Doğu yönlü sapma eklenerek
-    // coğrafi kuzeye göre gerçek cihaz başlığı hesaplanır.
-    final trueHeading =
-        (_magneticHeading + _magneticDeclination + 360.0) % 360.0;
-    final qiblaAngle = prayerState.qiblaDirection;
-    final relativeAngle = (qiblaAngle - trueHeading) * (math.pi / 180.0);
-    final alignmentColor =
-        _isQiblaAligned ? const Color(0xFF35D982) : const Color(0xFFFFA21A);
-
-    final completedRatio = progress.initialPrayers == 0
-        ? 1.0
-        : ((progress.initialPrayers - progress.missedPrayers) /
-                progress.initialPrayers)
-            .clamp(0.0, 1.0);
-    final daysLeft = (progress.missedPrayers / math.max(1, progress.dailyPrayerPace)).ceil();
-    final finishDate = DateTime.now().add(Duration(days: daysLeft));
-    final finishFormatted = DateFormat('dd.MM.yyyy').format(finishDate);
-
-    return ListView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 32),
-      children: [
-        const Text(
-          "Kıble Pusulası & İbadet Çetelesi",
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 14),
-        const AmbianceProPanel(),
-        const SizedBox(height: 14),
-        GlassContainer(
-          borderRadius: 28,
-          goldAccentBorder: true,
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "Kıble Pusulası",
-                        style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        "${prayerState.selectedCity.name} • Kâbe Açısı: ${qiblaAngle.toStringAsFixed(1)}°",
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFFFFA21A),
-                        ),
-                      ),
-                    ],
-                  ),
-                  GestureDetector(
-                    onTap: () => prayerNotifier.detectGpsLocation(),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          BespokeVectorIcon(
-                            type: BespokeIconType.gpsTarget,
-                            color: Color(0xFFFFE082),
-                            size: 14,
-                          ),
-                          SizedBox(width: 5),
-                          Text("Konum Yenile", style: TextStyle(fontSize: 11)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              RepaintBoundary(
-                child: SizedBox(
-                  width: 236,
-                  height: 236,
-                  child: Stack(
-                    children: [
-                      CustomPaint(
-                        size: const Size(236, 236),
-                        painter: _QiblaCompassPainter(
-                          headingDegrees: trueHeading,
-                          relativeRadians: relativeAngle,
-                          isAligned: _isQiblaAligned,
-                        ),
-                      ),
-                      Positioned(
-                        left: 118 + math.sin(relativeAngle) * 83 - 17,
-                        top: 118 - math.cos(relativeAngle) * 83 - 17,
-                        child: Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            color: _isQiblaAligned
-                                ? const Color(0xFFE8FFF1)
-                                : const Color(0xFFFFF3DF),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: alignmentColor,
-                              width: 1.8,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: alignmentColor.withValues(alpha: 0.42),
-                                blurRadius: 18,
-                              ),
-                            ],
-                          ),
-                          padding: const EdgeInsets.all(5),
-                          child: SvgPicture.string(
-                            _kaabaSvg,
-                            semanticsLabel: 'Kâbe',
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                _sensorActive
-                    ? (_isQiblaAligned
-                        ? 'Kıble yönü hizalandı • Titreşimle onaylandı'
-                        : (_sensorAccuracy != null
-                            ? 'Pusula aktif • Sensör doğruluğu ±${_sensorAccuracy!.toStringAsFixed(0)}°'
-                            : 'Telefonun üst kenarını Kâbe yönüne çevirin.'))
-                    : (_sensorUnavailable
-                        ? 'Pusula sensörü okunamıyor. Cihaz sensörünü ve konum ayarlarını kontrol edin.'
-                        : 'Pusula sensöründen yön bilgisi bekleniyor...'),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 11,
-                  height: 1.4,
-                  fontWeight:
-                      _isQiblaAligned ? FontWeight.w800 : FontWeight.w500,
-                  color: _isQiblaAligned ? alignmentColor : Colors.white70,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        GlassContainer(
-          borderRadius: 28,
-          goldAccentBorder: true,
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                "Kaza Namazı & Orucu Takibi",
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                "Tamamlanan: %${(completedRatio * 100).toStringAsFixed(0)} • Tahmini Bitiş: $finishFormatted",
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFFFA21A),
-                ),
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: completedRatio,
-                  minHeight: 8,
-                  backgroundColor: Colors.white12,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFA21A)),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildKazaCard(
-                      label: "Kalan Kaza Namazı",
-                      value: progress.missedPrayers,
-                      onDec: () => progressNotifier.updateKaza(
-                          missedPrayers: progress.missedPrayers - 1),
-                      onInc: () => progressNotifier.updateKaza(
-                          missedPrayers: progress.missedPrayers + 1),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildKazaCard(
-                      label: "Kalan Kaza Orucu",
-                      value: progress.missedFasts,
-                      onDec: () => progressNotifier.updateKaza(
-                          missedFasts: progress.missedFasts - 1),
-                      onInc: () => progressNotifier.updateKaza(
-                          missedFasts: progress.missedFasts + 1),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Günlük Hedef: ${progress.dailyPrayerPace} Vakit / Gün",
-                    style: const TextStyle(fontSize: 12, color: Colors.white70),
-                  ),
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => progressNotifier.updateKaza(
-                            dailyPrayerPace: progress.dailyPrayerPace - 1),
-                        child: const BespokeVectorIcon(
-                          type: BespokeIconType.minusCircle,
-                          color: Color(0xFFFFE082),
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      GestureDetector(
-                        onTap: () => progressNotifier.updateKaza(
-                            dailyPrayerPace: progress.dailyPrayerPace + 1),
-                        child: const BespokeVectorIcon(
-                          type: BespokeIconType.plusCircle,
-                          color: Color(0xFFFFA21A),
-                          size: 22,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        GlassContainer(
-          borderRadius: 28,
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "30 Cüz Hatim Takibi",
-                        style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        "${progress.completedJuzs.length} / 30 Cüz Tamamlandı",
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFFFFA21A),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (progress.completedJuzs.isNotEmpty)
-                    GestureDetector(
-                      onTap: () =>
-                          _confirmResetHatim(context, progressNotifier),
-                      child: const Text(
-                        "Sıfırla",
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFFFFE082),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: List<Widget>.generate(30, (idx) {
-                  final juz = idx + 1;
-                  final done = progress.completedJuzs.contains(juz);
-                  return GestureDetector(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      progressNotifier.toggleJuzCompleted(juz);
-                    },
-                    child: Container(
-                      width: 44,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: done
-                            ? const Color(0xFFFFA21A).withValues(alpha: 0.24)
-                            : Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color:
-                              done ? const Color(0xFFFFA21A) : Colors.white12,
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(
-                          "$juz",
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.bold,
-                            color:
-                                done ? const Color(0xFFFFA21A) : Colors.white70,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _confirmResetHatim(
-    BuildContext context,
-    UserProgressNotifier notifier,
-  ) {
-    showDialog(
-      context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: GlassContainer(
-          borderRadius: 24,
-          goldAccentBorder: true,
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                "Hatim Çizelgesini Sıfırla",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                "İşaretlediğiniz tüm cüz ilerlemesini sıfırlamak istediğinize emin misiniz?",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: Colors.white70),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: GlassContainer(
-                      borderRadius: 14,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      onTap: () => Navigator.pop(ctx),
-                      child: const Center(
-                        child: Text("Vazgeç", style: TextStyle(fontSize: 12.5)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: GlassContainer(
-                      borderRadius: 14,
-                      goldAccentBorder: true,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      onTap: () async {
-                        Navigator.pop(ctx);
-                        await notifier.resetAllJuzProgress();
-                      },
-                      child: const Center(
-                        child: Text(
-                          "Sıfırla",
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFFFFE082),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildKazaCard({
-    required String label,
-    required int value,
-    required VoidCallback onDec,
-    required VoidCallback onInc,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12, width: 0.8),
-      ),
-      child: Column(
-        children: [
-          Text(label,
-              style: const TextStyle(fontSize: 11, color: Colors.white70)),
-          const SizedBox(height: 6),
-          Text(
-            "$value",
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFFFFE082),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              GestureDetector(
-                onTap: onDec,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFA21A).withValues(alpha: 0.20),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    "- Eda Et",
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFFFA21A),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: onInc,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text("+ Ekle", style: TextStyle(fontSize: 11)),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+    final heading = _filter.heading;
+    final delta = headingDelta(widget.bearing, heading ?? 0);
+    final color = _filter.aligned ? _gold : _jade;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return Column(children: [
+      Text(context.l10n.kaabaBearing(widget.bearing.toStringAsFixed(1)),
+          style: const TextStyle(
+              fontSize: 17, color: _gold, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 16),
+      ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: AspectRatio(
+              aspectRatio: 1,
+              child: RepaintBoundary(
+                  child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: heading ?? 0),
+                      duration: Duration(milliseconds: reduced ? 0 : 95),
+                      curve: Curves.easeOut,
+                      builder: (context, angle, child) => CustomPaint(
+                          painter: _CompassPainter(
+                              angle, widget.bearing, _filter.aligned),
+                          child: Stack(alignment: Alignment.center, children: [
+                            Align(
+                                alignment: Alignment.topCenter,
+                                child: Icon(Icons.arrow_drop_down_rounded,
+                                    color: color, size: 32)),
+                            Transform.rotate(
+                                angle: (widget.bearing - angle) * math.pi / 180,
+                                child: FractionallySizedBox(
+                                    heightFactor: .95,
+                                    child: Align(
+                                        alignment: Alignment.topCenter,
+                                        child: Transform.rotate(
+                                            angle: (angle - widget.bearing) *
+                                                math.pi /
+                                                180,
+                                            child: SvgPicture.string(_kaabaSvg,
+                                                width: 30))))),
+                            FractionallySizedBox(
+                                widthFactor: .38,
+                                child: FittedBox(
+                                    child: Text(
+                                        heading == null
+                                            ? '—'
+                                            : '${(angle.round() % 360)}°',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            color: color,
+                                            fontSize: 40)))),
+                          ])))))),
+      const SizedBox(height: 12),
+      Text(
+          _failed
+              ? context.l10n.compassUnavailableUseTheBearingMeasured
+              : heading == null
+                  ? context.l10n.startingCompass
+                  : _filter.unreliable
+                      ? context.l10n.calibrationNeededMoveAwayFromMetal
+                      : _filter.aligned
+                          ? context.l10n.facingTheQibla
+                          : delta > 0
+                              ? context.l10n.turnRight(delta.abs().round())
+                              : context.l10n.turnLeft(delta.abs().round()),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              color: color, fontWeight: FontWeight.w700, fontSize: 16)),
+      if (_failed)
+        TextButton(
+            onPressed: () {
+              _stop();
+              setState(_sync);
+            },
+            child: Text(context.l10n.tryAgain))
+      else if (heading != null && !_filter.unreliable)
+        Text(context.l10n.holdYourPhoneFlat,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white60))
+    ]);
   }
 }
 
-class _QiblaCompassPainter extends CustomPainter {
-  final double headingDegrees;
-  final double relativeRadians;
-  final bool isAligned;
-
-  const _QiblaCompassPainter({
-    required this.headingDegrees,
-    required this.relativeRadians,
-    required this.isAligned,
-  });
-
+class _CompassPainter extends CustomPainter {
+  final double heading, bearing;
+  final bool aligned;
+  _CompassPainter(this.heading, this.bearing, this.aligned);
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - 8;
-
-    final outerRing = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = const Color(0xFFFFA21A).withValues(alpha: 0.65);
-
-    final innerRing = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = Colors.white.withValues(alpha: 0.10);
-
-    canvas.drawCircle(center, radius, outerRing);
-    canvas.drawCircle(center, radius * 0.68, innerRing);
-
-    final headingRadians = headingDegrees * math.pi / 180.0;
-
-    // Kuzey, doğu, güney ve batı işaretleri gerçek cihaz yönüne göre döner.
-    for (int i = 0; i < 72; i++) {
-      final angle = (i * 2 * math.pi / 72) - math.pi / 2 - headingRadians;
-
-      final major = i % 6 == 0;
-      final medium = i % 3 == 0;
-      final length = major ? 12.0 : (medium ? 8.0 : 4.0);
-
-      final outer = Offset(
-        center.dx + math.cos(angle) * (radius - 5),
-        center.dy + math.sin(angle) * (radius - 5),
-      );
-      final inner = Offset(
-        center.dx + math.cos(angle) * (radius - 5 - length),
-        center.dy + math.sin(angle) * (radius - 5 - length),
-      );
-
-      final tickPaint = Paint()
-        ..color = major
-            ? const Color(0xFFFFC15A)
-            : Colors.white.withValues(alpha: medium ? 0.48 : 0.20)
-        ..strokeWidth = major ? 2.0 : 1.0
-        ..strokeCap = StrokeCap.round;
-
-      canvas.drawLine(outer, inner, tickPaint);
+    final r = size.shortestSide / 2 - 4;
+    canvas.translate(size.width / 2, size.height / 2);
+    final ink = Paint()..strokeCap = StrokeCap.round;
+    final hue = aligned ? _gold : _jade;
+    if (aligned) {
+      canvas.drawCircle(
+          Offset.zero,
+          r,
+          Paint()
+            ..color = const Color(0x77ffc55c)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 15));
     }
-
-    _drawCardinal(canvas, center, radius * 0.77, -math.pi / 2 - headingRadians,
-        'N', const Color(0xFFFFA21A));
-    _drawCardinal(
-        canvas, center, radius * 0.77, -headingRadians, 'E', Colors.white70);
-    _drawCardinal(canvas, center, radius * 0.77, math.pi / 2 - headingRadians,
-        'S', Colors.white70);
-    _drawCardinal(canvas, center, radius * 0.77, math.pi - headingRadians, 'W',
-        Colors.white70);
-
-    // Kıble oku telefonun gerçek yönüne göre konumlanır.
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(relativeRadians);
-
-    final guidanceColor =
-        isAligned ? const Color(0xFF35D982) : const Color(0xFFFFA21A);
-
-    final shaft = Paint()
-      ..color = guidanceColor
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.round;
-
+    canvas.drawCircle(
+        Offset.zero,
+        r,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            const Color(0xff153c3c),
+            const Color(0xff081720),
+            hue.withValues(alpha: .23)
+          ], stops: const [
+            0,
+            .86,
+            1
+          ]).createShader(Rect.fromCircle(center: Offset.zero, radius: r)));
+    for (final f in [1, .76, .48, .44]) {
+      canvas.drawCircle(
+          Offset.zero,
+          r * f,
+          ink
+            ..style = PaintingStyle.stroke
+            ..color = hue.withValues(alpha: f == 1 ? 0.8 : .28)
+            ..strokeWidth = f == 1 ? 1.6 : .8);
+    }
+    for (int i = 0; i < 120; i++) {
+      final a = (i * 3 - heading) * math.pi / 180;
+      final n = Offset(math.sin(a), -math.cos(a));
+      final major = i % 10 == 0;
+      canvas.drawLine(
+          n * r * .95,
+          n * r * (major ? 0.84 : .91),
+          ink
+            ..color = major ? _gold : Colors.white38
+            ..strokeWidth = major ? 2 : 1);
+      if (major) {
+        final t = TextPainter(
+            text: TextSpan(
+                text: i % 30 == 0
+                    ? [
+                        appText.north,
+                        appText.east,
+                        appText.south,
+                        appText.west
+                      ][i ~/ 30]
+                    : '${i * 3}',
+                style: TextStyle(
+                    color: i % 30 == 0 ? _gold : Colors.white60,
+                    fontSize: r * (i % 30 == 0 ? 0.105 : .073),
+                    fontWeight: FontWeight.w700)),
+            textDirection: TextDirection.ltr)
+          ..layout();
+        t.paint(canvas, n * r * .68 - Offset(t.width, t.height) / 2);
+        t.dispose();
+      }
+    }
+    canvas.rotate((bearing - heading) * math.pi / 180);
     canvas.drawLine(
-      Offset.zero,
-      Offset(0, -radius * 0.54),
-      shaft,
-    );
-
-    final arrow = Path()
-      ..moveTo(0, -radius * 0.64)
-      ..lineTo(-8, -radius * 0.47)
-      ..lineTo(0, -radius * 0.52)
-      ..lineTo(8, -radius * 0.47)
-      ..close();
-
-    final arrowPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: isAligned
-            ? const [
-                Color(0xFFB8FFD2),
-                Color(0xFF20B968),
-              ]
-            : const [
-                Color(0xFFFFE3A3),
-                Color(0xFFFF8F00),
-              ],
-      ).createShader(
-        Rect.fromCircle(center: Offset.zero, radius: radius),
-      );
-
-    canvas.drawPath(arrow, arrowPaint);
-    canvas.restore();
-
-    final centerPaint = Paint()
-      ..shader = RadialGradient(
-        colors: isAligned
-            ? const [
-                Color(0xFFB8FFD2),
-                Color(0xFF20B968),
-                Color(0xFF075B32),
-              ]
-            : const [
-                Color(0xFFFFD17B),
-                Color(0xFFFF8F00),
-                Color(0xFF7A3B08),
-              ],
-      ).createShader(Rect.fromCircle(center: center, radius: 9));
-
-    canvas.drawCircle(center, 8, centerPaint);
-  }
-
-  void _drawCardinal(
-    Canvas canvas,
-    Offset center,
-    double distance,
-    double angle,
-    String label,
-    Color color,
-  ) {
-    final point = Offset(
-      center.dx + math.cos(angle) * distance,
-      center.dy + math.sin(angle) * distance,
-    );
-
-    final painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: TextStyle(
-          color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-      textDirection: ui.TextDirection.ltr,
-    )..layout();
-
-    painter.paint(
-      canvas,
-      point - Offset(painter.width / 2, painter.height / 2),
-    );
+        Offset(0, -.25 * r),
+        Offset(0, -.47 * r),
+        ink
+          ..color = _gold
+          ..strokeWidth = 3);
   }
 
   @override
-  bool shouldRepaint(covariant _QiblaCompassPainter oldDelegate) {
-    return oldDelegate.headingDegrees != headingDegrees ||
-        oldDelegate.relativeRadians != relativeRadians ||
-        oldDelegate.isAligned != isAligned;
-  }
+  bool shouldRepaint(_CompassPainter old) =>
+      old.heading != heading ||
+      old.bearing != bearing ||
+      old.aligned != aligned;
 }

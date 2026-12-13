@@ -1,5 +1,7 @@
+import 'l10n/readings.dart';
+import 'l10n/language.dart';
 import 'dart:async';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/services/app_startup_service.dart';
@@ -38,13 +40,17 @@ class HuzurApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(languageProvider);
     final period =
         ref.watch(prayerEngineProvider.select((p) => p.activePeriod));
     final mode = ref.watch(huzurThemeModeProvider);
     final darkPalette = LiquidGlassPalette.forPeriod(period);
     final coalPalette = LiquidGlassPalette.coalForPeriod(period);
     return MaterialApp(
-      title: 'Huzur',
+      onGenerateTitle: (context) => context.l10n.appName,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       debugShowCheckedModeBanner: false,
       theme: LiquidGlassPalette.buildTheme(coalPalette),
       darkTheme: LiquidGlassPalette.buildTheme(darkPalette),
@@ -155,7 +161,10 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                "${ayah.surahName} • ${ayah.numberInSurah}. Ayet",
+                                context.l10n.playerVerse(
+                                    surahTitle(
+                                        ayah.surahNumber, ayah.surahName),
+                                    ayah.numberInSurah),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -164,11 +173,12 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                                   color: Color(0xFFFFE082),
                                 ),
                               ),
-                              const Text(
-                                "Mishary Rashid Al-Afasy • Arka Plan Tilaveti",
+                              Text(
+                                context.l10n
+                                    .misharyRashidAlAfasyBackgroundRecitation,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 10.5,
                                   color: Colors.white70,
                                 ),
@@ -247,32 +257,32 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: _buildNavItem(
-                                0, "Huzur", BespokeIconType.crescentOrb),
+                            child: _buildNavItem(0, context.l10n.appName,
+                                BespokeIconType.crescentOrb),
                           ),
                           Expanded(
-                            child: _buildNavItem(
-                                1, "Kur'an", BespokeIconType.sacredScroll),
+                            child: _buildNavItem(1, context.l10n.quranTab,
+                                BespokeIconType.sacredScroll),
                           ),
                           Expanded(
-                            child: _buildNavItem(
-                                4, "Hıfz", BespokeIconType.checkBadge),
+                            child: _buildNavItem(4, context.l10n.hifz,
+                                BespokeIconType.checkBadge),
                           ),
                           Expanded(
                             child: _buildNavItem(
                               5,
-                              "Plan",
+                              context.l10n.plan,
                               BespokeIconType.checkBadge,
                               materialIcon: Icons.event_note_outlined,
                             ),
                           ),
                           Expanded(
-                            child: _buildNavItem(
-                                2, "Zikir", BespokeIconType.tasbihRipple),
+                            child: _buildNavItem(2, context.l10n.dhikr,
+                                BespokeIconType.tasbihRipple),
                           ),
                           Expanded(
-                            child: _buildNavItem(
-                                3, "Araçlar", BespokeIconType.qiblaStar),
+                            child: _buildNavItem(3, context.l10n.tools,
+                                BespokeIconType.qiblaStar),
                           ),
                         ],
                       ),

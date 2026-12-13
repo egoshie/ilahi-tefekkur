@@ -1,15 +1,11 @@
+import '../../l10n/geography.dart';
+import '../../l10n/language.dart';
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:io' show Platform;
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_earth_globe/flutter_earth_globe.dart';
-import 'package:flutter_earth_globe/flutter_earth_globe_controller.dart';
-import 'package:flutter_earth_globe/globe_coordinates.dart';
-import 'package:flutter_earth_globe/point.dart';
-import 'package:flutter_earth_globe/point_connection.dart';
-import 'package:flutter_earth_globe/point_connection_style.dart';
+import 'earth_view.dart';
+import '../../core/theme/glass_container.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/prayer_service.dart';
@@ -29,175 +25,24 @@ class HuzurWorldScreen extends ConsumerStatefulWidget {
 }
 
 class _HuzurWorldScreenState extends ConsumerState<HuzurWorldScreen> {
-  static const _mecca = GlobeCoordinates(21.4225, 39.8262);
-
   static const _gold = Color(0xFFFFCE78);
   static const _turquoise = Color(0xFF75DCCF);
   static const _background = Color(0xFF080F12);
 
-  late final FlutterEarthGlobeController _globeController;
-  MethodChannel? _appleMapChannel;
-  List<Map<String, dynamic>> _countryMarkers = [];
-
-  String? _lastCityKey;
-  bool? _routeVisible;
   int _rankingRefreshToken = 0;
   Timer? _rankingRefreshTimer;
 
-  @override
-  void initState() {
-    super.initState();
+  bool _locating = false;
 
-    _globeController = FlutterEarthGlobeController(
-      surface: const AssetImage('assets/world/earth.jpg'),
-      rotationSpeed: 0.045,
-      zoom: 0.42,
-      minZoom: -0.35,
-      maxZoom: 2.2,
-      isRotating: true,
-      isZoomEnabled: true,
-      showAtmosphere: true,
-      atmosphereColor: _gold,
-      atmosphereOpacity: 0.32,
-      atmosphereThickness: 0.075,
-      atmosphereBlur: 24,
-      surfaceLightingEnabled: true,
-      lightIntensity: 0.82,
-      ambientLight: 0.58,
-    );
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-
-      final city = ref.read(prayerEngineProvider).selectedCity;
-      final count = ref.read(userProgressProvider).dailyDhikrCount;
-
-      _syncGlobe(city, count > 0);
-    });
-  }
-
-  void _onCountryRankingChanged(
-    List<Map<String, dynamic>> markers,
-  ) {
-    _countryMarkers = markers;
-    unawaited(_sendAppleCountryMarkers());
-  }
-
-  Future<void> _sendAppleCountryMarkers() async {
-    final channel = _appleMapChannel;
-    if (!Platform.isIOS || channel == null) return;
-
-    try {
-      await channel.invokeMethod<void>(
-        "setCountryMarkers",
-        _countryMarkers,
-      );
-    } catch (error) {
-      debugPrint("Huzur ülke noktaları güncellenemedi: $error");
-    }
-  }
-
-  void _onAppleMapCreated(int viewId) {
+  Future<void> _refreshLocation() async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    final result =
+        await ref.read(prayerEngineProvider.notifier).detectGpsLocation();
     if (!mounted) return;
-
-    _appleMapChannel = MethodChannel(
-      "com.ilahi.tefekkur/apple-world-map/$viewId",
-    );
-
-    final city = ref.read(prayerEngineProvider).selectedCity;
-    final count = ref.read(userProgressProvider).dailyDhikrCount;
-
-    unawaited(_sendAppleMapUpdate(city, count > 0));
-    unawaited(_sendAppleCountryMarkers());
-  }
-
-  Future<void> _sendAppleMapUpdate(
-    CityPreset city,
-    bool showRoute,
-  ) async {
-    final channel = _appleMapChannel;
-    if (!Platform.isIOS || channel == null) return;
-
-    try {
-      await channel.invokeMethod<void>("updateCity", {
-        "cityName": city.name,
-        "latitude": city.latitude,
-        "longitude": city.longitude,
-        "showRoute": showRoute,
-      });
-    } catch (error) {
-      debugPrint("Huzur Apple Maps güncellemesi: $error");
-    }
-  }
-
-  void _syncGlobe(CityPreset city, bool showRoute) {
-    unawaited(_sendAppleMapUpdate(city, showRoute));
-    final cityKey = '${city.name}|${city.latitude}|${city.longitude}';
-
-    if (_lastCityKey == cityKey && _routeVisible == showRoute) return;
-
-    _lastCityKey = cityKey;
-    _routeVisible = showRoute;
-
-    _globeController.removePoint('current-city');
-    _globeController.removePoint('makkah');
-    _globeController.removePointConnection('city-to-makkah');
-
-    final cityCoordinates = GlobeCoordinates(city.latitude, city.longitude);
-
-    _globeController.addPoint(
-      Point(
-        id: 'current-city',
-        coordinates: cityCoordinates,
-        label: city.name,
-        isLabelVisible: false,
-        style: const PointStyle(
-          color: _turquoise,
-          size: 7,
-          altitude: 0.025,
-        ),
-      ),
-    );
-
-    _globeController.addPoint(
-      Point(
-        id: 'makkah',
-        coordinates: _mecca,
-        label: 'Mekke-i Mükerreme',
-        isLabelVisible: false,
-        style: const PointStyle(
-          color: _gold,
-          size: 9,
-          altitude: 0.035,
-        ),
-      ),
-    );
-
-    if (showRoute) {
-      _addGlobeRoute(cityCoordinates);
-    }
-  }
-
-  void _addGlobeRoute(GlobeCoordinates cityCoordinates) {
-    _globeController.addPointConnection(
-      PointConnection(
-        id: 'city-to-makkah',
-        start: cityCoordinates,
-        end: _mecca,
-        curveScale: 0.55,
-        isMoving: true,
-        style: const PointConnectionStyle(
-          type: PointConnectionType.dashed,
-          color: _gold,
-          lineWidth: 2.2,
-          dashSize: 5,
-          spacing: 6,
-          dashAnimateTime: 1600,
-          animateOnAdd: true,
-          growthAnimationDuration: 1400,
-        ),
-      ),
-    );
+    setState(() => _locating = false);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(gpsMessage(result))));
   }
 
   void _scheduleRankingRefresh() {
@@ -208,32 +53,14 @@ class _HuzurWorldScreenState extends ConsumerState<HuzurWorldScreen> {
     });
   }
 
-  Future<void> _animateWorldDhikr() async {
-    if (!mounted) return;
-
-    if (Platform.isIOS) {
-      try {
-        await _appleMapChannel?.invokeMethod<void>('animateDhikr');
-      } catch (error) {
-        debugPrint('Huzur Apple Maps zikir animasyonu: $error');
-      }
-      return;
-    }
-
-    final city = ref.read(prayerEngineProvider).selectedCity;
-    _globeController.removePointConnection('city-to-makkah');
-    _addGlobeRoute(GlobeCoordinates(city.latitude, city.longitude));
-    _routeVisible = true;
-  }
-
   Future<void> _handleWorldDhikrTap() async {
     final session = ref.read(tasbihSessionProvider);
     final notifier = ref.read(tasbihSessionProvider.notifier);
 
     if (session.isLoading) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Zikir sayacı hazırlanıyor. Birazdan tekrar dene.'),
+        SnackBar(
+          content: Text(appText.preparingCounterTryAgainShortly),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -243,7 +70,7 @@ class _HuzurWorldScreenState extends ConsumerState<HuzurWorldScreen> {
     if (session.loadError != null || session.activeRecord == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(session.loadError ?? 'Zikir sayacı bulunamadı.'),
+          content: Text(session.loadError ?? appText.dhikrCounterNotFound),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -255,7 +82,6 @@ class _HuzurWorldScreenState extends ConsumerState<HuzurWorldScreen> {
     // incrementActive updates Riverpod state synchronously before its queued
     // persistence work; map feedback must not wait for SQLite/Firebase.
     final persistence = notifier.incrementActive();
-    unawaited(_animateWorldDhikr());
     _scheduleRankingRefresh();
 
     if (session.hapticEnabled) {
@@ -288,163 +114,105 @@ class _HuzurWorldScreenState extends ConsumerState<HuzurWorldScreen> {
   @override
   void dispose() {
     _rankingRefreshTimer?.cancel();
-    _globeController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(prayerEngineProvider, (previous, next) {
-      final count = ref.read(userProgressProvider).dailyDhikrCount;
-      _syncGlobe(next.selectedCity, count > 0);
-    });
-
-    ref.listen(userProgressProvider, (previous, next) {
-      final wasActive = (previous?.dailyDhikrCount ?? 0) > 0;
-      final isActive = next.dailyDhikrCount > 0;
-      if (wasActive != isActive) {
-        final city = ref.read(prayerEngineProvider).selectedCity;
-        _syncGlobe(city, isActive);
-      }
-    });
-
-    final prayer = ref.watch(prayerEngineProvider);
-    final progress = ref.watch(userProgressProvider);
-
+    final (city, bearing) = ref.watch(
+        prayerEngineProvider.select((s) => (s.selectedCity, s.qiblaDirection)));
+    final count =
+        ref.watch(userProgressProvider.select((s) => s.dailyDhikrCount));
+    final origin = EarthPoint(city.latitude, city.longitude);
     return Scaffold(
       backgroundColor: _background,
       appBar: AppBar(
-        backgroundColor: _background,
-        foregroundColor: _gold,
-        elevation: 0,
-        title: const Text(
-          'Huzur Dünya',
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final globeSize = math.min(
-              constraints.maxWidth - 4,
-              constraints.maxHeight * 0.78,
-            );
-
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                ClipRect(
-                  child: Platform.isIOS
-                      ? UiKitView(
-                          viewType: "com.ilahi.tefekkur/apple-world-map",
-                          layoutDirection: TextDirection.ltr,
-                          creationParams: {
-                            "cityName": prayer.selectedCity.name,
-                            "latitude": prayer.selectedCity.latitude,
-                            "longitude": prayer.selectedCity.longitude,
-                            "showRoute": progress.dailyDhikrCount > 0,
-                          },
-                          creationParamsCodec: const StandardMessageCodec(),
-                          onPlatformViewCreated: _onAppleMapCreated,
-                        )
-                      : Center(
-                          child: SizedBox.square(
-                            dimension: globeSize,
-                            child: FlutterEarthGlobe(
-                              controller: _globeController,
-                              radius: globeSize * 0.49,
-                            ),
-                          ),
-                        ),
-                ),
-
-                // Keep the country-ranking fetch alive to supply map markers,
-                // but do not render a text panel over or under the map.
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  child: Offstage(
-                    child: WorldCountryPanel(
-                      refreshToken: _rankingRefreshToken,
-                      onRankingChanged: _onCountryRankingChanged,
-                    ),
-                  ),
-                ),
-
-                // Only two icon buttons remain on the map. No slogans,
-                // counter cards or explanatory text cover the world view.
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 18,
-                  child: SafeArea(
-                    top: false,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _WorldMapActionButton(
-                          icon: Icons.touch_app_rounded,
-                          tooltip: 'Zikir çek',
-                          semanticLabel: 'Zikir çek, mevcut sayacı artır',
-                          onTap: _handleWorldDhikrTap,
-                        ),
-                        const SizedBox(width: 16),
-                        _WorldMapActionButton(
-                          icon: Icons.volunteer_activism_rounded,
-                          tooltip: 'Dua bırak',
-                          semanticLabel: 'Dua bırak sayfasını aç',
-                          onTap: _openDuaCommunity,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
+          backgroundColor: _background,
+          foregroundColor: _gold,
+          title: Text(context.l10n.world,
+              style: const TextStyle(fontWeight: FontWeight.w800))),
+      body: SafeArea(child: LayoutBuilder(builder: (context, box) {
+        final size = math.min(box.maxWidth,
+            math.min(520.0, math.max(250.0, box.maxHeight * .59)));
+        return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+          Center(
+              child: SizedBox(width: size, child: EarthView(origin: origin))),
+          Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: GlassContainer(
+                  emeraldGlow: true,
+                  goldAccentBorder: true,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(children: [
+                    TextButton.icon(
+                        onPressed: _locating ? null : _refreshLocation,
+                        style:
+                            TextButton.styleFrom(foregroundColor: _turquoise),
+                        icon: const Icon(Icons.gps_fixed),
+                        label: Text(
+                            _locating
+                                ? context.l10n.findingLocation
+                                : context.l10n.refreshViaGps,
+                            textAlign: TextAlign.center)),
+                    Text(
+                        city.gps
+                            ? context.l10n.gps(placeName(city.name))
+                            : context.l10n
+                                .selectedCityShort(placeName(city.name)),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white70)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 28,
+                        runSpacing: 10,
+                        children: [
+                          _metric(context.l10n.distanceToKaaba,
+                              context.l10n.km(origin.distanceKm.round())),
+                          _metric(
+                              context.l10n.qibla,
+                              origin.distanceKm < .01
+                                  ? '—'
+                                  : '${bearing.toStringAsFixed(1)}°'),
+                          _metric(context.l10n.myDhikrToday, count.toString()),
+                        ]),
+                    const Divider(color: Colors.white12, height: 24),
+                    Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 12,
+                        runSpacing: 8,
+                        children: [
+                          FilledButton.tonalIcon(
+                              onPressed: _handleWorldDhikrTap,
+                              icon: const Icon(Icons.touch_app_rounded),
+                              label: Text(context.l10n.countDhikr)),
+                          FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                  backgroundColor: _gold,
+                                  foregroundColor: _background),
+                              onPressed: _openDuaCommunity,
+                              icon:
+                                  const Icon(Icons.volunteer_activism_rounded),
+                              label: Text(context.l10n.shareAPrayer)),
+                        ])
+                  ]))),
+          Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: WorldCountryPanel(refreshToken: _rankingRefreshToken))
+        ]);
+      })),
     );
   }
-}
 
-class _WorldMapActionButton extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final String semanticLabel;
-  final VoidCallback onTap;
-
-  const _WorldMapActionButton({
-    required this.icon,
-    required this.tooltip,
-    required this.semanticLabel,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const gold = Color(0xFFFFCE78);
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      child: Tooltip(
-        message: tooltip,
-        child: Material(
-          color: const Color(0xE9101721),
-          shape: CircleBorder(
-            side: BorderSide(color: gold.withValues(alpha: 0.78), width: 1.4),
-          ),
-          elevation: 12,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox.square(
-              dimension: 62,
-              child: Icon(icon, color: gold, size: 29),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _metric(String label, String value) =>
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(value,
+            style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+                color: _gold,
+                fontFeatures: [FontFeature.tabularFigures()])),
+        Text(label,
+            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+      ]);
 }

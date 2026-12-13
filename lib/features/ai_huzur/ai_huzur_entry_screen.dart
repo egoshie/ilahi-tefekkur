@@ -1,5 +1,7 @@
+import '../../core/services/app_startup_service.dart';
+import '../../l10n/language.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'ai_huzur_screen.dart';
 
@@ -16,13 +18,7 @@ class AiHuzurEntryScreen extends StatefulWidget {
 }
 
 class _AiHuzurEntryScreenState extends State<AiHuzurEntryScreen> {
-  late final Stream<User?> _authStateChanges;
-
-  @override
-  void initState() {
-    super.initState();
-    _authStateChanges = FirebaseAuth.instance.authStateChanges();
-  }
+  Stream<User?> _authStateChanges = AppStartupService.authChanges();
 
   bool _signingIn = false;
   String? _errorMessage;
@@ -47,24 +43,22 @@ class _AiHuzurEntryScreenState extends State<AiHuzurEntryScreen> {
       setState(() {
         switch (error.code) {
           case 'canceled':
-            _errorMessage = 'Giriş isteği iptal edildi.';
+            _errorMessage = appText.signInCanceled;
             break;
           case 'operation-not-allowed':
-            _errorMessage = 'Apple girişi Firebase ayarlarında etkin değil.';
+            _errorMessage = appText.appleSignInIsDisabledIn;
             break;
           case 'network-request-failed':
-            _errorMessage =
-                'Bağlantı kurulamadı. İnternet bağlantını kontrol et.';
+            _errorMessage = appText.connectionFailedCheckYourInternetConnection;
             break;
           default:
-            _errorMessage =
-                'Apple ile giriş tamamlanamadı. Tekrar deneyebilirsin.';
+            _errorMessage = appText.couldNotSignInWithApple;
         }
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = 'Beklenmeyen bir giriş hatası oluştu.';
+        _errorMessage = appText.unexpectedSignInError;
       });
     } finally {
       if (mounted) {
@@ -168,10 +162,8 @@ class _AiHuzurEntryScreenState extends State<AiHuzurEntryScreen> {
   Widget _buildSignInPage() {
     return _buildPanel(
       icon: Icons.auto_awesome_rounded,
-      title: 'Huzur Dini Asistan',
-      message: 'Dini asistanı kullanmak için Apple hesabınla giriş yap. '
-          'Huzur uygulamasının diğer bölümlerini hesabın olmadan '
-          'kullanmaya devam edebilirsin.',
+      title: context.l10n.huzurFaithAssistant,
+      message: context.l10n.signInWithAppleToUse,
       action: SizedBox(
         width: double.infinity,
         height: 54,
@@ -194,9 +186,9 @@ class _AiHuzurEntryScreenState extends State<AiHuzurEntryScreen> {
                     color: Colors.black,
                   ),
                 )
-              : const Text(
-                  'Apple ile devam et',
-                  style: TextStyle(
+              : Text(
+                  context.l10n.continueWithApple,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -204,11 +196,10 @@ class _AiHuzurEntryScreenState extends State<AiHuzurEntryScreen> {
         ),
       ),
       footnote: _errorMessage == null
-          ? const Text(
-              'Giriş işlemi Apple tarafından yürütülür. '
-              'Hesap oturumu Firebase Authentication ile yönetilir.',
+          ? Text(
+              context.l10n.appleHandlesSignInFirebaseAuthentication,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Colors.white54,
                 fontSize: 11,
                 height: 1.45,
@@ -244,9 +235,13 @@ class _AiHuzurEntryScreenState extends State<AiHuzurEntryScreen> {
         if (snapshot.hasError) {
           return _buildPanel(
             icon: Icons.error_outline_rounded,
-            title: 'Oturum kontrol edilemedi',
-            message: 'Firebase oturumu kontrol edilirken bir hata oluştu. '
-                'Lütfen tekrar dene.',
+            title: context.l10n.couldNotCheckYourSession,
+            message: context.l10n.couldNotVerifyYourFirebaseSession,
+            action: TextButton.icon(
+                onPressed: () => setState(
+                    () => _authStateChanges = AppStartupService.authChanges()),
+                icon: const Icon(Icons.refresh),
+                label: Text(context.l10n.retry)),
           );
         }
 
@@ -262,6 +257,7 @@ class _AiHuzurEntryScreenState extends State<AiHuzurEntryScreen> {
 
         // Yaş aralığı kontrolü tamamlanmadan AI sohbeti açılmaz.
         return AiHuzurScreen(
+          key: ValueKey(currentUser?.uid),
           onNavigateToTab: widget.onNavigateToTab,
         );
       },

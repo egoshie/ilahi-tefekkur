@@ -1,3 +1,5 @@
+import '../../l10n/readings.dart';
+import '../../l10n/language.dart';
 import 'dart:convert';
 
 import '../models/v42_models.dart';
@@ -40,6 +42,7 @@ class GlobalSacredSearchService {
     final term = query.trim();
     if (term.length < 2) return const [];
 
+    final lang = appText.localeName;
     final db = await _database.database;
     final results = <GlobalSacredSearchResult>[];
     final seen = <String>{};
@@ -51,17 +54,19 @@ class GlobalSacredSearchService {
         term,
       )) {
         results.add(GlobalSacredSearchResult(
-          tradition: "KUR'ÂN",
+          tradition: appText.quran,
           title: '${surah.number}. ${surah.nameTurkish}',
-          reference: 'Sure',
-          text: 'Bu sureyi aç',
+          reference: appText.holyQuran,
+          text: appText.openThisSurah,
           surahNumber: surah.number,
         ));
       }
     }
 
     try {
-      final rows = await db.query('cached_surahs');
+      final rows = await db.query('cached_surahs',
+          where: 'surah_number BETWEEN ? AND ?',
+          whereArgs: [surahCacheKey(1, lang), surahCacheKey(114, lang)]);
       for (final row in rows) {
         try {
           final payload = jsonDecode(row['payload'] as String);
@@ -77,8 +82,8 @@ class GlobalSacredSearchService {
             if (!seen.add(ayah.uniqueKey)) continue;
 
             results.add(GlobalSacredSearchResult(
-              tradition: "KUR'ÂN",
-              title: '${ayah.surahName} • ${ayah.numberInSurah}. Ayet',
+              tradition: appText.quran,
+              title: appText.verseCaption(ayah.surahName, ayah.numberInSurah),
               reference: '${ayah.surahName} ${ayah.numberInSurah}',
               text: ayah.turkishText,
               originalText: ayah.arabicText,
@@ -90,11 +95,14 @@ class GlobalSacredSearchService {
           continue;
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      if (results.isEmpty) rethrow;
+    }
 
     if (includeBible) {
       try {
-        final rows = await db.query('cached_bible_chapters');
+        final rows = await db.query('cached_bible_chapters',
+            where: 'cache_key LIKE ?', whereArgs: ['${chapterPrefix(lang)}%']);
         for (final row in rows) {
           try {
             final payload = jsonDecode(row['payload'] as String);
@@ -117,7 +125,7 @@ class GlobalSacredSearchService {
               if (!seen.add(verse.uniqueKey)) continue;
 
               results.add(GlobalSacredSearchResult(
-                tradition: 'KİTAP',
+                tradition: appText.book,
                 title: '${verse.bookName} • ${verse.chapter}:${verse.verse}',
                 reference: '${verse.bookName} ${verse.chapter}:${verse.verse}',
                 text: verse.turkishText,
@@ -129,13 +137,15 @@ class GlobalSacredSearchService {
             continue;
           }
         }
-      } catch (_) {}
+      } catch (_) {
+        if (results.isEmpty) rethrow;
+      }
     }
 
     // Önce metin eşleşmelerini, sonra yalnızca sure adı eşleşmelerini göster.
     results.sort((a, b) {
-      final aTitleOnly = a.text == 'Bu sureyi aç';
-      final bTitleOnly = b.text == 'Bu sureyi aç';
+      final aTitleOnly = a.text == appText.openThisSurah;
+      final bTitleOnly = b.text == appText.openThisSurah;
       return aTitleOnly == bTitleOnly ? 0 : (aTitleOnly ? 1 : -1);
     });
 

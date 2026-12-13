@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import '../../l10n/readings.dart';
+import '../../l10n/language.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/quran_background_audio_service.dart';
@@ -25,11 +27,11 @@ class QuranAudioPlayerSheet extends ConsumerWidget {
   String _repeatLabel(QuranRepeatMode mode) {
     switch (mode) {
       case QuranRepeatMode.off:
-        return 'Tekrar kapalı';
+        return appText.repeatOff;
       case QuranRepeatMode.ayah:
-        return 'Ayet tekrarı';
+        return appText.repeatVerse;
       case QuranRepeatMode.surah:
-        return 'Sure tekrarı';
+        return appText.repeatSurah;
     }
   }
 
@@ -73,10 +75,10 @@ class QuranAudioPlayerSheet extends ConsumerWidget {
                     color: Color(0xFFFFA21A),
                   ),
                   const SizedBox(width: 9),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'HUZUR • TİLAVET OYNATICISI',
-                      style: TextStyle(
+                      context.l10n.huzurRecitationPlayer,
+                      style: const TextStyle(
                         color: Color(0xFFFFA21A),
                         fontWeight: FontWeight.w900,
                         fontSize: 11,
@@ -112,7 +114,9 @@ class QuranAudioPlayerSheet extends ConsumerWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                ayah?.surahName ?? 'Kur’ân-ı Kerîm',
+                ayah == null
+                    ? context.l10n.holyQuran
+                    : surahTitle(ayah.surahNumber, ayah.surahName),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -125,8 +129,9 @@ class QuranAudioPlayerSheet extends ConsumerWidget {
               const SizedBox(height: 5),
               Text(
                 ayah == null
-                    ? 'Bir sure seçerek tilaveti başlatın'
-                    : '${ayah.numberInSurah}. Ayet • Mishary Rashid Al-Afasy',
+                    ? context.l10n.selectASurahToPlay
+                    : context.l10n.verseMisharyRashidAlAfasy(
+                        (ayah.numberInSurah).toString()),
                 maxLines: 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
@@ -266,18 +271,22 @@ class QuranAudioPlayerSheet extends ConsumerWidget {
                   ),
                   PopupMenuButton<int>(
                     onSelected: audio.setSleepTimer,
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 15, child: Text('15 dakika')),
-                      PopupMenuItem(value: 30, child: Text('30 dakika')),
-                      PopupMenuItem(value: 60, child: Text('60 dakika')),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                          value: 15, child: Text(context.l10n.minutes)),
+                      PopupMenuItem(
+                          value: 30, child: Text(context.l10n.minutesShort)),
+                      PopupMenuItem(
+                          value: 60, child: Text(context.l10n.minutesCaption)),
                     ],
                     child: OutlinedButton.icon(
                       onPressed: null,
                       icon: const Icon(Icons.bedtime_outlined, size: 16),
                       label: Text(
                         state.sleepTimerMinutes == null
-                            ? 'Uyku zamanlayıcısı'
-                            : '${state.sleepTimerMinutes} dk',
+                            ? context.l10n.sleepTimer
+                            : context.l10n
+                                .min((state.sleepTimerMinutes).toString()),
                       ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white70,
@@ -289,9 +298,9 @@ class QuranAudioPlayerSheet extends ConsumerWidget {
                   if (state.sleepTimerMinutes != null)
                     TextButton(
                       onPressed: () => audio.setSleepTimer(null),
-                      child: const Text(
-                        'Zamanlayıcıyı iptal et',
-                        style: TextStyle(color: Color(0xFFFFE082)),
+                      child: Text(
+                        context.l10n.cancelTimer,
+                        style: const TextStyle(color: Color(0xFFFFE082)),
                       ),
                     ),
                 ],

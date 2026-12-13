@@ -1,6 +1,9 @@
+import '../../l10n/geography.dart';
+import '../../l10n/language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+import '../../core/theme/glass_container.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/huzur_api_service.dart';
@@ -8,7 +11,9 @@ import '../../core/services/pricing_and_premium_service.dart';
 import '../paywall/liquid_glass_paywall.dart';
 
 class DuaCommunityPanel extends ConsumerStatefulWidget {
-  const DuaCommunityPanel({super.key});
+  final String? uid;
+  final HuzurApiService? api;
+  const DuaCommunityPanel({super.key, this.uid, this.api});
 
   @override
   ConsumerState<DuaCommunityPanel> createState() => _DuaCommunityPanelState();
@@ -17,10 +22,11 @@ class DuaCommunityPanel extends ConsumerStatefulWidget {
 class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   static const _gold = Color(0xFFFFCE78);
   static const _turquoise = Color(0xFF75DCCF);
-  static const _panel = Color(0xFF121F20);
 
-  final HuzurApiService _api = HuzurApiService();
-  final TextEditingController _bodyController = TextEditingController();
+  late final HuzurApiService _api = widget.api ?? HuzurApiService();
+  String _draft = '';
+  String? _composerError;
+  ModalRoute<void>? _composerRoute;
 
   List<Map<String, dynamic>> _posts = [];
   final Set<String> _busyPosts = {};
@@ -30,74 +36,111 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   bool _checkingPremium = false;
   bool _restrictionLoading = true;
   Map<String, dynamic>? _communityRestriction;
-  String? _error;
-
-  bool get _signedIn => FirebaseAuth.instance.currentUser != null;
+  bool _loadFailed = false, _accessFailed = false;
+  int _generation = 0, _accessGeneration = 0;
+  Timer? _poll;
+  final Set<String> _supported = {};
+  static const _limit = Duration(seconds: 18);
+  bool get _signedIn => widget.uid != null;
 
   @override
   void initState() {
     super.initState();
-    _loadPosts();
-    _loadCommunityRestriction();
+    _refreshCommunityData();
+    // The REST endpoint has no push subscription. Refresh only on a visible route.
+    _poll = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted &&
+          !_loading &&
+          !_loadFailed &&
+          _busyPosts.isEmpty &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          ModalRoute.of(context)?.isCurrent == true) {
+        unawaited(_loadPosts(background: true));
+      }
+    });
   }
 
-  Future<void> _loadPosts() async {
-    if (mounted) {
+  Future<void> _loadPosts({bool background = false}) async {
+    if (!mounted) return;
+    final generation = ++_generation;
+    if (!background) {
       setState(() {
         _loading = true;
-        _error = null;
+        _loadFailed = false;
       });
     }
-
     try {
-      final response = await _api.getDuaPosts();
-      final raw = response['posts'] as List? ?? [];
-
-      if (!mounted) return;
-
+      final response = await _api.getDuaPosts().timeout(_limit);
+      final raw = response['posts'];
+      if (raw is! List) throw const FormatException();
+      final posts = <Map<String, dynamic>>[];
+      final ids = <String>{};
+      for (final item in raw) {
+        if (item is! Map || item['id'] == null || item['body'] is! String) {
+          throw const FormatException();
+        }
+        final id = item['id'].toString();
+        if (id.isEmpty || !ids.add(id)) continue;
+        final count = int.tryParse(
+            (item['amin_count'] ?? item['aminCount'] ?? 0).toString());
+        if (count == null || count < 0) throw const FormatException();
+        posts.add({
+          ...Map<String, dynamic>.from(item),
+          'id': id,
+          'amin_count': count
+        });
+      }
+      if (!mounted || generation != _generation) return;
+      // A poll that began before an Amen response cannot roll its count back.
+      for (final post in posts) {
+        for (final previous in _posts) {
+          if (previous['id'] == post['id'] &&
+              _supported.contains(post['id']) &&
+              previous['amin_count'] > post['amin_count']) {
+            post['amin_count'] = previous['amin_count'];
+          }
+        }
+      }
       setState(() {
-        _posts =
-            raw.map((item) => Map<String, dynamic>.from(item as Map)).toList();
-        _loading = false;
+        _posts = posts;
+        _loadFailed = false;
       });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = 'Dualar şu anda yüklenemedi.';
-      });
-      debugPrint('Huzur dua akışı: $error');
+    } catch (e) {
+      if (mounted && generation == _generation) {
+        setState(() => _loadFailed = true);
+      }
+      debugPrint('Community feed: ${e.runtimeType}');
+    } finally {
+      if (mounted && generation == _generation) {
+        setState(() => _loading = false);
+      }
     }
   }
 
   Future<void> _loadCommunityRestriction() async {
-    if (!_signedIn) {
-      if (mounted) {
-        setState(() {
-          _communityRestriction = null;
-          _restrictionLoading = false;
-        });
-      }
-      return;
-    }
-
+    if (!mounted) return;
+    final generation = ++_accessGeneration;
+    setState(() {
+      _restrictionLoading = _signedIn;
+      _accessFailed = false;
+    });
+    if (!_signedIn) return;
     try {
-      final currentUser = await _api.getCurrentUser();
-      final raw = currentUser['community_restriction'];
-      final restriction = raw is Map
+      final me = await _api.getCurrentUser().timeout(_limit);
+      final raw = me['community_restriction'];
+      if (!mounted || generation != _accessGeneration) return;
+      setState(() => _communityRestriction = raw is Map && raw['active'] == true
           ? Map<String, dynamic>.from(raw)
-          : <String, dynamic>{'active': false};
-
-      if (!mounted) return;
-      setState(() {
-        _communityRestriction = restriction['active'] == true
-            ? restriction
-            : null;
-        _restrictionLoading = false;
-      });
-    } catch (error) {
-      if (mounted) setState(() => _restrictionLoading = false);
-      debugPrint('Huzur topluluk kısıtlaması kontrolü: $error');
+          : null);
+    } catch (e) {
+      if (mounted && generation == _accessGeneration) {
+        setState(() => _accessFailed = true);
+      }
+      debugPrint('Community access: ${e.runtimeType}');
+    } finally {
+      if (mounted && generation == _accessGeneration) {
+        setState(() => _restrictionLoading = false);
+      }
     }
   }
 
@@ -119,19 +162,17 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   }
 
   Future<void> _openDuaComposer() async {
-    if (_checkingPremium) return;
-
-    if (!_signedIn) {
-      _message('Dua bırakmak için önce Apple hesabınla giriş yapmalısın.');
+    if (_checkingPremium || _sending || _restrictionLoading || _accessFailed) {
       return;
     }
 
-    if (_restrictionLoading) {
-      await _loadCommunityRestriction();
-      if (!mounted) return;
+    if (!_signedIn) {
+      _message(appText.signInWithAppleToPost);
+      return;
     }
+
     if (_communityRestriction != null) {
-      _message('Topluluk erişimin kısıtlı. Gerekçe ve bitiş tarihi aşağıda gösteriliyor.');
+      _message(appText.accessRestricted);
       return;
     }
 
@@ -141,7 +182,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       final premium = ref.read(premiumServiceProvider.notifier);
 
       // First check the locally verified StoreKit 2 entitlement.
-      final hasAppleEntitlement = await premium.ensureStoreKitPremiumAccess();
+      final hasAppleEntitlement =
+          await premium.ensureStoreKitPremiumAccess().timeout(_limit);
       if (!mounted) return;
 
       if (!hasAppleEntitlement) {
@@ -152,23 +194,31 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       // Premium yetkisi Apple StoreKit 2 tarafından cihazda
       // doğrulandı. Burada ikinci bir Firebase Premium kontrolü yok.
       // Dua API'si Firebase Auth ve App Check ile korunmaya devam eder.
+      _composerError = null;
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.transparent,
         barrierColor: Colors.black.withValues(alpha: 0.68),
-        builder: (sheetContext) => _buildComposerSheet(sheetContext),
+        builder: (sheetContext) {
+          _composerRoute = ModalRoute.of<void>(sheetContext);
+          return StatefulBuilder(
+              builder: (context, refresh) => mounted
+                  ? _buildComposerSheet(context, refresh)
+                  : const SizedBox.shrink());
+        },
       );
+      _composerRoute = null;
     } catch (error) {
-      _message('Premium kontrolü tamamlanamadı. Tekrar deneyebilirsin.');
+      _message(appText.couldNotVerifyPremiumTryAgain);
       debugPrint('Huzur Dua Premium kontrolü: $error');
     } finally {
       if (mounted) setState(() => _checkingPremium = false);
     }
   }
 
-  Widget _buildComposerSheet(BuildContext sheetContext) {
+  Widget _buildComposerSheet(BuildContext sheetContext, StateSetter refresh) {
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
@@ -189,7 +239,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
         ),
         child: SafeArea(
           top: false,
-          child: Column(
+          child: SingleChildScrollView(
+              child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -220,22 +271,22 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Dua bırak',
-                          style: TextStyle(
+                          context.l10n.shareAPrayer,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 19,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        SizedBox(height: 3),
+                        const SizedBox(height: 3),
                         Text(
-                          'Gönlünden geçen duayı dünyayla paylaş.',
-                          style: TextStyle(
+                          context.l10n.shareAPrayerFromYourHeart,
+                          style: const TextStyle(
                             color: Colors.white60,
                             fontSize: 11,
                           ),
@@ -253,9 +304,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: _gold.withValues(alpha: 0.25)),
                     ),
-                    child: const Text(
-                      'HUZUR ÖZEL',
-                      style: TextStyle(
+                    child: Text(
+                      context.l10n.huzurPremium,
+                      style: const TextStyle(
                         color: _gold,
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
@@ -266,8 +317,15 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 ],
               ),
               const SizedBox(height: 20),
-              TextField(
-                controller: _bodyController,
+              TextFormField(
+                initialValue: _draft,
+                readOnly: _sending,
+                onChanged: (text) {
+                  _draft = text;
+                  if (_composerError != null) {
+                    refresh(() => _composerError = null);
+                  }
+                },
                 autofocus: true,
                 minLines: 5,
                 maxLines: 8,
@@ -275,7 +333,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 textCapitalization: TextCapitalization.sentences,
                 style: const TextStyle(color: Colors.white, fontSize: 15),
                 decoration: InputDecoration(
-                  hintText: 'Duanı buraya yaz...',
+                  errorText: _composerError,
+                  errorMaxLines: 4,
+                  hintText: context.l10n.writeYourPrayerHere,
                   hintStyle: const TextStyle(color: Colors.white38),
                   counterStyle: const TextStyle(color: Colors.white38),
                   filled: true,
@@ -296,15 +356,15 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 ),
               ),
               const SizedBox(height: 7),
-              const Text(
-                'Paylaşmadan önce kişisel bilgilerini ve başkalarını tanımlayan '
-                'ayrıntıları eklemediğinden emin ol.',
-                style: TextStyle(
+              Text(
+                context.l10n.beforeSharingRemovePersonalDetailsAnd,
+                style: const TextStyle(
                     color: Colors.white38, fontSize: 10, height: 1.45),
               ),
               const SizedBox(height: 17),
               FilledButton.icon(
-                onPressed: _sending ? null : () => _createPost(sheetContext),
+                onPressed:
+                    _sending ? null : () => _createPost(sheetContext, refresh),
                 icon: _sending
                     ? const SizedBox(
                         width: 17,
@@ -315,7 +375,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                         ),
                       )
                     : const Icon(Icons.send_rounded, size: 17),
-                label: Text(_sending ? 'Paylaşılıyor...' : 'Duanı paylaş'),
+                label: Text(
+                    _sending ? context.l10n.sharing : context.l10n.postPrayer),
                 style: FilledButton.styleFrom(
                   backgroundColor: _gold,
                   foregroundColor: const Color(0xFF17120A),
@@ -326,70 +387,84 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 ),
               ),
             ],
-          ),
+          )),
         ),
       ),
     );
   }
 
-  Future<void> _createPost(BuildContext sheetContext) async {
-    final body = _bodyController.text.trim();
+  Future<void> _createPost(
+      BuildContext sheetContext, StateSetter refresh) async {
+    if (_sending || !mounted) return;
+    final body = _draft.trim();
 
     if (!_signedIn) {
-      _message('Dua paylaşmak için Apple hesabınla giriş yapmalısın.');
+      _message(appText.signInWithAppleToShare);
       return;
     }
 
-    if (body.isEmpty) {
-      _message('Önce dua metnini yazmalısın.');
+    if (body.length < 8) {
+      refresh(() => _composerError = appText.enterAtLeastCharacters);
       return;
     }
 
     if (body.length > 500) {
-      _message('Dua metni en fazla 500 karakter olabilir.');
+      refresh(() => _composerError = appText.yourPrayerCanContainUpTo);
       return;
     }
 
-    setState(() => _sending = true);
+    refresh(() {
+      _composerError = null;
+      _sending = true;
+    });
 
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final access = await ref
+          .read(premiumServiceProvider.notifier)
+          .ensureStoreKitPremiumAccess()
+          .timeout(_limit);
+      if (!access) throw const HuzurApiException('Premium', statusCode: 403);
+      final prefs = await SharedPreferences.getInstance().timeout(_limit);
+      if (!mounted || !sheetContext.mounted) return;
       final countryCode = prefs.getString('huzur_world_country_code') ?? 'TR';
 
-      await _api.createDuaPost(
-        body: body,
-        countryCode: countryCode,
-      );
+      await _api
+          .createDuaPost(
+            body: body,
+            countryCode: countryCode,
+          )
+          .timeout(const Duration(seconds: 32));
 
       if (!mounted) return;
-      _bodyController.clear();
+      _draft = '';
       if (sheetContext.mounted) Navigator.of(sheetContext).pop();
-      _message('Duan paylaşıldı.');
+      _message(appText.prayerShared);
       await _loadPosts();
     } catch (error) {
       if (error is HuzurApiException &&
           error.apiCode == 'community_restricted') {
         await _loadCommunityRestriction();
         if (sheetContext.mounted) Navigator.of(sheetContext).pop();
-        _message('Topluluk erişimin kısıtlandı. Gerekçe ve bitiş tarihi aşağıda gösteriliyor.');
+        _message(appText.yourCommunityAccessHasBeenRestricted);
       } else {
-        _message(
-          error is HuzurApiException && error.statusCode == 429
-              ? 'Saatlik paylaşım sınırına ulaştın.'
-              : error is HuzurApiException && error.statusCode == 403
-                  ? 'Dua paylaşımı için Premium erişimi doğrulanamadı.'
-                  : 'Dua paylaşılamadı. Tekrar deneyebilirsin.',
-        );
+        _composerError = error is HuzurApiException && error.statusCode == 429
+            ? appText.hourlyPostingLimitReached
+            : error is HuzurApiException && error.statusCode == 403
+                ? appText.couldNotVerifyPremiumAccessFor
+                : appText.couldNotShareYourPrayerTry;
+        if (!sheetContext.mounted) _message(_composerError!);
       }
       debugPrint('Huzur dua paylaşımı: $error');
     } finally {
-      if (mounted) setState(() => _sending = false);
+      _sending = false;
+      if (sheetContext.mounted) refresh(() {});
+      if (mounted) setState(() {});
     }
   }
 
   Future<void> _amen(String postId) async {
     if (!_signedIn) {
-      _message('Âmin demek için Apple hesabınla giriş yapmalısın.');
+      _message(appText.signInWithAppleToSay);
       return;
     }
 
@@ -397,11 +472,12 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
     setState(() => _busyPosts.add(postId));
 
     try {
-      final result = await _api.amenDuaPost(postId);
+      final result =
+          await _api.amenDuaPost(postId).timeout(const Duration(seconds: 30));
       // Older API builds returned aminCount; current builds return amin_count.
-      final count = ((result['amin_count'] ?? result['aminCount']) as num?)
-              ?.toInt() ??
-          0;
+      final count = int.tryParse(
+          (result['amin_count'] ?? result['aminCount']).toString());
+      if (count == null || count < 0) throw const FormatException();
 
       if (!mounted) return;
       setState(() {
@@ -409,6 +485,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
           (post) => post['id']?.toString() == postId,
         );
         if (index >= 0) {
+          _supported.add(postId);
           _posts[index] = {
             ..._posts[index],
             'amin_count': count,
@@ -418,23 +495,23 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
 
       _message(
         result['duplicate'] == true || result['added'] == false
-            ? 'Bu duaya daha önce Âmin demiştin.'
-            : 'Âmin. Allah kabul etsin.',
+            ? appText.youAlreadySaidAmeenToThis
+            : appText.ameenMayAllahAcceptIt,
       );
     } catch (error) {
       if (error is HuzurApiException &&
           error.apiCode == 'community_restricted') {
         await _loadCommunityRestriction();
-        _message('Âmin işlemi topluluk kısıtlaması nedeniyle kapalı. Gerekçe ve bitiş tarihi yukarıda gösteriliyor.');
+        _message(appText.communityRestrictionsPreventYouFromSaying);
       } else if (error is HuzurApiException &&
           error.apiCode == 'cannot_amin_own_dua') {
-        _message('Kendi duana Âmin yerine başka dualara destek olabilirsin.');
+        _message(appText.sayAmeenToSomeoneElseS);
       } else if (error is HuzurApiException && error.statusCode == 429) {
-        _message('Çok sık Âmin işlemi yaptın. Biraz sonra tekrar dene.');
+        _message(appText.pleaseWaitBeforeSayingAmeenAgain);
       } else if (error is HuzurApiException && error.statusCode == 404) {
-        _message('Bu dua artık yayında değil. Duaları yenile.');
+        _message(appText.thisPrayerIsNoLongerAvailable);
       } else {
-        _message('Âmin işlemi gerçekleştirilemedi. Lütfen tekrar dene.');
+        _message(appText.couldNotSayAmeenTryAgain);
       }
       debugPrint('Huzur Âmin işlemi: $error');
     } finally {
@@ -444,7 +521,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
 
   Future<void> _report(String postId, String reason) async {
     if (!_signedIn) {
-      _message('Şikâyet için Apple hesabınla giriş yapmalısın.');
+      _message(appText.signInWithAppleToReport);
       return;
     }
 
@@ -460,16 +537,16 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       if (!mounted) return;
 
       if (result['duplicate'] == true) {
-        _message('Bu duayı daha önce şikâyet etmişsin.');
+        _message(appText.youAlreadyReportedThisPrayer);
       } else {
-        _message('Bildirimin alındı. Teşekkür ederiz.');
+        _message(appText.reportReceived);
       }
 
       if (result['hidden'] == true) {
         await _loadPosts();
       }
     } catch (error) {
-      _message('Şikâyet gönderilemedi.');
+      _message(appText.couldNotSubmitReport);
       debugPrint('Huzur dua şikâyeti: $error');
     } finally {
       if (mounted) setState(() => _busyPosts.remove(postId));
@@ -478,38 +555,37 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
 
   Future<void> _blockUser(String publicId) async {
     if (!_signedIn) {
-      _message('Kullanıcı engellemek için Apple hesabınla giriş yapmalısın.');
+      _message(appText.signInWithAppleToBlock);
       return;
     }
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Kullanıcıyı engelle?'),
-        content: const Text(
-          'Bu kullanıcının duaları senin topluluk akışında gösterilmeyecek. '
-          'Engeli daha sonra kaldırabilirsin.',
+        title: Text(appText.blockThisUser),
+        content: Text(
+          appText.theirPrayersWillBeHiddenFrom,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Vazgeç'),
+            child: Text(appText.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Engelle'),
+            child: Text(appText.block),
           ),
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     try {
       await _api.blockDuaUser(publicId);
-      _message('Kullanıcı engellendi.');
+      _message(appText.userBlocked);
       await _loadPosts();
     } catch (error) {
-      _message('Kullanıcı engellenemedi. Tekrar deneyebilirsin.');
+      _message(appText.couldNotBlockUserTryAgain);
       debugPrint('Huzur kullanıcı engelleme: $error');
     }
   }
@@ -520,31 +596,30 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Duan silinsin mi?'),
-        content: const Text(
-          'Bu dua topluluk akışından ve Huzur sunucusundaki ilişkili '
-          'Âmin ve şikâyet kayıtlarıyla birlikte kalıcı olarak silinir.',
+        title: Text(appText.deleteYourPrayer),
+        content: Text(
+          appText.thisPermanentlyRemovesYourPrayerFrom,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Vazgeç'),
+            child: Text(appText.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Duanı sil'),
+            child: Text(appText.deletePrayer),
           ),
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     try {
       await _api.deleteDuaPost(postId);
-      _message('Duan silindi.');
+      _message(appText.prayerDeleted);
       await _loadPosts();
     } catch (error) {
-      _message('Dua silinemedi. Tekrar deneyebilirsin.');
+      _message(appText.couldNotDeleteYourPrayerTry);
       debugPrint('Huzur dua silme: $error');
     }
   }
@@ -559,7 +634,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
           .toList();
       if (!mounted) return;
       if (blocked.isEmpty) {
-        _message('Engellediğin kullanıcı bulunmuyor.');
+        _message(appText.youHaveNoBlockedUsers);
         return;
       }
 
@@ -573,11 +648,11 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
             height: MediaQuery.sizeOf(context).height * 0.55,
             child: Column(
               children: [
-                const Padding(
-                  padding: EdgeInsets.all(18),
+                Padding(
+                  padding: const EdgeInsets.all(18),
                   child: Text(
-                    'Engellenen kullanıcılar',
-                    style: TextStyle(
+                    appText.blockedUsers,
+                    style: const TextStyle(
                       color: _gold,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -594,12 +669,12 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                           ? publicId.substring(0, 8)
                           : publicId;
                       return ListTile(
-                        title: const Text(
-                          'Huzur kullanıcısı',
-                          style: TextStyle(color: Colors.white),
+                        title: Text(
+                          appText.huzurUser,
+                          style: const TextStyle(color: Colors.white),
                         ),
                         subtitle: Text(
-                          'Kullanıcı kodu: $shortId',
+                          appText.userCode(shortId),
                           style: const TextStyle(color: Colors.white54),
                         ),
                         trailing: TextButton(
@@ -608,20 +683,24 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                               : () async {
                                   try {
                                     await _api.unblockDuaUser(publicId);
-                                    setSheetState(
-                                        () => blocked.removeAt(index));
+                                    if (!sheetContext.mounted ||
+                                        !context.mounted) {
+                                      return;
+                                    }
+                                    setSheetState(() => blocked.removeWhere(
+                                        (e) => e['public_id'] == publicId));
                                     if (mounted) await _loadPosts();
                                     if (blocked.isEmpty &&
                                         sheetContext.mounted) {
                                       Navigator.of(sheetContext).pop();
                                     }
-                                    _message('Kullanıcı engeli kaldırıldı.');
+                                    _message(appText.userUnblocked);
                                   } catch (error) {
-                                    _message('Engel kaldırılamadı.');
+                                    _message(appText.couldNotUnblockUser);
                                     debugPrint('Huzur engel kaldırma: $error');
                                   }
                                 },
-                          child: const Text('Engeli kaldır'),
+                          child: Text(appText.unblock),
                         ),
                       );
                     },
@@ -633,14 +712,14 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
         ),
       );
     } catch (error) {
-      _message('Engellenen kullanıcılar yüklenemedi.');
+      _message(appText.couldNotLoadBlockedUsers);
       debugPrint('Huzur engellenen kullanıcılar: $error');
     }
   }
 
   String _restrictionExpiryLabel(dynamic value) {
     final date = DateTime.tryParse(value?.toString() ?? '');
-    if (date == null) return 'Bitiş zamanı alınamadı';
+    if (date == null) return context.l10n.endTimeUnavailable;
 
     final local = date.toLocal();
     final day = local.day.toString().padLeft(2, '0');
@@ -648,7 +727,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
     final year = local.year.toString();
     final hour = local.hour.toString().padLeft(2, '0');
     final minute = local.minute.toString().padLeft(2, '0');
-    return 'Kısıtlama bitişi: $day.$month.$year $hour:$minute';
+    return context.l10n.restrictionEnds(day, month, year, hour, minute);
   }
 
   Widget _buildCommunityRestrictionNotice() {
@@ -670,20 +749,23 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
               Icon(Icons.info_outline_rounded,
                   color: _gold.withValues(alpha: 0.88), size: 17),
               const SizedBox(width: 7),
-              Text(
-                'TOPLULUK ERİŞİMİ KISITLI',
+              Expanded(
+                  child: Text(
+                context.l10n.communityAccessRestricted,
                 style: TextStyle(
                   color: _gold.withValues(alpha: 0.9),
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.9,
                 ),
-              ),
+              )),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            reason.isEmpty ? 'Kısıtlama gerekçesi sunucudan alınamadı.' : 'Gerekçe: $reason',
+            reason.isEmpty
+                ? context.l10n.reasonUnavailable
+                : context.l10n.reason(reason),
             style: TextStyle(
               color: _gold.withValues(alpha: 0.82),
               fontSize: 11,
@@ -701,7 +783,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
           ),
           const SizedBox(height: 5),
           Text(
-            'İtiraz ve yeniden değerlendirme: huzurapp@outlook.com',
+            context.l10n.appealContact,
             style: TextStyle(
               color: _gold.withValues(alpha: 0.68),
               fontSize: 9,
@@ -716,256 +798,134 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   String _timeLabel(dynamic value) {
     final date = DateTime.tryParse(value?.toString() ?? '');
     if (date == null) return '';
-
-    final local = date.toLocal();
-    final day = local.day.toString().padLeft(2, '0');
-    final month = local.month.toString().padLeft(2, '0');
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
-
-    return '$day.$month $hour:$minute';
+    final ago = DateTime.now().difference(date);
+    if (ago.inMinutes < 1) return context.l10n.justNow;
+    if (ago.inHours < 1) return context.l10n.minutesAgo(ago.inMinutes);
+    if (ago.inDays < 1) return context.l10n.hoursAgo(ago.inHours);
+    return context.l10n.daysAgo(ago.inDays);
   }
 
   @override
   void dispose() {
-    _bodyController.dispose();
-    _api.close();
+    _poll?.cancel();
+    // A session change disposes this panel while its modal can still be open.
+    final route = _composerRoute;
+    if (route != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (route.isActive) route.navigator?.removeRoute(route);
+      });
+    }
+    if (widget.api == null) _api.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: _panel,
-        borderRadius: BorderRadius.circular(23),
-        border: Border.all(color: _gold.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'DUA BIRAK',
-                  style: TextStyle(
-                    color: _gold,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.4,
-                  ),
-                ),
-              ),
+    final premium = _signedIn &&
+        ref.watch(premiumServiceProvider.select((s) => s.isPremium));
+    final allowed =
+        !_restrictionLoading && !_accessFailed && _communityRestriction == null;
+    return RefreshIndicator(
+        onRefresh: _refreshCommunityData,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          children: [
+            GlassContainer(
+                emeraldGlow: true,
+                goldAccentBorder: true,
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Icon(Icons.volunteer_activism_rounded,
+                          color: _gold, size: 32),
+                      const SizedBox(height: 10),
+                      Text(context.l10n.shareAPrayerFromYourHeart,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 10),
+                      if (!premium)
+                        Text(
+                            _signedIn
+                                ? context.l10n.ameenIsFreePostingRequiresHuzur
+                                : context.l10n.readFreelySignInForAmeen,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white70)),
+                      if (_communityRestriction != null)
+                        _buildCommunityRestrictionNotice(),
+                      if (_accessFailed)
+                        TextButton(
+                            onPressed: _loadCommunityRestriction,
+                            child:
+                                Text(context.l10n.couldNotVerifyAccessRetry)),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                              backgroundColor: _gold,
+                              foregroundColor: const Color(0xff142220)),
+                          onPressed: allowed && !_checkingPremium && !_sending
+                              ? _openDuaComposer
+                              : null,
+                          icon: Icon(premium
+                              ? Icons.edit_outlined
+                              : Icons.lock_outline),
+                          label: Text(_checkingPremium
+                              ? context.l10n.checkingShort
+                              : premium
+                                  ? context.l10n.writeAPrayer
+                                  : context.l10n.shareAPrayerPremium)),
+                    ])),
+            const SizedBox(height: 18),
+            Row(children: [
+              Expanded(
+                  child: Text(context.l10n.communityPrayers,
+                      style: const TextStyle(
+                          fontSize: 19, fontWeight: FontWeight.bold))),
               if (_signedIn)
                 IconButton(
-                  onPressed: _manageBlockedUsers,
-                  tooltip: 'Engellenen kullanıcıları yönet',
-                  icon: const Icon(
-                    Icons.block_rounded,
-                    color: Colors.white54,
-                  ),
-                ),
+                    tooltip: context.l10n.blockedUsers,
+                    onPressed: _manageBlockedUsers,
+                    icon: const Icon(Icons.person_off_outlined)),
               IconButton(
-                onPressed: _loading ? null : _refreshCommunityData,
-                tooltip: 'Duaları yenile',
-                icon: const Icon(
-                  Icons.refresh_rounded,
-                  color: _turquoise,
-                ),
-              ),
-            ],
-          ),
-          const Text(
-            'Bir dua paylaş, güzel bir duaya Âmin de.',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.035),
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: _gold.withValues(alpha: 0.18)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: _gold.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: const Icon(Icons.edit_note_rounded, color: _gold),
-                ),
-                const SizedBox(width: 11),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Duanı dünyayla paylaş',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Huzur Özel üyelerine açık',
-                        style: TextStyle(color: Colors.white54, fontSize: 10),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.lock_rounded, color: _gold, size: 16),
-              ],
-            ),
-          ),
-          if (_communityRestriction != null) ...[
+                  tooltip: context.l10n.refresh,
+                  onPressed: _loading ? null : _refreshCommunityData,
+                  icon: const Icon(Icons.refresh_rounded, color: _turquoise)),
+            ]),
             const SizedBox(height: 10),
-            _buildCommunityRestrictionNotice(),
-          ],
-          const SizedBox(height: 10),
-          FilledButton.icon(
-            onPressed: _checkingPremium ||
-                    (_signedIn && _restrictionLoading) ||
-                    _communityRestriction != null
-                ? null
-                : _openDuaComposer,
-            icon: _checkingPremium
-                ? const SizedBox(
-                    width: 17,
-                    height: 17,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Color(0xFF17120A),
-                    ),
-                  )
-                : const Icon(Icons.volunteer_activism_rounded, size: 17),
-            label: Text(
-              _communityRestriction != null
-                  ? 'Topluluk erişimi kısıtlı'
-                  : _checkingPremium
-                      ? 'Erişim doğrulanıyor...'
-                      : 'Dua bırak',
-            ),
-            style: FilledButton.styleFrom(
-              backgroundColor: _communityRestriction != null
-                  ? _gold.withValues(alpha: 0.42)
-                  : _gold,
-              foregroundColor: const Color(0xFF17120A),
-              minimumSize: const Size(double.infinity, 47),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-          ),
-          if (!_signedIn) ...[
-            const SizedBox(height: 9),
-            const Text(
-              'Dua paylaşmak için Apple hesabınla giriş ve Huzur Özel '
-              'üyeliği gerekir. Topluluk dualarını okuyabilir, Âmin diyebilir '
-              've uygunsuz içerikleri bildirebilirsin.',
-              style: TextStyle(
-                color: Colors.white54,
-                fontSize: 11,
-                height: 1.4,
-              ),
-            ),
-          ],
-          const Divider(color: Colors.white12, height: 29),
-          const Text(
-            'TOPLULUK DUALARI',
-            style: TextStyle(
-              color: _gold,
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.2,
-            ),
-          ),
-          const SizedBox(height: 10),
-          if (_loading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(18),
-                child: CircularProgressIndicator(color: _gold),
-              ),
-            )
-          else if (_error != null)
-            Column(
-              children: [
-                Text(
-                  _error!,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                  ),
-                ),
-                TextButton(
-                  onPressed: _loadPosts,
-                  child: const Text(
-                    'Tekrar dene',
-                    style: TextStyle(color: _gold),
-                  ),
-                ),
-              ],
-            )
-          else if (_posts.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text(
-                'Henüz dua paylaşılmamış. İlk duayı sen bırakabilirsin.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white60,
-                  fontSize: 12,
-                  height: 1.5,
-                ),
-              ),
-            )
-          else
+            if (_loading)
+              const LinearProgressIndicator(color: _gold)
+            else if (_loadFailed) ...[
+              Text(context.l10n.couldNotLoadPrayers,
+                  textAlign: TextAlign.center),
+              TextButton(
+                  onPressed: _refreshCommunityData,
+                  child: Text(context.l10n.tryAgain)),
+            ] else if (_posts.isEmpty)
+              Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(context.l10n.noPrayersSharedYet,
+                      textAlign: TextAlign.center)),
             ..._posts.map(_buildPostCard),
-          const SizedBox(height: 10),
-          const Text(
-            'Paylaşımlar herkese açıktır ve 24 saat sonra yayından kalkar. '
-            'Kişisel bilgi, bağlantı, hakaret, taciz ve nefret söylemi yasaktır. '
-            'Uygunsuz içeriği şikâyet edebilir, kullanıcıları engelleyebilirsin.',
-            style: TextStyle(
-              color: Colors.white38,
-              fontSize: 10,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ));
   }
 
   Widget _buildPostCard(Map<String, dynamic> post) {
     final id = post['id']?.toString() ?? '';
-    final country = post['country_name']?.toString() ?? 'Dünya';
+    final country = post['country_name']?.toString() ?? context.l10n.worldShort;
     final code = post['country_code']?.toString() ?? '';
     final body = post['body']?.toString() ?? '';
     final count = (post['amin_count'] as num?)?.toInt() ?? 0;
     final time = _timeLabel(post['created_at']);
 
-    return Container(
+    return GlassContainer(
       key: ValueKey(id),
       margin: const EdgeInsets.only(bottom: 11),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.035),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12),
-      ),
+      borderRadius: 22,
+      gradientColors: const [Color(0xda173638), Color(0xca0e1a24)],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -979,7 +939,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  code.isEmpty ? country : '$country ($code)',
+                  code.isEmpty
+                      ? country
+                      : '${regionName(code, country)} ($code)',
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 11,
@@ -988,65 +950,71 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 ),
               ),
               if (time.isNotEmpty)
-                Text(
+                Flexible(
+                    child: Text(
                   time,
                   style: const TextStyle(
                     color: Colors.white38,
                     fontSize: 10,
                   ),
-                ),
-              PopupMenuButton<String>(
-                tooltip: 'Şikâyet et veya engelle',
-                icon: const Icon(
-                  Icons.more_horiz_rounded,
-                  color: Colors.white54,
-                ),
-                color: const Color(0xFF1B2B2C),
-                onSelected: (action) {
-                  if (action == 'block') {
-                    final publicId = post['author_public_id']?.toString();
-                    if (publicId != null && publicId.isNotEmpty) {
-                      _blockUser(publicId);
+                )),
+              if (_signedIn)
+                PopupMenuButton<String>(
+                  tooltip: context.l10n.reportOrBlock,
+                  icon: const Icon(
+                    Icons.more_horiz_rounded,
+                    color: Colors.white54,
+                  ),
+                  color: const Color(0xFF1B2B2C),
+                  onSelected: (action) {
+                    if (action == 'block') {
+                      final publicId = post['author_public_id']?.toString();
+                      if (publicId != null && publicId.isNotEmpty) {
+                        _blockUser(publicId);
+                      }
+                    } else if (action == 'delete') {
+                      _deleteOwnPost(id);
+                    } else {
+                      _report(id, action);
                     }
-                  } else if (action == 'delete') {
-                    _deleteOwnPost(id);
-                  } else {
-                    _report(id, action);
-                  }
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(
-                    value: 'spam',
-                    child: Text('Spam'),
-                  ),
-                  const PopupMenuItem(
-                    value: 'inappropriate',
-                    child: Text('Uygunsuz içerik'),
-                  ),
-                  const PopupMenuItem(
-                    value: 'personal_information',
-                    child: Text('Kişisel bilgi'),
-                  ),
-                  const PopupMenuItem(
-                    value: 'harassment',
-                    child: Text('Taciz veya hedef gösterme'),
-                  ),
-                  const PopupMenuItem(
-                    value: 'other',
-                    child: Text('Diğer'),
-                  ),
-                  if (_signedIn && post['is_mine'] != true)
-                    const PopupMenuItem(
-                      value: 'block',
-                      child: Text('Kullanıcıyı engelle'),
-                    ),
-                  if (_signedIn && post['is_mine'] == true)
-                    const PopupMenuItem(
-                      value: 'delete',
-                      child: Text('Kendi duanı sil'),
-                    ),
-                ],
-              ),
+                  },
+                  itemBuilder: (_) => [
+                    if (post['is_mine'] != true) ...[
+                      PopupMenuItem(
+                        value: 'spam',
+                        child: Text(context.l10n.spam),
+                      ),
+                      PopupMenuItem(
+                        value: 'inappropriate',
+                        child: Text(context.l10n.inappropriateContent),
+                      ),
+                      PopupMenuItem(
+                        value: 'personal_information',
+                        child: Text(context.l10n.personalInformation),
+                      ),
+                      PopupMenuItem(
+                        value: 'harassment',
+                        child: Text(context.l10n.harassmentOrTargeting),
+                      ),
+                      PopupMenuItem(
+                        value: 'other',
+                        child: Text(context.l10n.otherLabel),
+                      ),
+                    ],
+                    if (_signedIn &&
+                        post['is_mine'] != true &&
+                        post['author_public_id'] != null)
+                      PopupMenuItem(
+                        value: 'block',
+                        child: Text(context.l10n.blockUser),
+                      ),
+                    if (_signedIn && post['is_mine'] == true)
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Text(context.l10n.deleteMyPrayer),
+                      ),
+                  ],
+                ),
             ],
           ),
           const SizedBox(height: 9),
@@ -1067,7 +1035,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 color: _gold,
                 size: 17,
               ),
-              label: Text('Kendi duan  ·  $count'),
+              label: Text(context.l10n.yourPrayer(count)),
               style: OutlinedButton.styleFrom(
                 disabledForegroundColor: _gold,
                 side: BorderSide(color: _gold.withValues(alpha: 0.25)),
@@ -1078,7 +1046,11 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
             )
           else
             OutlinedButton.icon(
-              onPressed: _communityRestriction != null || _busyPosts.contains(id)
+              onPressed: _communityRestriction != null ||
+                      _restrictionLoading ||
+                      _accessFailed ||
+                      _busyPosts.contains(id) ||
+                      _supported.contains(id)
                   ? null
                   : () => _amen(id),
               icon: const Icon(
@@ -1086,7 +1058,13 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 color: _gold,
                 size: 17,
               ),
-              label: Text('Âmin  ·  $count'),
+              label: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 280),
+                  transitionBuilder: (child, a) => ScaleTransition(
+                      scale:
+                          CurvedAnimation(parent: a, curve: Curves.easeOutBack),
+                      child: child),
+                  child: Text(context.l10n.ameen(count), key: ValueKey(count))),
               style: OutlinedButton.styleFrom(
                 foregroundColor: _gold,
                 side: BorderSide(color: _gold.withValues(alpha: 0.35)),

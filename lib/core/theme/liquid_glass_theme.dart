@@ -1,5 +1,6 @@
+import '../../l10n/language.dart';
 import 'dart:math' as math;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'huzur_vector_icons.dart';
 
@@ -35,76 +36,76 @@ class LiquidGlassPalette {
   static LiquidGlassPalette _darkForPeriod(PrayerPeriod period) {
     switch (period) {
       case PrayerPeriod.imsak:
-        return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF081C1A),
-          deepCosmicMid: Color(0xFF12332C),
-          deepCosmicEnd: Color(0xFF1A4034),
-          auroraPrimary: Color(0xFFFFA21A),
-          auroraSecondary: Color(0xFFFFC15A),
-          crystalAccent: Color(0xFFFFC15A),
-          specularHighlight: Color(0xFFE0F7FA),
-          periodTitle: "Seher Vakti",
-          spiritualSubtitle: "Dingin seher serinliği",
+        return LiquidGlassPalette(
+          deepCosmicStart: const Color(0xFF081C1A),
+          deepCosmicMid: const Color(0xFF12332C),
+          deepCosmicEnd: const Color(0xFF1A4034),
+          auroraPrimary: const Color(0xFFFFA21A),
+          auroraSecondary: const Color(0xFFFFC15A),
+          crystalAccent: const Color(0xFFFFC15A),
+          specularHighlight: const Color(0xFFE0F7FA),
+          periodTitle: appText.dawnTitle,
+          spiritualSubtitle: appText.theCoolStillnessBeforeDawn,
         );
       case PrayerPeriod.gunes:
-        return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF10231B),
-          deepCosmicMid: Color(0xFF263C2D),
-          deepCosmicEnd: Color(0xFF3C4930),
-          auroraPrimary: Color(0xFFFFD54F),
-          auroraSecondary: Color(0xFFFFA21A),
-          crystalAccent: Color(0xFFFFE082),
-          specularHighlight: Color(0xFFFFF8E1),
-          periodTitle: "İşrak Vakti",
-          spiritualSubtitle: "Sabah aydınlığı ve taze nefes",
+        return LiquidGlassPalette(
+          deepCosmicStart: const Color(0xFF10231B),
+          deepCosmicMid: const Color(0xFF263C2D),
+          deepCosmicEnd: const Color(0xFF3C4930),
+          auroraPrimary: const Color(0xFFFFD54F),
+          auroraSecondary: const Color(0xFFFFA21A),
+          crystalAccent: const Color(0xFFFFE082),
+          specularHighlight: const Color(0xFFFFF8E1),
+          periodTitle: appText.sunrise,
+          spiritualSubtitle: appText.morningLightAndFreshAir,
         );
       case PrayerPeriod.ogle:
-        return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF0B211E),
-          deepCosmicMid: Color(0xFF1A4034),
-          deepCosmicEnd: Color(0xFF285044),
-          auroraPrimary: Color(0xFFFFA21A),
-          auroraSecondary: Color(0xFFFF8F00),
-          crystalAccent: Color(0xFFFFA21A),
-          specularHighlight: Color(0xFFE0F2F1),
-          periodTitle: "Gün Ortası",
-          spiritualSubtitle: "Berrak su kristali dinginliği",
+        return LiquidGlassPalette(
+          deepCosmicStart: const Color(0xFF0B211E),
+          deepCosmicMid: const Color(0xFF1A4034),
+          deepCosmicEnd: const Color(0xFF285044),
+          auroraPrimary: const Color(0xFFFFA21A),
+          auroraSecondary: const Color(0xFFFF8F00),
+          crystalAccent: const Color(0xFFFFA21A),
+          specularHighlight: const Color(0xFFE0F2F1),
+          periodTitle: appText.noonTitle,
+          spiritualSubtitle: appText.stillAsClearWater,
         );
       case PrayerPeriod.ikindi:
-        return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF102521),
-          deepCosmicMid: Color(0xFF233C2F),
-          deepCosmicEnd: Color(0xFF3A4531),
-          auroraPrimary: Color(0xFFFFD54F),
-          auroraSecondary: Color(0xFFFFA21A),
-          crystalAccent: Color(0xFFFFE082),
-          specularHighlight: Color(0xFFFFECB3),
-          periodTitle: "İkindi Vakti",
-          spiritualSubtitle: "Asr sükûneti ve tefekkür",
+        return LiquidGlassPalette(
+          deepCosmicStart: const Color(0xFF102521),
+          deepCosmicMid: const Color(0xFF233C2F),
+          deepCosmicEnd: const Color(0xFF3A4531),
+          auroraPrimary: const Color(0xFFFFD54F),
+          auroraSecondary: const Color(0xFFFFA21A),
+          crystalAccent: const Color(0xFFFFE082),
+          specularHighlight: const Color(0xFFFFECB3),
+          periodTitle: appText.afternoon,
+          spiritualSubtitle: appText.aQuietMomentForReflection,
         );
       case PrayerPeriod.aksam:
-        return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF14241F),
-          deepCosmicMid: Color(0xFF303A2B),
-          deepCosmicEnd: Color(0xFF46382A),
-          auroraPrimary: Color(0xFFFFAB40),
-          auroraSecondary: Color(0xFFFFA21A),
-          crystalAccent: Color(0xFFFFD180),
-          specularHighlight: Color(0xFFFFE0B2),
-          periodTitle: "Gurup Vakti",
-          spiritualSubtitle: "Ufuk kızıllığı ve akşam huzuru",
+        return LiquidGlassPalette(
+          deepCosmicStart: const Color(0xFF14241F),
+          deepCosmicMid: const Color(0xFF303A2B),
+          deepCosmicEnd: const Color(0xFF46382A),
+          auroraPrimary: const Color(0xFFFFAB40),
+          auroraSecondary: const Color(0xFFFFA21A),
+          crystalAccent: const Color(0xFFFFD180),
+          specularHighlight: const Color(0xFFFFE0B2),
+          periodTitle: appText.sunset,
+          spiritualSubtitle: appText.eveningCalmOnAGlowingHorizon,
         );
       case PrayerPeriod.yatsi:
-        return const LiquidGlassPalette(
-          deepCosmicStart: Color(0xFF091815),
-          deepCosmicMid: Color(0xFF102B24),
-          deepCosmicEnd: Color(0xFF18362D),
-          auroraPrimary: Color(0xFFFFA21A),
-          auroraSecondary: Color(0xFFFFB74D),
-          crystalAccent: Color(0xFFFFA21A),
-          specularHighlight: Color(0xFFB2DFDB),
-          periodTitle: "Gece Vakti",
-          spiritualSubtitle: "Derin gece ve kalp sükûneti",
+        return LiquidGlassPalette(
+          deepCosmicStart: const Color(0xFF091815),
+          deepCosmicMid: const Color(0xFF102B24),
+          deepCosmicEnd: const Color(0xFF18362D),
+          auroraPrimary: const Color(0xFFFFA21A),
+          auroraSecondary: const Color(0xFFFFB74D),
+          crystalAccent: const Color(0xFFFFA21A),
+          specularHighlight: const Color(0xFFB2DFDB),
+          periodTitle: appText.night,
+          spiritualSubtitle: appText.aTranquilHeartInTheStill,
         );
     }
   }

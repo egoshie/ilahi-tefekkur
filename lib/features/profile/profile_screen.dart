@@ -1,5 +1,7 @@
+import '../../core/services/app_startup_service.dart';
+import '../../l10n/language.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/services/huzur_api_service.dart';
 import '../ai_huzur/ai_privacy_consent.dart';
@@ -13,6 +15,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final HuzurApiService _api = HuzurApiService();
+  Stream<User?> _session = AppStartupService.authChanges();
   bool _busy = false;
   String? _consentUid;
   Future<bool>? _consentFuture;
@@ -27,13 +30,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _displayName(User user) {
     final apple = _appleInfo(user);
     final value = (user.displayName ?? apple?.displayName ?? '').trim();
-    return value.isEmpty ? 'Ad bilgisi Apple tarafından paylaşılmadı' : value;
+    return value.isEmpty ? context.l10n.appleDidNotShareAName : value;
   }
 
   String _email(User user) {
     final apple = _appleInfo(user);
     final value = (user.email ?? apple?.email ?? '').trim();
-    return value.isEmpty ? 'E-posta bilgisi bulunamadı' : value;
+    return value.isEmpty ? context.l10n.emailUnavailable : value;
   }
 
   Future<bool> _consentFor(String uid) {
@@ -64,11 +67,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await FirebaseAuth.instance.signInWithProvider(provider);
     } on FirebaseAuthException catch (error) {
       final message = error.code == 'canceled'
-          ? 'Giriş işlemi iptal edildi.'
-          : 'Apple ile giriş tamamlanamadı. Lütfen tekrar dene.';
+          ? appText.signInWasCanceled
+          : appText.couldNotSignInWithAppleShort;
       _message(message);
     } catch (_) {
-      _message('Giriş sırasında beklenmeyen bir hata oluştu.');
+      _message(appText.anUnexpectedErrorOccurredDuringSign);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -91,8 +94,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         _message(
           accepted
-              ? 'AI veri aktarım iznin kaydedildi.'
-              : 'AI veri aktarım izni verilmedi.',
+              ? appText.aiDataSharingConsentSaved
+              : appText.aiDataSharingDeclined,
         );
       } else {
         await AiPrivacyConsent.setConsent(user.uid, false);
@@ -103,11 +106,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         });
 
         _message(
-          'İzin geri çekildi. Yeni AI istekleri gönderilmeyecek.',
+          appText.consentWithdrawnNoNewAiRequests,
         );
       }
     } catch (_) {
-      _message('Gizlilik tercihin kaydedilemedi. Tekrar dene.');
+      _message(appText.couldNotSaveYourPrivacyChoice);
     }
   }
 
@@ -120,7 +123,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await FirebaseAuth.instance.signOut();
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
-      _message('Oturum kapatılamadı. Tekrar dene.');
+      _message(appText.couldNotSignOutTryAgain);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -135,26 +138,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: const Color(0xFF211B14),
-          title: const Text(
-            'Hesabın silinsin mi?',
-            style: TextStyle(color: Colors.white),
+          title: Text(
+            appText.deleteYourAccount,
+            style: const TextStyle(color: Colors.white),
           ),
-          content: const Text(
-            'Huzur hesabın ve geliştiricinin kontrolündeki '
-            'hesap verilerin silinecek. Apple ile giriş yetkin de '
-            'iptal edilecek. Bu işlem Huzur Özel aboneliğini iptal etmez. '
-            'Otomatik yenilenen aboneliğin varsa Apple hesabının '
-            'Ayarlar > Abonelikler bölümünden ayrıca iptal et. '
-            'Bu işlem geri alınamaz. Cihazdaki diğer Huzur kayıtların '
-            'ayrıca etkilenmez.',
-            style: TextStyle(color: Colors.white70, height: 1.45),
+          content: Text(
+            appText.thisPermanentlyDeletesYourHuzurAccount,
+            style: const TextStyle(color: Colors.white70, height: 1.45),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text(
-                'Vazgeç',
-                style: TextStyle(color: Colors.white70),
+              child: Text(
+                appText.cancel,
+                style: const TextStyle(color: Colors.white70),
               ),
             ),
             FilledButton(
@@ -163,7 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Hesabı sil'),
+              child: Text(appText.deleteAccount),
             ),
           ],
         );
@@ -187,7 +184,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (authorizationCode == null || authorizationCode.isEmpty) {
         throw StateError(
-          'Apple yetkilendirme kodu alınamadı. Hesap silinmedi.',
+          appText.couldNotGetTheAppleAuthorization,
         );
       }
 
@@ -211,11 +208,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } on FirebaseAuthException catch (error) {
       final message = error.code == 'requires-recent-login'
-          ? 'Güvenlik doğrulaması gerekli. Yeniden deneyebilirsin.'
-          : 'Hesap silme tamamlanamadı (${error.code}). Tekrar dene.';
+          ? appText.securityVerificationRequiredTryAgain
+          : appText.couldNotDeleteAccountTryAgain(error.code);
       _message(message);
     } catch (error) {
-      _message(error.toString().replaceFirst('Bad state: ', ''));
+      debugPrint('Account deletion: ${error.runtimeType}');
+      _message(appText.couldNotCompleteThisActionTry);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -239,7 +237,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const SizedBox(height: 45),
+        const LanguageSelector(),
         _card(
           Column(
             children: [
@@ -257,22 +255,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              const Text(
-                'Huzur Profilim',
-                style: TextStyle(
+              Text(
+                context.l10n.myHuzurProfile,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 21,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 9),
-              const Text(
-                'Profil bilgilerini ve AI gizlilik tercihlerini '
-                'görüntülemek için Apple hesabınla giriş yap. '
-                'Huzur’un diğer bölümlerini giriş yapmadan '
-                'kullanmaya devam edebilirsin.',
+              Text(
+                context.l10n.signInWithAppleToSee,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 13,
                   height: 1.5,
@@ -286,7 +281,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onPressed: _busy ? null : _signInWithApple,
                   icon: const Icon(Icons.apple),
                   label: Text(
-                    _busy ? 'Bağlanıyor...' : 'Apple ile devam et',
+                    _busy
+                        ? context.l10n.connecting
+                        : context.l10n.continueWithApple,
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -312,6 +309,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 34),
       children: [
+        const LanguageSelector(),
         _card(
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,9 +348,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
               const SizedBox(height: 22),
-              const Text(
-                'E-POSTA ADRESİ',
-                style: TextStyle(
+              Text(
+                context.l10n.emailAddress,
+                style: const TextStyle(
                   color: Color(0xFFFFC15A),
                   fontSize: 10,
                   letterSpacing: 1,
@@ -369,11 +367,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Apple e-posta adresini gizlemeyi seçtiyse, '
-                'Apple tarafından sağlanan yönlendirme adresi burada '
-                'aynen gösterilir.',
-                style: TextStyle(
+              Text(
+                context.l10n.ifYouChoseHideMyEmail,
+                style: const TextStyle(
                   color: Colors.white54,
                   fontSize: 11,
                   height: 1.4,
@@ -387,18 +383,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.shield_outlined,
                     color: Color(0xFFFFC15A),
                     size: 21,
                   ),
-                  SizedBox(width: 9),
+                  const SizedBox(width: 9),
                   Expanded(
                     child: Text(
-                      'AI gizlilik tercihleri',
-                      style: TextStyle(
+                      context.l10n.aiPrivacySettings,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
@@ -408,11 +404,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Soru metninin, seçtiğin görsellerin ve gerekli sohbet '
-                'bağlamının Google tarafından sunulan yapay zekâ hizmetine aktarılmasına '
-                'verdiğin izni buradan yönetebilirsin.',
-                style: TextStyle(
+              Text(
+                context.l10n.manageConsentForSharingYourQuestion,
+                style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 12,
                   height: 1.5,
@@ -432,16 +426,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         : null,
                     activeThumbColor: const Color(0xFFFFA21A),
                     title: Text(
-                      snapshot.data == true ? 'İzin açık' : 'İzin kapalı',
+                      snapshot.data == true
+                          ? context.l10n.consentGranted
+                          : context.l10n.consentOff,
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
                     ),
-                    subtitle: const Text(
-                      'İzni kapatırsan yeni AI isteği gönderilmez.',
-                      style: TextStyle(
+                    subtitle: Text(
+                      context.l10n.withConsentOffNoNewAi,
+                      style: const TextStyle(
                         color: Colors.white54,
                         fontSize: 11,
                       ),
@@ -462,9 +458,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Icons.logout_rounded,
                   color: Colors.white70,
                 ),
-                title: const Text(
-                  'Oturumu kapat',
-                  style: TextStyle(color: Colors.white),
+                title: Text(
+                  context.l10n.signOut,
+                  style: const TextStyle(color: Colors.white),
                 ),
                 onTap: _busy ? null : _signOut,
               ),
@@ -475,16 +471,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Icons.delete_forever_outlined,
                   color: Color(0xFFFF8175),
                 ),
-                title: const Text(
-                  'Hesabımı sil',
-                  style: TextStyle(
+                title: Text(
+                  context.l10n.deleteMyAccount,
+                  style: const TextStyle(
                     color: Color(0xFFFF8175),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                subtitle: const Text(
-                  'Huzur hesabını ve ilişkili giriş bilgilerini kalıcı olarak siler.',
-                  style: TextStyle(
+                subtitle: Text(
+                  context.l10n.permanentlyDeletesYourHuzurAccountAnd,
+                  style: const TextStyle(
                     color: Colors.white54,
                     fontSize: 11,
                   ),
@@ -521,9 +517,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const Text(
-          'Profilim',
-          style: TextStyle(fontWeight: FontWeight.w800),
+        title: Text(
+          context.l10n.myProfile,
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
       body: Container(
@@ -539,15 +535,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         child: StreamBuilder<User?>(
-          stream: FirebaseAuth.instance.authStateChanges(),
-          initialData: FirebaseAuth.instance.currentUser,
+          stream: _session,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting &&
-                !snapshot.hasData) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: Color(0xFFFFA21A),
-                ),
+            if (snapshot.hasError ||
+                snapshot.connectionState == ConnectionState.waiting) {
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  const LanguageSelector(),
+                  if (snapshot.hasError) ...[
+                    Text(context.l10n.profileUnavailable,
+                        textAlign: TextAlign.center),
+                    TextButton.icon(
+                        onPressed: () => setState(
+                            () => _session = AppStartupService.authChanges()),
+                        icon: const Icon(Icons.refresh),
+                        label: Text(context.l10n.retry))
+                  ] else
+                    const LinearProgressIndicator(color: Color(0xFFFFA21A)),
+                ],
               );
             }
 

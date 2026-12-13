@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import '../../l10n/language.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AiPrivacyConsent {
@@ -91,46 +92,36 @@ class _AiGeminiConsentDialogState extends State<_AiGeminiConsentDialog> {
                 size: 30,
               ),
               const SizedBox(height: 14),
-              const Text(
-                'AI veri paylaşım izni',
-                style: TextStyle(
+              Text(
+                context.l10n.aiDataSharingConsent,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 21,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Huzur Dini Asistanı yanıt oluşturabilmek için '
-                'gönderdiğin soru metnini, özellikle seçtiğin görseli '
-                've yanıt için gerekli sohbet bağlamını Firebase AI Logic '
-                'aracılığıyla Google tarafından sunulan yapay zekâ hizmetine iletir.',
-                style: TextStyle(
+              Text(
+                context.l10n.toGenerateAnAnswerHuzurSends,
+                style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 13,
                   height: 1.55,
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'İstek sırasında IP adresi ve bağlantı gibi teknik '
-                'bilgiler de ilgili hizmet sağlayıcılar tarafından '
-                'işlenebilir. Google ve Firebase hizmetlerinin veri '
-                'saklama ve işleme koşulları kendi güncel şartlarına '
-                'tabidir. Huzur bu sağlayıcıların sistemlerindeki '
-                'saklama sürelerini bağımsız olarak belirlemez.',
-                style: TextStyle(
+              Text(
+                context.l10n.providersMayProcessTechnicalDataSuch,
+                style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 12,
                   height: 1.5,
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Lütfen şifre, kimlik numarası, finansal bilgi veya '
-                'başkalarına ait özel/hassas bilgileri göndermemeye '
-                'dikkat et.',
-                style: TextStyle(
+              Text(
+                context.l10n.doNotSendPasswordsIdNumbers,
+                style: const TextStyle(
                   color: Color(0xFFFFDCA0),
                   fontSize: 12,
                   height: 1.5,
@@ -146,17 +137,17 @@ class _AiGeminiConsentDialogState extends State<_AiGeminiConsentDialog> {
                 checkColor: Colors.black,
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
-                title: const Text(
-                  'Bu veri aktarımını anladım ve açıkça kabul ediyorum.',
-                  style: TextStyle(
+                title: Text(
+                  context.l10n.iUnderstandAndExplicitlyConsentTo,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                subtitle: const Text(
-                  'İznimi daha sonra Profilim bölümünden geri çekebilirim.',
-                  style: TextStyle(
+                subtitle: Text(
+                  context.l10n.iCanWithdrawConsentLaterIn,
+                  style: const TextStyle(
                     color: Colors.white54,
                     fontSize: 11,
                     height: 1.4,
@@ -169,9 +160,9 @@ class _AiGeminiConsentDialogState extends State<_AiGeminiConsentDialog> {
                   Expanded(
                     child: TextButton(
                       onPressed: () => Navigator.of(context).pop(false),
-                      child: const Text(
-                        'Şimdi değil',
-                        style: TextStyle(color: Colors.white70),
+                      child: Text(
+                        context.l10n.notNow,
+                        style: const TextStyle(color: Colors.white70),
                       ),
                     ),
                   ),
@@ -190,9 +181,9 @@ class _AiGeminiConsentDialogState extends State<_AiGeminiConsentDialog> {
                           borderRadius: BorderRadius.circular(13),
                         ),
                       ),
-                      child: const Text(
-                        'Kabul et',
-                        style: TextStyle(fontWeight: FontWeight.w800),
+                      child: Text(
+                        context.l10n.accept,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),
                   ),

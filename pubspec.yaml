@@ -1,7 +1,7 @@
 name: ilahi_tefekkur
 description: "Huzur - Ilahi Metinler, Tefekkur ve Ibadet Ekosistemi V5.0 Production"
 publish_to: 'none'
-version: 1.0.0+18.1
+version: 1.0.0+18.2
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -40,8 +40,8 @@ dependencies:
   firebase_auth: ^7.1.0
   cloud_firestore: ^7.2.0
   cloud_functions: ^7.1.0
-  flutter_earth_globe: ^2.2.1
-  material_ui: ^1.11.0
+  flutter_localizations:
+    sdk: flutter
   google_mobile_ads: 9.3.0
 
 dev_dependencies:
@@ -50,8 +50,10 @@ dev_dependencies:
   flutter_lints: ^4.0.0
 
 flutter:
+  generate: true
   uses-material-design: true
   assets:
     - assets/data/seed_data.json
     - assets/world/earth.jpg
-    - assets/audio/
+  shaders:
+    - shaders/earth.frag

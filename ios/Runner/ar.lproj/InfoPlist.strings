@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "يستخدم حضور موقعك لحساب مواقيت الصلاة واتجاه القبلة.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "يستخدم حضور موقعك لتحديث مواقيت الصلاة واتجاه القبلة.";
+"NSPhotoLibraryAddUsageDescription" = "احفظ بطاقات الآيات والأسماء الحسنى في الصور.";
+"NSPhotoLibraryUsageDescription" = "اختر صورًا لإعداد القصص أو لإرسال صورة إلى مساعد حضور الديني.";

@@ -1,6 +1,7 @@
+import '../../l10n/language.dart';
 import 'dart:async';
 import 'dart:math';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/pricing_and_premium_service.dart';
@@ -45,7 +46,13 @@ class _LiquidGlassPaywallSheetState
         'openExternalUrl',
         {'url': url},
       );
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Open official page: ${error.runtimeType}');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(context.l10n.couldNotCompleteThisActionTry)));
+      }
+    }
   }
 
   // HUZUR_17_3_PAYWALL
@@ -54,6 +61,9 @@ class _LiquidGlassPaywallSheetState
     final premium = ref.watch(premiumServiceProvider);
     final notifier = ref.read(premiumServiceProvider.notifier);
     final offer = premium.regionalOffer;
+    final missingPrice = premium.isLoading && !premium.storeAvailable
+        ? context.l10n.loadingPrice
+        : context.l10n.storePriceUnavailable;
 
     final selectedStoreId = _selectedTier == 'monthly'
         ? PremiumServiceNotifier.kMonthlyId
@@ -68,12 +78,12 @@ class _LiquidGlassPaywallSheetState
 
     final activePlanName =
         premium.activePlanId == PremiumServiceNotifier.kMonthlyId
-            ? 'Aylık Huzur Planı'
+            ? context.l10n.monthlyHuzurPlan
             : premium.activePlanId == PremiumServiceNotifier.kAnnualId
-                ? 'Yıllık Huzur Planı'
+                ? context.l10n.annualHuzurPlan
                 : premium.activePlanId == PremiumServiceNotifier.kLifetimeId
-                    ? 'Ömür Boyu Tam Erişim'
-                    : 'Huzur Özel';
+                    ? context.l10n.lifetimeAccess
+                    : context.l10n.premiumName;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.92,
@@ -153,23 +163,23 @@ class _LiquidGlassPaywallSheetState
                             ),
                           ),
                           const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'HUZUR ÖZEL',
-                                  style: TextStyle(
+                                  context.l10n.huzurPremium,
+                                  style: const TextStyle(
                                     color: Color(0xFFFFE082),
                                     fontSize: 11,
                                     fontWeight: FontWeight.w900,
                                     letterSpacing: 2.0,
                                   ),
                                 ),
-                                SizedBox(height: 3),
+                                const SizedBox(height: 3),
                                 Text(
-                                  'Huzur’un bütün imkânları',
-                                  style: TextStyle(
+                                  context.l10n.everythingInHuzur,
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 19,
                                     fontWeight: FontWeight.w900,
@@ -180,7 +190,7 @@ class _LiquidGlassPaywallSheetState
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Kapat',
+                            tooltip: context.l10n.closeLabel,
                             onPressed: () => Navigator.of(context).maybePop(),
                             icon: const Icon(Icons.close_rounded,
                                 color: Colors.white70),
@@ -188,9 +198,9 @@ class _LiquidGlassPaywallSheetState
                         ],
                       ),
                       const SizedBox(height: 17),
-                      const Text(
-                        'Daha derin keşfet. Daha özgür dinle. Huzur’un tüm özel araçlarını tek üyelikte kullan.',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.exploreAndListenWithoutLimitsGet,
+                        style: const TextStyle(
                           color: Color(0xDDEEEEEE),
                           fontSize: 13,
                           height: 1.5,
@@ -202,11 +212,11 @@ class _LiquidGlassPaywallSheetState
                         runSpacing: 8,
                         children: [
                           _buildHeroPill(
-                              Icons.block_rounded, 'Reklamsız deneyim'),
-                          _buildHeroPill(
-                              Icons.all_inclusive_rounded, 'Sınırsız erişim'),
+                              Icons.block_rounded, context.l10n.adFree),
+                          _buildHeroPill(Icons.all_inclusive_rounded,
+                              context.l10n.unlimitedAccess),
                           _buildHeroPill(Icons.lock_rounded,
-                              'Apple üzerinden güvenli ödeme'),
+                              context.l10n.securePaymentViaApple),
                         ],
                       ),
                     ],
@@ -222,27 +232,28 @@ class _LiquidGlassPaywallSheetState
                       color: const Color(0xFFFFD98A).withValues(alpha: 0.22),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(Icons.auto_awesome,
+                      const Icon(Icons.auto_awesome,
                           color: Color(0xFFFFD77A), size: 25),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Huzur Dini Asistanı',
-                              style: TextStyle(
+                              context.l10n.huzurFaithAssistantCaption,
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 14,
                               ),
                             ),
-                            SizedBox(height: 3),
+                            const SizedBox(height: 3),
                             Text(
-                              '3 ücretsiz soru. Huzur Özel ile sınırsız soru ve görsel inceleme.',
-                              style: TextStyle(
+                              context.l10n
+                                  .threeFreeQuestionsPremiumIncludesUnlimited,
+                              style: const TextStyle(
                                 color: Colors.white70,
                                 fontSize: 11.5,
                                 height: 1.4,
@@ -251,15 +262,15 @@ class _LiquidGlassPaywallSheetState
                           ],
                         ),
                       ),
-                      Icon(Icons.check_circle_rounded,
+                      const Icon(Icons.check_circle_rounded,
                           color: Color(0xFF63D6B4), size: 20),
                     ],
                   ),
                 ),
                 const SizedBox(height: 22),
-                const Text(
-                  'HUZUR ÖZEL İLE AÇILANLAR',
-                  style: TextStyle(
+                Text(
+                  context.l10n.includedWithHuzurPremium,
+                  style: const TextStyle(
                     color: Color(0xFFFFD77A),
                     fontSize: 10.5,
                     fontWeight: FontWeight.w900,
@@ -269,43 +280,33 @@ class _LiquidGlassPaywallSheetState
                 const SizedBox(height: 10),
                 _buildBenefitCard(
                   Icons.menu_book_rounded,
-                  'İlahi kitaplar ve karşılaştırmalı tefekkür',
-                  'Tevrat’ın 39, İncil’in 27 kitabı ve 15 büyük kıssada üçlü karşılaştırmalı inceleme.',
+                  context.l10n.scripturesAndComparativeStudy,
+                  context.l10n.exploreOldTestamentBooksNewTestament,
                 ),
                 _buildBenefitCard(
                   Icons.headphones_rounded,
-                  'Sınırsız Kur’an tilaveti',
-                  'İlk 3 sure ücretsiz dinlenebilir; sonrasında sure başına bir ödüllü reklam. Huzur Özel ile sınırsız, reklamsız dinleme.',
-                ),
-                _buildBenefitCard(
-                  Icons.graphic_eq_rounded,
-                  'Arka plan sesi ve Dynamic Island',
-                  'Tilaveti arka planda sürdür; kilit ekranı ve Dynamic Island medya kontrollerini kullan.',
+                  context.l10n.unlimitedRecitation,
+                  context.l10n.theFirstThreeListensAreFree,
                 ),
                 _buildBenefitCard(
                   Icons.repeat_rounded,
-                  'Kişisel zikir sayaçları',
-                  'Ücretsiz planda 3 özel sayaç; Huzur Özel ile sınırsız özel zikir sayacı.',
+                  context.l10n.personalDhikrCounters,
+                  context.l10n.createThreeCustomCountersForFree,
                 ),
                 _buildBenefitCard(
                   Icons.school_rounded,
-                  'Hıfz Pro • Akıllı ezber takvimi',
-                  'Ezber durumuna göre planlanan tekrar günleri ve günlük tekrar listesi.',
+                  context.l10n.hifzProSmartCalendar,
+                  context.l10n.scheduledReviewsBasedOnYourProgress,
                 ),
                 _buildBenefitCard(
                   Icons.insights_rounded,
-                  'Zikir Pro • İleri istatistikler',
-                  'Son 7 ve 30 günün zikir raporları ve sayaç bazlı geçmiş.',
-                ),
-                _buildBenefitCard(
-                  Icons.graphic_eq_rounded,
-                  'Ambiyans Pro • Kişisel ses profilleri',
-                  'Ney, yağmur, su ve rüzgâr karışımlarını kaydet ve yeniden aç.',
+                  context.l10n.dhikrProAdvancedStatistics,
+                  context.l10n.reportsForAndDaysAndHistory,
                 ),
                 const SizedBox(height: 18),
-                const Text(
-                  'HUZUR’DA HERKES İÇİN ÜCRETSİZ',
-                  style: TextStyle(
+                Text(
+                  context.l10n.freeForEveryone,
+                  style: const TextStyle(
                     color: Color(0xFF8EDFCB),
                     fontSize: 10.5,
                     fontWeight: FontWeight.w900,
@@ -315,23 +316,23 @@ class _LiquidGlassPaywallSheetState
                 const SizedBox(height: 10),
                 _buildBenefitCard(
                   Icons.auto_stories_rounded,
-                  'Huzur Story Stüdyosu',
-                  'Ayet ve manevi içeriklerini 9:16 hikâye tasarımıyla hazırla, kaydet ve paylaş.',
+                  context.l10n.huzurStoryStudio,
+                  context.l10n.createSaveAndShareVersesAnd,
                 ),
                 _buildBenefitCard(
                   Icons.widgets_rounded,
-                  'Kilit ekranı ayet widget’ı',
-                  'Saatlik ayeti veya seçtiğin ayeti kilit ekranında takip et.',
+                  context.l10n.lockScreenVerseWidget,
+                  context.l10n.seeTheHourlyVerseOrA,
                 ),
                 _buildBenefitCard(
                   Icons.spa_rounded,
-                  '99 Esmaül Hüsna rehberi',
-                  'Esmaül Hüsna içeriklerini tek bir sakin ve düzenli deneyimde keşfet.',
+                  context.l10n.guideToTheNamesOfAllah,
+                  context.l10n.exploreTheNamesOfAllahIn,
                 ),
                 const SizedBox(height: 18),
-                const Text(
-                  'SANA UYGUN PLANI SEÇ',
-                  style: TextStyle(
+                Text(
+                  context.l10n.chooseYourPlan,
+                  style: const TextStyle(
                     color: Color(0xFFFFD77A),
                     fontSize: 10.5,
                     fontWeight: FontWeight.w900,
@@ -341,33 +342,33 @@ class _LiquidGlassPaywallSheetState
                 const SizedBox(height: 10),
                 _buildPlanCard(
                   id: 'monthly',
-                  title: 'Aylık Huzur Özel',
-                  price: offer.monthlyPrice,
-                  subtitle: 'Aylık yenilenir • Dilediğinde yönet',
+                  title: context.l10n.monthlyHuzurPremium,
+                  price: offer.monthlyPrice ?? missingPrice,
+                  subtitle: context.l10n.renewsMonthlyManageAnytime,
                   badge: null,
                 ),
                 const SizedBox(height: 9),
                 _buildPlanCard(
                   id: 'annual',
-                  title: 'Yıllık Huzur Özel',
-                  price: offer.annualPrice,
-                  subtitle: 'Yıllık abonelik • App Store üzerinden yönetilir',
-                  badge: 'ÖNERİLEN PLAN',
+                  title: context.l10n.annualHuzurPremium,
+                  price: offer.annualPrice ?? missingPrice,
+                  subtitle: context.l10n.annualSubscriptionManagedInTheApp,
+                  badge: context.l10n.recommended,
                 ),
                 const SizedBox(height: 9),
                 _buildPlanCard(
                   id: 'lifetime',
-                  title: 'Ömür Boyu Tam Erişim',
-                  price: offer.lifetimePrice,
-                  subtitle: 'Tek seferlik ödeme • Süresiz erişim',
-                  badge: 'TEK SEFERLİK',
+                  title: context.l10n.lifetimeAccess,
+                  price: offer.lifetimePrice ?? missingPrice,
+                  subtitle: context.l10n.onePaymentLifetimeAccess,
+                  badge: context.l10n.oneTime,
                 ),
                 const SizedBox(height: 14),
                 if (premium.statusMessage != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Text(
-                      premium.statusMessage!,
+                      premium.statusMessage!(context.l10n),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Color(0xFFFFD77A),
@@ -380,7 +381,7 @@ class _LiquidGlassPaywallSheetState
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Text(
-                      'Bu Huzur hesabında doğrulanan plan: $activePlanName',
+                      context.l10n.verifiedPlanOnThisAccount(activePlanName),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Color(0xFF70DDB9),
@@ -414,9 +415,9 @@ class _LiquidGlassPaywallSheetState
                         : Text(
                             premium.isPremium
                                 ? (selectedPlanAlreadyActive
-                                    ? 'Bu plan hesabında etkin'
-                                    : 'Planı değiştir')
-                                : 'Huzur Özel’e Geç',
+                                    ? context.l10n.activeOnYourAccount
+                                    : context.l10n.changePlan)
+                                : context.l10n.getHuzurPremium,
                             style: const TextStyle(
                               color: Color(0xFFFFE082),
                               fontSize: 15,
@@ -432,10 +433,10 @@ class _LiquidGlassPaywallSheetState
                   onTap: premium.isLoading
                       ? null
                       : () => notifier.restorePurchases(),
-                  child: const Center(
+                  child: Center(
                     child: Text(
-                      'Satın Alımları Geri Yükle',
-                      style: TextStyle(
+                      context.l10n.restorePurchases,
+                      style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -453,10 +454,10 @@ class _LiquidGlassPaywallSheetState
                         padding: const EdgeInsets.symmetric(
                             vertical: 11, horizontal: 8),
                         onTap: () => _showLegalModal(context, isPrivacy: true),
-                        child: const Center(
+                        child: Center(
                           child: Text(
-                            'Gizlilik Politikası',
-                            style: TextStyle(
+                            context.l10n.privacyPolicy,
+                            style: const TextStyle(
                                 color: Color(0xFFFFD77A),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700),
@@ -472,10 +473,10 @@ class _LiquidGlassPaywallSheetState
                         padding: const EdgeInsets.symmetric(
                             vertical: 11, horizontal: 8),
                         onTap: () => _showLegalModal(context, isPrivacy: false),
-                        child: const Center(
+                        child: Center(
                           child: Text(
-                            'Kullanım Koşulları',
-                            style: TextStyle(
+                            context.l10n.termsOfUse,
+                            style: const TextStyle(
                                 color: Color(0xFFFFE082),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700),
@@ -486,10 +487,10 @@ class _LiquidGlassPaywallSheetState
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  '114 sure Kur’an okuma, ezan vakitleri ve kıble araçları ücretsizdir. Aylık ve yıllık planlar App Store üzerinden otomatik yenilenebilir; ömür boyu plan tek seferliktir. Fiyat, ödeme onayından önce App Store’da gösterilir.',
+                Text(
+                  context.l10n.readingAllSurahsPrayerTimesAnd,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                       color: Colors.white54, fontSize: 10.5, height: 1.5),
                 ),
               ],
@@ -655,12 +656,11 @@ class _LiquidGlassPaywallSheetState
     final url = isPrivacy ? _privacyUrl : _eulaUrl;
 
     final title = isPrivacy
-        ? "Gizlilik Politikası (Privacy Policy)"
-        : "Kullanım Koşulları ve Lisans (EULA)";
+        ? context.l10n.privacyPolicyShort
+        : context.l10n.termsOfUseAndLicenseEula;
 
-    final body = isPrivacy
-        ? "1. HESAP VE CİHAZ VERİLERİ\nHuzur'un temel özellikleri hesap açmadan kullanılabilir. Apple ile giriş, AI ve topluluk işlemleri için kullanılır. Son seçilen konum ve favoriler cihazda saklanır. Ücretsiz AI soru kotası hesap bazında sunucuda doğrulanır.\n\n2. DÜNYA VE DUA TOPLULUĞU\nDua metinleri ve ülke kodu Huzur sunucusunda işlenir; dualar en fazla 24 saat akışta gösterilir ve güvenlik incelemesi için ek süre tutulabilir. Giriş yapan kullanıcının zikir sayısı, gün ve ülke kodu dünya toplamlarını oluşturmak için sunucuyla eşitlenebilir. Kesin GPS koordinatları Huzur API'sine gönderilmez.\n\n3. AI VE SEÇİLEN GÖRSELLER\nAyrı açık izin verirsen soru metnin, seçtiğin görsel ve gerekli sohbet bağlamı Firebase AI Logic üzerinden yapılandırılmış Google AI sağlayıcısına iletilir. AI iznini Profilim bölümünden geri çekebilirsin.\n\n4. ÖDÜLLÜ REKLAMLAR\nAdMob, reklam ve güvenlik için teknik verileri işleyebilir. Kur’an ekranındaki Ödüllü reklam tercihleri bölümünden cihaz ayarını ve sunulduğunda Google gizlilik seçeneklerini yönetebilirsin.\n\n5. HESAP SİLME\nProfilim > Hesabımı sil işlemi geliştiricinin kontrolündeki hesaba bağlı kayıtların silinmesini başlatır. Apple satın alma doğrulama kayıtlarının sınırlı bir bölümü takma kimlikle saklanabilir; ülke bazlı toplulaştırılmış toplamlar korunabilir.\n\nİletişim: huzurapp@outlook.com"
-        : "1. ÜCRETSİZ ÖZELLİKLER VE HUZUR ÖZEL\nBu cihazda üç tamamlanmış dinletiden sonra her yeni sure dinletisi için ödüllü reklamı tamamlayabilir veya Huzur Özel ile reklamsız dinleyebilirsin. Kur’an okumak ücretsizdir. Aylık ve yıllık planlar otomatik yenilenir; Ömür Boyu erişim tek seferlik satın alımdır.\n\n2. TOPLULUK GÜVENLİĞİ\nDua Bırak içerikleri diğer kullanıcılara gösterilebilir. Uygunsuz içerikleri şikâyet edebilir, kullanıcıları engelleyebilir ve kendi duanı silebilirsin.\n\nAboneliklerini Ayarlar > Apple Kimliği > Abonelikler bölümünden yönetebilirsin. Ayrıntılar için resmî Kullanım Koşullarını aç.\n\nİletişim: huzurapp@outlook.com";
+    final body =
+        isPrivacy ? context.l10n.privacySummary : context.l10n.termsSummary;
 
     showModalBottomSheet<void>(
       context: context,
@@ -719,10 +719,10 @@ class _LiquidGlassPaywallSheetState
                   emeraldGlow: true,
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   onTap: () => _openOfficialUrl(url),
-                  child: const Center(
+                  child: Center(
                     child: Text(
-                      "Resmi Web Belgesini Safari'de Aç",
-                      style: TextStyle(
+                      context.l10n.openOfficialDocumentInSafari,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 12.5,
                         color: Color(0xFFFFA21A),
@@ -735,10 +735,10 @@ class _LiquidGlassPaywallSheetState
                   borderRadius: 14,
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   onTap: () => Navigator.pop(ctx),
-                  child: const Center(
+                  child: Center(
                     child: Text(
-                      "Kapat",
-                      style: TextStyle(
+                      context.l10n.closeLabel,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 12.5,
                       ),
@@ -897,7 +897,7 @@ class HuzurDeveloperSvgBadge extends StatelessWidget {
         const SizedBox(width: 5),
         Flexible(
           child: Text(
-            'Huzur Ekibi',
+            context.l10n.huzurTeam,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: const Color(0xFFFFE082),
@@ -933,30 +933,30 @@ class HuzurDeveloperStoryButton extends StatelessWidget {
         vertical: 14,
       ),
       onTap: () => showHuzurDeveloperStoryModal(context),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(
+          const Icon(
             Icons.auto_stories_rounded,
             color: Color(0xFFFFA21A),
             size: 23,
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Huzur’un Hikâyesi & Vizyonu',
-                  style: TextStyle(
+                  context.l10n.theStoryOfHuzur,
+                  style: const TextStyle(
                     color: Color(0xFFFFA21A),
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
-                  'Huzur’un ardındaki emeği ve fikri keşfet',
-                  style: TextStyle(
+                  context.l10n.discoverTheIdeasAndWorkBehind,
+                  style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 11.5,
                     height: 1.3,
@@ -965,8 +965,8 @@ class HuzurDeveloperStoryButton extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: 8),
-          Icon(
+          const SizedBox(width: 8),
+          const Icon(
             Icons.arrow_forward_ios_rounded,
             color: Color(0xFFFFA21A),
             size: 15,
@@ -1025,29 +1025,29 @@ Future<void> showHuzurDeveloperStoryModal(
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const Row(
+                  Row(
                     children: [
-                      HuzurCrescentEmblemSvg(size: 22),
-                      SizedBox(width: 10),
+                      const HuzurCrescentEmblemSvg(size: 22),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Huzur’un Hikâyesi & Vizyonu',
-                          style: TextStyle(
+                          appText.theStoryOfHuzur,
+                          style: const TextStyle(
                             color: Color(0xFFFFE082),
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
-                      HuzurGlowingStarSvg(size: 18),
+                      const HuzurGlowingStarSvg(size: 18),
                     ],
                   ),
                   const SizedBox(height: 5),
-                  const Align(
-                    alignment: Alignment.centerLeft,
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      'Bir fikrin ardındaki emek, inanç ve yolculuk',
-                      style: TextStyle(
+                      appText.theWorkFaithAndJourneyBehind,
+                      style: const TextStyle(
                         color: Colors.white60,
                         fontSize: 11.5,
                         height: 1.35,
@@ -1080,10 +1080,10 @@ Future<void> showHuzurDeveloperStoryModal(
                             HapticFeedback.selectionClick();
                             Navigator.of(sheetContext).pop();
                           },
-                          child: const Center(
+                          child: Center(
                             child: Text(
-                              'Kapat',
-                              style: TextStyle(
+                              appText.closeLabel,
+                              style: const TextStyle(
                                 color: Color(0xFFFFA21A),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
@@ -1129,43 +1129,38 @@ TextSpan _huzurDeveloperStoryText() {
     letterSpacing: 0.15,
   );
 
-  return const TextSpan(
+  return TextSpan(
     style: base,
     children: [
       TextSpan(
-        text:
-            'Huzur, günün yoğunluğu içinde insanın kendisine zaman ayırabilmesi, sakinleşebilmesi ve tefekkür edebilmesi için tasarlanmış bir dijital yol arkadaşıdır. Amacımız, manevi içerikleri ve günlük kullanım araçlarını sade bir deneyimde bir araya getirmektir.',
+        text: appText.huzurIsADigitalCompanionThat,
       ),
-      TextSpan(text: '\n\n'),
+      const TextSpan(text: '\n\n'),
       TextSpan(
-        text: 'Huzur deneyiminin merkezinde ',
+        text: appText.atTheHeartOfHuzurAre,
       ),
       TextSpan(
-        text: 'sadelik, mahremiyet ve huzurlu kullanım',
+        text: appText.simplicityPrivacyAndCalm,
         style: emerald,
       ),
       TextSpan(
-        text:
-            ' bulunur. Reklamlarla bölünmeyen, gereksiz karmaşadan uzak ve kullanıcıya kontrol veren bir uygulama deneyimi sunmayı hedefliyoruz.',
+        text: appText.youControlHowYouUseThe,
       ),
-      TextSpan(text: '\n\n'),
+      const TextSpan(text: '\n\n'),
       TextSpan(
-        text:
-            'Kur’ân-ı Kerîm içerikleri, sesli tilavet, ezan vakitleri, kıble araçları, zikir deneyimi, manevi içerikler ve kişiselleştirilebilir ses ortamları aynı çatı altında buluşur. Kilit ekranı araçları ve paylaşım özellikleri de bu deneyimi günlük yaşama taşımak için geliştirilir.',
+        text: appText.huzurBringsTogetherQuranRecitationPrayer,
       ),
-      TextSpan(text: '\n\n'),
+      const TextSpan(text: '\n\n'),
       TextSpan(
-        text:
-            'Her ayrıntıda okunabilirliği, erişilebilirliği ve tutarlı bir tasarımı önemseriz. Huzur’u geliştirmeye devam ederken amacımız, teknolojinin dikkat dağıtan yönlerini azaltıp faydalı içeriklere daha sakin bir alan açmaktır.',
+        text: appText.weValueReadableTextAccessibilityAnd,
       ),
-      TextSpan(text: '\n\n'),
+      const TextSpan(text: '\n\n'),
       TextSpan(
-        text:
-            'Huzur’a gösterdiğiniz ilgi ve verdiğiniz destek için teşekkür ederiz. Bu yolculuğun bir parçası olduğunuz için mutluyuz.',
+        text: appText.thankYouForSupportingHuzurAnd,
       ),
-      TextSpan(text: '\n\n'),
+      const TextSpan(text: '\n\n'),
       TextSpan(
-        text: 'Huzur Ekibi',
+        text: appText.huzurTeam,
         style: signature,
       ),
     ],

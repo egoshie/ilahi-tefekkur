@@ -1,3 +1,6 @@
+import '../../l10n/readings.dart';
+import '../../l10n/language.dart';
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -89,16 +92,28 @@ class DatabaseService {
   }
 
   Future<List<LiveAyahItem>> fetchSurahAyahs(int surahNumber) async {
-    final trSurahTitle = (surahNumber >= 1 && surahNumber <= 114)
-        ? "${OfflineSacredRepository.kSurahNamesTr[surahNumber - 1]} Sûresi"
-        : "Sûre $surahNumber";
+    RangeError.checkValueInInterval(surahNumber, 1, 114);
+    final lang = appText.localeName;
+    final key = surahCacheKey(surahNumber, lang);
+    final title = surahTitle(surahNumber,
+        "${OfflineSacredRepository.kSurahNamesTr[surahNumber - 1]} Sûresi");
+    final edition = switch (lang) {
+      'en' => 'en.sahih',
+      'ar' => 'ar.muyassar',
+      _ => 'tr.yazir'
+    };
+    final secondary = switch (lang) {
+      'en' => 'en.pickthall',
+      'ar' => 'ar.jalalayn',
+      _ => 'tr.diyanet'
+    };
 
     try {
       final db = await database;
       final cached = await db.query(
         'cached_surahs',
         where: 'surah_number = ?',
-        whereArgs: [surahNumber],
+        whereArgs: [key],
       );
 
       if (cached.isNotEmpty) {
@@ -114,7 +129,7 @@ class DatabaseService {
 
       // 1. Birincil Canlı API: AlQuran Cloud (Arapça Hat + Diyanet Meal + Alafasy MP3)
       final url =
-          'https://api.alquran.cloud/v1/surah/$surahNumber/editions/quran-uthmani,tr.yazir,ar.alafasy,tr.diyanet';
+          'https://api.alquran.cloud/v1/surah/$surahNumber/editions/quran-uthmani,$edition,ar.alafasy,$secondary';
       final res =
           await http.get(Uri.parse(url)).timeout(const Duration(seconds: 12));
 
@@ -147,7 +162,7 @@ class DatabaseService {
               globalNumber: globalNum,
               numberInSurah: inSurah,
               surahNumber: surahNumber,
-              surahName: trSurahTitle,
+              surahName: title,
               arabicText: (ar['text'] ?? '').toString(),
               turkishText: (() {
                 String t1 = (tr['text'] ?? '').toString().trim();
@@ -166,11 +181,12 @@ class DatabaseService {
           );
         }
 
-        if (result.isNotEmpty) {
+        if (result.length ==
+            OfflineSacredRepository.kSurahAyahCounts[surahNumber - 1]) {
           await db.insert(
             'cached_surahs',
             {
-              'surah_number': surahNumber,
+              'surah_number': key,
               'payload': jsonEncode(result.map((e) => e.toJson()).toList()),
             },
             conflictAlgorithm: ConflictAlgorithm.replace,
@@ -178,8 +194,12 @@ class DatabaseService {
           return result;
         }
       }
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Scripture lookup: ${error.runtimeType}');
+    }
 
+    // Do not substitute a Turkish translation for an unavailable Arabic commentary.
+    if (lang == "ar") return const [];
     // 2. İkincil Canlı API: Quran.com V4
     try {
       final resAr = await http
@@ -188,7 +208,7 @@ class DatabaseService {
           .timeout(const Duration(seconds: 10));
       final resTr = await http
           .get(Uri.parse(
-              'https://api.quran.com/api/v4/quran/translations/77?chapter_number=$surahNumber'))
+              'https://api.quran.com/api/v4/quran/translations/${lang == 'en' ? 20 : 77}?chapter_number=$surahNumber'))
           .timeout(const Duration(seconds: 10));
 
       if (resAr.statusCode == 200 && resTr.statusCode == 200) {
@@ -207,7 +227,7 @@ class DatabaseService {
               globalNumber: id,
               numberInSurah: i + 1,
               surahNumber: surahNumber,
-              surahName: trSurahTitle,
+              surahName: title,
               arabicText: (arObj['text_uthmani'] ?? '').toString(),
               turkishText: (trObj['text'] ?? '')
                   .toString()
@@ -217,11 +237,16 @@ class DatabaseService {
             ),
           );
         }
-        if (backup.isNotEmpty) return backup;
+        if (backup.length ==
+            OfflineSacredRepository.kSurahAyahCounts[surahNumber - 1]) {
+          return backup;
+        }
       }
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Scripture lookup: ${error.runtimeType}');
+    }
 
-    return OfflineSacredRepository.getFallbackSurah(surahNumber, trSurahTitle);
+    return OfflineSacredRepository.getFallbackSurah(surahNumber, title);
   }
 
   static const List<BibleBookMeta> kAllBibleBooks = [
@@ -626,8 +651,12 @@ class DatabaseService {
   // %100 CANLI MULTI-API TEVRAT & İNCİL GETİRİCİ (bolls.life -> Sefaria -> Bible-API)
   Future<List<BibleVerseItem>> fetchBibleChapter(
       BibleBookMeta book, int chapter) async {
+    final lang = appText.localeName;
     final db = await database;
-    final key = "v50_live_tr_${book.bookId}_$chapter";
+    final title = bookTitle(book);
+    final key = "${chapterPrefix(lang)}${book.bookId}_$chapter";
+    final version =
+        switch (lang) { 'en' => 'kjv', 'ar' => 'arabicsv', _ => 'turkish' };
     try {
       final cached = await db.query("cached_bible_chapters",
           where: "cache_key = ?", whereArgs: [key]);
@@ -648,7 +677,9 @@ class DatabaseService {
           }).toList();
         }
       }
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Scripture lookup: ${error.runtimeType}');
+    }
 
     final headers = <String, String>{
       "Accept": "application/json",
@@ -676,11 +707,13 @@ class DatabaseService {
           }
         }
       }
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Scripture lookup: ${error.runtimeType}');
+    }
 
     for (final url in [
-      "https://api.getbible.net/v2/turkish/${book.bookId}/$chapter.json",
-      "https://cdn.jsdelivr.net/gh/getbible/v2@master/turkish/${book.bookId}/$chapter.json"
+      "https://api.getbible.net/v2/$version/${book.bookId}/$chapter.json",
+      "https://cdn.jsdelivr.net/gh/getbible/v2@master/$version/${book.bookId}/$chapter.json"
     ]) {
       try {
         final res = await http
@@ -705,7 +738,7 @@ class DatabaseService {
                 prevTr = cleanTr;
                 verses.add(BibleVerseItem(
                     bookId: book.bookId,
-                    bookName: book.nameTurkish,
+                    bookName: title,
                     chapter: chapter,
                     verse: vNum,
                     originalScript: origMap[vNum] ?? "",
@@ -718,12 +751,18 @@ class DatabaseService {
             }
           }
         }
-      } catch (_) {}
+      } catch (error) {
+        debugPrint('Scripture lookup: ${error.runtimeType}');
+      }
     }
 
     for (final endpoint in [
-      "https://bolls.life/get-text/TCL02/${book.bookId}/$chapter/",
-      "https://bolls.life/get-text/TUR/${book.bookId}/$chapter/"
+      if (lang != "tr")
+        "https://bolls.life/get-text/${lang == 'ar' ? 'SVD' : 'KJV'}/${book.bookId}/$chapter/"
+      else ...[
+        "https://bolls.life/get-text/TCL02/${book.bookId}/$chapter/",
+        "https://bolls.life/get-text/TUR/${book.bookId}/$chapter/"
+      ]
     ]) {
       try {
         final trRes = await http
@@ -746,7 +785,7 @@ class DatabaseService {
                 prevTr = cleanTr;
                 verses.add(BibleVerseItem(
                     bookId: book.bookId,
-                    bookName: book.nameTurkish,
+                    bookName: title,
                     chapter: chapter,
                     verse: vNum,
                     originalScript: origMap[vNum] ?? "",
@@ -759,10 +798,12 @@ class DatabaseService {
             }
           }
         }
-      } catch (_) {}
+      } catch (error) {
+        debugPrint('Scripture lookup: ${error.runtimeType}');
+      }
     }
 
-    return OfflineSacredRepository.getFallbackBibleChapter(book, chapter);
+    return const [];
   }
 
   Future<void> _cacheBibleVerses(
@@ -790,7 +831,9 @@ class DatabaseService {
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Scripture lookup: ${error.runtimeType}');
+    }
   }
 
   Future<List<EsmaulHusnaItem>> fetchEsmaulHusna() async {

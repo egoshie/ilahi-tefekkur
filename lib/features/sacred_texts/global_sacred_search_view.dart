@@ -1,6 +1,7 @@
+import '../../l10n/language.dart';
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/services/global_sacred_search_service.dart';
 
@@ -61,11 +62,11 @@ class _GlobalSacredSearchViewState extends State<GlobalSacredSearchView> {
   @override
   Widget build(BuildContext context) {
     if (widget.query.trim().length < 2) {
-      return const Center(
+      return Center(
         child: Text(
-          'Kur’an, sure adı ve kayıtlı kitap metinlerinde aramak için en az 2 harf yazın.',
+          context.l10n.typeAtLeastTwoCharactersTo,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white70, fontSize: 13),
+          style: const TextStyle(color: Colors.white70, fontSize: 13),
         ),
       );
     }
@@ -79,20 +80,20 @@ class _GlobalSacredSearchViewState extends State<GlobalSacredSearchView> {
           );
         }
         if (snapshot.hasError) {
-          return const Center(
+          return Center(
             child: Text(
-              'Arama sırasında bir sorun oluştu.',
-              style: TextStyle(color: Colors.white70),
+              context.l10n.searchFailed,
+              style: const TextStyle(color: Colors.white70),
             ),
           );
         }
 
         final items = snapshot.data ?? const [];
         if (items.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
-              'Kayıtlı metinlerde eşleşme bulunamadı.',
-              style: TextStyle(color: Colors.white70),
+              context.l10n.noMatchesInSavedTexts,
+              style: const TextStyle(color: Colors.white70),
             ),
           );
         }

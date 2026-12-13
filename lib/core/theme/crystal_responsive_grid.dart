@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Six prayer times fit a compact three-column layout on phones. At larger
 /// text scales we reduce columns instead of forcing smaller text.

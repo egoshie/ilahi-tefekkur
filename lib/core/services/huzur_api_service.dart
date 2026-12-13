@@ -90,8 +90,10 @@ class HuzurApiService {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    final idToken = await user.getIdToken();
-    final appCheckToken = await FirebaseAppCheck.instance.getToken();
+    final idToken = await user.getIdToken().timeout(const Duration(seconds: 7));
+    final appCheckToken = await FirebaseAppCheck.instance
+        .getToken()
+        .timeout(const Duration(seconds: 7));
 
     if (idToken == null ||
         idToken.isEmpty ||
@@ -139,12 +141,14 @@ class HuzurApiService {
       );
     }
 
-    final idToken = await user.getIdToken();
+    final idToken = await user.getIdToken().timeout(const Duration(seconds: 7));
     if (idToken == null || idToken.isEmpty) {
       throw const HuzurApiException("Firebase oturum tokenı alınamadı.");
     }
 
-    final appCheckToken = await FirebaseAppCheck.instance.getToken();
+    final appCheckToken = await FirebaseAppCheck.instance
+        .getToken()
+        .timeout(const Duration(seconds: 7));
     if (appCheckToken == null || appCheckToken.isEmpty) {
       throw const HuzurApiException("App Check tokenı alınamadı.");
     }
@@ -204,8 +208,10 @@ class HuzurApiService {
       );
     }
 
-    final idToken = await user.getIdToken();
-    final appCheckToken = await FirebaseAppCheck.instance.getToken();
+    final idToken = await user.getIdToken().timeout(const Duration(seconds: 7));
+    final appCheckToken = await FirebaseAppCheck.instance
+        .getToken()
+        .timeout(const Duration(seconds: 7));
 
     if (idToken == null ||
         idToken.isEmpty ||
@@ -256,14 +262,20 @@ class HuzurApiService {
       );
     }
 
-    final idToken = await user.getIdToken();
-    final appCheckToken = await FirebaseAppCheck.instance.getToken();
+    final idToken = await user.getIdToken().timeout(const Duration(seconds: 7));
+    final appCheckToken = await FirebaseAppCheck.instance
+        .getToken()
+        .timeout(const Duration(seconds: 7));
 
     if (idToken == null ||
         idToken.isEmpty ||
         appCheckToken == null ||
         appCheckToken.isEmpty) {
       throw const HuzurApiException("Güvenlik tokenları alınamadı.");
+    }
+
+    if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+      throw const HuzurApiException('Oturum değişti.', statusCode: 401);
     }
 
     return {
@@ -482,8 +494,10 @@ class HuzurApiService {
       );
     }
 
-    final idToken = await user.getIdToken();
-    final appCheckToken = await FirebaseAppCheck.instance.getToken();
+    final idToken = await user.getIdToken().timeout(const Duration(seconds: 7));
+    final appCheckToken = await FirebaseAppCheck.instance
+        .getToken()
+        .timeout(const Duration(seconds: 7));
 
     if (idToken == null ||
         idToken.isEmpty ||
@@ -493,7 +507,8 @@ class HuzurApiService {
     }
 
     if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
-      throw const HuzurApiException("Premium işlemi sırasında hesap değişti.", statusCode: 401);
+      throw const HuzurApiException("Premium işlemi sırasında hesap değişti.",
+          statusCode: 401);
     }
 
     return {

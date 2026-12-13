@@ -11,6 +11,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "93:3",
     arabicShort: "مَا وَدَّعَكَ رَبُّكَ…",
     turkishShort: "Rabbin seni terk etmedi…",
+    englishShort: "Your Lord has not forsaken you…",
     reference: "Duhâ, 3",
   ),
   HourlyShortVerse(
@@ -18,6 +19,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "94:6",
     arabicShort: "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
     turkishShort: "Zorlukla beraber kolaylık vardır.",
+    englishShort: "With hardship comes ease.",
     reference: "İnşirah, 6",
   ),
   HourlyShortVerse(
@@ -25,6 +27,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "2:153",
     arabicShort: "إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ",
     turkishShort: "Allah sabredenlerle beraberdir.",
+    englishShort: "Allah is with the patient.",
     reference: "Bakara, 153",
   ),
   HourlyShortVerse(
@@ -32,6 +35,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "9:40",
     arabicShort: "إِنَّ ٱللَّهَ مَعَنَا",
     turkishShort: "Allah bizimledir.",
+    englishShort: "Allah is with us.",
     reference: "Tevbe, 40",
   ),
   HourlyShortVerse(
@@ -53,6 +57,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "3:185",
     arabicShort: "كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ",
     turkishShort: "Her nefis ölümü tadacaktır.",
+    englishShort: "Every soul will taste death.",
     reference: "Âl-i İmrân, 185",
   ),
   HourlyShortVerse(
@@ -102,6 +107,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "2:186",
     arabicShort: "فَإِنِّى قَرِيبٌ",
     turkishShort: "Şüphesiz Ben çok yakınım.",
+    englishShort: "I am indeed near.",
     reference: "Bakara, 186",
   ),
   HourlyShortVerse(
@@ -109,6 +115,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "14:7",
     arabicShort: "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",
     turkishShort: "Şükrederseniz nimetimi artırırım.",
+    englishShort: "If you give thanks, I will give you more.",
     reference: "İbrâhîm, 7",
   ),
   HourlyShortVerse(
@@ -123,6 +130,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "1:5",
     arabicShort: "إِيَّاكَ نَعْبُدُ…",
     turkishShort: "Yalnız Sana kulluk ederiz…",
+    englishShort: "You alone we worship…",
     reference: "Fâtiha, 5",
   ),
   HourlyShortVerse(
@@ -144,6 +152,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "94:8",
     arabicShort: "وَإِلَىٰ رَبِّكَ فَٱرْغَب",
     turkishShort: "Rabbine yönel.",
+    englishShort: "Turn to your Lord.",
     reference: "İnşirah, 8",
   ),
   HourlyShortVerse(
@@ -165,6 +174,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "51:50",
     arabicShort: "فَفِرُّوٓا۟ إِلَى ٱللَّهِ",
     turkishShort: "Öyleyse Allah'a koşun!",
+    englishShort: "Flee to Allah!",
     reference: "Zâriyât, 50",
   ),
   HourlyShortVerse(
@@ -172,6 +182,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "3:159",
     arabicShort: "إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُتَوَكِّلِينَ",
     turkishShort: "Allah tevekkül edenleri sever.",
+    englishShort: "Allah loves those who trust Him.",
     reference: "Âl-i İmrân, 159",
   ),
   HourlyShortVerse(
@@ -179,6 +190,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "2:195",
     arabicShort: "إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُحْسِنِينَ",
     turkishShort: "Allah iyilik edenleri sever.",
+    englishShort: "Allah loves those who do good.",
     reference: "Bakara, 195",
   ),
   HourlyShortVerse(
@@ -200,6 +212,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "112:2",
     arabicShort: "ٱللَّهُ ٱلصَّمَدُ",
     turkishShort: "Allah Samed'dir.",
+    englishShort: "Allah, the Eternal Refuge.",
     reference: "İhlâs, 2",
   ),
   HourlyShortVerse(
@@ -221,6 +234,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "7:156",
     arabicShort: "وَرَحْمَتِى وَسِعَتْ كُلَّ شَىْءٍ",
     turkishShort: "Rahmetim her şeyi kuşatmıştır.",
+    englishShort: "My mercy encompasses all things.",
     reference: "A'râf, 156",
   ),
   HourlyShortVerse(
@@ -228,6 +242,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "42:19",
     arabicShort: "ٱللَّهُ لَطِيفٌۢ بِعِبَادِهِۦ",
     turkishShort: "Allah kullarına çok lütufkârdır.",
+    englishShort: "Allah is gentle with His servants.",
     reference: "Şûrâ, 19",
   ),
   HourlyShortVerse(
@@ -256,6 +271,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "33:3",
     arabicShort: "وَكَفَىٰ بِٱللَّهِ وَكِيلًا",
     turkishShort: "Vekil olarak Allah yeter.",
+    englishShort: "Allah suffices as trustee.",
     reference: "Ahzâb, 3",
   ),
   HourlyShortVerse(
@@ -263,6 +279,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "20:114",
     arabicShort: "رَّبِّ زِدْنِى عِلْمًا",
     turkishShort: "Rabbim! İlmimi artır.",
+    englishShort: "My Lord, increase my knowledge.",
     reference: "Tâhâ, 114",
   ),
   HourlyShortVerse(
@@ -270,6 +287,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "2:173",
     arabicShort: "إِنَّ ٱللَّهَ غَفُورٌ رَّحِيمٌ",
     turkishShort: "Allah çok bağışlayandır, merhametlidir.",
+    englishShort: "Allah is forgiving and merciful.",
     reference: "Bakara, 173",
   ),
   HourlyShortVerse(
@@ -277,6 +295,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "12:64",
     arabicShort: "فَٱللَّهُ خَيْرٌ حَـٰفِظًا",
     turkishShort: "Allah en hayırlı koruyucudur.",
+    englishShort: "Allah is the best guardian.",
     reference: "Yûsuf, 64",
   ),
   HourlyShortVerse(
@@ -298,6 +317,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "3:139",
     arabicShort: "وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟",
     turkishShort: "Gevşemeyin, üzülmeyin…",
+    englishShort: "Do not weaken or grieve…",
     reference: "Âl-i İmrân, 139",
   ),
   HourlyShortVerse(
@@ -319,6 +339,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "11:88",
     arabicShort: "وَمَا تَوْفِيقِىٓ إِلَّا بِٱللَّهِ",
     turkishShort: "Başarım ancak Allah'ın yardımıyladır.",
+    englishShort: "My success comes only from Allah.",
     reference: "Hûd, 88",
   ),
   HourlyShortVerse(
@@ -333,6 +354,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "15:9",
     arabicShort: "إِنَّا نَحْنُ نَزَّلْنَا ٱلذِّكْرَ…",
     turkishShort: "Zikri biz indirdik…",
+    englishShort: "We sent down the Reminder…",
     reference: "Hicr, 9",
   ),
   HourlyShortVerse(
@@ -403,6 +425,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "29:69",
     arabicShort: "وَإِنَّ ٱللَّهَ لَمَعَ ٱلْمُحْسِنِينَ",
     turkishShort: "Allah iyilik yapanlarla beraberdir.",
+    englishShort: "Allah is with those who do good.",
     reference: "Ankebût, 69",
   ),
   HourlyShortVerse(
@@ -410,6 +433,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "31:17",
     arabicShort: "وَٱصْبِرْ عَلَىٰ مَآ أَصَابَكَ",
     turkishShort: "Başına gelene sabret.",
+    englishShort: "Bear your trials patiently.",
     reference: "Lokmân, 17",
   ),
   HourlyShortVerse(
@@ -424,6 +448,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "39:10",
     arabicShort: "أَجْرَهُم بِغَيْرِ حِسَابٍ",
     turkishShort: "Mükâfatları hesapsız verilecektir.",
+    englishShort: "Their reward will be beyond measure.",
     reference: "Zümer, 10",
   ),
   HourlyShortVerse(
@@ -445,6 +470,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "49:10",
     arabicShort: "إِنَّمَا ٱلْمُؤْمِنُونَ إِخْوَةٌ",
     turkishShort: "Müminler ancak birbirinin kardeşidir.",
+    englishShort: "The believers are brothers.",
     reference: "Hucurât, 10",
   ),
   HourlyShortVerse(
@@ -480,6 +506,7 @@ const List<HourlyShortVerse> kHourlyShortVerseCatalog =
     ayahKey: "87:14",
     arabicShort: "قَدْ أَفْلَحَ مَن تَزَكَّىٰ",
     turkishShort: "Arınan kimse kurtuluşa ermiştir.",
+    englishShort: "Those who purify themselves succeed.",
     reference: "A'lâ, 14",
   ),
   HourlyShortVerse(
@@ -498,6 +525,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "93:3",
     arabicShort: "مَا وَدَّعَكَ رَبُّكَ…",
     turkishShort: "Rabbin seni terk etmedi…",
+    englishShort: "Your Lord has not forsaken you…",
     reference: "Duhâ, 3",
   ),
   HourlyShortVerse(
@@ -505,6 +533,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "94:6",
     arabicShort: "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
     turkishShort: "Zorlukla beraber kolaylık vardır.",
+    englishShort: "With hardship comes ease.",
     reference: "İnşirah, 6",
   ),
   HourlyShortVerse(
@@ -512,6 +541,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "2:153",
     arabicShort: "إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ",
     turkishShort: "Allah sabredenlerle beraberdir.",
+    englishShort: "Allah is with the patient.",
     reference: "Bakara, 153",
   ),
   HourlyShortVerse(
@@ -519,6 +549,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "9:40",
     arabicShort: "إِنَّ ٱللَّهَ مَعَنَا",
     turkishShort: "Allah bizimledir.",
+    englishShort: "Allah is with us.",
     reference: "Tevbe, 40",
   ),
   HourlyShortVerse(
@@ -526,6 +557,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "3:185",
     arabicShort: "كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ",
     turkishShort: "Her nefis ölümü tadacaktır.",
+    englishShort: "Every soul will taste death.",
     reference: "Âl-i İmrân, 185",
   ),
   HourlyShortVerse(
@@ -533,6 +565,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "2:186",
     arabicShort: "فَإِنِّى قَرِيبٌ",
     turkishShort: "Şüphesiz Ben çok yakınım.",
+    englishShort: "I am indeed near.",
     reference: "Bakara, 186",
   ),
   HourlyShortVerse(
@@ -540,6 +573,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "14:7",
     arabicShort: "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",
     turkishShort: "Şükrederseniz nimetimi artırırım.",
+    englishShort: "If you give thanks, I will give you more.",
     reference: "İbrâhîm, 7",
   ),
   HourlyShortVerse(
@@ -547,6 +581,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "1:5",
     arabicShort: "إِيَّاكَ نَعْبُدُ…",
     turkishShort: "Yalnız Sana kulluk ederiz…",
+    englishShort: "You alone we worship…",
     reference: "Fâtiha, 5",
   ),
   HourlyShortVerse(
@@ -554,6 +589,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "94:8",
     arabicShort: "وَإِلَىٰ رَبِّكَ فَٱرْغَب",
     turkishShort: "Rabbine yönel.",
+    englishShort: "Turn to your Lord.",
     reference: "İnşirah, 8",
   ),
   HourlyShortVerse(
@@ -561,6 +597,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "51:50",
     arabicShort: "فَفِرُّوٓا۟ إِلَى ٱللَّهِ",
     turkishShort: "Öyleyse Allah'a koşun!",
+    englishShort: "Flee to Allah!",
     reference: "Zâriyât, 50",
   ),
   HourlyShortVerse(
@@ -568,6 +605,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "3:159",
     arabicShort: "إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُتَوَكِّلِينَ",
     turkishShort: "Allah tevekkül edenleri sever.",
+    englishShort: "Allah loves those who trust Him.",
     reference: "Âl-i İmrân, 159",
   ),
   HourlyShortVerse(
@@ -575,6 +613,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "2:195",
     arabicShort: "إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُحْسِنِينَ",
     turkishShort: "Allah iyilik edenleri sever.",
+    englishShort: "Allah loves those who do good.",
     reference: "Bakara, 195",
   ),
   HourlyShortVerse(
@@ -582,6 +621,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "112:2",
     arabicShort: "ٱللَّهُ ٱلصَّمَدُ",
     turkishShort: "Allah Samed'dir.",
+    englishShort: "Allah, the Eternal Refuge.",
     reference: "İhlâs, 2",
   ),
   HourlyShortVerse(
@@ -589,6 +629,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "7:156",
     arabicShort: "وَرَحْمَتِى وَسِعَتْ كُلَّ شَىْءٍ",
     turkishShort: "Rahmetim her şeyi kuşatmıştır.",
+    englishShort: "My mercy encompasses all things.",
     reference: "A'râf, 156",
   ),
   HourlyShortVerse(
@@ -596,6 +637,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "42:19",
     arabicShort: "ٱللَّهُ لَطِيفٌۢ بِعِبَادِهِۦ",
     turkishShort: "Allah kullarına çok lütufkârdır.",
+    englishShort: "Allah is gentle with His servants.",
     reference: "Şûrâ, 19",
   ),
   HourlyShortVerse(
@@ -603,6 +645,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "33:3",
     arabicShort: "وَكَفَىٰ بِٱللَّهِ وَكِيلًا",
     turkishShort: "Vekil olarak Allah yeter.",
+    englishShort: "Allah suffices as trustee.",
     reference: "Ahzâb, 3",
   ),
   HourlyShortVerse(
@@ -610,6 +653,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "20:114",
     arabicShort: "رَّبِّ زِدْنِى عِلْمًا",
     turkishShort: "Rabbim! İlmimi artır.",
+    englishShort: "My Lord, increase my knowledge.",
     reference: "Tâhâ, 114",
   ),
   HourlyShortVerse(
@@ -617,6 +661,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "2:173",
     arabicShort: "إِنَّ ٱللَّهَ غَفُورٌ رَّحِيمٌ",
     turkishShort: "Allah çok bağışlayandır, merhametlidir.",
+    englishShort: "Allah is forgiving and merciful.",
     reference: "Bakara, 173",
   ),
   HourlyShortVerse(
@@ -624,6 +669,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "12:64",
     arabicShort: "فَٱللَّهُ خَيْرٌ حَـٰفِظًا",
     turkishShort: "Allah en hayırlı koruyucudur.",
+    englishShort: "Allah is the best guardian.",
     reference: "Yûsuf, 64",
   ),
   HourlyShortVerse(
@@ -631,6 +677,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "3:139",
     arabicShort: "وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟",
     turkishShort: "Gevşemeyin, üzülmeyin…",
+    englishShort: "Do not weaken or grieve…",
     reference: "Âl-i İmrân, 139",
   ),
   HourlyShortVerse(
@@ -638,6 +685,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "11:88",
     arabicShort: "وَمَا تَوْفِيقِىٓ إِلَّا بِٱللَّهِ",
     turkishShort: "Başarım ancak Allah'ın yardımıyladır.",
+    englishShort: "My success comes only from Allah.",
     reference: "Hûd, 88",
   ),
   HourlyShortVerse(
@@ -645,6 +693,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "15:9",
     arabicShort: "إِنَّا نَحْنُ نَزَّلْنَا ٱلذِّكْرَ…",
     turkishShort: "Zikri biz indirdik…",
+    englishShort: "We sent down the Reminder…",
     reference: "Hicr, 9",
   ),
   HourlyShortVerse(
@@ -652,6 +701,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "29:69",
     arabicShort: "وَإِنَّ ٱللَّهَ لَمَعَ ٱلْمُحْسِنِينَ",
     turkishShort: "Allah iyilik yapanlarla beraberdir.",
+    englishShort: "Allah is with those who do good.",
     reference: "Ankebût, 69",
   ),
   HourlyShortVerse(
@@ -659,6 +709,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "31:17",
     arabicShort: "وَٱصْبِرْ عَلَىٰ مَآ أَصَابَكَ",
     turkishShort: "Başına gelene sabret.",
+    englishShort: "Bear your trials patiently.",
     reference: "Lokmân, 17",
   ),
   HourlyShortVerse(
@@ -666,6 +717,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "39:10",
     arabicShort: "أَجْرَهُم بِغَيْرِ حِسَابٍ",
     turkishShort: "Mükâfatları hesapsız verilecektir.",
+    englishShort: "Their reward will be beyond measure.",
     reference: "Zümer, 10",
   ),
   HourlyShortVerse(
@@ -673,6 +725,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "49:10",
     arabicShort: "إِنَّمَا ٱلْمُؤْمِنُونَ إِخْوَةٌ",
     turkishShort: "Müminler ancak birbirinin kardeşidir.",
+    englishShort: "The believers are brothers.",
     reference: "Hucurât, 10",
   ),
   HourlyShortVerse(
@@ -680,6 +733,7 @@ const List<HourlyShortVerse> kHourlyWidgetShortVerses =
     ayahKey: "87:14",
     arabicShort: "قَدْ أَفْلَحَ مَن تَزَكَّىٰ",
     turkishShort: "Arınan kimse kurtuluşa ermiştir.",
+    englishShort: "Those who purify themselves succeed.",
     reference: "A'lâ, 14",
   ),
 ];

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import '../../l10n/language.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,12 +78,10 @@ class NotificationAndWidgetService {
 
     final pending = await _notifications.pendingNotificationRequests();
     for (final request in pending) {
-      final isPrayerNotification =
-          request.id >= _prayerNotificationIdBase &&
-              request.id < _prayerNotificationIdBase + 100;
-      final isPrayerReminder =
-          request.id >= _prayerReminderIdBase &&
-              request.id < _prayerReminderIdBase + 100;
+      final isPrayerNotification = request.id >= _prayerNotificationIdBase &&
+          request.id < _prayerNotificationIdBase + 100;
+      final isPrayerReminder = request.id >= _prayerReminderIdBase &&
+          request.id < _prayerReminderIdBase + 100;
 
       if (isPrayerNotification || isPrayerReminder) {
         await _notifications.cancel(id: request.id);
@@ -98,9 +98,8 @@ class NotificationAndWidgetService {
     await initialize();
 
     if (requestPermission) {
-      final iosPlugin = _notifications
-          .resolvePlatformSpecificImplementation<
-              IOSFlutterLocalNotificationsPlugin>();
+      final iosPlugin = _notifications.resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin>();
 
       if (iosPlugin != null) {
         final granted = await iosPlugin.requestPermissions(
@@ -110,12 +109,11 @@ class NotificationAndWidgetService {
         );
         if (granted != true) return false;
       } else {
-        final androidPlugin = _notifications
-            .resolvePlatformSpecificImplementation<
+        final androidPlugin =
+            _notifications.resolvePlatformSpecificImplementation<
                 AndroidFlutterLocalNotificationsPlugin>();
         if (androidPlugin != null) {
-          final granted =
-              await androidPlugin.requestNotificationsPermission();
+          final granted = await androidPlugin.requestNotificationsPermission();
           if (granted == false) return false;
         }
       }
@@ -131,11 +129,10 @@ class NotificationAndWidgetService {
 
     await _cancelManagedPrayerNotifications();
 
-    const androidDetails = AndroidNotificationDetails(
+    final androidDetails = AndroidNotificationDetails(
       'huzur_prayer_alerts_v2',
-      'Namaz Vakti Bildirimleri',
-      channelDescription:
-          'Yaklaşan namaz vakitleri için sesli hatırlatmalar.',
+      appText.prayerNotifications,
+      channelDescription: appText.soundRemindersForUpcomingPrayers,
       importance: Importance.max,
       priority: Priority.max,
       playSound: true,
@@ -149,7 +146,7 @@ class NotificationAndWidgetService {
       interruptionLevel: InterruptionLevel.timeSensitive,
     );
 
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
@@ -169,9 +166,9 @@ class NotificationAndWidgetService {
         if (reminderTime.isAfter(now)) {
           await _notifications.zonedSchedule(
             id: reminderId,
-            title: '${entry.prayerName} Vaktine Az Kaldı',
-            body:
-                '${entry.prayerName} vaktine $safeMinutes dakika kaldı. Hazırlığınızı yapabilirsiniz.',
+            title: appText.isApproaching(localizedPrayer(entry.prayerName)),
+            body: appText.minutesUntilGetReadyForPrayer(
+                localizedPrayer(entry.prayerName), safeMinutes),
             scheduledDate: tz.TZDateTime.from(reminderTime, tz.local),
             notificationDetails: details,
             androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -183,9 +180,8 @@ class NotificationAndWidgetService {
 
       await _notifications.zonedSchedule(
         id: prayerId,
-        title: '${entry.prayerName} Vakti',
-        body:
-            '${entry.prayerName} vakti geldi. Huzurla ibadetinize vakit ayırın.',
+        title: appText.timeFor(localizedPrayer(entry.prayerName)),
+        body: appText.itIsTimeForTakeA(localizedPrayer(entry.prayerName)),
         scheduledDate: tz.TZDateTime.from(entry.time, tz.local),
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -224,7 +220,9 @@ class NotificationAndWidgetService {
     );
     try {
       await _notifications.cancel(id: 777);
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Local storage: ${error.runtimeType}');
+    }
 
     final retiredSupportPrefs = await SharedPreferences.getInstance();
     for (final key in const [
@@ -254,10 +252,10 @@ class NotificationAndWidgetService {
   }) async {
     await initialize();
 
-    const androidDetails = AndroidNotificationDetails(
+    final androidDetails = AndroidNotificationDetails(
       'huzur_community_milestones',
-      'Topluluk Bildirimleri',
-      channelDescription: 'Dua paylaşımlarına gelen Âmin eşik bildirimleri.',
+      appText.communityNotifications,
+      channelDescription: appText.milestonesForAmeenReactionsToYour,
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
@@ -272,7 +270,7 @@ class NotificationAndWidgetService {
       id: id,
       title: title,
       body: body,
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: androidDetails,
         iOS: iosDetails,
       ),
@@ -338,7 +336,15 @@ class NotificationAndWidgetService {
     const verses = _widgetVerses;
     final rawIndex = (_hourSeed(DateTime.now()) + offset) % verses.length;
     final index = rawIndex < 0 ? rawIndex + verses.length : rawIndex;
-    return verses[index];
+    final verse = verses[index];
+    final lang = appText.localeName;
+    if (lang == 'tr') return verse;
+    return HourlyShortVerse(
+        index: verse.index,
+        ayahKey: verse.ayahKey,
+        arabicShort: verse.arabicShort,
+        turkishShort: lang == 'ar' ? verse.arabicShort : verse.englishShort!,
+        reference: verse.ayahKey);
   }
 
   Future<HourlyShortVerse> fetchLiveSplitVerseFromApi({int offset = 0}) async {
@@ -377,9 +383,10 @@ class NotificationAndWidgetService {
         'arabic': pinnedArabic,
         'translation': pinnedTurkish,
         'reference': pinnedReference,
-        'badge': 'Seçili Ayet',
+        'badge': appText.selectedVerse,
         'source': 'pinned',
         'offset': manualOffset,
+        'language': appText.localeName,
       };
     } else {
       final verse = getActiveHourlyVerse(offset: manualOffset);
@@ -387,9 +394,10 @@ class NotificationAndWidgetService {
         'arabic': verse.arabicShort,
         'translation': verse.turkishShort,
         'reference': verse.reference,
-        'badge': 'Günün İlhamı',
+        'badge': appText.dailyInspirationShort,
         'source': 'auto',
         'offset': manualOffset,
+        'language': appText.localeName,
       };
     }
 
@@ -427,7 +435,7 @@ class NotificationAndWidgetService {
           'arabic': shortAr,
           'translation': shortTr,
           'reference': reference,
-          'badge': 'Seçili Ayet',
+          'badge': appText.selectedVerse,
           'source': 'pinned',
           'offset': offset,
         },
@@ -470,9 +478,9 @@ class NotificationAndWidgetService {
     await _notifications.cancel(id: id);
     await _notifications.cancel(id: reminderId);
 
-    const androidDetails = AndroidNotificationDetails(
+    final androidDetails = AndroidNotificationDetails(
       'huzur_adhan_channel',
-      'Huzur Ezan Vakitleri',
+      appText.huzurPrayerTimes,
       importance: Importance.max,
       priority: Priority.max,
     );
@@ -484,7 +492,7 @@ class NotificationAndWidgetService {
       interruptionLevel: InterruptionLevel.timeSensitive,
     );
 
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
@@ -497,9 +505,9 @@ class NotificationAndWidgetService {
       if (reminderTime.isAfter(now)) {
         await _notifications.zonedSchedule(
           id: reminderId,
-          title: '$prayerName Vaktine Az Kaldı',
-          body:
-              '$prayerName vaktine $safePreReminderMinutes dakika kaldı. Hazırlanabilirsiniz.',
+          title: appText.isApproaching(localizedPrayer(prayerName)),
+          body: appText.minutesUntilGetReady(
+              localizedPrayer(prayerName), safePreReminderMinutes),
           scheduledDate: tz.TZDateTime.from(reminderTime, tz.local),
           notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -509,9 +517,9 @@ class NotificationAndWidgetService {
 
     await _notifications.zonedSchedule(
       id: id,
-      title: '$prayerName Vakti',
-      body:
-          '$prayerName vakti geldi. Huzurla ibadetinize vakit ayırın. Ezan makamı tercihiniz: $maqam.',
+      title: appText.timeFor(localizedPrayer(prayerName)),
+      body: appText.timeForYourAdhanMaqamIs(
+          localizedPrayer(prayerName), localizedMaqam(maqam)),
       scheduledDate: tz.TZDateTime.from(prayerTime, tz.local),
       notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,

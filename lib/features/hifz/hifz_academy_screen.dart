@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import '../../l10n/language.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/v42_models.dart';
@@ -18,6 +19,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
   List<SurahMeta> _surahs = [];
   List<LiveAyahItem> _ayahs = [];
   SurahMeta? _selectedSurah;
+  int _generation = 0;
   bool _loading = true;
   bool _hideTranslation = false;
   String? _error;
@@ -25,17 +27,22 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
   @override
   void initState() {
     super.initState();
+    ref.listenManual(languageProvider, (_, next) => _loadCatalog());
     _loadCatalog();
   }
 
   Future<void> _loadCatalog() async {
+    final request = ++_generation;
     try {
       final items = await ref.read(databaseServiceProvider).fetchAllSurahs();
-      if (!mounted) return;
+      if (!mounted || request != _generation) return;
 
       setState(() {
         _surahs = items;
-        _selectedSurah = items.isNotEmpty ? items.first : null;
+        _selectedSurah = items.isNotEmpty
+            ? items.firstWhere((s) => s.number == _selectedSurah?.number,
+                orElse: () => items.first)
+            : null;
       });
 
       if (_selectedSurah != null) {
@@ -43,14 +50,14 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
       } else {
         setState(() {
           _loading = false;
-          _error = 'Sure kataloğu bulunamadı.';
+          _error = appText.surahCatalogNotFound;
         });
       }
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || request != _generation) return;
       setState(() {
         _loading = false;
-        _error = 'Sure listesi yüklenemedi. Yeniden deneyebilirsin.';
+        _error = appText.couldNotLoadSurahsTryAgain;
       });
     }
   }
@@ -68,6 +75,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
           await ref.read(databaseServiceProvider).fetchSurahAyahs(surah.number);
 
       if (!mounted || _selectedSurah != surah) return;
+      if (items.isEmpty) throw const FormatException();
       setState(() {
         _ayahs = items;
         _loading = false;
@@ -76,7 +84,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
       if (!mounted || _selectedSurah != surah) return;
       setState(() {
         _loading = false;
-        _error = 'Sure içeriği yüklenemedi. İnternet bağlantını kontrol et.';
+        _error = appText.couldNotLoadThisSurahCheck;
       });
     }
   }
@@ -132,13 +140,13 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
   String _statusLabel(HifzVerseStatus? status) {
     switch (status) {
       case HifzVerseStatus.learning:
-        return 'Çalışılıyor';
+        return context.l10n.studying;
       case HifzVerseStatus.memorized:
-        return 'Ezberlendi';
+        return context.l10n.memorized;
       case HifzVerseStatus.needsReview:
-        return 'Tekrar gerekli';
+        return context.l10n.reviewNeeded;
       case null:
-        return 'Ezbere başla';
+        return context.l10n.startMemorizing;
     }
   }
 
@@ -179,22 +187,22 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Hıfz Akademisi',
-                          style: TextStyle(
+                          context.l10n.memorizationAcademy,
+                          style: const TextStyle(
                             fontSize: 25,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.5,
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          'Ezberle, takip et, düzenli tekrar et.',
-                          style: TextStyle(
+                          context.l10n.memorizeTrackAndReviewRegularly,
+                          style: const TextStyle(
                             fontSize: 12,
                             color: Colors.white70,
                           ),
@@ -229,9 +237,9 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Ezber yolculuğun',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.yourMemorizationJourney,
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                       ),
@@ -242,7 +250,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                         Expanded(
                           child: _StatTile(
                             value: '${progress.totalMemorized}',
-                            label: 'Ezberlenen',
+                            label: context.l10n.memorizedShort,
                             icon: Icons.verified_rounded,
                             color: const Color(0xFFFFA21A),
                           ),
@@ -251,7 +259,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                         Expanded(
                           child: _StatTile(
                             value: '${progress.totalLearning}',
-                            label: 'Çalışılan',
+                            label: context.l10n.inProgress,
                             icon: Icons.menu_book_rounded,
                             color: const Color(0xFF80D8FF),
                           ),
@@ -260,7 +268,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                         Expanded(
                           child: _StatTile(
                             value: '${progress.totalNeedsReview}',
-                            label: 'Tekrar',
+                            label: context.l10n.review,
                             icon: Icons.replay_rounded,
                             color: const Color(0xFFFFD180),
                           ),
@@ -280,10 +288,10 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Günlük tekrar hedefi',
-                            style: TextStyle(
+                            context.l10n.dailyReviewGoal,
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                             ),
@@ -314,17 +322,17 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Hedef / gün',
-                            style: TextStyle(
+                            context.l10n.goalDay,
+                            style: const TextStyle(
                               fontSize: 11.5,
                               color: Colors.white70,
                             ),
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Hedefi azalt',
+                          tooltip: context.l10n.decreaseGoal,
                           visualDensity: VisualDensity.compact,
                           onPressed: progress.dailyTarget > 1
                               ? () => ref
@@ -344,7 +352,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Hedefi artır',
+                          tooltip: context.l10n.increaseGoal,
                           visualDensity: VisualDensity.compact,
                           onPressed: progress.dailyTarget < 100
                               ? () => ref
@@ -365,7 +373,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                             .read(hifzProgressProvider.notifier)
                             .recordRevision(),
                         icon: const Icon(Icons.check_rounded, size: 17),
-                        label: const Text('Tekrar oturumunu tamamla'),
+                        label: Text(context.l10n.finishReviewSession),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFFFFA21A),
                           side: const BorderSide(
@@ -383,10 +391,10 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
               const SizedBox(height: 17),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Sure seçimi',
-                      style: TextStyle(
+                      context.l10n.chooseASurah,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
@@ -395,7 +403,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                   TextButton.icon(
                     onPressed: _chooseSurah,
                     icon: const Icon(Icons.search_rounded, size: 17),
-                    label: const Text('Ara'),
+                    label: Text(context.l10n.searchLabel),
                     style: TextButton.styleFrom(
                       foregroundColor: const Color(0xFFFFA21A),
                     ),
@@ -426,7 +434,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            selected?.nameTurkish ?? 'Sure seç',
+                            selected?.nameTurkish ?? context.l10n.selectSurah,
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
@@ -435,8 +443,9 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                           const SizedBox(height: 3),
                           Text(
                             selected == null
-                                ? 'Kur’an sureleri'
-                                : '${selected.ayahCount} ayet • ${selected.revelationType}',
+                                ? context.l10n.quranChapters
+                                : context.l10n.verses(selected.ayahCount,
+                                    selected.revelationType),
                             style: const TextStyle(
                               fontSize: 11,
                               color: Colors.white60,
@@ -459,7 +468,8 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '$memorizedInSurah / ${_ayahs.length} ayet ezberlendi',
+                        context.l10n
+                            .memorizedVerses(memorizedInSurah, _ayahs.length),
                         style: const TextStyle(
                           color: Color(0xFFFFA21A),
                           fontSize: 11.5,
@@ -469,8 +479,8 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                     ),
                     IconButton(
                       tooltip: _hideTranslation
-                          ? 'Meali göster'
-                          : 'Ezber kontrolü için meali gizle',
+                          ? context.l10n.showMeaning
+                          : context.l10n.hideMeaningForSelfTest,
                       onPressed: () {
                         setState(() {
                           _hideTranslation = !_hideTranslation;
@@ -522,15 +532,15 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                         onPressed: selected == null
                             ? _loadCatalog
                             : () => _loadSurah(selected),
-                        child: const Text('Yeniden dene'),
+                        child: Text(context.l10n.retry),
                       ),
                     ],
                   ),
                 )
               else if (_ayahs.isNotEmpty) ...[
-                const Text(
-                  'Ayetlerin ezber durumunu değiştirmek için durum düğmesine dokun.',
-                  style: TextStyle(
+                Text(
+                  context.l10n.tapTheStatusButtonToChange,
+                  style: const TextStyle(
                     fontSize: 11,
                     color: Colors.white60,
                     height: 1.4,
@@ -640,10 +650,10 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
           ),
           const SizedBox(height: 10),
           if (_hideTranslation)
-            const Text(
-              'Meal gizlendi • Ayeti zihninden hatırlamaya çalış.',
+            Text(
+              context.l10n.meaningHiddenRecallTheVerseFrom,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Color(0xFFFFD180),
                 fontSize: 11,
               ),
@@ -750,9 +760,9 @@ class _SurahPickerDialogState extends State<_SurahPickerDialog> {
           padding: const EdgeInsets.all(17),
           child: Column(
             children: [
-              const Text(
-                'Sure seçimi',
-                style: TextStyle(
+              Text(
+                context.l10n.chooseASurah,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
@@ -764,7 +774,7 @@ class _SurahPickerDialogState extends State<_SurahPickerDialog> {
                 onChanged: (_) => setState(() {}),
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: 'Sure adı veya numarası',
+                  hintText: context.l10n.surahNameOrNumber,
                   hintStyle: const TextStyle(color: Colors.white54),
                   prefixIcon: const Icon(
                     Icons.search_rounded,
@@ -808,7 +818,7 @@ class _SurahPickerDialogState extends State<_SurahPickerDialog> {
                         ),
                       ),
                       subtitle: Text(
-                        '${surah.ayahCount} ayet',
+                        context.l10n.versesShort(surah.ayahCount),
                         style: const TextStyle(
                           color: Colors.white54,
                           fontSize: 10,

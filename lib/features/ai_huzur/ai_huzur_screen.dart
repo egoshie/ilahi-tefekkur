@@ -1,10 +1,11 @@
+import '../../l10n/language.dart';
 import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -21,7 +22,7 @@ const _freeQuestionLimit = 3;
 const _maxQuestionLength = 4000;
 
 const _systemPrompt = '''
-Sen Huzur uygulamasının Huzur Dini Asistanısın. Türkçe, sakin, anlaşılır, saygılı ve tarafsız konuş. Kullanıcının sorusu uzunsa ihtiyacı kadar uzun ve faydalı yanıt ver. Yanıtını kısa kesme; kullanıcının sorusu uygulamanın 4000 karakter sınırına kadar olabilir.
+Sen Huzur uygulamasının Huzur Dini Asistanısın. Sakin, anlaşılır, saygılı ve tarafsız konuş. Kullanıcının sorusu uzunsa ihtiyacı kadar uzun ve faydalı yanıt ver. Yanıtını kısa kesme; kullanıcının sorusu uygulamanın 4000 karakter sınırına kadar olabilir.
 
 KONU SINIRI:
 İslam dini, Kur’an-ı Kerim, tefsir, hadis, sünnet, siyer, ibadet,
@@ -58,10 +59,10 @@ Kur'an: Sureler, ayetler, kutsal metin araması, Kur'an tilaveti ve ses oynatım
 Hıfz: Hıfz Akademisi, sure ve ayet seçimi, ezber durumunu öğreniliyor, ezberlendi veya tekrar edilmeli olarak takip etme.
 Plan: Günlük Planım, günlük görev ve ibadet/tefekkür planı oluşturma ve takip etme.
 Zikir: Akışkan Zikirmatik, günlük zikir toplamı, zikir hedefleri, özel zikir ve 99 Esmaül Hüsna.
-Araçlar: Kıble pusulası, ambiyans mikseri ve kaza namazı/ibadet çetelesi. Ambiyans seçenekleri ney, yağmur, su ve rüzgâr sesleridir.
+Araçlar: GPS yenileme ve Kıble pusulası.
 
 HUZUR ÖZEL:
-Ana sayfanın üstündeki Huzur Özel düğmesinden açılır. Premium kapsamı: Tevrat'ın 39 ve İncil'in 27 kitabı, 15 büyük kıssada karşılaştırmalı inceleme, reklamsız, sınırsız Kur'an dinleme ve arka plan tilaveti, 3 özel sayaçtan sonra sınırsız özel zikir sayacı, AI Dini Asistan'da sınırsız metin sorusu ve görsel inceleme, Hıfz Pro akıllı tekrar takvimi, Zikir Pro 7/30 günlük istatistikleri ve Ambiyans Pro kişisel ses profilleri. Story Stüdyosu, kilit ekranı ayet widget'ı ve 99 Esmaül Hüsna rehberi ücretsizdir. İlk üç tamamlanan sure dinlemesi ücretsizdir; sonraki sureler için bir ödüllü reklam veya Huzur Özel gerekir. Plan ve erişim ayrıntıları Huzur Özel ekranından kontrol edilmelidir. Kullanıcı adına satın alma yapma ve fiyat tahmin etme.
+Ana sayfanın üstündeki Huzur Özel düğmesinden açılır. Premium kapsamı: Tevrat'ın 39 ve İncil'in 27 kitabı, 15 büyük kıssada karşılaştırmalı inceleme, reklamsız, sınırsız Kur'an dinleme ve arka plan tilaveti, 3 özel sayaçtan sonra sınırsız özel zikir sayacı, AI Dini Asistan'da sınırsız metin sorusu ve görsel inceleme, Hıfz Pro akıllı tekrar takvimi, Zikir Pro 7/30 günlük istatistikleri. Story Stüdyosu, kilit ekranı ayet widget'ı ve 99 Esmaül Hüsna rehberi ücretsizdir. İlk üç tamamlanan sure dinlemesi ücretsizdir; sonraki sureler için bir ödüllü reklam veya Huzur Özel gerekir. Plan ve erişim ayrıntıları Huzur Özel ekranından kontrol edilmelidir. Kullanıcı adına satın alma yapma ve fiyat tahmin etme.
 
 UYGULAMADA YÖNLENDİRME:
 Kullanıcı bir bölümü açmak veya nerede olduğunu öğrenmek istediğinde cevabın en sonuna uygun etiketi ekle. Etiketi açıklama; uygulama onu gerçek bir düğmeye dönüştürür.
@@ -91,10 +92,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   final _scroll = ScrollController();
   final _picker = ImagePicker();
 
-  final List<_ChatMessage> _messages = [
+  late final List<_ChatMessage> _messages = [
     _ChatMessage(
-      text:
-          'Selam. Ben Huzur Dini Asistan. Dini sorularını yanıtlayabilir, Kur’an ve kutsal metinleri inceleyebilir, ayrıca Huzur uygulamasını kullanırken sana yol gösterebilirim. İstersen bir görsel de gönderebilirsin.',
+      text: appText.assistantGreeting,
       isUser: false,
     ),
   ];
@@ -112,7 +112,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
 
     final model = FirebaseAI.googleAI().generativeModel(
       model: 'gemini-3.5-flash-lite',
-      systemInstruction: Content.system(_systemPrompt),
+      systemInstruction: Content.system(
+          '$_systemPrompt\nAnswer in ${appText.localeName == "ar" ? "Arabic" : appText.localeName == "en" ? "English" : "Turkish"}.'),
       generationConfig: GenerationConfig(
         temperature: 0.35,
         maxOutputTokens: 8192,
@@ -137,7 +138,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         .httpsCallable(functionName);
     final result = await callable.call(payload);
     if (result.data is! Map) {
-      throw StateError('Huzur AI kota yanıtı geçersiz.');
+      throw StateError(appText.invalidAiQuotaResponse);
     }
     return Map<String, dynamic>.from(result.data as Map);
   }
@@ -148,7 +149,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         const Duration(seconds: 15),
       );
       if (FirebaseAuth.instance.currentUser == null) {
-        throw StateError('AI kota kontrolü için Apple oturumu gerekli.');
+        throw StateError(appText.signInWithAppleToCheck);
       }
       final quota = await _callAiQuota('getFreeAiQuestionUsage');
       final count = (quota['usedCount'] as num?)?.toInt() ?? 0;
@@ -167,7 +168,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       try {
         final preferences = await SharedPreferences.getInstance();
         cachedCount = preferences.getInt(_quotaKey) ?? 0;
-      } catch (_) {}
+      } catch (error) {
+        debugPrint('Quota cache: ${error.runtimeType}');
+      }
       if (mounted) {
         setState(() {
           _freeQuestionCount = cachedCount.clamp(0, _freeQuestionLimit);
@@ -225,13 +228,13 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       if (!mounted || _sending || _consentPending) return;
 
       if (size > 15 * 1024 * 1024) {
-        _showMessage('Bu görsel çok büyük. Daha küçük bir görsel seç.');
+        _showMessage(appText.imageTooLargeChooseASmaller);
         return;
       }
 
       setState(() => _selectedImage = image);
     } catch (_) {
-      _showMessage('Görsel seçilemedi. Yeniden deneyebilirsin.');
+      _showMessage(appText.couldNotSelectTheImageTry);
     }
   }
 
@@ -247,7 +250,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     }
 
     if (question.length > _maxQuestionLength) {
-      _showMessage('Sorun en fazla $_maxQuestionLength karakter olabilir.');
+      _showMessage(appText.yourQuestionCanContainUpTo(_maxQuestionLength));
       return;
     }
 
@@ -258,7 +261,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       );
     } catch (_) {
       if (!mounted) return;
-      _showMessage('Huzur güvenli bağlantısı henüz hazır değil. Tekrar dene.');
+      _showMessage(appText.secureConnectionNotReadyTryAgain);
       return;
     }
 
@@ -273,7 +276,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
 
     if (!hasAppleSignIn) {
       _showMessage(
-        'Huzur Dini Asistanı için önce Apple ile giriş yapmalısın.',
+        appText.signInWithAppleToUseShort,
       );
       return;
     }
@@ -288,7 +291,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       );
     } catch (_) {
       _showMessage(
-        'Gizlilik izni kontrol edilemedi. İnternet bağlantını kontrol et.',
+        appText.couldNotCheckYourConsentCheck,
       );
     } finally {
       if (mounted) {
@@ -306,7 +309,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         );
 
     if (!sessionStillValid) {
-      _showMessage('Oturumun sona erdi. Yeniden Apple ile giriş yap.');
+      _showMessage(appText.sessionExpiredSignInWithApple);
       return;
     }
 
@@ -316,7 +319,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     String? aiReservationId;
 
     var completed = false;
-    var stage = 'İstek hazırlığı';
+    var stage = appText.preparingRequest;
 
     void logError(Object error, StackTrace stackTrace) {
       debugPrint(
@@ -328,7 +331,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     try {
       // 1. Kullanım kotası.
       if (!_usageReady || !_quotaServerReady) {
-        stage = 'Kullanım kotası yükleme';
+        stage = appText.loadingUsage;
 
         await _loadQuota().timeout(
           const Duration(seconds: 10),
@@ -338,7 +341,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       if (!mounted) return;
 
       // 2. Premium erişim kontrolü.
-      stage = 'Premium erişim kontrolü';
+      stage = appText.checkingPremiumAccess;
 
       await ref
           .read(premiumServiceProvider.notifier)
@@ -351,7 +354,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
 
       if (premium.isLoading) {
         _showMessage(
-          'Huzur Özel erişimin kontrol ediliyor. Tekrar dene.',
+          appText.checkingHuzurPremiumTryAgainShortly,
         );
         return;
       }
@@ -364,7 +367,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       if (!premium.isPremium) {
         if (!_quotaServerReady) {
           _showMessage(
-            'Ücretsiz AI kotası sunucudan doğrulanamadı. Bağlantını kontrol edip tekrar dene.',
+            appText.couldNotVerifyFreeAiUsage,
           );
           return;
         }
@@ -396,7 +399,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
 
         _messages.add(
           _ChatMessage(
-            text: question.isEmpty ? 'Bu görseli incele.' : question,
+            text: question.isEmpty ? appText.examineThisImage : question,
             isUser: true,
             imagePath: image?.path,
           ),
@@ -415,7 +418,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       _scrollToBottom();
 
       // 4. Yapay zekâ isteğini hazırla.
-      stage = 'Yapay zekâ isteği hazırlama';
+      stage = appText.preparingAiRequest;
 
       Content request;
 
@@ -433,8 +436,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                 : 'image/jpeg';
 
         final prompt = question.isEmpty
-            ? 'Bu görseli dikkatle incele. İçindeki metinleri '
-                've dini içeriği yalnızca doğrulayabildiğin ölçüde açıkla.'
+            ? appText.examineThisImageCarefullyExplainThe
             : question;
 
         request = Content.multi([
@@ -446,7 +448,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       }
 
       // 5. Tek yanıt motoru: Huzur Yapay Zekâ.
-      stage = 'Yapay zekâ yanıt akışı';
+      stage = appText.streamingTheResponse;
 
       final responseStream = _session
           .sendMessageStream(request)
@@ -474,8 +476,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         if (answer.isEmpty) {
           setState(() {
             _messages[answerIndex].isTyping = false;
-            _messages[answerIndex].text =
-                'Yapay zekâ şu anda yanıt oluşturamadı. Lütfen tekrar dene.';
+            _messages[answerIndex].text = appText.theAssistantCouldNotAnswerTry;
           });
         } else {
           completed = true;
@@ -492,20 +493,19 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
 
             if (message.text.trim().isNotEmpty) {
               message.text += error is TimeoutException
-                  ? '\n\nYapay zekâ yanıt akışı 3 dakika boyunca '
-                      'yeni veri göndermedi. Bu yanıt kısmi olabilir.'
-                  : '\n\nYanıt tamamlanamadı. Lütfen tekrar dene.';
+                  ? appText.noNewDataForThreeMinutes
+                  : appText.theAnswerWasInterruptedTryAgain;
             } else {
               message.text = error is TimeoutException
-                  ? 'Yanıt bekleme süresi doldu. Lütfen tekrar dene.'
-                  : 'Yapay zekâ bağlantısı kurulamadı. Lütfen tekrar dene.';
+                  ? appText.responseTimedOutTryAgain
+                  : appText.couldNotConnectToTheAssistant;
             }
           });
         } else {
           _showMessage(
             error is TimeoutException
-                ? 'İşlem zaman aşımına uğradı. Tekrar deneyebilirsin.'
-                : 'İşlem tamamlanamadı. Tekrar deneyebilirsin.',
+                ? appText.requestTimedOutTryAgain
+                : appText.couldNotCompleteThisActionTry,
           );
         }
       }
@@ -539,7 +539,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
             message.isTyping = false;
 
             if (message.text.trim().isEmpty) {
-              message.text = 'Yanıt oluşturulamadı. Lütfen tekrar dene.';
+              message.text = appText.couldNotGenerateAResponseTry;
             }
           }
 
@@ -634,20 +634,20 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
           ),
         ),
         const SizedBox(height: 25),
-        const Text(
-          'Gönül Dünyana Hoş Geldin',
+        Text(
+          context.l10n.welcomeToHuzur,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 21,
             fontWeight: FontWeight.w900,
             letterSpacing: -0.4,
           ),
         ),
         const SizedBox(height: 9),
-        const Text(
-          'Senin için nasıl bir manevi rehberlik yapabilirim?',
+        Text(
+          context.l10n.whatWouldYouLikeGuidanceOn,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             color: Colors.white70,
             fontSize: 14,
             height: 1.45,
@@ -661,48 +661,42 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
           alignment: WrapAlignment.center,
           children: [
             _buildSuggestionCard(
-              title: 'Namaz nasıl kılınır?',
-              prompt:
-                  'Namaz nasıl kılınır? Abdestten başlayarak namazın temel adımlarını anlaşılır biçimde anlatır mısın?',
+              title: context.l10n.howDoIPray,
+              prompt: context.l10n.howDoIPrayWalkMe,
               icon: Icons.accessibility_new_rounded,
             ),
             _buildSuggestionCard(
-              title: 'Dua adabı nedir?',
-              prompt:
-                  'Dua adabı nedir? Dua ederken nelere dikkat edilir? Kaynaklarıyla açıklar mısın?',
+              title: context.l10n.howShouldIMakeDua,
+              prompt: context.l10n.whatAreTheMannersOfMaking,
               icon: Icons.waving_hand_rounded,
             ),
             _buildSuggestionCard(
-              title: 'Kur’an okuma rehberi',
-              prompt:
-                  'Kur’an okumaya nasıl başlayabilirim? Başlangıç için anlaşılır bir rehber hazırlar mısın?',
+              title: context.l10n.readingTheQuran,
+              prompt: context.l10n.howCanIStartReadingThe,
               icon: Icons.menu_book_rounded,
             ),
             _buildSuggestionCard(
-              title: 'Zikir nasıl çekilir?',
-              prompt:
-                  'Zikir nasıl çekilir? Sık kullanılan zikirleri, anlamlarını ve kaynaklarını açıklar mısın?',
+              title: context.l10n.howDoIPracticeDhikr,
+              prompt: context.l10n.howDoIPracticeDhikrExplain,
               icon: Icons.grain_rounded,
             ),
             _buildSuggestionCard(
-              title: 'İslam’da sabır',
-              prompt:
-                  'İslam’da sabır ne anlama gelir? Kur’an’dan örneklerle ve güvenilir kaynaklarla anlatır mısın?',
+              title: context.l10n.patienceInIslam,
+              prompt: context.l10n.whatDoesPatienceMeanInIslam,
               icon: Icons.hourglass_bottom_rounded,
             ),
             _buildSuggestionCard(
-              title: 'Şükrün önemi',
-              prompt:
-                  'İslam’da şükrün önemi nedir? Günlük hayatta şükretmeyi nasıl yaşayabileceğimizi anlatır mısın?',
+              title: context.l10n.whyGratitudeMatters,
+              prompt: context.l10n.whyIsGratitudeImportantInIslam,
               icon: Icons.favorite_rounded,
             ),
           ],
         ),
         const SizedBox(height: 24),
-        const Text(
-          'Yapay zekâ hatalı bilgi verebilir. Dini konularda kaynakları kontrol etmeyi unutma.',
+        Text(
+          context.l10n.aiCanMakeMistakesCheckSources,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             color: Colors.white54,
             fontSize: 10.5,
             height: 1.4,
@@ -753,12 +747,13 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     final isAccessReady = !premium.isLoading && _usageReady;
 
     final quotaLabel = !isAccessReady
-        ? 'Erişim kontrol ediliyor…'
+        ? context.l10n.checkingAccess
         : premium.isPremium
-            ? 'Huzur Özel • Sınırsız soru'
+            ? context.l10n.huzurPremiumUnlimitedQuestions
             : (!_quotaServerReady
-                ? 'Ücretsiz kota doğrulanamıyor'
-                : 'Ücretsiz soru: $_freeQuestionCount/$_freeQuestionLimit');
+                ? context.l10n.cannotVerifyFreeUsage
+                : context.l10n
+                    .freeQuestions(_freeQuestionCount, _freeQuestionLimit));
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -780,22 +775,22 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                     size: 23,
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Huzur Dini Asistan',
+                          context.l10n.huzurFaithAssistant,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         Text(
-                          'Dini bilgi ve uygulama rehberi',
-                          style: TextStyle(
+                          context.l10n.faithAndAppGuide,
+                          style: const TextStyle(
                             fontSize: 10.5,
                             color: Colors.white60,
                           ),
@@ -812,7 +807,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    isAccessReady ? 'Hazır' : 'Kontrol',
+                    isAccessReady ? context.l10n.ready : context.l10n.checking,
                     style: const TextStyle(fontSize: 10),
                   ),
                 ],
@@ -874,14 +869,14 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                               ),
                             ),
                             const SizedBox(width: 10),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'Görsel inceleme için hazır',
-                                style: TextStyle(fontSize: 12),
+                                context.l10n.imageReadyToReview,
+                                style: const TextStyle(fontSize: 12),
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Görseli kaldır',
+                              tooltip: context.l10n.removeImage,
                               onPressed: _sending
                                   ? null
                                   : () => setState(
@@ -908,7 +903,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         IconButton(
-                          tooltip: 'Galeriden görsel ekle',
+                          tooltip: context.l10n.addAPhotoFromYourLibrary,
                           onPressed:
                               _sending || _consentPending ? null : _pickImage,
                           icon: const Icon(
@@ -945,13 +940,13 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                                 ),
                               );
                             },
-                            decoration: const InputDecoration(
-                              hintText: 'Aklına takılanı sor...',
-                              hintStyle: TextStyle(color: Colors.white54),
+                            decoration: InputDecoration(
+                              hintText: context.l10n.askAQuestion,
+                              hintStyle: const TextStyle(color: Colors.white54),
                               border: InputBorder.none,
                               isDense: true,
                               contentPadding:
-                                  EdgeInsets.symmetric(vertical: 12),
+                                  const EdgeInsets.symmetric(vertical: 12),
                             ),
                           ),
                         ),
@@ -986,17 +981,17 @@ String? _actionFromText(String text) {
 }
 
 String _actionLabel(String action) {
-  const labels = <String, String>{
-    'home': 'Huzur ana sayfasını aç',
-    'quran': 'Kur’an ve kutsal metinleri aç',
-    'hifz': 'Hıfz Akademisi’ni aç',
-    'planner': 'Günlük Planım’ı aç',
-    'zikr': 'Zikirmatik ve Esmaül Hüsna’yı aç',
-    'tools': 'Kıble ve Araçlar’ı aç',
-    'premium': 'Huzur Özel’i keşfet',
+  final labels = <String, String>{
+    'home': appText.openHuzurHome,
+    'quran': appText.openQuranAndScriptures,
+    'hifz': appText.openMemorizationAcademy,
+    'planner': appText.openMyDailyPlan,
+    'zikr': appText.openDhikrAndTheNamesOf,
+    'tools': appText.openQiblaAndTools,
+    'premium': appText.exploreHuzurPremium,
   };
 
-  return labels[action] ?? 'Bölümü aç';
+  return labels[action] ?? appText.openSection;
 }
 
 String _cleanMessageText(String value) {
@@ -1043,7 +1038,9 @@ class _MessageBubble extends StatelessWidget {
     final user = message.isUser;
 
     return Align(
-      alignment: user ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: user
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: ConstrainedBox(
@@ -1063,19 +1060,19 @@ class _MessageBubble extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (!user)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 7),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 7),
                     child: Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.auto_awesome_rounded,
                           size: 14,
                           color: Color(0xFFFFA21A),
                         ),
-                        SizedBox(width: 6),
+                        const SizedBox(width: 6),
                         Text(
-                          'HUZUR DİNİ ASİSTAN',
-                          style: TextStyle(
+                          context.l10n.huzurFaithAssistantShort,
+                          style: const TextStyle(
                             fontSize: 9.5,
                             letterSpacing: 0.8,
                             fontWeight: FontWeight.w800,
@@ -1210,9 +1207,9 @@ class _TypingIndicatorState extends State<_TypingIndicator>
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'Yanıt hazırlanıyor ',
-          style: TextStyle(
+        Text(
+          context.l10n.preparingAnAnswer,
+          style: const TextStyle(
             color: Colors.white70,
             fontSize: 12,
           ),

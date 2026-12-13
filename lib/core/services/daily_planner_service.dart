@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,7 +79,16 @@ final dailyPlanProvider =
 
 class DailyPlannerNotifier extends StateNotifier<DailyPlanState> {
   DailyPlannerNotifier() : super(const DailyPlanState()) {
-    load();
+    unawaited(load());
+    _dayCheck = Timer.periodic(
+        const Duration(minutes: 1), (_) => unawaited(refreshDay()));
+  }
+
+  late final Timer _dayCheck;
+  @override
+  void dispose() {
+    _dayCheck.cancel();
+    super.dispose();
   }
 
   static String _todayKey() {
@@ -143,6 +154,7 @@ class DailyPlannerNotifier extends StateNotifier<DailyPlanState> {
         }
       }
 
+      if (!mounted || state.dayKey != dayKey) return;
       state = DailyPlanState(
         dayKey: dayKey,
         tasks: tasks,
@@ -153,6 +165,7 @@ class DailyPlannerNotifier extends StateNotifier<DailyPlanState> {
         await _persist();
       }
     } catch (_) {
+      if (!mounted || state.dayKey != dayKey) return;
       state = DailyPlanState(
         dayKey: dayKey,
         tasks: _defaultTasks(),
@@ -200,10 +213,13 @@ class DailyPlannerNotifier extends StateNotifier<DailyPlanState> {
   Future<void> _persist() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
       await prefs.setString(
         _storageKey(state.dayKey),
         jsonEncode(state.tasks.map((task) => task.toJson()).toList()),
       );
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Local storage: ${error.runtimeType}');
+    }
   }
 }

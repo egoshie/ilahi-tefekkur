@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -193,6 +194,7 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
       final revisionCount =
           savedDate == today ? (prefs.getInt(_revisionCountKey) ?? 0) : 0;
 
+      if (!mounted) return;
       state = HifzProgressState(
         verseStatuses: statuses,
         reviewDueDates: reviewDates,
@@ -205,7 +207,9 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
         await prefs.setString(_revisionDateKey, today);
         await prefs.setInt(_revisionCountKey, 0);
       }
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Local storage: ${error.runtimeType}');
+    }
   }
 
   Future<void> setVerseStatus(
@@ -237,6 +241,7 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_statusesKey, jsonEncode(next));
     await prefs.setString(_reviewDatesKey, jsonEncode(nextDueDates));
+    if (!mounted) return;
     state = state.copyWith(
       verseStatuses: next,
       reviewDueDates: nextDueDates,
@@ -259,6 +264,7 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
     nextDueDates[key] = _hifzDayKey(nextDue);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_reviewDatesKey, jsonEncode(nextDueDates));
+    if (!mounted) return;
     state = state.copyWith(reviewDueDates: nextDueDates);
     await recordRevision();
   }
@@ -267,18 +273,21 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
     final safeTarget = target.clamp(1, 100);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_targetKey, safeTarget);
+    if (!mounted) return;
     state = state.copyWith(dailyTarget: safeTarget);
   }
 
   Future<void> recordRevision() async {
     final prefs = await SharedPreferences.getInstance();
     final today = _todayKey();
+    if (!mounted) return;
     final current = state.dailyDate == today ? state.dailyRevisionCount : 0;
     final next = current + 1;
 
     await prefs.setString(_revisionDateKey, today);
     await prefs.setInt(_revisionCountKey, next);
 
+    if (!mounted) return;
     state = state.copyWith(
       dailyRevisionCount: next,
       dailyDate: today,

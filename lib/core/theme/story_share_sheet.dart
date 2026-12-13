@@ -1,6 +1,7 @@
+import '../../l10n/language.dart';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -135,10 +136,10 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
       final pngBytes = await _captureStoryPng();
 
       if (pngBytes == null) {
-        throw Exception('Görsel oluşturulamadı.');
+        throw Exception(appText.couldNotCreateTheImage);
       }
 
-      if (target == 'Instagram Hikâye') {
+      if (target == appText.instagramStory) {
         final ok = await _mediaChannel.invokeMethod<bool>(
               'shareToInstagramStory',
               {'bytes': pngBytes},
@@ -148,13 +149,13 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
         if (mounted) {
           setState(() {
             _feedbackMessage = ok
-                ? 'Huzur Story, Instagram paylaşım ekranında hazır.'
-                : 'Instagram açılamadı. Uygulamanın yüklü olduğunu kontrol edin.';
+                ? appText.yourHuzurStoryIsReadyIn
+                : appText.couldNotOpenInstagramCheckThat;
           });
         }
       } else {
-        final caption = '${widget.turkishText}\n— ${widget.reference} • Huzur'
-            '\n\nHuzur’da aç: $_huzurOpenLink';
+        final caption = appText.shareText((widget.turkishText).toString(),
+            (widget.reference).toString(), (_huzurOpenLink).toString());
 
         await _mediaChannel.invokeMethod<bool>(
           'saveImageToGallery',
@@ -169,14 +170,15 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
 
         if (mounted) {
           setState(() {
-            _feedbackMessage =
-                ok ? 'WhatsApp paylaşımı açıldı.' : 'WhatsApp açılamadı.';
+            _feedbackMessage = ok
+                ? appText.whatsappSharingOpened
+                : appText.couldNotOpenWhatsapp;
           });
         }
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _feedbackMessage = 'Paylaşım sırasında hata oluştu.');
+        setState(() => _feedbackMessage = appText.couldNotShareThisItem);
       }
     } finally {
       if (mounted) setState(() => _isExporting = false);
@@ -188,8 +190,7 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
     if (!mounted) return;
     HapticFeedback.selectionClick();
     setState(() {
-      _feedbackMessage =
-          'Huzur bağlantısı kopyalandı. Instagram’da Hikâye Link etiketiyle ekleyebilirsin.';
+      _feedbackMessage = appText.huzurLinkCopiedAddItWith;
     });
   }
 
@@ -205,7 +206,7 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
       final pngBytes = await _captureStoryPng();
 
       if (pngBytes == null) {
-        throw Exception('Görsel oluşturulamadı.');
+        throw Exception(appText.couldNotCreateTheImage);
       }
 
       final saved = await _mediaChannel.invokeMethod<bool>(
@@ -217,13 +218,13 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
       if (mounted) {
         setState(() {
           _feedbackMessage = saved
-              ? '1080 × 1920 görsel galeriye kaydedildi.'
-              : 'Görsel kaydedilemedi.';
+              ? appText.savedTheImageToPhotos
+              : appText.couldNotSaveTheImage;
         });
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _feedbackMessage = 'Galeriye kaydetme başarısız.');
+        setState(() => _feedbackMessage = appText.couldNotSaveToPhotos);
       }
     } finally {
       if (mounted) setState(() => _isExporting = false);
@@ -238,8 +239,8 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
     // Present that as a clean, readable reference without altering other books.
     final quranReference = RegExp(r'^(.+?)\s*,\s*(\d+)\s*$').firstMatch(value);
     if (quranReference != null) {
-      return '${quranReference.group(1)} Suresi '
-          '${quranReference.group(2)}. Ayet';
+      return context.l10n.verseReference((quranReference.group(1)).toString(),
+          (quranReference.group(2)).toString());
     }
     return value;
   }
@@ -291,12 +292,12 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
                         child: SvgPicture.string(_huzurShareMarkSvg),
                       ),
                       const SizedBox(width: 10),
-                      const Flexible(
+                      Flexible(
                         child: Text(
-                          'Huzur App',
+                          context.l10n.huzurApp,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Color(0xFFF4F1EA),
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
@@ -405,26 +406,26 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 15, 20, 8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 15, 20, 8),
               child: Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.auto_awesome,
                     color: Color(0xFFFFE082),
                     size: 19,
                   ),
-                  SizedBox(width: 9),
+                  const SizedBox(width: 9),
                   Text(
-                    'Huzur Story Stüdyosu',
-                    style: TextStyle(
+                    context.l10n.huzurStoryStudio,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  Spacer(),
-                  Text(
+                  const Spacer(),
+                  const Text(
                     '9:16',
                     style: TextStyle(
                       color: Color(0xFFFFA21A),
@@ -480,12 +481,12 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
                           padding: const EdgeInsets.symmetric(vertical: 13),
                           onTap: _isExporting
                               ? null
-                              : () =>
-                                  _shareToSocial(target: 'Instagram Hikâye'),
-                          child: const Center(
+                              : () => _shareToSocial(
+                                  target: context.l10n.instagramStory),
+                          child: Center(
                             child: Text(
-                              'Instagram Story',
-                              style: TextStyle(
+                              context.l10n.instagramStoryShort,
+                              style: const TextStyle(
                                 color: Color(0xFFFFA21A),
                                 fontWeight: FontWeight.w800,
                                 fontSize: 12,
@@ -502,11 +503,12 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
                           padding: const EdgeInsets.symmetric(vertical: 13),
                           onTap: _isExporting
                               ? null
-                              : () => _shareToSocial(target: 'WhatsApp Durum'),
-                          child: const Center(
+                              : () => _shareToSocial(
+                                  target: context.l10n.whatsappStatus),
+                          child: Center(
                             child: Text(
-                              'WhatsApp Durum',
-                              style: TextStyle(
+                              context.l10n.whatsappStatus,
+                              style: const TextStyle(
                                 color: Color(0xFFFFE082),
                                 fontWeight: FontWeight.w800,
                                 fontSize: 12,
@@ -523,14 +525,15 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
                     emeraldGlow: true,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     onTap: _isExporting ? null : _copyHuzurOpenLink,
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.link_rounded, color: Color(0xFFFFA21A), size: 17),
-                        SizedBox(width: 7),
+                        const Icon(Icons.link_rounded,
+                            color: Color(0xFFFFA21A), size: 17),
+                        const SizedBox(width: 7),
                         Text(
-                          'Huzur’da Aç Bağlantısını Kopyala',
-                          style: TextStyle(
+                          context.l10n.copyTheOpenInHuzurLink,
+                          style: const TextStyle(
                             color: Color(0xFFFFE082),
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
@@ -554,9 +557,9 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
                                 color: Color(0xFFFFA21A),
                               ),
                             )
-                          : const Text(
-                              'Galeriye Kaydet • 1080 × 1920',
-                              style: TextStyle(
+                          : Text(
+                              context.l10n.saveToPhotos,
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -565,10 +568,10 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Instagram’da Link etiketi ekleyip kopyaladığın Huzur bağlantısını yapıştır. WhatsApp Durum açıklamasında bağlantı otomatik bulunur.',
+                  Text(
+                    context.l10n.pasteTheCopiedHuzurLinkInto,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white38, fontSize: 9),
+                    style: const TextStyle(color: Colors.white38, fontSize: 9),
                   ),
                 ],
               ),

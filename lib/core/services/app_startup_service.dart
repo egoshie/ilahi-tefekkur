@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
@@ -15,13 +16,28 @@ class AppStartupService {
   static Future<void>? _backgroundReady;
 
   static Future<void> ensureFirebaseReady() {
-    return _firebaseReady ??= _initializeFirebase();
+    return _firebaseReady ??=
+        _initializeFirebase().catchError((Object error, StackTrace stack) {
+      _firebaseReady = null;
+      Error.throwWithStackTrace(error, stack);
+    });
+  }
+
+  // Emit the restored session as soon as Firebase is ready. Waiting for the
+  // first auth event alone leaves screens blocked if the plugin is unavailable.
+  static Stream<User?> authChanges() async* {
+    await ensureFirebaseReady().timeout(const Duration(seconds: 12));
+    final auth = FirebaseAuth.instance;
+    yield auth.currentUser;
+    yield* auth.authStateChanges();
   }
 
   static Future<void> _initializeFirebase() async {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
     await FirebaseAppCheck.instance.activate(
       providerApple: const AppleDeviceCheckProvider(),
     );

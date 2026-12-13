@@ -2,6 +2,18 @@ import WidgetKit
 import Foundation
 import SwiftUI
 
+private var language: String {
+    UserDefaults(suiteName: "group.com.ilahi.tefekkur")?.string(forKey: "hourly_language") ?? "tr"
+}
+
+private func localized(_ tr: String, _ en: String, _ ar: String) -> String {
+    switch language {
+    case "ar": return ar
+    case "en": return en
+    default: return tr
+    }
+}
+
 struct HuzurVerseEntry: TimelineEntry {
     let date: Date
     let arabic: String
@@ -10,35 +22,35 @@ struct HuzurVerseEntry: TimelineEntry {
 }
 
 struct HuzurTimelineProvider: TimelineProvider {
-    let verses: [(ar: String, tr: String, ref: String)] = [
+    let verses: [(ar: String, tr: String, ref: String, en: String, key: String)] = [
         // BEGIN GENERATED HOURLY VERSES
-        ("مَا وَدَّعَكَ رَبُّكَ…", "Rabbin seni terk etmedi…", "Duhâ, 3"),
-        ("إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", "Zorlukla beraber kolaylık vardır.", "İnşirah, 6"),
-        ("إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ", "Allah sabredenlerle beraberdir.", "Bakara, 153"),
-        ("إِنَّ ٱللَّهَ مَعَنَا", "Allah bizimledir.", "Tevbe, 40"),
-        ("كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ", "Her nefis ölümü tadacaktır.", "Âl-i İmrân, 185"),
-        ("فَإِنِّى قَرِيبٌ", "Şüphesiz Ben çok yakınım.", "Bakara, 186"),
-        ("لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ", "Şükrederseniz nimetimi artırırım.", "İbrâhîm, 7"),
-        ("إِيَّاكَ نَعْبُدُ…", "Yalnız Sana kulluk ederiz…", "Fâtiha, 5"),
-        ("وَإِلَىٰ رَبِّكَ فَٱرْغَب", "Rabbine yönel.", "İnşirah, 8"),
-        ("فَفِرُّوٓا۟ إِلَى ٱللَّهِ", "Öyleyse Allah'a koşun!", "Zâriyât, 50"),
-        ("إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُتَوَكِّلِينَ", "Allah tevekkül edenleri sever.", "Âl-i İmrân, 159"),
-        ("إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُحْسِنِينَ", "Allah iyilik edenleri sever.", "Bakara, 195"),
-        ("ٱللَّهُ ٱلصَّمَدُ", "Allah Samed'dir.", "İhlâs, 2"),
-        ("وَرَحْمَتِى وَسِعَتْ كُلَّ شَىْءٍ", "Rahmetim her şeyi kuşatmıştır.", "A'râf, 156"),
-        ("ٱللَّهُ لَطِيفٌۢ بِعِبَادِهِۦ", "Allah kullarına çok lütufkârdır.", "Şûrâ, 19"),
-        ("وَكَفَىٰ بِٱللَّهِ وَكِيلًا", "Vekil olarak Allah yeter.", "Ahzâb, 3"),
-        ("رَّبِّ زِدْنِى عِلْمًا", "Rabbim! İlmimi artır.", "Tâhâ, 114"),
-        ("إِنَّ ٱللَّهَ غَفُورٌ رَّحِيمٌ", "Allah çok bağışlayandır, merhametlidir.", "Bakara, 173"),
-        ("فَٱللَّهُ خَيْرٌ حَـٰفِظًا", "Allah en hayırlı koruyucudur.", "Yûsuf, 64"),
-        ("وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟", "Gevşemeyin, üzülmeyin…", "Âl-i İmrân, 139"),
-        ("وَمَا تَوْفِيقِىٓ إِلَّا بِٱللَّهِ", "Başarım ancak Allah'ın yardımıyladır.", "Hûd, 88"),
-        ("إِنَّا نَحْنُ نَزَّلْنَا ٱلذِّكْرَ…", "Zikri biz indirdik…", "Hicr, 9"),
-        ("وَإِنَّ ٱللَّهَ لَمَعَ ٱلْمُحْسِنِينَ", "Allah iyilik yapanlarla beraberdir.", "Ankebût, 69"),
-        ("وَٱصْبِرْ عَلَىٰ مَآ أَصَابَكَ", "Başına gelene sabret.", "Lokmân, 17"),
-        ("أَجْرَهُم بِغَيْرِ حِسَابٍ", "Mükâfatları hesapsız verilecektir.", "Zümer, 10"),
-        ("إِنَّمَا ٱلْمُؤْمِنُونَ إِخْوَةٌ", "Müminler ancak birbirinin kardeşidir.", "Hucurât, 10"),
-        ("قَدْ أَفْلَحَ مَن تَزَكَّىٰ", "Arınan kimse kurtuluşa ermiştir.", "A'lâ, 14"),
+        ("مَا وَدَّعَكَ رَبُّكَ…", "Rabbin seni terk etmedi…", "Duhâ, 3", "Your Lord has not forsaken you…", "93:3"),
+        ("إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", "Zorlukla beraber kolaylık vardır.", "İnşirah, 6", "With hardship comes ease.", "94:6"),
+        ("إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ", "Allah sabredenlerle beraberdir.", "Bakara, 153", "Allah is with the patient.", "2:153"),
+        ("إِنَّ ٱللَّهَ مَعَنَا", "Allah bizimledir.", "Tevbe, 40", "Allah is with us.", "9:40"),
+        ("كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ", "Her nefis ölümü tadacaktır.", "Âl-i İmrân, 185", "Every soul will taste death.", "3:185"),
+        ("فَإِنِّى قَرِيبٌ", "Şüphesiz Ben çok yakınım.", "Bakara, 186", "I am indeed near.", "2:186"),
+        ("لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ", "Şükrederseniz nimetimi artırırım.", "İbrâhîm, 7", "If you give thanks, I will give you more.", "14:7"),
+        ("إِيَّاكَ نَعْبُدُ…", "Yalnız Sana kulluk ederiz…", "Fâtiha, 5", "You alone we worship…", "1:5"),
+        ("وَإِلَىٰ رَبِّكَ فَٱرْغَب", "Rabbine yönel.", "İnşirah, 8", "Turn to your Lord.", "94:8"),
+        ("فَفِرُّوٓا۟ إِلَى ٱللَّهِ", "Öyleyse Allah'a koşun!", "Zâriyât, 50", "Flee to Allah!", "51:50"),
+        ("إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُتَوَكِّلِينَ", "Allah tevekkül edenleri sever.", "Âl-i İmrân, 159", "Allah loves those who trust Him.", "3:159"),
+        ("إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُحْسِنِينَ", "Allah iyilik edenleri sever.", "Bakara, 195", "Allah loves those who do good.", "2:195"),
+        ("ٱللَّهُ ٱلصَّمَدُ", "Allah Samed'dir.", "İhlâs, 2", "Allah, the Eternal Refuge.", "112:2"),
+        ("وَرَحْمَتِى وَسِعَتْ كُلَّ شَىْءٍ", "Rahmetim her şeyi kuşatmıştır.", "A'râf, 156", "My mercy encompasses all things.", "7:156"),
+        ("ٱللَّهُ لَطِيفٌۢ بِعِبَادِهِۦ", "Allah kullarına çok lütufkârdır.", "Şûrâ, 19", "Allah is gentle with His servants.", "42:19"),
+        ("وَكَفَىٰ بِٱللَّهِ وَكِيلًا", "Vekil olarak Allah yeter.", "Ahzâb, 3", "Allah suffices as trustee.", "33:3"),
+        ("رَّبِّ زِدْنِى عِلْمًا", "Rabbim! İlmimi artır.", "Tâhâ, 114", "My Lord, increase my knowledge.", "20:114"),
+        ("إِنَّ ٱللَّهَ غَفُورٌ رَّحِيمٌ", "Allah çok bağışlayandır, merhametlidir.", "Bakara, 173", "Allah is forgiving and merciful.", "2:173"),
+        ("فَٱللَّهُ خَيْرٌ حَـٰفِظًا", "Allah en hayırlı koruyucudur.", "Yûsuf, 64", "Allah is the best guardian.", "12:64"),
+        ("وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟", "Gevşemeyin, üzülmeyin…", "Âl-i İmrân, 139", "Do not weaken or grieve…", "3:139"),
+        ("وَمَا تَوْفِيقِىٓ إِلَّا بِٱللَّهِ", "Başarım ancak Allah'ın yardımıyladır.", "Hûd, 88", "My success comes only from Allah.", "11:88"),
+        ("إِنَّا نَحْنُ نَزَّلْنَا ٱلذِّكْرَ…", "Zikri biz indirdik…", "Hicr, 9", "We sent down the Reminder…", "15:9"),
+        ("وَإِنَّ ٱللَّهَ لَمَعَ ٱلْمُحْسِنِينَ", "Allah iyilik yapanlarla beraberdir.", "Ankebût, 69", "Allah is with those who do good.", "29:69"),
+        ("وَٱصْبِرْ عَلَىٰ مَآ أَصَابَكَ", "Başına gelene sabret.", "Lokmân, 17", "Bear your trials patiently.", "31:17"),
+        ("أَجْرَهُم بِغَيْرِ حِسَابٍ", "Mükâfatları hesapsız verilecektir.", "Zümer, 10", "Their reward will be beyond measure.", "39:10"),
+        ("إِنَّمَا ٱلْمُؤْمِنُونَ إِخْوَةٌ", "Müminler ancak birbirinin kardeşidir.", "Hucurât, 10", "The believers are brothers.", "49:10"),
+        ("قَدْ أَفْلَحَ مَن تَزَكَّىٰ", "Arınan kimse kurtuluşa ermiştir.", "A'lâ, 14", "Those who purify themselves succeed.", "87:14"),
         // END GENERATED HOURLY VERSES
     ]
 
@@ -67,8 +79,8 @@ struct HuzurTimelineProvider: TimelineProvider {
         return HuzurVerseEntry(
             date: date,
             arabic: verse.ar,
-            turkish: verse.tr,
-            reference: verse.ref
+            turkish: localized(verse.tr, verse.en, verse.ar),
+            reference: language == "tr" ? verse.ref : verse.key
         )
     }
 
@@ -77,8 +89,8 @@ struct HuzurTimelineProvider: TimelineProvider {
         return HuzurVerseEntry(
             date: Date(),
             arabic: verse.ar,
-            turkish: verse.tr,
-            reference: verse.ref
+            turkish: localized(verse.tr, verse.en, verse.ar),
+            reference: language == "tr" ? verse.ref : verse.key
         )
     }
 
@@ -198,6 +210,7 @@ struct HuzurKisaAyetWidgetView: View {
                 .padding(10)
             }
         }
+        .environment(\.layoutDirection, language == "ar" ? .rightToLeft : .leftToRight)
         .applyGlassBackground()
     }
 }
@@ -211,7 +224,7 @@ struct HuzurGenisAyetWidgetView: View {
             switch family {
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
-                    if !entry.arabic.isEmpty {
+                    if !entry.arabic.isEmpty && entry.arabic != entry.turkish {
                         Text(entry.arabic)
                             .font(.system(size: 12.5, weight: .bold))
                             .lineLimit(family == .systemLarge ? 6 : (family == .systemMedium ? 3 : 1))
@@ -231,7 +244,7 @@ struct HuzurGenisAyetWidgetView: View {
             default:
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Günün İlhamı")
+                        Text(localized("Günün İlhamı", "Daily inspiration", "إلهام اليوم"))
                             .font(.system(size: 11, weight: .bold))
                             .foregroundColor(Color(red: 1.0, green: 0.88, blue: 0.51))
                         Spacer()
@@ -240,7 +253,7 @@ struct HuzurGenisAyetWidgetView: View {
                             .foregroundColor(Color(red: 0.39, green: 1.0, blue: 0.85))
                     }
                     Spacer(minLength: 2)
-                    if !entry.arabic.isEmpty {
+                    if !entry.arabic.isEmpty && entry.arabic != entry.turkish {
                         Text(entry.arabic)
                             .font(.system(size: family == .systemMedium ? 18 : 15, weight: .bold))
                             .foregroundColor(Color(red: 1.0, green: 0.96, blue: 0.88))
@@ -259,6 +272,7 @@ struct HuzurGenisAyetWidgetView: View {
                 .padding(family == .systemMedium ? 14 : 10)
             }
         }
+        .environment(\.layoutDirection, language == "ar" ? .rightToLeft : .leftToRight)
         .applyGlassBackground()
     }
 }
@@ -269,8 +283,8 @@ struct HuzurKisaAyetWidget: Widget {
         StaticConfiguration(kind: kind, provider: HuzurTimelineProvider()) { entry in
             HuzurKisaAyetWidgetView(entry: entry)
         }
-        .configurationDisplayName("Huzur • Saatlik Ayet")
-        .description("Özenle seçilmiş kısa ayetler; her saat otomatik değişir.")
+        .configurationDisplayName(localized("Huzur • Saatlik Ayet", "Huzur • Hourly verse", "حضور • آية الساعة"))
+        .description(localized("Özenle seçilmiş kısa ayetler; her saat otomatik değişir.", "Short verses that change every hour.", "آيات قصيرة تتغير كل ساعة."))
         .supportedFamilies([.accessoryRectangular, .accessoryInline, .accessoryCircular, .systemSmall])
     }
 }
@@ -281,8 +295,8 @@ struct HuzurGenisAyetWidget: Widget {
         StaticConfiguration(kind: kind, provider: HuzurTimelineProvider()) { entry in
             HuzurGenisAyetWidgetView(entry: entry)
         }
-        .configurationDisplayName("Huzur • Geniş İlham Kartı")
-        .description("Arapça metin ve kısa Türkçe meal içeren geniş saatlik ayet kartı.")
+        .configurationDisplayName(localized("Huzur • Geniş İlham Kartı", "Huzur • Inspiration card", "حضور • بطاقة الإلهام"))
+        .description(localized("Arapça metin ve kısa Türkçe meal içeren geniş saatlik ayet kartı.", "An hourly verse on a large card.", "آية الساعة في بطاقة كبيرة."))
         .supportedFamilies([.systemMedium, .systemLarge, .systemSmall, .accessoryRectangular])
     }
 }

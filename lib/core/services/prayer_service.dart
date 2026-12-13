@@ -1,18 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:adhan/adhan.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/liquid_glass_theme.dart';
 
+enum LocationResult { updated, disabled, denied, blocked, unavailable }
+
 class CityPreset {
   final String name;
   final String country;
   final double latitude;
   final double longitude;
+  final bool gps;
 
-  const CityPreset(this.name, this.country, this.latitude, this.longitude);
+  const CityPreset(this.name, this.country, this.latitude, this.longitude,
+      {this.gps = false});
 }
 
 class PrayerNotificationTime {
@@ -184,7 +188,7 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
   Future<void> _restoreSavedCity() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (_cityWasExplicitlyChanged) return;
+      if (!mounted || _cityWasExplicitlyChanged) return;
 
       final name = prefs.getString('huzur_selected_city_name');
       final country = prefs.getString('huzur_selected_city_country');
@@ -199,9 +203,17 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
         return;
       }
 
-      _city = CityPreset(name, country, latitude, longitude);
-      _refresh();
-    } catch (_) {}
+      if (!latitude.isFinite ||
+          !longitude.isFinite ||
+          latitude.abs() > 90 ||
+          longitude.abs() > 180) {
+        return;
+      }
+      _applyCity(CityPreset(name, country, latitude, longitude,
+          gps: prefs.getBool('huzur_city_gps') ?? false));
+    } catch (error) {
+      debugPrint('Local storage: ${error.runtimeType}');
+    }
   }
 
   Future<void> _persistCity(CityPreset city) async {
@@ -210,17 +222,25 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
     await prefs.setString('huzur_selected_city_country', city.country);
     await prefs.setDouble('huzur_selected_city_latitude', city.latitude);
     await prefs.setDouble('huzur_selected_city_longitude', city.longitude);
+    await prefs.setBool('huzur_city_gps', city.gps);
+  }
+
+  void _applyCity(CityPreset next) {
+    final computed =
+        _compute(next, _method, _maqam, _preReminder, _manualPreviewPeriod);
+    _city = next;
+    state = computed;
   }
 
   void _refresh() {
+    if (!mounted) return;
     state =
         _compute(_city, _method, _maqam, _preReminder, _manualPreviewPeriod);
   }
 
   Future<void> setCity(CityPreset city) async {
     _cityWasExplicitlyChanged = true;
-    _city = city;
-    _refresh();
+    _applyCity(city);
     await _persistCity(city);
   }
 
@@ -310,48 +330,60 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
     return result;
   }
 
-  static String _resolveCityNameFromCoords(double lat, double lon) {
-    CityPreset closest = kGlobalCityPresets.first;
-    double minDistance = double.infinity;
+  Future<LocationResult>? _gpsRequest;
 
-    for (final preset in kGlobalCityPresets) {
-      final dLat = lat - preset.latitude;
-      final dLon = lon - preset.longitude;
-      final dist = math.sqrt(dLat * dLat + dLon * dLon);
-      if (dist < minDistance) {
-        minDistance = dist;
-        closest = preset;
-      }
-    }
+  Future<LocationResult> detectGpsLocation() =>
+      _gpsRequest ??= _locate().whenComplete(() => _gpsRequest = null);
 
-    if (minDistance <= 1.2) {
-      return closest.name;
-    }
-    return "Türkiye";
-  }
-
-  Future<void> detectGpsLocation() async {
+  Future<LocationResult> _locate() async {
+    const limit = Duration(seconds: 12);
+    final previous = _city;
     try {
-      LocationPermission perm = await Geolocator.checkPermission();
+      if (!await Geolocator.isLocationServiceEnabled().timeout(limit)) {
+        return LocationResult.disabled;
+      }
+      var perm = await Geolocator.checkPermission().timeout(limit);
       if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
+        perm = await Geolocator.requestPermission()
+            .timeout(const Duration(seconds: 30));
       }
-      if (perm == LocationPermission.always ||
-          perm == LocationPermission.whileInUse) {
-        final pos = await Geolocator.getCurrentPosition();
-        final resolvedName =
-            _resolveCityNameFromCoords(pos.latitude, pos.longitude);
-        _cityWasExplicitlyChanged = true;
-        _city = CityPreset(
-          resolvedName,
-          "Türkiye",
-          pos.latitude,
-          pos.longitude,
-        );
-        await _persistCity(_city);
-        _refresh();
+      if (perm == LocationPermission.deniedForever) {
+        return LocationResult.blocked;
       }
-    } catch (_) {}
+      if (perm != LocationPermission.always &&
+          perm != LocationPermission.whileInUse) {
+        return LocationResult.denied;
+      }
+      final pos = await Geolocator.getCurrentPosition(
+              locationSettings: const LocationSettings(timeLimit: limit))
+          .timeout(limit);
+      if (!mounted ||
+          previous != _city ||
+          !pos.latitude.isFinite ||
+          !pos.longitude.isFinite ||
+          pos.latitude.abs() > 90 ||
+          pos.longitude.abs() > 180) {
+        return LocationResult.unavailable;
+      }
+      CityPreset? closest;
+      double distance = 65000;
+      for (final preset in kGlobalCityPresets) {
+        final meters = Geolocator.distanceBetween(
+            pos.latitude, pos.longitude, preset.latitude, preset.longitude);
+        if (meters < distance) {
+          closest = preset;
+          distance = meters;
+        }
+      }
+      await setCity(CityPreset(closest?.name ?? 'GPS', closest?.country ?? '',
+          pos.latitude, pos.longitude,
+          gps: true));
+      return LocationResult.updated;
+    } catch (error) {
+      // Unsupported high-latitude calculations must not break the periodic timer.
+      debugPrint('Location: ${error.runtimeType}');
+      return LocationResult.unavailable;
+    }
   }
 
   static CalculationParameters _paramsFor(CalculationMethodChoice choice) {

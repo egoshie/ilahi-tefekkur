@@ -82,6 +82,8 @@ def load_data():
     if len(selected) != WIDGET_TOTAL:
         raise ValueError("27 widget kaydı bekleniyor.")
 
+    if any(not v.get("englishShort", "").strip() for v in selected):
+        raise ValueError("Missing English widget text")
     return verses, selected
 
 
@@ -92,7 +94,8 @@ def dart_record(v):
         f"    ayahKey: {quote_dart(v['ayahKey'])},\n"
         f"    arabicShort: {quote_dart(v['arabicShort'])},\n"
         f"    turkishShort: {quote_dart(v['turkishShort'])},\n"
-        f"    reference: {quote_dart(v['reference'])},\n"
+        + (f"    englishShort: {quote_dart(v['englishShort'])},\n" if v.get('englishShort') else "")
+        + f"    reference: {quote_dart(v['reference'])},\n"
         "  ),"
     )
 
@@ -127,7 +130,9 @@ def render_swift(selected):
         "        ("
         + quote_swift(v["arabicShort"]) + ", "
         + quote_swift(v["turkishShort"]) + ", "
-        + quote_swift(v["reference"]) + "),"
+        + quote_swift(v["reference"]) + ", "
+        + quote_swift(v["englishShort"]) + ", "
+        + quote_swift(v["ayahKey"]) + "),"
         for v in selected
     )
 

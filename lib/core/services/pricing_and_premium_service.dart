@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -13,14 +14,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'huzur_api_service.dart';
 import 'app_startup_service.dart';
 
+// Resolve messages at display time so a locale change never requires
+// invalidating an account or querying StoreKit again.
+typedef PremiumMessage = String Function(AppLocalizations text);
+
 class RegionalOffer {
   final String localeCode;
   final String regionLabel;
   final String currencySymbol;
-  final String monthlyPrice;
-  final String annualPrice;
-  final String annualMonthlyEquivalent;
-  final String lifetimePrice;
+  final String? monthlyPrice;
+  final String? annualPrice;
+  final String? lifetimePrice;
 
   const RegionalOffer({
     required this.localeCode,
@@ -28,7 +32,6 @@ class RegionalOffer {
     required this.currencySymbol,
     required this.monthlyPrice,
     required this.annualPrice,
-    required this.annualMonthlyEquivalent,
     required this.lifetimePrice,
   });
 }
@@ -39,7 +42,7 @@ class PremiumState {
   final bool isLoading;
   final bool storeAvailable;
   final String activePlanId;
-  final String? statusMessage;
+  final PremiumMessage? statusMessage;
   final RegionalOffer regionalOffer;
   final Map<String, ProductDetails> storeProducts;
 
@@ -60,7 +63,7 @@ class PremiumState {
     bool? isLoading,
     bool? storeAvailable,
     String? activePlanId,
-    String? statusMessage,
+    PremiumMessage? statusMessage,
     RegionalOffer? regionalOffer,
     Map<String, ProductDetails>? storeProducts,
   }) {
@@ -145,7 +148,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         responseRevision: revision,
       );
 
-  void _clearAccess({String? message, bool loading = false}) {
+  void _clearAccess({PremiumMessage? message, bool loading = false}) {
     _verifiedAt = null;
     _checkedFreeAt = null;
     state = state.copyWith(
@@ -167,7 +170,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _restoringGeneration = null;
     _clearAccess(
       loading: uid != null,
-      message: uid == null ? null : 'Huzur hesabının Premium durumu kontrol ediliyor.',
+      message: uid == null ? null : (t) => t.checkingPremiumForYourHuzurAccount,
     );
   }
 
@@ -200,6 +203,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       if (changed && user != null) {
         unawaited(verifyPremiumWithServer());
       }
+    }, onError: (Object error) {
+      debugPrint('Premium session: ${error.runtimeType}');
     });
   }
 
@@ -234,12 +239,15 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         return true;
       }
       final checkedFreeAt = _checkedFreeAt;
-      if (!state.isPremium && checkedFreeAt != null &&
-          DateTime.now().difference(checkedFreeAt) < const Duration(seconds: 30)) {
+      if (!state.isPremium &&
+          checkedFreeAt != null &&
+          DateTime.now().difference(checkedFreeAt) <
+              const Duration(seconds: 30)) {
         return false;
       }
       return await verifyPremiumWithServer();
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Premium verification: ${error.runtimeType}');
       return false;
     }
   }
@@ -254,7 +262,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         : 'verified';
   }
 
-  void _grantVerifiedAccess(String plan, String message) {
+  void _grantVerifiedAccess(String plan, PremiumMessage message) {
     _verifiedAt = DateTime.now();
     _checkedFreeAt = null;
     state = state.copyWith(
@@ -276,7 +284,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       await _ensureAuthListener();
     } catch (_) {
       if (mounted) {
-        _clearAccess(message: 'Güvenli bağlantı hazır değil. Premium doğrulanamadı.');
+        _clearAccess(
+            message: (t) => t.secureConnectionUnavailablePremiumUnverified);
       }
       return false;
     }
@@ -284,7 +293,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     _syncAccount(uid);
     if (uid == null) {
-      _clearAccess(message: 'Premium erişimi için Huzur hesabına giriş yap.');
+      _clearAccess(message: (t) => t.signInToHuzurToAccess);
       return false;
     }
     final generation = _accountGeneration;
@@ -298,7 +307,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return verified && _sameAccount(uid, generation) && state.isPremium;
     }
     final revision = ++_verificationRevision;
-    final request = _verifyForAccount(uid, generation, revision, allowLegacyClaim);
+    final request =
+        _verifyForAccount(uid, generation, revision, allowLegacyClaim);
     _verificationInFlight = request;
     try {
       final verified = await request;
@@ -322,7 +332,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       if (!current()) return false;
       if (serverStatus['is_premium'] == true) {
         _grantVerifiedAccess(_verifiedPlan(serverStatus),
-            'Premium erişimin Huzur hesabında doğrulandı.');
+            (t) => t.premiumVerifiedForYourHuzurAccount);
         return true;
       }
       // Explicit negative server response revokes any previous local access.
@@ -354,8 +364,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
               data['is_premium'] == true &&
               productId is String &&
               _productIds.contains(productId)) {
-            _grantVerifiedAccess(productId,
-                'Premium erişimin Apple ve Huzur hesabında doğrulandı.');
+            _grantVerifiedAccess(
+                productId, (t) => t.premiumVerifiedWithAppleAndHuzur);
             return true;
           }
         } catch (error) {
@@ -363,15 +373,16 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         }
       }
       if (current()) {
-        _clearAccess(message: candidates.isEmpty
-            ? 'Bu Huzur hesabında aktif Premium bulunamadı.'
-            : 'Apple hesabında bir satın alma bulundu ancak bu Huzur hesabına doğrulanmadı. Satın aldığın hesapla giriş yapıp geri yükleyebilirsin.');
+        _clearAccess(
+            message: candidates.isEmpty
+                ? (t) => t.noActivePremiumOnThisHuzur
+                : (t) => t.applePurchaseFoundButNotVerified);
         _checkedFreeAt = DateTime.now();
       }
       return false;
     } catch (error) {
       if (current()) {
-        _clearAccess(message: 'Premium sunucu doğrulaması tamamlanamadı. Tekrar deneyebilirsin.');
+        _clearAccess(message: (t) => t.serverVerificationFailedTryAgain);
       }
       debugPrint('HUZUR_PREMIUM verification: ${error.runtimeType}');
       return false;
@@ -388,12 +399,14 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       // Yerel önbellek temizlenemese de doğrulama bundan etkilenmez.
     }
 
+    if (!mounted) return;
     _purchaseSub = _iap.purchaseStream.listen(
       _onPurchaseUpdate,
       onError: (Object error) {
+        if (!mounted) return;
         state = state.copyWith(
           isLoading: false,
-          statusMessage: 'App Store ödeme iletişimi kesildi.',
+          statusMessage: (t) => t.appStorePaymentConnectionLost,
         );
       },
     );
@@ -404,8 +417,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         activePlanId: 'free',
         isLoading: false,
         storeAvailable: false,
-        statusMessage:
-            'Premium satın alımları şu anda iOS App Store üzerinden destekleniyor.',
+        statusMessage: (t) => t.premiumPurchasesAreCurrentlyAvailableOn,
       );
       return;
     }
@@ -417,23 +429,24 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         unawaited(verifyPremiumWithServer());
       }
     } catch (_) {
-      if (mounted) _clearAccess(message: 'Premium bağlantısı henüz hazır değil.');
+      if (mounted) _clearAccess(message: (t) => t.premiumConnectionNotReady);
     }
 
     try {
       final available = await _iap.isAvailable();
+      if (!mounted) return;
 
       if (!available) {
         state = state.copyWith(
           storeAvailable: false,
           isLoading: false,
-          statusMessage:
-              state.isPremium ? null : 'App Store şu anda kullanılamıyor.',
+          statusMessage: state.isPremium ? null : (t) => t.appStoreUnavailable,
         );
         return;
       }
 
       final response = await _iap.queryProductDetails(_productIds);
+      if (!mounted) return;
       final products = <String, ProductDetails>{};
 
       for (final product in response.productDetails) {
@@ -448,28 +461,27 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         localeCode: base.localeCode,
         regionLabel: base.regionLabel,
         currencySymbol: base.currencySymbol,
-        monthlyPrice:
-            products[kMonthlyId]?.price ?? 'App Store fiyatı alınamadı',
-        annualPrice: products[kAnnualId]?.price ?? 'App Store fiyatı alınamadı',
-        annualMonthlyEquivalent:
-            products[kAnnualId] == null ? 'Fiyat alınamadı' : 'Yıllık abonelik',
-        lifetimePrice:
-            products[kLifetimeId]?.price ?? 'App Store fiyatı alınamadı',
+        monthlyPrice: products[kMonthlyId]?.price,
+        annualPrice: products[kAnnualId]?.price,
+        lifetimePrice: products[kLifetimeId]?.price,
       );
 
       state = state.copyWith(
         storeAvailable: true,
         storeProducts: products,
         regionalOffer: liveOffer,
-        statusMessage: state.statusMessage ?? (response.notFoundIDs.isNotEmpty
-            ? 'Bazı Premium ürünleri App Store Connect üzerinde bulunamadı.'
-            : null),
+        statusMessage: state.statusMessage ??
+            (response.notFoundIDs.isNotEmpty
+                ? (t) => t.somePremiumProductsAreMissingFrom
+                : null),
       );
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Store catalog: ${error.runtimeType}');
+      if (!mounted) return;
       state = state.copyWith(
         storeAvailable: false,
         statusMessage:
-            state.isPremium ? null : 'App Store ürünleri şu anda yüklenemedi.',
+            state.isPremium ? null : (t) => t.couldNotLoadAppStoreProducts,
       );
     }
 
@@ -505,14 +517,14 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     try {
       await _ensureAuthListener();
     } catch (_) {
-      if (mounted) _clearAccess(message: 'Güvenli bağlantı hazır değil.');
+      if (mounted) _clearAccess(message: (t) => t.secureConnectionNotReady);
       return;
     }
     if (!mounted) return;
     final purchaseUid = FirebaseAuth.instance.currentUser?.uid;
     _syncAccount(purchaseUid);
     if (purchaseUid == null) {
-      state = state.copyWith(statusMessage: 'Huzur Özel için önce Apple ile giriş yap.');
+      state = state.copyWith(statusMessage: (t) => t.signInWithAppleForHuzur);
       return;
     }
     final purchaseGeneration = _accountGeneration;
@@ -521,19 +533,21 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
     if (storeId == null) {
       state = state.copyWith(
-        statusMessage: 'Geçersiz Premium planı seçildi.',
+        statusMessage: (t) => t.invalidPremiumPlan,
       );
       return;
     }
 
     // Aynı aktif aboneliği tekrar satın alma isteği gönderme.
     if (state.isPremium &&
-        (state.activePlanId == storeId || state.activePlanId == kLifetimeId || state.activePlanId == 'verified')) {
+        (state.activePlanId == storeId ||
+            state.activePlanId == kLifetimeId ||
+            state.activePlanId == 'verified')) {
       state = state.copyWith(
         isLoading: false,
         statusMessage: state.activePlanId == kLifetimeId
-            ? 'Bu Huzur hesabında ömür boyu erişim doğrulandı.'
-            : 'Bu Huzur hesabında etkin Premium bulunuyor.',
+            ? (t) => t.lifetimeAccessVerifiedForThisHuzur
+            : (t) => t.thisHuzurAccountHasActivePremium,
       );
       return;
     }
@@ -545,12 +559,13 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
     try {
       final available = await _iap.isAvailable();
+      if (!mounted) return;
       if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
 
       if (!available) {
         state = state.copyWith(
           isLoading: false,
-          statusMessage: 'App Store şu anda kullanılamıyor.',
+          statusMessage: (t) => t.appStoreUnavailable,
         );
         return;
       }
@@ -559,6 +574,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
       if (product == null) {
         final response = await _iap.queryProductDetails(_productIds);
+        if (!mounted) return;
         if (!_sameAccount(purchaseUid, purchaseGeneration)) return;
 
         final refreshedProducts = <String, ProductDetails>{};
@@ -580,8 +596,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       if (product == null) {
         state = state.copyWith(
           isLoading: false,
-          statusMessage:
-              'Seçilen Premium ürünü App Store Connect üzerinde bulunamadı.',
+          statusMessage: (t) => t.selectedPlanNotFoundInApp,
         );
         return;
       }
@@ -594,16 +609,16 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       if (FirebaseAuth.instance.currentUser == null) {
         state = state.copyWith(
           isLoading: false,
-          statusMessage:
-              'Huzur Özel satın alımı için önce Apple ile giriş yapmalısın.',
+          statusMessage: (t) => t.signInWithAppleBeforePurchasing,
         );
         return;
       }
 
       // The stable UUID is persisted by the backend per Firebase UID.
-      final accountToken = await _api.getPremiumAccountToken(expectedUid: purchaseUid).timeout(
-            const Duration(seconds: 20),
-          );
+      final accountToken =
+          await _api.getPremiumAccountToken(expectedUid: purchaseUid).timeout(
+                const Duration(seconds: 20),
+              );
 
       debugPrint(
         'HUZUR_IAP purchase request: '
@@ -622,7 +637,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       if (!started) {
         state = state.copyWith(
           isLoading: false,
-          statusMessage: 'App Store satın alma penceresi açılamadı.',
+          statusMessage: (t) => t.couldNotOpenTheAppStore,
         );
       }
     } on PlatformException catch (error, stackTrace) {
@@ -634,7 +649,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         'details=${error.details}\n$stackTrace',
       );
 
-      var message = 'App Store işlemi başlatılamadı. Kod: ${error.code}.';
+      final code = error.code;
+      PremiumMessage message = (t) => t.appStoreRequestFailedCode(code);
 
       if (error.code == 'storekit_duplicate_product_object') {
         var hasPendingTransaction = false;
@@ -657,14 +673,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         if (state.isPremium &&
             (state.activePlanId == storeId ||
                 state.activePlanId == kLifetimeId)) {
-          message = 'Bu Apple hesabında seçilen Huzur planı zaten etkin.';
+          message = (t) => t.thisPlanIsAlreadyActiveOn;
         } else if (hasPendingTransaction) {
-          message = 'Bu ürün için önceki bir Apple işlemi hâlâ beklemede. '
-              'Satın alımları geri yükleyin ve önceki işlemin sonuçlanmasını bekleyin.';
+          message = (t) => t.anAppleTransactionIsPendingRestore;
         } else {
-          message =
-              'Apple önceki bir satın alma işlemini tamamlanmamış görüyor. '
-              'Satın alımları geri yükleyip tekrar deneyin.';
+          message = (t) => t.appleReportsAnUnfinishedPurchaseRestore;
         }
       } else {
         final details =
@@ -675,12 +688,13 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
             details.contains('itemalreadyowned')) {
           try {
             await _refreshStoreKitEntitlements();
-          } catch (_) {}
+          } catch (error) {
+            debugPrint('StoreKit refresh: ${error.runtimeType}');
+          }
 
           message = state.isPremium
-              ? 'Bu Apple hesabında zaten etkin bir Huzur planı var.'
-              : 'Apple hesabınızda mevcut bir satın alma görünüyor. '
-                  'Satın alımları geri yükleyin.';
+              ? (t) => t.aHuzurPlanIsAlreadyActive
+              : (t) => t.appleFoundAnExistingPurchaseRestore;
         }
       }
 
@@ -697,7 +711,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
       state = state.copyWith(
         isLoading: false,
-        statusMessage: 'App Store satın alma işlemi başlatılamadı.',
+        statusMessage: (t) => t.couldNotStartAppStorePurchase,
       );
     }
   }
@@ -705,7 +719,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   Future<void> _onPurchaseUpdate(List<PurchaseDetails> detailsList) async {
     try {
       await _ensureAuthListener();
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Purchase session: ${error.runtimeType}');
       return;
     }
     if (!mounted) return;
@@ -720,14 +735,14 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         case PurchaseStatus.pending:
           state = state.copyWith(
             isLoading: true,
-            statusMessage: 'Apple satın alma işlemi bekleniyor...',
+            statusMessage: (t) => t.waitingForApplePurchase,
           );
           break;
         case PurchaseStatus.error:
         case PurchaseStatus.canceled:
           state = state.copyWith(
             isLoading: false,
-            statusMessage: 'Apple satın alma işlemi tamamlanmadı.',
+            statusMessage: (t) => t.applePurchaseIncomplete,
           );
           break;
         case PurchaseStatus.purchased:
@@ -754,21 +769,29 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
                   exactPurchaseVerified = true;
                   break;
                 }
-              } catch (_) {}
+              } catch (error) {
+                debugPrint('Transaction verification: ${error.runtimeType}');
+              }
             }
-          } catch (_) {}
+          } catch (error) {
+            debugPrint('StoreKit entitlements: ${error.runtimeType}');
+          }
           if (!_sameAccount(uid, generation)) return;
           if (exactPurchaseVerified && purchase.pendingCompletePurchase) {
             try {
               await _iap.completePurchase(purchase);
-            } catch (_) {}
+            } catch (error) {
+              debugPrint('Purchase completion: ${error.runtimeType}');
+            }
           }
           if (!_sameAccount(uid, generation)) return;
           // Re-read the account's canonical entitlement after the transaction.
           // Invalidate earlier status requests rather than publishing a stale result.
           if (_restoringGeneration != generation) {
             await verifyPremiumWithServer();
-            if (exactPurchaseVerified && _sameAccount(uid, generation) && !state.isPremium) {
+            if (exactPurchaseVerified &&
+                _sameAccount(uid, generation) &&
+                !state.isPremium) {
               await verifyPremiumWithServer();
             }
           }
@@ -782,14 +805,14 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     try {
       await _ensureAuthListener();
     } catch (_) {
-      if (mounted) _clearAccess(message: 'Güvenli bağlantı hazır değil.');
+      if (mounted) _clearAccess(message: (t) => t.secureConnectionNotReady);
       return;
     }
     if (!mounted) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     _syncAccount(uid);
     if (uid == null) {
-      _clearAccess(message: 'Satın alımları geri yüklemek için Huzur hesabına giriş yap.');
+      _clearAccess(message: (t) => t.signInToHuzurToRestore);
       return;
     }
     final generation = _accountGeneration;
@@ -797,7 +820,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _restoringGeneration = generation;
     state = state.copyWith(
       isLoading: true,
-      statusMessage: 'Apple satın alımları kontrol ediliyor...',
+      statusMessage: (t) => t.checkingApplePurchases,
     );
     try {
       await _iap.restorePurchases();
@@ -809,7 +832,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       );
     } catch (_) {
       if (_sameAccount(uid, generation)) {
-        _clearAccess(message: 'Satın alımlar geri yüklenemedi. Tekrar deneyebilirsin.');
+        _clearAccess(message: (t) => t.couldNotRestorePurchasesTryAgain);
       }
     } finally {
       if (_restoringGeneration == generation) _restoringGeneration = null;
@@ -824,10 +847,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         localeCode: 'tr_TR',
         regionLabel: 'Türkiye',
         currencySymbol: 'TL',
-        monthlyPrice: 'App Store fiyatı yükleniyor',
-        annualPrice: 'App Store fiyatı yükleniyor',
-        annualMonthlyEquivalent: 'Yıllık abonelik',
-        lifetimePrice: 'App Store fiyatı yükleniyor',
+        monthlyPrice: null,
+        annualPrice: null,
+        lifetimePrice: null,
       );
     }
 
@@ -835,10 +857,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       localeCode: 'en_US',
       regionLabel: 'Global',
       currencySymbol: 'USD',
-      monthlyPrice: 'App Store price loading',
-      annualPrice: 'App Store price loading',
-      annualMonthlyEquivalent: 'Annual plan',
-      lifetimePrice: 'App Store price loading',
+      monthlyPrice: null,
+      annualPrice: null,
+      lifetimePrice: null,
     );
   }
 

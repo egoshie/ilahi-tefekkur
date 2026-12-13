@@ -1,6 +1,9 @@
+import '../../l10n/geography.dart';
+import '../../l10n/readings.dart';
+import '../../l10n/language.dart';
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -43,20 +46,20 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
   int _lastWidgetHourSeed = -1;
   ProviderSubscription<PrayerEngineState>? _prayerScheduleSubscription;
 
-  static const Map<int, String> _trHijriMonths = {
-    1: 'Muharrem',
-    2: 'Safer',
-    3: 'Rebîülevvel',
-    4: 'Rebîülâhir',
-    5: 'Cemâziyelevvel',
-    6: 'Cemâziyelâhir',
-    7: 'Recep',
-    8: 'Şaban',
-    9: 'Ramazan',
-    10: 'Şevval',
-    11: 'Zilkade',
-    12: 'Zilhicce',
-  };
+  static Map<int, String> get _hijriMonths => {
+        1: appText.muharram,
+        2: appText.safar,
+        3: appText.rabiI,
+        4: appText.rabiIi,
+        5: appText.jumadaI,
+        6: appText.jumadaIi,
+        7: appText.rajab,
+        8: appText.shaban,
+        9: appText.ramadan,
+        10: appText.shawwal,
+        11: appText.dhuAlQadah,
+        12: appText.dhuAlHijjah,
+      };
 
   @override
   void initState() {
@@ -68,6 +71,10 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     );
     _lastWidgetHourSeed = _currentHourSeed();
     _initSilentWidgetSync();
+    ref.listenManual(languageProvider, (previous, next) {
+      unawaited(_initSilentWidgetSync());
+      unawaited(_refreshPrayerNotifications());
+    });
     _restorePrayerNotificationState();
 
     _prayerScheduleSubscription = ref.listenManual<PrayerEngineState>(
@@ -229,10 +236,10 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Görünüm ve Tema',
-                          style: TextStyle(
+                          context.l10n.appearanceAndTheme,
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),
@@ -252,24 +259,24 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                     sheetContext,
                     ThemeMode.dark,
                     selectedMode,
-                    'Koyu Amber',
-                    'Füme zemin ve sıcak amber ışık',
+                    context.l10n.darkAmber,
+                    context.l10n.smokyTonesWithWarmAmberLight,
                     Icons.dark_mode_rounded,
                   ),
                   _buildThemeModeOption(
                     sheetContext,
                     ThemeMode.system,
                     selectedMode,
-                    'Cihaz Ayarı',
-                    'iPhone görünüm ayarını takip et',
+                    context.l10n.system,
+                    context.l10n.followDeviceAppearance,
                     Icons.brightness_auto_rounded,
                   ),
                   _buildThemeModeOption(
                     sheetContext,
                     ThemeMode.light,
                     selectedMode,
-                    'Kömür',
-                    'Koyu füme zemin, okunaklı beyaz yazılar ve amber vurgu',
+                    context.l10n.charcoal,
+                    context.l10n.darkBackgroundClearWhiteTextAnd,
                     Icons.layers_rounded,
                   ),
                 ],
@@ -423,7 +430,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
     final compactHeader = MediaQuery.sizeOf(context).width <
         225 + MediaQuery.textScalerOf(context).scale(110);
     final hijri = HijriCalendar.now();
-    final hijriMonthTr = _trHijriMonths[hijri.hMonth] ?? hijri.longMonthName;
+    final hijriMonth = _hijriMonths[hijri.hMonth] ?? hijri.longMonthName;
 
     final activeShortVerse = NotificationAndWidgetService.instance
         .getActiveHourlyVerse(offset: _manualVerseOffset);
@@ -440,9 +447,9 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Huzur',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.appName,
+                    style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.4,
@@ -450,7 +457,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${prayerState.selectedCity.name} • ${hijri.hDay} $hijriMonthTr ${hijri.hYear}',
+                    '${placeName(prayerState.selectedCity.name)} • ${hijri.hDay} $hijriMonth ${hijri.hYear}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -480,26 +487,26 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
               goldAccentBorder: true,
               onTap: () => LiquidGlassPaywallSheet.show(context),
               child: compactHeader
-                  ? const Tooltip(
-                      message: 'Huzur Özel',
-                      child: BespokeVectorIcon(
+                  ? Tooltip(
+                      message: context.l10n.premiumName,
+                      child: const BespokeVectorIcon(
                         type: BespokeIconType.crownGem,
                         color: Color(0xFFFFE082),
                         size: 20,
                       ),
                     )
-                  : const Row(
+                  : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        BespokeVectorIcon(
+                        const BespokeVectorIcon(
                           type: BespokeIconType.crownGem,
                           color: Color(0xFFFFE082),
                           size: 15,
                         ),
-                        SizedBox(width: 6),
+                        const SizedBox(width: 6),
                         Text(
-                          'Huzur Özel',
-                          style: TextStyle(
+                          context.l10n.premiumName,
+                          style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             color: Color(0xFFFFE082),
@@ -538,9 +545,9 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                   Icon(Icons.schedule_rounded,
                       color: palette.crystalAccent, size: 19),
                   const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text('Namaz vakitleri',
-                        style: TextStyle(
+                  Expanded(
+                    child: Text(context.l10n.prayerTimes,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                 ],
@@ -564,7 +571,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '${prayerState.nextPrayerName} Vaktine',
+                              context.l10n.until(
+                                  localizedPrayer(prayerState.nextPrayerName)),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
@@ -609,18 +617,36 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
               const SizedBox(height: 18),
               CrystalResponsiveGrid(
                 children: [
-                  _buildTimePillar('İmsak', timeFmt.format(prayerState.fajr),
-                      prayerState.activePeriod == PrayerPeriod.imsak, palette),
-                  _buildTimePillar('Güneş', timeFmt.format(prayerState.sunrise),
-                      prayerState.activePeriod == PrayerPeriod.gunes, palette),
-                  _buildTimePillar('Öğle', timeFmt.format(prayerState.dhuhr),
-                      prayerState.activePeriod == PrayerPeriod.ogle, palette),
-                  _buildTimePillar('İkindi', timeFmt.format(prayerState.asr),
-                      prayerState.activePeriod == PrayerPeriod.ikindi, palette),
-                  _buildTimePillar('Akşam', timeFmt.format(prayerState.maghrib),
-                      prayerState.activePeriod == PrayerPeriod.aksam, palette),
-                  _buildTimePillar('Yatsı', timeFmt.format(prayerState.isha),
-                      prayerState.activePeriod == PrayerPeriod.yatsi, palette),
+                  _buildTimePillar(
+                      context.l10n.fajr,
+                      timeFmt.format(prayerState.fajr),
+                      prayerState.activePeriod == PrayerPeriod.imsak,
+                      palette),
+                  _buildTimePillar(
+                      context.l10n.sunriseShort,
+                      timeFmt.format(prayerState.sunrise),
+                      prayerState.activePeriod == PrayerPeriod.gunes,
+                      palette),
+                  _buildTimePillar(
+                      context.l10n.dhuhr,
+                      timeFmt.format(prayerState.dhuhr),
+                      prayerState.activePeriod == PrayerPeriod.ogle,
+                      palette),
+                  _buildTimePillar(
+                      context.l10n.asr,
+                      timeFmt.format(prayerState.asr),
+                      prayerState.activePeriod == PrayerPeriod.ikindi,
+                      palette),
+                  _buildTimePillar(
+                      context.l10n.maghrib,
+                      timeFmt.format(prayerState.maghrib),
+                      prayerState.activePeriod == PrayerPeriod.aksam,
+                      palette),
+                  _buildTimePillar(
+                      context.l10n.isha,
+                      timeFmt.format(prayerState.isha),
+                      prayerState.activePeriod == PrayerPeriod.yatsi,
+                      palette),
                 ],
               ),
               const SizedBox(height: 14),
@@ -638,20 +664,20 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         prayerState,
                         prayerNotifier,
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          BespokeVectorIcon(
+                          const BespokeVectorIcon(
                             type: BespokeIconType.gpsTarget,
                             color: Color(0xFFFFA21A),
                             size: 16,
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              'Şehir & Makam',
+                              context.l10n.cityMaqam,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -679,9 +705,9 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           if (!mounted) return;
                           setState(() => _alarmConfirmed = false);
                           messenger.showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Namaz vakti bildirimleri kapatıldı.',
+                                appText.prayerAlertsTurnedOff,
                               ),
                             ),
                           );
@@ -698,8 +724,9 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           SnackBar(
                             content: Text(
                               scheduled
-                                  ? '5 günlük namaz vakti ve yaklaşma bildirimleri açıldı.'
-                                  : 'Bildirim izni alınamadı. iPhone Ayarları > Bildirimler > Huzur bölümünden ses ve bildirimleri açın.',
+                                  ? appText.prayerAndAdvanceAlertsEnabledFor
+                                  : appText
+                                      .notificationsAreDisabledEnableSoundsAnd,
                             ),
                           ),
                         );
@@ -718,8 +745,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           Flexible(
                             child: Text(
                               _alarmConfirmed
-                                  ? 'Bildirimler Açık'
-                                  : 'Vakit Bildirimleri',
+                                  ? context.l10n.alertsOn
+                                  : context.l10n.prayerAlerts,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 12,
@@ -751,12 +778,14 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                alignment: WrapAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Günün İlhamı',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.dailyInspiration,
+                    style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFFFFE082),
@@ -774,7 +803,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
               ),
               const SizedBox(height: 14),
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: Text(
                   activeShortVerse.arabicShort,
                   textAlign: TextAlign.right,
@@ -789,17 +818,18 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 ),
               ),
               const SizedBox(height: 10),
-              Text(
-                '"${activeShortVerse.turkishShort}"',
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w600,
-                  height: 1.42,
-                  color: Colors.white,
+              if (context.l10n.localeName != 'ar')
+                Text(
+                  '"${activeShortVerse.turkishShort}"',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w600,
+                    height: 1.42,
+                    color: Colors.white,
+                  ),
                 ),
-              ),
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -818,23 +848,24 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           forceAuto: true,
                         );
                       },
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          BespokeVectorIcon(
+                          const BespokeVectorIcon(
                             type: BespokeIconType.refreshSpark,
                             color: Color(0xFFFFA21A),
                             size: 15,
                           ),
-                          SizedBox(width: 6),
-                          Text(
-                            'Yenile',
-                            style: TextStyle(
+                          const SizedBox(width: 6),
+                          Flexible(
+                              child: Text(
+                            context.l10n.refresh,
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFFFFA21A),
                             ),
-                          ),
+                          )),
                         ],
                       ),
                     ),
@@ -872,8 +903,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           Flexible(
                             child: Text(
                               _widgetPinnedFeedback
-                                  ? "Widget'ta"
-                                  : 'Widget Yap',
+                                  ? context.l10n.onWidget
+                                  : context.l10n.setWidget,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 12,
@@ -898,20 +929,20 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         turkish: activeShortVerse.turkishShort,
                         reference: activeShortVerse.reference,
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          BespokeVectorIcon(
+                          const BespokeVectorIcon(
                             type: BespokeIconType.instagramStory,
                             color: Color(0xFFFFE082),
                             size: 15,
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              'Paylaş',
+                              context.l10n.share,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: Color(0xFFFFE082),
@@ -942,17 +973,19 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      alignment: WrapAlignment.spaceBetween,
                       children: [
-                        BespokeVectorIcon(
+                        const BespokeVectorIcon(
                           type: BespokeIconType.esmaGrid,
                           color: Color(0xFFFFA21A),
                           size: 20,
                         ),
                         Text(
-                          '99 İsim',
-                          style: TextStyle(
+                          context.l10n.names,
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: Color(0xFFFFA21A),
@@ -961,16 +994,16 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                       ],
                     ),
                     const SizedBox(height: 10),
-                    const Text(
-                      'Esmaül Hüsna',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.namesOfAllah,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Anlamlar ve zikir hedefleri',
+                      context.l10n.meaningsAndDhikrGoals,
                       style: TextStyle(
                         fontSize: 11.5,
                         color: Colors.white.withValues(alpha: 0.68),
@@ -990,8 +1023,10 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      alignment: WrapAlignment.spaceBetween,
                       children: [
                         const BespokeVectorIcon(
                           type: BespokeIconType.sacredScroll,
@@ -1000,8 +1035,9 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         ),
                         Text(
                           progress.lastRead != null
-                              ? 'Kaldığım Yer'
-                              : '${progress.favorites.length} Favori',
+                              ? context.l10n.continueReading
+                              : context.l10n
+                                  .favorites(progress.favorites.length),
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -1013,8 +1049,11 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                     const SizedBox(height: 10),
                     Text(
                       progress.lastRead != null
-                          ? progress.lastRead!.title
-                          : 'İlahi Kitaplar',
+                          ? progress.lastRead!.tradition == "quran"
+                              ? surahTitle(progress.lastRead!.bookOrSurahId,
+                                  progress.lastRead!.title)
+                              : progress.lastRead!.title
+                          : context.l10n.scriptures,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -1025,8 +1064,9 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                     const SizedBox(height: 2),
                     Text(
                       progress.lastRead != null
-                          ? 'Ayet / Bölüm ${progress.lastRead!.chapterOrAyah}'
-                          : "Kur'ân, Tevrat ve İncil",
+                          ? context.l10n
+                              .verseChapter(progress.lastRead!.chapterOrAyah)
+                          : context.l10n.quranTorahAndGospel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1050,29 +1090,29 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
               builder: (_) => HuzurWorldScreen(onSwitchTab: widget.onSwitchTab),
             ),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.public_rounded,
                 color: Color(0xFFFFC66D),
                 size: 28,
               ),
-              SizedBox(width: 14),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Huzur Dünya',
-                      style: TextStyle(
+                      context.l10n.world,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      'Apple Haritalar üzerinde küresel zikir ağı',
-                      style: TextStyle(
+                      context.l10n.exploreTheGlobeDhikrAndPrayers,
+                      style: const TextStyle(
                         fontSize: 11.5,
                         color: Colors.white70,
                       ),
@@ -1080,7 +1120,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                   ],
                 ),
               ),
-              Icon(
+              const Icon(
                 Icons.arrow_forward_ios_rounded,
                 color: Color(0xFFFFE082),
                 size: 16,
@@ -1117,17 +1157,17 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 ),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("Huzur Dini Asistan",
-                        style: TextStyle(
+                    Text(context.l10n.huzurFaithAssistant,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w800)),
-                    SizedBox(height: 4),
-                    Text("Dini sorularını yapay zekâ ile keşfet",
-                        style:
-                            TextStyle(fontSize: 11.5, color: Colors.white70)),
+                    const SizedBox(height: 4),
+                    Text(context.l10n.exploreQuestionsOfFaithWithAi,
+                        style: const TextStyle(
+                            fontSize: 11.5, color: Colors.white70)),
                   ],
                 ),
               ),
@@ -1144,7 +1184,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Vakit Atmosferi',
+                context.l10n.timeOfDay,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -1158,15 +1198,16 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 padding: const EdgeInsets.only(right: 12),
                 child: Row(
                   children: [
-                    _buildAtmosphereChip('Otomatik', null, prayerNotifier),
                     _buildAtmosphereChip(
-                        'Seher', PrayerPeriod.imsak, prayerNotifier),
+                        context.l10n.automatic, null, prayerNotifier),
                     _buildAtmosphereChip(
-                        'Gün Ortası', PrayerPeriod.ogle, prayerNotifier),
-                    _buildAtmosphereChip(
-                        'Grup', PrayerPeriod.aksam, prayerNotifier),
-                    _buildAtmosphereChip(
-                        'Gece', PrayerPeriod.yatsi, prayerNotifier),
+                        context.l10n.dawn, PrayerPeriod.imsak, prayerNotifier),
+                    _buildAtmosphereChip(context.l10n.noonTitle,
+                        PrayerPeriod.ogle, prayerNotifier),
+                    _buildAtmosphereChip(context.l10n.sunsetShort,
+                        PrayerPeriod.aksam, prayerNotifier),
+                    _buildAtmosphereChip(context.l10n.nightShort,
+                        PrayerPeriod.yatsi, prayerNotifier),
                   ],
                 ),
               ),
@@ -1268,8 +1309,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
           builder: (context, setSheetState) {
             final query = searchController.text.trim().toLowerCase();
             final filteredCities = kGlobalCityPresets.where((city) {
-              return city.name.toLowerCase().contains(query) ||
-                  city.country.toLowerCase().contains(query);
+              return placeName(city.name).toLowerCase().contains(query) ||
+                  placeName(city.country).toLowerCase().contains(query);
             }).toList();
 
             return Padding(
@@ -1295,18 +1336,18 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                       ),
                     ),
                     const SizedBox(height: 15),
-                    const Row(
+                    Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.location_on_rounded,
                           color: Color(0xFFFFA21A),
                           size: 21,
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Şehir ve Namaz Vakitleri',
-                            style: TextStyle(
+                            context.l10n.cityAndPrayerTimes,
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
                             ),
@@ -1316,7 +1357,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Seçtiğin şehre göre namaz vakitleri ve kıble yönü hesaplanır.',
+                      context.l10n.yourCityDeterminesPrayerTimesAnd,
                       style: TextStyle(
                         fontSize: 11.5,
                         color: Colors.white.withValues(alpha: 0.68),
@@ -1332,7 +1373,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         fontSize: 14,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Şehir veya ülke ara...',
+                        hintText: context.l10n.searchCitiesOrCountries,
                         hintStyle: const TextStyle(color: Colors.white54),
                         prefixIcon: const Icon(
                           Icons.search_rounded,
@@ -1381,22 +1422,27 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                       borderRadius: 15,
                       emeraldGlow: true,
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      onTap: () {
-                        notifier.detectGpsLocation();
+                      onTap: () async {
+                        final messenger = ScaffoldMessenger.of(context);
                         Navigator.of(sheetContext).pop();
+                        final result = await notifier.detectGpsLocation();
+                        if (mounted && messenger.mounted) {
+                          messenger.showSnackBar(
+                              SnackBar(content: Text(gpsMessage(result))));
+                        }
                       },
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.my_location_rounded,
                             color: Color(0xFFFFA21A),
                             size: 17,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Text(
-                            'Konumumu otomatik algıla',
-                            style: TextStyle(
+                            context.l10n.detectMyLocation,
+                            style: const TextStyle(
                               color: Color(0xFFFFA21A),
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
@@ -1406,18 +1452,20 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      alignment: WrapAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Şehirler',
-                          style: TextStyle(
+                        Text(
+                          context.l10n.cities,
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
-                          '${filteredCities.length} sonuç',
+                          context.l10n.results(filteredCities.length),
                           style: const TextStyle(
                             fontSize: 11,
                             color: Colors.white60,
@@ -1429,10 +1477,10 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                     SizedBox(
                       height: 230,
                       child: filteredCities.isEmpty
-                          ? const Center(
+                          ? Center(
                               child: Text(
-                                'Bu isimle eşleşen şehir bulunamadı.',
-                                style: TextStyle(color: Colors.white70),
+                                context.l10n.noMatchingCityFound,
+                                style: const TextStyle(color: Colors.white70),
                               ),
                             )
                           : ListView.builder(
@@ -1480,7 +1528,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                                                     CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
-                                                    city.name,
+                                                    placeName(city.name),
                                                     style: TextStyle(
                                                       fontSize: 12.5,
                                                       fontWeight: selected
@@ -1493,7 +1541,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                                                     ),
                                                   ),
                                                   Text(
-                                                    city.country,
+                                                    placeName(city.country),
                                                     style: const TextStyle(
                                                       fontSize: 10,
                                                       color: Colors.white54,
@@ -1518,9 +1566,9 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                             ),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Ezan Makamı',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.adhanMaqam,
+                      style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1530,13 +1578,14 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                       spacing: 7,
                       runSpacing: 7,
                       children: [
-                        'Saba Makamı',
-                        'Hicaz Makamı',
-                        'Rast Makamı',
-                        'Uşşak Makamı',
-                        'Nahavend Makamı',
+                        context.l10n.saba,
+                        context.l10n.hijaz,
+                        context.l10n.rast,
+                        context.l10n.ushshaq,
+                        context.l10n.nahawand,
                       ].map((maqam) {
-                        final selected = maqam == state.selectedMaqam;
+                        final selected =
+                            maqam == localizedMaqam(state.selectedMaqam);
                         return ChoiceChip(
                           label: Text(
                             maqam,
@@ -1556,7 +1605,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                                 : Colors.white24,
                           ),
                           onSelected: (_) {
-                            notifier.setMaqam(maqam);
+                            notifier.setMaqam(storedMaqam(maqam));
                             Navigator.of(sheetContext).pop();
                           },
                         );
