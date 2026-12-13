@@ -20,8 +20,29 @@ void main() {
       expect(check(row, now)?.until, now.add(const Duration(minutes: 2)));
       expect(check({...row, 'expiresAt': past.millisecondsSinceEpoch}, now),
           isNull);
-      expect(check({...row, 'expiresAt': past.millisecondsSinceEpoch,
-        'gracePeriod': true}, now), isNotNull);
+      expect(
+          check({
+            ...row,
+            'expiresAt': past.millisecondsSinceEpoch,
+            'gracePeriod': true,
+            'graceExpiresAt': future.millisecondsSinceEpoch
+          }, now),
+          isNotNull);
+      for (final end in [
+        null,
+        'bad',
+        now.millisecondsSinceEpoch,
+        past.millisecondsSinceEpoch
+      ]) {
+        expect(
+            check({
+              ...row,
+              'expiresAt': past.millisecondsSinceEpoch,
+              'gracePeriod': true,
+              'graceExpiresAt': end
+            }, now),
+            isNull);
+      }
       expect(check({...row, 'expiresAt': null}, now), isNull);
       expect(check({...row, 'productId': 'unknown'}, now), isNull);
       expect(check({'productId': PremiumServiceNotifier.kLifetimeId}, now),
@@ -29,7 +50,8 @@ void main() {
     });
   });
   group('Account scoped Premium', () {
-    test('last verified plan persists by account but cannot grant access', () async {
+    test('last verified plan persists by account but cannot grant access',
+        () async {
       SharedPreferences.setMockInitialValues({});
       final now = DateTime.now();
       final snapshot = LastVerifiedPremium(
@@ -39,21 +61,30 @@ void main() {
           expiresAt: now.add(const Duration(days: 30)));
       await snapshot.save();
       final restored = await LastVerifiedPremium.load('account-a');
-      expect(restored?.expiresAt?.isAtSameMomentAs(snapshot.expiresAt!), isTrue);
+      expect(
+          restored?.expiresAt?.isAtSameMomentAs(snapshot.expiresAt!), isTrue);
       expect(await LastVerifiedPremium.load('account-b'), isNull);
       final state = PremiumState(
           accountUid: 'account-a',
           activePlanId: 'free',
           lastVerifiedPremium: snapshot,
-          regionalOffer: const RegionalOffer(localeCode: 'tr', regionLabel: 'TR',
-              currencySymbol: 'TL', monthlyPrice: null, annualPrice: null,
+          regionalOffer: const RegionalOffer(
+              localeCode: 'tr',
+              regionLabel: 'TR',
+              currencySymbol: 'TL',
+              monthlyPrice: null,
+              annualPrice: null,
               lifetimePrice: null));
       expect(state.hasLastVerifiedPremium, isTrue);
       expect(state.isPremium, isFalse);
-      expect(state.copyWith(accountUid: 'account-b').hasLastVerifiedPremium, isFalse);
-      expect(state.copyWith(clearAccount: true).hasLastVerifiedPremium, isFalse);
-      expect(LastVerifiedPremium.decode(jsonEncode(snapshot.toJson()),
-          'account-a', now.add(const Duration(days: 31))), isNull);
+      expect(state.copyWith(accountUid: 'account-b').hasLastVerifiedPremium,
+          isFalse);
+      expect(
+          state.copyWith(clearAccount: true).hasLastVerifiedPremium, isFalse);
+      expect(
+          LastVerifiedPremium.decode(jsonEncode(snapshot.toJson()), 'account-a',
+              now.add(const Duration(days: 31))),
+          isNull);
       await LastVerifiedPremium.clearForAccount('account-a');
       expect(await LastVerifiedPremium.load('account-a'), isNull);
     });

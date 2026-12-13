@@ -51,7 +51,174 @@ final class HuzurHeadingStream: NSObject, FlutterStreamHandler, CLLocationManage
 class PhotoSaveCallbackTarget: NSObject {
     private let completion: (Bool) -> Void
     init(completion: @escaping (Bool) -> Void) { self.completion = completion; super.init() }
-    @objc func image(_ image: UIImage, didFinishSavingWithError error: Error?, contextInfo: UnsafeRawPointer) { completion(error == nil) }
+    @objc func image(_ image: UIImage, didFinishSavingWithError error: Error?, contextInfo: UnsafeRawPointer?) { completion(error == nil) }
+}
+
+// One owner for Apple's queue. Flutter's IAP plugin only queries display prices.
+@MainActor
+private final class PremiumStore {
+    private let lifetime = "com.ilahi.tefekkur.lifetime_access"
+    private let subscriptions: Set<String> = [
+        "com.ilahi.tefekkur.monthly", "com.ilahi.tefekkur.annual"
+    ]
+    private let channel: FlutterMethodChannel
+    private var listener: Task<Void, Never>?
+    private var replay: Task<Void, Never>?
+    private var finishing = Set<UInt64>()
+    private var interactive: UUID?
+
+    init(channel: FlutterMethodChannel) {
+        self.channel = channel
+        listener = Task { [weak self] in
+            for await event in StoreKit.Transaction.updates {
+                guard !Task.isCancelled else { break }
+                await self?.process(event)
+            }
+        }
+        replay = Task { [weak self] in
+            for await event in StoreKit.Transaction.unfinished {
+                guard !Task.isCancelled else { break }
+                await self?.process(event)
+            }
+        }
+    }
+
+    deinit {
+        listener?.cancel()
+        replay?.cancel()
+    }
+
+    private func matches(_ id: String, _ type: StoreKit.Product.ProductType) -> Bool {
+        id == lifetime ? type == .nonConsumable : subscriptions.contains(id) && type == .autoRenewable
+    }
+
+    private func process(_ event: VerificationResult<StoreKit.Transaction>) async {
+        guard case .verified(let tx) = event, matches(tx.productID, tx.productType),
+              finishing.insert(tx.id).inserted else { return }
+        defer { finishing.remove(tx.id) }
+        // Refunds and upgrades also invalidate the snapshot. An event never grants access.
+        channel.invokeMethod("premiumEntitlementsChanged", arguments: nil)
+        await tx.finish()
+    }
+
+    private func entitlements(proof: Bool) async throws -> Any {
+        var rows: [[String: Any]] = []
+        var unverified = false
+        for await verification in StoreKit.Transaction.currentEntitlements {
+            try Task.checkCancellation()
+            switch verification {
+            case .verified(let tx):
+                guard matches(tx.productID, tx.productType), tx.revocationDate == nil,
+                      !tx.isUpgraded, tx.purchaseDate <= Date() else { continue }
+                var row: [String: Any] = [
+                    "productId": tx.productID, "transactionId": String(tx.id),
+                    "originalId": String(tx.originalID),
+                    "purchasedAt": Int64(tx.purchaseDate.timeIntervalSince1970 * 1000)
+                ]
+                if tx.productID != lifetime {
+                    guard let expiry = tx.expirationDate else { continue }
+                    row["expiresAt"] = Int64(expiry.timeIntervalSince1970 * 1000)
+                    if expiry <= Date() {
+                        guard let status = await tx.subscriptionStatus,
+                              status.state == .inGracePeriod,
+                              case .verified(let current) = status.transaction,
+                              current.id == tx.id, current.revocationDate == nil, !current.isUpgraded,
+                              case .verified(let renewal) = status.renewalInfo,
+                              let end = renewal.gracePeriodExpirationDate, end > Date() else { continue }
+                        row["gracePeriod"] = true
+                        row["graceExpiresAt"] = Int64(end.timeIntervalSince1970 * 1000)
+                    }
+                }
+                if proof { row["signedTransaction"] = verification.jwsRepresentation }
+                rows.append(row)
+            case .unverified(let tx, _):
+                if subscriptions.contains(tx.productID) || tx.productID == lifetime { unverified = true }
+            }
+        }
+        if rows.isEmpty && unverified { return failure("UNVERIFIED") }
+        return rows
+    }
+
+    private func failure(_ code: String) -> FlutterError {
+        FlutterError(code: "STOREKIT_" + code, message: nil, details: nil)
+    }
+
+    private func perform(_ method: String, _ args: [String: Any]) async throws -> Any {
+        switch method {
+        case "verifiedPremiumEntitlements":
+            return try await entitlements(proof: args["includeProof"] as? Bool == true)
+        case "syncPremiumPurchases":
+            try await AppStore.sync()
+            return true
+        case "managePremiumSubscriptions":
+            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+                .first(where: { $0.activationState == .foregroundActive }) else {
+                return failure("INACTIVE")
+            }
+            try await AppStore.showManageSubscriptions(in: scene)
+            return true
+        case "purchasePremiumProduct":
+            guard let id = args["productId"] as? String, id == lifetime || subscriptions.contains(id),
+                  let product = try await StoreKit.Product.products(for: [id]).first,
+                  product.id == id, matches(id, product.type) else { return failure("PRODUCT") }
+            try Task.checkCancellation()
+            guard UIApplication.shared.applicationState == .active else { return failure("INACTIVE") }
+            let purchase: StoreKit.Product.PurchaseResult
+            if let raw = args["accountToken"] as? String, let token = UUID(uuidString: raw) {
+                purchase = try await product.purchase(options: [.appAccountToken(token)])
+            } else {
+                purchase = try await product.purchase()
+            }
+            switch purchase {
+            case .success(let verification):
+                guard case .verified(let tx) = verification, tx.productID == id,
+                      matches(id, tx.productType), tx.revocationDate == nil, !tx.isUpgraded else {
+                    return failure("UNVERIFIED")
+                }
+                await process(verification)
+                return "success"
+            case .pending: return "pending"
+            case .userCancelled: return "cancelled"
+            @unknown default: return failure("UNKNOWN_RESULT")
+            }
+        default: return FlutterMethodNotImplemented
+        }
+    }
+
+    // MainActor serializes completion, including a late result after the watchdog.
+    func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+        let readOnly = call.method == "verifiedPremiumEntitlements"
+        let id = UUID()
+        if !readOnly {
+            guard interactive == nil else { result(failure("BUSY")); return }
+            interactive = id
+        }
+        var reply: FlutterResult? = result
+        func complete(_ value: Any) {
+            guard let callback = reply else { return }
+            reply = nil
+            if interactive == id { interactive = nil }
+            callback(value)
+        }
+        let worker = Task {
+            do {
+                let value = try await perform(call.method, call.arguments as? [String: Any] ?? [:])
+                complete(value)
+            } catch {
+                complete(failure("FAILED"))
+            }
+        }
+        let watchdog = Task {
+            let seconds: UInt64 = readOnly ? 13 : (call.method == "syncPremiumPurchases" ? 115 : 175)
+            do { try await Task.sleep(nanoseconds: seconds * 1_000_000_000) } catch { return }
+            worker.cancel()
+            complete(failure("TIMEOUT"))
+        }
+        Task {
+            await worker.value
+            watchdog.cancel()
+        }
+    }
 }
 
 @main
@@ -61,7 +228,7 @@ class PhotoSaveCallbackTarget: NSObject {
     private var nativeBridgeChannel: FlutterMethodChannel?
     private var cachedArtwork: MPMediaItemArtwork?
     private var remoteCommandsConfigured = false
-    private var premiumStoreBusy = false
+    private var premiumStore: PremiumStore?
 
 
 
@@ -76,138 +243,16 @@ class PhotoSaveCallbackTarget: NSObject {
             .setStreamHandler(HuzurHeadingStream())
         let bridgeChannel = FlutterMethodChannel(name: "com.ilahi.tefekkur/native_bridge", binaryMessenger: engineBridge.applicationRegistrar.messenger())
         self.nativeBridgeChannel = bridgeChannel
+        premiumStore = PremiumStore(channel: bridgeChannel)
         bridgeChannel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
             switch call.method {
-            case "verifiedPremiumEntitlements":
-                if #available(iOS 15.0, *) {
-                    Task { @MainActor in
-                        let products: Set<String> = [
-                            "com.ilahi.tefekkur.monthly",
-                            "com.ilahi.tefekkur.annual",
-                            "com.ilahi.tefekkur.lifetime_access"
-                        ]
-                        var rows: [[String: Any]] = []
-                        var unverified = false
-                        for await verification in StoreKit.Transaction.currentEntitlements {
-                            switch verification {
-                            case .verified(let transaction):
-                                guard products.contains(transaction.productID),
-                                      transaction.revocationDate == nil,
-                                      !transaction.isUpgraded else { continue }
-                                let lifetime = transaction.productID == "com.ilahi.tefekkur.lifetime_access"
-                                guard lifetime ? transaction.productType == .nonConsumable
-                                    : transaction.productType == .autoRenewable else { continue }
-                                var row: [String: Any] = [
-                                    "productId": transaction.productID,
-                                    "transactionId": String(transaction.id),
-                                    "originalId": String(transaction.originalID)
-                                ]
-                                if let expiry = transaction.expirationDate {
-                                    row["expiresAt"] = Int64(expiry.timeIntervalSince1970 * 1000)
-                                    // StoreKit currentEntitlements also includes the billing grace period.
-                                    row["gracePeriod"] = !lifetime && expiry <= Date()
-                                } else if !lifetime {
-                                    continue
-                                }
-                                rows.append(row)
-                            case .unverified(let transaction, _):
-                                if products.contains(transaction.productID) { unverified = true }
-                            }
-                        }
-                        if rows.isEmpty && unverified {
-                            result(FlutterError(code: "STOREKIT_UNVERIFIED", message: nil, details: nil))
-                        } else {
-                            result(rows)
-                        }
-                    }
-                } else {
+            case "verifiedPremiumEntitlements", "purchasePremiumProduct",
+                 "managePremiumSubscriptions", "syncPremiumPurchases":
+                guard let store = self?.premiumStore else {
                     result(FlutterError(code: "STOREKIT_UNAVAILABLE", message: nil, details: nil))
+                    return
                 }
-            case "purchasePremiumProduct":
-                if #available(iOS 15.0, *) {
-                    guard let self = self,
-                          let args = call.arguments as? [String: Any],
-                          let id = args["productId"] as? String,
-                          ["com.ilahi.tefekkur.monthly", "com.ilahi.tefekkur.annual",
-                           "com.ilahi.tefekkur.lifetime_access"].contains(id),
-                          !self.premiumStoreBusy else {
-                        result(FlutterError(code: "STOREKIT_BUSY_OR_INVALID", message: nil, details: nil))
-                        return
-                    }
-                    self.premiumStoreBusy = true
-                    Task { @MainActor in
-                        defer { self.premiumStoreBusy = false }
-                        do {
-                            guard let product = try await StoreKit.Product.products(for: [id]).first,
-                                  product.id == id else {
-                                result(FlutterError(code: "STOREKIT_PRODUCT_NOT_FOUND", message: nil, details: nil))
-                                return
-                            }
-                            let lifetime = id == "com.ilahi.tefekkur.lifetime_access"
-                            guard lifetime ? product.type == .nonConsumable : product.type == .autoRenewable else {
-                                result(FlutterError(code: "STOREKIT_PRODUCT_TYPE", message: nil, details: nil))
-                                return
-                            }
-                            switch try await product.purchase() {
-                            case .success(let verification):
-                                guard case .verified(let transaction) = verification,
-                                      ["com.ilahi.tefekkur.monthly", "com.ilahi.tefekkur.annual",
-                                       "com.ilahi.tefekkur.lifetime_access"].contains(transaction.productID),
-                                      transaction.revocationDate == nil else {
-                                    result(FlutterError(code: "STOREKIT_UNVERIFIED", message: nil, details: nil))
-                                    return
-                                }
-                                await transaction.finish()
-                                result("success")
-                            case .pending:
-                                result("pending")
-                            case .userCancelled:
-                                result("cancelled")
-                            @unknown default:
-                                result(FlutterError(code: "STOREKIT_UNKNOWN_RESULT", message: nil, details: nil))
-                            }
-                        } catch {
-                            result(FlutterError(code: "STOREKIT_PURCHASE_FAILED", message: nil, details: nil))
-                        }
-                    }
-                } else {
-                    result(FlutterError(code: "STOREKIT_UNAVAILABLE", message: nil, details: nil))
-                }
-            case "managePremiumSubscriptions":
-                if #available(iOS 15.0, *) {
-                    guard let self = self, !self.premiumStoreBusy,
-                          let scene = UIApplication.shared.connectedScenes
-                            .compactMap({ $0 as? UIWindowScene })
-                            .first(where: { $0.activationState == .foregroundActive }) else {
-                        result(FlutterError(code: "STOREKIT_BUSY_OR_INACTIVE", message: nil, details: nil))
-                        return
-                    }
-                    self.premiumStoreBusy = true
-                    Task { @MainActor in
-                        defer { self.premiumStoreBusy = false }
-                        do {
-                            try await AppStore.showManageSubscriptions(in: scene)
-                            result(true)
-                        } catch {
-                            result(FlutterError(code: "STOREKIT_MANAGE_FAILED", message: nil, details: nil))
-                        }
-                    }
-                } else {
-                    result(FlutterError(code: "STOREKIT_UNAVAILABLE", message: nil, details: nil))
-                }
-            case "syncPremiumPurchases":
-                if #available(iOS 15.0, *) {
-                    Task { @MainActor in
-                        do {
-                            try await AppStore.sync()
-                            result(true)
-                        } catch {
-                            result(FlutterError(code: "STOREKIT_SYNC_FAILED", message: nil, details: nil))
-                        }
-                    }
-                } else {
-                    result(FlutterError(code: "STOREKIT_UNAVAILABLE", message: nil, details: nil))
-                }
+                store.handle(call, result: result)
             case "enableHourlyLockScreenVerse":
                 if let args = call.arguments as? [String: Any] {
                     let ar = args["arabic"] as? String ?? ""
@@ -351,13 +396,25 @@ WidgetCenter.shared.reloadAllTimelines()
         remoteCommandsConfigured = true
         let cc = MPRemoteCommandCenter.shared()
         cc.playCommand.isEnabled = true
-        cc.playCommand.addTarget { [weak self] _ in self?.mediaChannel?.invokeMethod("remotePlay", arguments: nil); return .success }
+        cc.playCommand.addTarget { [weak self] _ in
+            DispatchQueue.main.async { self?.mediaChannel?.invokeMethod("remotePlay", arguments: nil) }
+            return .success
+        }
         cc.pauseCommand.isEnabled = true
-        cc.pauseCommand.addTarget { [weak self] _ in self?.mediaChannel?.invokeMethod("remotePause", arguments: nil); return .success }
+        cc.pauseCommand.addTarget { [weak self] _ in
+            DispatchQueue.main.async { self?.mediaChannel?.invokeMethod("remotePause", arguments: nil) }
+            return .success
+        }
         cc.nextTrackCommand.isEnabled = true
-        cc.nextTrackCommand.addTarget { [weak self] _ in self?.mediaChannel?.invokeMethod("remoteNext", arguments: nil); return .success }
+        cc.nextTrackCommand.addTarget { [weak self] _ in
+            DispatchQueue.main.async { self?.mediaChannel?.invokeMethod("remoteNext", arguments: nil) }
+            return .success
+        }
         cc.previousTrackCommand.isEnabled = true
-        cc.previousTrackCommand.addTarget { [weak self] _ in self?.mediaChannel?.invokeMethod("remotePrev", arguments: nil); return .success }
+        cc.previousTrackCommand.addTarget { [weak self] _ in
+            DispatchQueue.main.async { self?.mediaChannel?.invokeMethod("remotePrev", arguments: nil) }
+            return .success
+        }
     }
     private func updateNowPlayingMetadata(args: [String: Any]) {
         let title = args["title"] as? String ?? "Huzur"
@@ -401,6 +458,7 @@ WidgetCenter.shared.reloadAllTimelines()
         return art
     }
     private func savePhotoToLibrary(image: UIImage, result: @escaping FlutterResult) {
+        guard activePhotoTarget == nil else { result(false); return }
         let target = PhotoSaveCallbackTarget { [weak self] ok in DispatchQueue.main.async { self?.activePhotoTarget = nil; result(ok) } }
         self.activePhotoTarget = target
         UIImageWriteToSavedPhotosAlbum(image, target, #selector(PhotoSaveCallbackTarget.image(_:didFinishSavingWithError:contextInfo:)), nil)

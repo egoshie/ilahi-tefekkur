@@ -1,3 +1,6 @@
+import 'dart:io';
+import '../../core/services/huzur_api_service.dart';
+import '../../core/services/app_startup_service.dart';
 import 'legal_document.dart';
 import '../../l10n/language.dart';
 import 'dart:async';
@@ -41,6 +44,36 @@ class _LiquidGlassPaywallSheetState
   String _selectedTier = 'annual';
 
   bool _checkingDocument = false;
+  String? _tokenOwner;
+  String? _accountToken;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Platform.isIOS) unawaited(_prepareCommunityToken());
+  }
+
+  // Optional ownership link for server features. Never hold the purchase UI
+  // waiting for the community API, including when the server is unavailable.
+  Future<void> _prepareCommunityToken() async {
+    final uid = AppStartupService.currentUid;
+    if (uid == null) return;
+    final api = HuzurApiService();
+    try {
+      await AppStartupService.ensureFirebaseReady();
+      if (!mounted || uid != AppStartupService.currentUid) return;
+      final token = await api
+          .getPremiumAccountToken(expectedUid: uid)
+          .timeout(const Duration(seconds: 10));
+      if (!mounted || uid != AppStartupService.currentUid) return;
+      _tokenOwner = uid;
+      _accountToken = token;
+    } catch (e) {
+      debugPrint('Community ownership link: ${e.runtimeType}');
+    } finally {
+      api.close();
+    }
+  }
 
   Future<void> _openOfficialUrl(BuildContext sheet, String url) async {
     if (_checkingDocument) return;
@@ -77,7 +110,7 @@ class _LiquidGlassPaywallSheetState
     final premium = ref.watch(premiumServiceProvider);
     final notifier = ref.read(premiumServiceProvider.notifier);
     final offer = premium.regionalOffer;
-    final missingPrice = premium.isLoading && !premium.storeAvailable
+    final missingPrice = premium.catalogLoading
         ? context.l10n.loadingPrice
         : context.l10n.storePriceUnavailable;
 
@@ -87,6 +120,8 @@ class _LiquidGlassPaywallSheetState
             ? PremiumServiceNotifier.kAnnualId
             : PremiumServiceNotifier.kLifetimeId;
 
+    final canBuy = premium.storeAvailable &&
+        premium.storeProducts.containsKey(selectedStoreId);
     final selectedPlanAlreadyActive = premium.isPremium &&
         (premium.activePlanId == selectedStoreId ||
             premium.activePlanId == PremiumServiceNotifier.kLifetimeId);
@@ -299,7 +334,8 @@ class _LiquidGlassPaywallSheetState
                   price: offer.monthlyPrice ?? missingPrice,
                   subtitle: context.l10n.renewsMonthlyManageAnytime,
                   badge: null,
-                  active: premium.isPremium && premium.activePlanId == PremiumServiceNotifier.kMonthlyId,
+                  active: premium.isPremium &&
+                      premium.activePlanId == PremiumServiceNotifier.kMonthlyId,
                 ),
                 const SizedBox(height: 9),
                 _buildPlanCard(
@@ -308,7 +344,8 @@ class _LiquidGlassPaywallSheetState
                   price: offer.annualPrice ?? missingPrice,
                   subtitle: context.l10n.annualSubscriptionManagedInTheApp,
                   badge: context.l10n.recommended,
-                  active: premium.isPremium && premium.activePlanId == PremiumServiceNotifier.kAnnualId,
+                  active: premium.isPremium &&
+                      premium.activePlanId == PremiumServiceNotifier.kAnnualId,
                 ),
                 const SizedBox(height: 9),
                 _buildPlanCard(
@@ -317,7 +354,9 @@ class _LiquidGlassPaywallSheetState
                   price: offer.lifetimePrice ?? missingPrice,
                   subtitle: context.l10n.onePaymentLifetimeAccess,
                   badge: context.l10n.oneTime,
-                  active: premium.isPremium && premium.activePlanId == PremiumServiceNotifier.kLifetimeId,
+                  active: premium.isPremium &&
+                      premium.activePlanId ==
+                          PremiumServiceNotifier.kLifetimeId,
                 ),
                 const SizedBox(height: 14),
                 Text(context.l10n.renewalNotice,
@@ -355,24 +394,41 @@ class _LiquidGlassPaywallSheetState
                   emeraldGlow: true,
                   borderRadius: 20,
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  onTap: premium.isLoading || selectedPlanAlreadyActive
+                  onTap: premium.isLoading ||
+                          selectedPlanAlreadyActive ||
+                          !canBuy
                       ? null
                       : () async {
-                          if (_selectedTier == 'lifetime' && premium.isPremium) {
-                            final accepted = await showDialog<bool>(context: context,
+                          final tier = _selectedTier;
+                          if (tier == 'lifetime') {
+                            final accepted = await showDialog<bool>(
+                                context: context,
                                 builder: (ctx) => AlertDialog(
-                                  title: Text(ctx.l10n.lifetimeAccess),
-                                  content: Text(ctx.l10n.lifetimeRenewalWarning),
-                                  actions: [
-                                    TextButton(onPressed: () => Navigator.pop(ctx, false),
-                                        child: Text(ctx.l10n.cancel)),
-                                    FilledButton(onPressed: () => Navigator.pop(ctx, true),
-                                        child: Text(ctx.l10n.getHuzurPremium)),
-                                  ],
-                                ));
+                                      scrollable: true,
+                                      title: Text(ctx.l10n.lifetimeAccess),
+                                      content:
+                                          Text(ctx.l10n.lifetimeRenewalWarning),
+                                      actions: [
+                                        TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, false),
+                                            child: Text(ctx.l10n.cancel)),
+                                        FilledButton(
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, true),
+                                            child:
+                                                Text(ctx.l10n.getHuzurPremium)),
+                                      ],
+                                    ));
                             if (accepted != true || !mounted) return;
                           }
-                          await notifier.activatePlan(_selectedTier);
+                          if (premium.accountUid !=
+                              ref.read(premiumServiceProvider).accountUid) {
+                            return;
+                          }
+                          await notifier.activatePlan(tier,
+                              accountToken: _accountToken,
+                              tokenOwner: _tokenOwner);
                         },
                   child: Center(
                     child: premium.isLoading
@@ -385,11 +441,13 @@ class _LiquidGlassPaywallSheetState
                             ),
                           )
                         : Text(
-                            premium.isPremium
-                                ? (selectedPlanAlreadyActive
-                                    ? context.l10n.activeOnYourAccount
-                                    : context.l10n.changePlan)
-                                : context.l10n.getHuzurPremium,
+                            !canBuy && !selectedPlanAlreadyActive
+                                ? missingPrice
+                                : premium.isPremium
+                                    ? (selectedPlanAlreadyActive
+                                        ? context.l10n.activeOnYourAccount
+                                        : context.l10n.changePlan)
+                                    : context.l10n.getHuzurPremium,
                             style: const TextStyle(
                               color: Color(0xFFFFE082),
                               fontSize: 15,
@@ -399,9 +457,20 @@ class _LiquidGlassPaywallSheetState
                   ),
                 ),
                 const SizedBox(height: 9),
+                if (!canBuy &&
+                    !premium.catalogLoading &&
+                    !selectedPlanAlreadyActive)
+                  TextButton.icon(
+                      onPressed: premium.isLoading
+                          ? null
+                          : () => notifier.reloadCatalog(),
+                      icon: const Icon(Icons.refresh),
+                      label: Text(context.l10n.retry)),
                 if (premium.isPremium) ...[
                   OutlinedButton.icon(
-                    onPressed: premium.isLoading ? null : notifier.manageAppleSubscriptions,
+                    onPressed: premium.isLoading
+                        ? null
+                        : notifier.manageAppleSubscriptions,
                     icon: const Icon(Icons.settings_outlined),
                     label: Text(context.l10n.manageApplePlans),
                   ),
@@ -633,20 +702,31 @@ class _LiquidGlassPaywallSheetState
       emeraldGlow: isSelected,
       borderRadius: 20,
       padding: const EdgeInsets.all(14),
-      onTap: () {
-        HapticFeedback.selectionClick();
-        setState(() => _selectedTier = id);
-      },
+      onTap: ref.read(premiumServiceProvider).isLoading
+          ? null
+          : () {
+              HapticFeedback.selectionClick();
+              setState(() => _selectedTier = id);
+            },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                color: isSelected ? const Color(0xFFFFE082) : Colors.white54, size: 20),
+            Icon(
+                isSelected
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                color: isSelected ? const Color(0xFFFFE082) : Colors.white54,
+                size: 20),
             const Spacer(),
-            if (active) Flexible(child: Text(context.l10n.activeOnYourAccount,
-                textAlign: TextAlign.end,
-                style: const TextStyle(color: Color(0xFF70DDB9), fontSize: 11, fontWeight: FontWeight.w700))),
+            if (active)
+              Flexible(
+                  child: Text(context.l10n.activeOnYourAccount,
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(
+                          color: Color(0xFF70DDB9),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700))),
           ]),
           const SizedBox(height: 8),
           if (badge != null) ...[

@@ -428,12 +428,11 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       if (!mounted || !sheetContext.mounted) return;
       final countryCode = prefs.getString('huzur_world_country_code') ?? 'TR';
 
-      await _api
-          .createDuaPost(
-            body: body,
-            countryCode: countryCode,
-          )
-          .timeout(const Duration(seconds: 32));
+      await _api.createDuaPost(
+        body: body,
+        countryCode: countryCode,
+        expectedUid: widget.uid!,
+      );
 
       if (!mounted) return;
       _draft = '';
@@ -441,6 +440,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       _message(appText.prayerShared);
       await _loadPosts();
     } catch (error) {
+      if (!mounted) return;
       if (error is HuzurApiException &&
           error.apiCode == 'community_restricted') {
         await _loadCommunityRestriction();
@@ -454,7 +454,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 : appText.couldNotShareYourPrayerTry;
         if (!sheetContext.mounted) _message(_composerError!);
       }
-      debugPrint('Huzur dua paylaşımı: $error');
+      debugPrint('Huzur dua paylaşımı: ${error.runtimeType}');
     } finally {
       _sending = false;
       if (sheetContext.mounted) refresh(() {});
@@ -499,6 +499,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
             : appText.ameenMayAllahAcceptIt,
       );
     } catch (error) {
+      if (!mounted) return;
       if (error is HuzurApiException &&
           error.apiCode == 'community_restricted') {
         await _loadCommunityRestriction();

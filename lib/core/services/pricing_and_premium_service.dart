@@ -54,8 +54,7 @@ class LastVerifiedPremium {
       uid.isNotEmpty &&
       PremiumServiceNotifier._productIds.contains(plan) &&
       !now.isBefore(checkedAt) &&
-      (expiresAt?.isAfter(now) ??
-          (plan == PremiumServiceNotifier.kLifetimeId));
+      (expiresAt?.isAfter(now) ?? (plan == PremiumServiceNotifier.kLifetimeId));
 
   static String _key(String uid) =>
       'huzur.premium.last_verified.v1.${base64Url.encode(utf8.encode(uid))}';
@@ -67,8 +66,7 @@ class LastVerifiedPremium {
         'expiresAt': expiresAt?.toUtc().toIso8601String(),
       };
 
-  static LastVerifiedPremium? decode(
-      String raw, String uid, DateTime now) {
+  static LastVerifiedPremium? decode(String raw, String uid, DateTime now) {
     try {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       if (data['uid'] != uid) return null;
@@ -94,9 +92,8 @@ class LastVerifiedPremium {
   Future<void> save() async {
     final prefs = await SharedPreferences.getInstance();
     final previous = prefs.getString(_key(uid));
-    final cached = previous == null
-        ? null
-        : decode(previous, uid, DateTime.now());
+    final cached =
+        previous == null ? null : decode(previous, uid, DateTime.now());
     if (cached != null && cached.checkedAt.isAfter(checkedAt)) return;
     if (!await prefs.setString(_key(uid), jsonEncode(toJson()))) {
       throw StateError('Could not save last verified plan');
@@ -121,6 +118,7 @@ class PremiumState {
       lastVerifiedPremium?.uid == accountUid &&
       (lastVerifiedPremium?.activeAt(DateTime.now()) ?? false);
   final bool storeAvailable;
+  final bool catalogLoading;
   final String activePlanId;
   final PremiumMessage? statusMessage;
   final RegionalOffer regionalOffer;
@@ -134,6 +132,7 @@ class PremiumState {
     this.isEntitlementPending = false,
     this.lastVerifiedPremium,
     this.storeAvailable = false,
+    this.catalogLoading = false,
     required this.activePlanId,
     this.statusMessage,
     required this.regionalOffer,
@@ -150,6 +149,7 @@ class PremiumState {
     LastVerifiedPremium? lastVerifiedPremium,
     bool clearLastVerifiedPremium = false,
     bool? storeAvailable,
+    bool? catalogLoading,
     String? activePlanId,
     PremiumMessage? statusMessage,
     RegionalOffer? regionalOffer,
@@ -170,6 +170,7 @@ class PremiumState {
           ? null
           : lastVerifiedPremium ?? this.lastVerifiedPremium,
       storeAvailable: storeAvailable ?? this.storeAvailable,
+      catalogLoading: catalogLoading ?? this.catalogLoading,
       activePlanId: clearAccount ||
               (accountUid != null &&
                   accountUid != this.accountUid &&
@@ -200,9 +201,10 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   };
 
   late final InAppPurchase _iap = InAppPurchase.instance;
-  static const _storeKitBridge = MethodChannel('com.ilahi.tefekkur/native_bridge');
+  static const _storeKitBridge =
+      MethodChannel('com.ilahi.tefekkur/native_bridge');
 
-  StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
+  Timer? _updateDebounce;
   StreamSubscription<User?>? _authSub;
   Future<void>? _authSetup;
   String? _accountUid;
@@ -211,11 +213,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   int _verificationRevision = 0;
   Timer? _refresh;
   Timer? _renew;
-  int? _purchaseGeneration;
+  int? _operationGeneration;
   DateTime? _validUntil;
   DateTime? _verifiedAt;
   DateTime? _checkedFreeAt;
-  int? _restoringGeneration;
+  bool get _busy => _operationGeneration != null;
   Future<bool>? _verificationInFlight;
 
   // The verified StoreKit entitlement is scoped to the current signed-in session.
@@ -258,7 +260,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         responseRevision: revision,
       );
 
-  void _clearAccess({PremiumMessage? message, bool loading = false,
+  void _clearAccess(
+      {PremiumMessage? message,
+      bool loading = false,
       bool clearLastVerifiedPremium = false}) {
     _refresh?.cancel();
     _renew?.cancel();
@@ -271,7 +275,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       clearAccount: _accountUid == null,
       isSandboxUnlocked: false,
       activePlanId: 'free',
-      isLoading: loading,
+      isLoading: loading || _busy,
       isEntitlementPending: loading,
       clearLastVerifiedPremium: clearLastVerifiedPremium,
       statusMessage: message,
@@ -285,8 +289,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _accountGeneration++;
     _verificationRevision++;
     _verificationInFlight = null;
-    _restoringGeneration = null;
-    _purchaseGeneration = null;
+    _operationGeneration = null;
     _clearAccess(
       loading: uid != null && Platform.isIOS,
       clearLastVerifiedPremium: true,
@@ -386,8 +389,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     bool allowLegacyClaim = false,
     String? expectedUid,
     int? expectedGeneration,
-  }) => verifyStoreKitPremium(expectedUid: expectedUid,
-      expectedGeneration: expectedGeneration);
+  }) =>
+      verifyStoreKitPremium(
+          expectedUid: expectedUid, expectedGeneration: expectedGeneration);
 
   static DateTime? _date(Object? raw) {
     final n = int.tryParse(raw.toString());
@@ -447,34 +451,77 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
   // Only called with rows from the native verified StoreKit bridge.
   // currentEntitlements includes active subscriptions in Apple's grace period.
-  static ({String plan, DateTime until, DateTime? expiresAt})? storeKitEntitlement(
-      Map<Object?, Object?> row, DateTime now) {
+  static ({String plan, DateTime until, DateTime? expiresAt})?
+      storeKitEntitlement(Map<Object?, Object?> row, DateTime now) {
     final plan = row['productId'];
     if (plan is! String || !_productIds.contains(plan)) return null;
-    final expiry = _date(row['expiresAt']);
+    if (row['revoked'] == true ||
+        row['isUpgraded'] == true ||
+        row['verified'] == false ||
+        row['revocationDate'] != null) {
+      return null;
+    }
+    final start = _date(row['purchasedAt']);
+    if (row['purchasedAt'] != null && (start == null || start.isAfter(now))) {
+      return null;
+    }
+    var expiry = _date(row['expiresAt']);
     var until = now.add(const Duration(minutes: 2));
     if (plan != kLifetimeId) {
       if (expiry == null) return null;
       if (!expiry.isAfter(now)) {
-        if (row['gracePeriod'] != true) return null;
-      } else if (expiry.isBefore(until)) {
+        final end = _date(row['graceExpiresAt']);
+        if (row['gracePeriod'] != true || end == null || !end.isAfter(now)) {
+          return null;
+        }
+        expiry = end;
+      }
+      if (expiry.isBefore(until)) {
         until = expiry;
       }
     }
     return (plan: plan, until: until, expiresAt: expiry);
   }
 
-  Future<List<Map<Object?, Object?>>> _nativeEntitlements() async {
-    final rows = await _storeKitBridge
-        .invokeListMethod<Object?>('verifiedPremiumEntitlements')
-        .timeout(const Duration(seconds: 15));
+  // Only current transactions compete. A longer expiry is not evidence that
+  // Apple has switched an account to a newly selected plan.
+  static Map<Object?, Object?>? activeRow(
+      Iterable<Map<Object?, Object?>> rows, DateTime now) {
+    Map<Object?, Object?>? best;
+    for (final row in rows) {
+      if (storeKitEntitlement(row, now) == null) continue;
+      if (row['productId'] == kLifetimeId) return row;
+      if (best == null ||
+          (_date(row['purchasedAt'])?.millisecondsSinceEpoch ?? 0) >
+              (_date(best['purchasedAt'])?.millisecondsSinceEpoch ?? 0)) {
+        best = row;
+      }
+    }
+    return best;
+  }
+
+  static Future<List<Map<Object?, Object?>>> _nativeEntitlements(
+      {bool proof = false}) async {
+    final rows = await _storeKitBridge.invokeListMethod<Object?>(
+        'verifiedPremiumEntitlements',
+        {'includeProof': proof}).timeout(const Duration(seconds: 15));
     if (rows == null) throw StateError('Missing StoreKit response');
     return rows.map((row) => Map<Object?, Object?>.from(row as Map)).toList();
   }
 
-  Future<void> _grantVerifiedAccess(
-      ({String plan, DateTime until}) access, PremiumMessage message,
-      DateTime? actualExpiry) async {
+  // Request Apple's proof only for a server operation. Never cache or log JWS.
+  static Future<Map<Object?, Object?>?> communityProof(
+      String expectedUid) async {
+    if (!Platform.isIOS || AppStartupService.currentUid != expectedUid) {
+      return null;
+    }
+    final rows = await _nativeEntitlements(proof: true);
+    if (AppStartupService.currentUid != expectedUid) return null;
+    return activeRow(rows, DateTime.now());
+  }
+
+  Future<void> _grantVerifiedAccess(({String plan, DateTime until}) access,
+      PremiumMessage message, DateTime? actualExpiry) async {
     _refresh?.cancel();
     _renew?.cancel();
     _verifiedAt = DateTime.now();
@@ -483,7 +530,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     final uid = _accountUid;
     if (uid == null) return;
     final snapshot = LastVerifiedPremium(
-        uid: uid, plan: access.plan, checkedAt: _verifiedAt!,
+        uid: uid,
+        plan: access.plan,
+        checkedAt: _verifiedAt!,
         expiresAt: actualExpiry);
     final generation = _accountGeneration;
     final validity = access.until.difference(_verifiedAt!);
@@ -506,7 +555,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       isPremium: true,
       isSandboxUnlocked: false,
       activePlanId: access.plan,
-      isLoading: _purchaseGeneration != null || _restoringGeneration != null,
+      isLoading: _busy,
       isEntitlementPending: false,
       lastVerifiedPremium: snapshot,
       statusMessage: message,
@@ -550,8 +599,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return verified && _sameAccount(uid, generation) && state.isPremium;
     }
     final revision = ++_verificationRevision;
-    final request =
-        _verifyForAccount(uid, generation, revision);
+    final request = _verifyForAccount(uid, generation, revision);
     _verificationInFlight = request;
     try {
       final verified = await request;
@@ -586,20 +634,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       final rows = await _nativeEntitlements();
       if (!current()) return false;
       final now = DateTime.now();
-      final grants = rows.map((row) => storeKitEntitlement(row, now))
-          .whereType<({String plan, DateTime until, DateTime? expiresAt})>()
-          .toList();
-      grants.sort((a, b) {
-        if (a.plan == kLifetimeId && b.plan != kLifetimeId) return -1;
-        if (b.plan == kLifetimeId && a.plan != kLifetimeId) return 1;
-        return (b.expiresAt ?? b.until).compareTo(a.expiresAt ?? a.until);
-      });
-      if (grants.isNotEmpty) {
-        final grant = grants.first;
-        await _grantVerifiedAccess(
-            (plan: grant.plan, until: grant.until),
-            (t) => t.premiumVerifiedForYourHuzurAccount,
-            grant.expiresAt);
+      final active = activeRow(rows, now);
+      final grant = active == null ? null : storeKitEntitlement(active, now);
+      if (grant != null) {
+        await _grantVerifiedAccess((plan: grant.plan, until: grant.until),
+            (t) => t.premiumVerifiedForYourHuzurAccount, grant.expiresAt);
         return true;
       }
       try {
@@ -607,13 +646,21 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
             .timeout(const Duration(seconds: 3));
       } catch (_) {}
       if (!current()) return false;
-      _clearAccess(clearLastVerifiedPremium: true,
+      _clearAccess(
+          clearLastVerifiedPremium: true,
           message: (t) => t.noActivePremiumOnThisHuzur);
       _checkedFreeAt = DateTime.now();
       return false;
     } catch (error) {
       if (current()) {
-        if (state.isPremium && (_validUntil?.isAfter(DateTime.now()) ?? false)) {
+        if (error is PlatformException && error.code == 'STOREKIT_UNVERIFIED') {
+          _clearAccess(
+              clearLastVerifiedPremium: true,
+              message: (t) => t.serverVerificationFailedTryAgain);
+          return false;
+        }
+        if (state.isPremium &&
+            (_validUntil?.isAfter(DateTime.now()) ?? false)) {
           return true;
         }
         _clearAccess(message: (t) => t.serverVerificationFailedTryAgain);
@@ -623,25 +670,48 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
   }
 
+  void _invalidateVerification() {
+    _verificationRevision++;
+    _verificationInFlight = null;
+    _checkedFreeAt = null;
+  }
+
+  Future<bool> refreshFromApple() {
+    if (!mounted || _busy) return Future.value(false);
+    _invalidateVerification();
+    return verifyStoreKitPremium();
+  }
+
   Future<void> _initStoreKit() async {
-    // Listen before Firebase or preferences I/O so early transaction events
-    // are not lost during a cold launch. The handler verifies the account.
     if (Platform.isIOS) {
-      try {
-        _purchaseSub = _iap.purchaseStream.listen(
-          _onPurchaseUpdate,
-          onError: (Object error) {
-            if (!mounted) return;
-            state = state.copyWith(
-              isLoading: false,
-              statusMessage: (t) => t.appStorePaymentConnectionLost,
-            );
-          },
-        );
-      } catch (error) {
-        debugPrint('HUZUR_PREMIUM listener: ${error.runtimeType}');
-      }
+      _storeKitBridge.setMethodCallHandler((call) async {
+        if (!mounted || call.method != 'premiumEntitlementsChanged') return;
+        _updateDebounce?.cancel();
+        _updateDebounce = Timer(const Duration(milliseconds: 150), () {
+          if (mounted && !_busy) unawaited(refreshFromApple());
+        });
+      });
+      unawaited(reloadCatalog());
     }
+    unawaited(_cleanLegacyFlags()
+        .timeout(const Duration(seconds: 3), onTimeout: () {}));
+    try {
+      await _ensureAuthListener();
+      if (mounted && AppStartupService.currentUid != null) {
+        unawaited(verifyStoreKitPremium());
+      }
+    } catch (_) {
+      if (mounted) _clearAccess(message: (t) => t.premiumConnectionNotReady);
+    }
+    if (mounted && !Platform.isIOS) {
+      state = state.copyWith(
+          isLoading: false,
+          isEntitlementPending: false,
+          statusMessage: (t) => t.premiumPurchasesAreCurrentlyAvailableOn);
+    }
+  }
+
+  Future<void> _cleanLegacyFlags() async {
     // Eski yerel Premium bayrakları artık yetki kaynağı değildir.
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -650,31 +720,12 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     } catch (_) {
       // Yerel önbellek temizlenemese de doğrulama bundan etkilenmez.
     }
+  }
 
-    if (!mounted) return;
-    // Start observing accounts and refresh native StoreKit entitlements.
-    try {
-      await _ensureAuthListener();
-      if (AppStartupService.currentUid != null) {
-        unawaited(verifyStoreKitPremium());
-      }
-    } catch (_) {
-      if (mounted) _clearAccess(message: (t) => t.premiumConnectionNotReady);
-    }
-
-    if (!mounted) return;
-    if (!Platform.isIOS) {
-      state = state.copyWith(
-        isPremium: false,
-        activePlanId: 'free',
-        isLoading: false,
-        isEntitlementPending: false,
-        storeAvailable: false,
-        statusMessage: (t) => t.premiumPurchasesAreCurrentlyAvailableOn,
-      );
-      return;
-    }
-
+  Future<void> reloadCatalog() async {
+    if (!mounted || !Platform.isIOS || state.catalogLoading || _busy) return;
+    state = state.copyWith(
+        catalogLoading: true, statusMessage: state.statusMessage);
     try {
       final available =
           await _iap.isAvailable().timeout(const Duration(seconds: 15));
@@ -683,8 +734,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       if (!available) {
         state = state.copyWith(
           storeAvailable: false,
-          isLoading: false,
-          statusMessage: state.isPremium ? null : (t) => t.appStoreUnavailable,
+          statusMessage:
+              _busy ? state.statusMessage : (t) => t.appStoreUnavailable,
         );
         return;
       }
@@ -696,7 +747,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       final products = <String, ProductDetails>{};
 
       for (final product in response.productDetails) {
-        if (_productIds.contains(product.id)) {
+        if (_productIds.contains(product.id) &&
+            product.price.trim().isNotEmpty) {
           products[product.id] = product;
         }
       }
@@ -713,7 +765,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       );
 
       state = state.copyWith(
-        storeAvailable: true,
+        storeAvailable: products.isNotEmpty,
         storeProducts: products,
         regionalOffer: liveOffer,
         statusMessage: state.statusMessage ??
@@ -727,13 +779,13 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       state = state.copyWith(
         storeAvailable: false,
         statusMessage:
-            state.isPremium ? null : (t) => t.couldNotLoadAppStoreProducts,
+            _busy ? state.statusMessage : (t) => t.couldNotLoadAppStoreProducts,
       );
-    }
-
-    // Account verification is independent of the product catalog.
-    if (mounted && _accountUid == null) {
-      state = state.copyWith(isLoading: false);
+    } finally {
+      if (mounted) {
+        state = state.copyWith(
+            catalogLoading: false, statusMessage: state.statusMessage);
+      }
     }
   }
 
@@ -750,219 +802,109 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
   }
 
-  // Apple owns the purchase UI and its result. A successful request is not
-  // a new entitlement until currentEntitlements confirms the active product.
-  Future<void> activatePlan(String planId) async {
-    if (!Platform.isIOS || state.isLoading ||
-        _purchaseGeneration != null || _restoringGeneration != null) return;
-    try {
-      await _ensureAuthListener();
-    } catch (_) {
-      if (mounted) _clearAccess(message: (t) => t.secureConnectionNotReady);
-      return;
+  Future<void> activatePlan(String planId,
+      {String? accountToken, String? tokenOwner}) {
+    final id = _mapPlanToStoreId(planId);
+    if (id == null ||
+        !state.storeAvailable ||
+        !state.storeProducts.containsKey(id)) {
+      state = state.copyWith(
+          statusMessage: (t) =>
+              id == null ? t.invalidPremiumPlan : t.storePriceUnavailable);
+      return Future.value();
     }
-    if (!mounted) return;
+    if (state.isPremium &&
+        (state.activePlanId == id || state.activePlanId == kLifetimeId)) {
+      state = state.copyWith(statusMessage: (t) => t.activeOnYourAccount);
+      return Future.value();
+    }
+    return _perform('purchasePremiumProduct',
+        product: id, token: tokenOwner == _accountUid ? accountToken : null);
+  }
+
+  Future<void> restorePurchases() => _perform('syncPremiumPurchases');
+
+  Future<void> manageAppleSubscriptions() =>
+      _perform('managePremiumSubscriptions');
+
+  Future<void> _perform(String method, {String? product, String? token}) async {
+    if (!mounted || !Platform.isIOS || state.isLoading || _busy) return;
     final uid = AppStartupService.currentUid;
-    _syncAccount(uid);
-    if (uid == null) {
+    if (uid == null || _accountUid != uid) {
       state = state.copyWith(statusMessage: (t) => t.signInWithAppleForHuzur);
       return;
     }
     final generation = _accountGeneration;
-    final storeId = _mapPlanToStoreId(planId);
-    if (storeId == null) {
-      state = state.copyWith(statusMessage: (t) => t.invalidPremiumPlan);
-      return;
-    }
-    if (state.isPremium &&
-        (state.activePlanId == storeId || state.activePlanId == kLifetimeId)) {
-      state = state.copyWith(statusMessage: (t) => t.activeOnYourAccount);
-      return;
-    }
-    if (_purchaseGeneration != null || _restoringGeneration != null) return;
-    _purchaseGeneration = generation;
-    state = state.copyWith(isLoading: true, statusMessage: null);
-    PremiumMessage? message;
-    try {
-      final outcome = await _storeKitBridge.invokeMethod<String>(
-          'purchasePremiumProduct', {'productId': storeId})
-          .timeout(const Duration(minutes: 3));
-      if (!_sameAccount(uid, generation)) return;
-      _verificationInFlight = null;
-      _verificationRevision++;
-      await verifyStoreKitPremium(expectedUid: uid,
-          expectedGeneration: generation);
-      if (!_sameAccount(uid, generation)) return;
-      if (outcome == 'pending') {
-        message = (t) => t.waitingForApplePurchase;
-      } else if (outcome == 'cancelled') {
-        message = (t) => t.applePurchaseIncomplete;
-      } else if (outcome == 'success') {
-        message = state.isPremium && state.activePlanId == storeId
-            ? (t) => t.premiumVerifiedForYourHuzurAccount
-            : (t) => t.planChangeCheckApple;
-      } else {
-        message = (t) => t.couldNotStartAppStorePurchase;
-      }
-    } on TimeoutException {
-      message = (t) => t.waitingForApplePurchase;
-    } catch (error) {
-      debugPrint('HUZUR_IAP native purchase: ${error.runtimeType}');
-      message = (t) => t.couldNotStartAppStorePurchase;
-    } finally {
-      if (_sameAccount(uid, generation)) {
-        _purchaseGeneration = null;
-        state = state.copyWith(isLoading: false,
-            statusMessage: message ?? state.statusMessage);
-      }
-    }
-  }
-
-  Future<void> manageAppleSubscriptions() async {
-    if (!Platform.isIOS || state.isLoading || _purchaseGeneration != null ||
-        _restoringGeneration != null) return;
-    final uid = AppStartupService.currentUid;
-    if (uid == null) return;
-    final generation = _accountGeneration;
-    _purchaseGeneration = generation;
-    state = state.copyWith(isLoading: true);
-    try {
-      await _storeKitBridge.invokeMethod<bool>('managePremiumSubscriptions')
-          .timeout(const Duration(minutes: 3));
-      if (!_sameAccount(uid, generation)) return;
-      _verificationInFlight = null;
-      _verificationRevision++;
-      await verifyStoreKitPremium(expectedUid: uid,
-          expectedGeneration: generation);
-    } catch (error) {
-      debugPrint('HUZUR_IAP subscription management: ${error.runtimeType}');
-      if (_sameAccount(uid, generation)) {
-        state = state.copyWith(statusMessage: (t) => t.couldNotOpenTheAppStore);
-      }
-    } finally {
-      if (_sameAccount(uid, generation)) {
-        _purchaseGeneration = null;
-        state = state.copyWith(isLoading: false, statusMessage: state.statusMessage);
-      }
-    }
-  }
-
-  Future<void> _onPurchaseUpdate(List<PurchaseDetails> detailsList) async {
-    try {
-      await _ensureAuthListener();
-    } catch (error) {
-      debugPrint('Purchase session: ${error.runtimeType}');
-      return;
-    }
-    if (!mounted) return;
-    final uid = AppStartupService.currentUid;
-    _syncAccount(uid);
-    if (uid == null) return;
-    final generation = _accountGeneration;
-    if (_purchaseGeneration != null) return;
-    for (final purchase in detailsList) {
-      if (!_sameAccount(uid, generation)) return;
-      if (!_productIds.contains(purchase.productID)) continue;
-      switch (purchase.status) {
-        case PurchaseStatus.pending:
-          // Ask to Buy can take days. StoreKit will send another event.
-          state = state.copyWith(
-            isLoading: false,
-            statusMessage: (t) => t.waitingForApplePurchase,
-          );
-          break;
-        case PurchaseStatus.error:
-        case PurchaseStatus.canceled:
-          state = state.copyWith(
-            isLoading: false,
-            statusMessage: (t) => t.applePurchaseIncomplete,
-          );
-          break;
-        case PurchaseStatus.purchased:
-        case PurchaseStatus.restored:
-          bool exactPurchaseVerified = false;
-          try {
-            final rows = await _nativeEntitlements();
-            if (!_sameAccount(uid, generation)) return;
-            final now = DateTime.now();
-            exactPurchaseVerified = rows.any((row) =>
-                row['productId'] == purchase.productID &&
-                purchase.purchaseID != null &&
-                (row['transactionId'] == purchase.purchaseID ||
-                    row['originalId'] == purchase.purchaseID) &&
-                storeKitEntitlement(row, now) != null);
-          } catch (error) {
-            debugPrint('StoreKit entitlements: ${error.runtimeType}');
-          }
-          if (!_sameAccount(uid, generation)) return;
-          if (exactPurchaseVerified && purchase.pendingCompletePurchase) {
-            try {
-              await _iap
-                  .completePurchase(purchase)
-                  .timeout(const Duration(seconds: 25));
-            } catch (error) {
-              debugPrint('Purchase completion: ${error.runtimeType}');
-            }
-          }
-          if (!_sameAccount(uid, generation)) return;
-          // Re-read the native entitlement after the transaction.
-          if (_restoringGeneration != generation) {
-            await verifyStoreKitPremium();
-            if (exactPurchaseVerified &&
-                _sameAccount(uid, generation) &&
-                !state.isPremium) {
-              await verifyStoreKitPremium();
-            }
-          }
-          break;
-      }
-    }
-  }
-
-  Future<void> restorePurchases() async {
-    if (!Platform.isIOS) return;
-    try {
-      await _ensureAuthListener();
-    } catch (_) {
-      if (mounted) _clearAccess(message: (t) => t.secureConnectionNotReady);
-      return;
-    }
-    if (!mounted) return;
-    final uid = AppStartupService.currentUid;
-    _syncAccount(uid);
-    if (uid == null) {
-      _clearAccess(message: (t) => t.signInToHuzurToRestore);
-      return;
-    }
-    final generation = _accountGeneration;
-    if (_restoringGeneration == generation || _purchaseGeneration != null) return;
-    _restoringGeneration = generation;
+    final restore = method == 'syncPremiumPurchases';
+    _operationGeneration = generation;
+    _invalidateVerification();
     state = state.copyWith(
-      isLoading: true,
-      statusMessage: (t) => t.checkingApplePurchases,
-    );
+        isLoading: true,
+        isEntitlementPending: false,
+        statusMessage: restore ? (t) => t.checkingApplePurchases : null);
+    PremiumMessage? message;
+    bool current() =>
+        _sameAccount(uid, generation) && _operationGeneration == generation;
+    bool refreshed = false;
     try {
-      await _storeKitBridge.invokeMethod<bool>('syncPremiumPurchases')
-          .timeout(const Duration(minutes: 2));
-      if (!_sameAccount(uid, generation)) return;
-      // Ignore any pre-sync verification still in flight.
-      _verificationInFlight = null;
-      _verificationRevision++;
-      await verifyStoreKitPremium(
-        expectedUid: uid,
-        expectedGeneration: generation,
-      );
-    } catch (_) {
-      if (_sameAccount(uid, generation)) {
-        _clearAccess(message: (t) => t.couldNotRestorePurchasesTryAgain);
+      final outcome = await _storeKitBridge.invokeMethod<Object>(method, {
+        if (product != null) 'productId': product,
+        if (token != null) 'accountToken': token,
+      }).timeout(Duration(minutes: restore ? 2 : 3));
+      if (!current()) return;
+      if (outcome == 'pending' || outcome == 'cancelled') {
+        message = outcome == 'pending'
+            ? (t) => t.waitingForApplePurchase
+            : (t) => t.applePurchaseIncomplete;
+        return;
       }
+      if (outcome != (product == null ? true : 'success')) {
+        throw StateError('StoreKit response');
+      }
+      _invalidateVerification();
+      await verifyStoreKitPremium(
+          expectedUid: uid, expectedGeneration: generation);
+      if (!current()) return;
+      refreshed = true;
+      if (product != null &&
+          (!state.isPremium || state.activePlanId != product)) {
+        message = (t) => t.planChangeCheckApple;
+      }
+    } catch (error) {
+      debugPrint('StoreKit operation: ${error.runtimeType}');
+      message = restore
+          ? (t) => t.couldNotRestorePurchasesTryAgain
+          : product == null
+              ? (t) => t.couldNotOpenTheAppStore
+              : (error is TimeoutException ||
+                      error is PlatformException &&
+                          error.code == 'STOREKIT_TIMEOUT')
+                  ? (t) => t.waitingForApplePurchase
+                  : (t) => t.couldNotStartAppStorePurchase;
     } finally {
-      if (_restoringGeneration == generation) {
-        _restoringGeneration = null;
-        if (_sameAccount(uid, generation)) {
-          state = state.copyWith(isLoading: false, statusMessage: state.statusMessage);
+      if (current()) {
+        _operationGeneration = null;
+        state = state.copyWith(
+            isLoading: false, statusMessage: message ?? state.statusMessage);
+        // An Apple "already subscribed" error, cancellation or a delayed
+        // approval can still coincide with an entitlement change.
+        if (!refreshed) {
+          _invalidateVerification();
+          unawaited(_reconcile(uid, generation, message));
         }
       }
+    }
+  }
+
+  Future<void> _reconcile(
+      String uid, int generation, PremiumMessage? message) async {
+    final revision = _verificationRevision;
+    await verifyStoreKitPremium(
+        expectedUid: uid, expectedGeneration: generation);
+    if (_sameVerification(uid, generation, revision + 1) &&
+        !_busy &&
+        message != null) {
+      state = state.copyWith(statusMessage: message);
     }
   }
 
@@ -995,7 +937,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _refresh?.cancel();
     _renew?.cancel();
     _authSub?.cancel();
-    _purchaseSub?.cancel();
+    _updateDebounce?.cancel();
+    if (Platform.isIOS) _storeKitBridge.setMethodCallHandler(null);
     _verificationRevision++;
     super.dispose();
   }

@@ -25,6 +25,7 @@ class _Feed extends HuzurApiService {
   Future<Map<String, dynamic>> createDuaPost({
     required String body,
     required String countryCode,
+    required String expectedUid,
   }) async {
     posted = body;
     return {'ok': true};

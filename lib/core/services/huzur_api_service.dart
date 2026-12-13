@@ -5,6 +5,9 @@ import "package:firebase_app_check/firebase_app_check.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:http/http.dart" as http;
 
+import 'app_startup_service.dart';
+import 'pricing_and_premium_service.dart';
+
 class HuzurApiException implements Exception {
   const HuzurApiException(
     this.message, {
@@ -335,14 +338,48 @@ class HuzurApiService {
   Future<Map<String, dynamic>> createDuaPost({
     required String body,
     required String countryCode,
-  }) {
+    required String expectedUid,
+  }) async {
+    // No Premium flag is sent. Only the server can authorize posting and it
+    // must re-check ownership and expiry atomically on /v1/dua/posts.
+    await AppStartupService.ensureFirebaseReady();
+    final row = await PremiumServiceNotifier.communityProof(expectedUid);
+    final proof = row?['signedTransaction'];
+    if (row == null ||
+        proof is! String ||
+        proof.split('.').length != 3 ||
+        AppStartupService.currentUid != expectedUid) {
+      throw const HuzurApiException('Premium', statusCode: 403);
+    }
+    final verified = await verifyPremiumTransaction(
+        signedTransaction: proof,
+        expectedUid: expectedUid,
+        allowLegacyClaim: false);
+    if (AppStartupService.currentUid != expectedUid ||
+        !matchesCommunityEntitlement(
+            row, verified, expectedUid, DateTime.now())) {
+      throw const HuzurApiException('Premium', statusCode: 403);
+    }
     return _duaAuthenticatedPost(
       "/v1/dua/posts",
+      expectedUid: expectedUid,
       body: {
         "body": body,
         "country_code": countryCode,
       },
     );
+  }
+
+  static bool matchesCommunityEntitlement(Map<Object?, Object?> row,
+      Map<String, dynamic> verified, String uid, DateTime now) {
+    final local = PremiumServiceNotifier.storeKitEntitlement(row, now);
+    final remote =
+        PremiumServiceNotifier.entitlement(verified, uid: uid, now: now);
+    final original = verified['original_transaction_id'];
+    return local != null &&
+        remote != null &&
+        local.plan == remote.plan &&
+        (original == null || original.toString() == row['originalId']);
   }
 
   Future<Map<String, dynamic>> amenDuaPost(String postId) {
