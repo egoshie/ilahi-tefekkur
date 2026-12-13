@@ -22,7 +22,7 @@ class RewardedAdOutcome {
       errorCode == null ? localizedMessage : '$localizedMessage [$errorCode]';
 }
 
-/// Shared by recitation and guest AI. Unity routes callbacks by placement,
+/// Shared by recitation and signed-in standard AI. Unity routes callbacks by placement,
 /// so the two entry points must never load or present concurrently.
 class QuranRewardedAdService {
   static const gameId = '800527360';
