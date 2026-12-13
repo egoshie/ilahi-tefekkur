@@ -129,7 +129,10 @@ private final class PremiumStore {
                         row["graceExpiresAt"] = Int64(end.timeIntervalSince1970 * 1000)
                     }
                 }
-                if proof { row["signedTransaction"] = verification.jwsRepresentation }
+                if proof {
+                    row["signedTransaction"] = verification.jwsRepresentation
+                    row["hasAppAccountToken"] = tx.appAccountToken != nil
+                }
                 rows.append(row)
             case .unverified(let tx, _):
                 if subscriptions.contains(tx.productID) || tx.productID == lifetime { unverified = true }

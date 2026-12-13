@@ -3,7 +3,6 @@ import '../../core/services/huzur_api_service.dart';
 import '../../core/services/app_startup_service.dart';
 import 'legal_document.dart';
 import '../../l10n/language.dart';
-import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +10,43 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/pricing_and_premium_service.dart';
 import '../../core/theme/glass_container.dart';
 import '../../core/theme/liquid_glass_theme.dart';
+
+// An optional ownership link for community posts, never a condition for buying.
+// Cache a successful result in memory for this account only. Discard failures
+// when the sheet closes so the next visit can retry.
+final _purchaseLink =
+    FutureProvider.autoDispose<({String uid, String token})?>((ref) async {
+  final (uid, lifetime) = ref.watch(premiumServiceProvider.select((s) =>
+      (s.accountUid, s.activePlanId == PremiumServiceNotifier.kLifetimeId)));
+  if (!Platform.isIOS ||
+      lifetime ||
+      uid == null ||
+      uid != AppStartupService.currentUid) {
+    return null;
+  }
+  final api = HuzurApiService();
+  var disposed = false;
+  ref.onDispose(() {
+    disposed = true;
+    api.close();
+  });
+  try {
+    await AppStartupService.ensureFirebaseReady()
+        .timeout(const Duration(seconds: 8));
+    if (disposed || uid != AppStartupService.currentUid) return null;
+    final token = await api
+        .getPremiumAccountToken(expectedUid: uid)
+        .timeout(const Duration(seconds: 10));
+    if (disposed || uid != AppStartupService.currentUid) return null;
+    ref.keepAlive();
+    return (uid: uid, token: token);
+  } catch (e) {
+    debugPrint('Community ownership link: ${e.runtimeType}');
+    return null;
+  } finally {
+    if (!disposed) api.close();
+  }
+});
 
 class LiquidGlassPaywallSheet extends ConsumerStatefulWidget {
   const LiquidGlassPaywallSheet({super.key});
@@ -44,36 +80,6 @@ class _LiquidGlassPaywallSheetState
   String _selectedTier = 'annual';
 
   bool _checkingDocument = false;
-  String? _tokenOwner;
-  String? _accountToken;
-
-  @override
-  void initState() {
-    super.initState();
-    if (Platform.isIOS) unawaited(_prepareCommunityToken());
-  }
-
-  // Optional ownership link for server features. Never hold the purchase UI
-  // waiting for the community API, including when the server is unavailable.
-  Future<void> _prepareCommunityToken() async {
-    final uid = AppStartupService.currentUid;
-    if (uid == null) return;
-    final api = HuzurApiService();
-    try {
-      await AppStartupService.ensureFirebaseReady();
-      if (!mounted || uid != AppStartupService.currentUid) return;
-      final token = await api
-          .getPremiumAccountToken(expectedUid: uid)
-          .timeout(const Duration(seconds: 10));
-      if (!mounted || uid != AppStartupService.currentUid) return;
-      _tokenOwner = uid;
-      _accountToken = token;
-    } catch (e) {
-      debugPrint('Community ownership link: ${e.runtimeType}');
-    } finally {
-      api.close();
-    }
-  }
 
   Future<void> _openOfficialUrl(BuildContext sheet, String url) async {
     if (_checkingDocument) return;
@@ -108,6 +114,7 @@ class _LiquidGlassPaywallSheetState
   @override
   Widget build(BuildContext context) {
     final premium = ref.watch(premiumServiceProvider);
+    ref.watch(_purchaseLink);
     final notifier = ref.read(premiumServiceProvider.notifier);
     final offer = premium.regionalOffer;
     final missingPrice = premium.catalogLoading
@@ -426,9 +433,9 @@ class _LiquidGlassPaywallSheetState
                               ref.read(premiumServiceProvider).accountUid) {
                             return;
                           }
+                          final link = ref.read(_purchaseLink).asData?.value;
                           await notifier.activatePlan(tier,
-                              accountToken: _accountToken,
-                              tokenOwner: _tokenOwner);
+                              accountToken: link?.token, tokenOwner: link?.uid);
                         },
                   child: Center(
                     child: premium.isLoading

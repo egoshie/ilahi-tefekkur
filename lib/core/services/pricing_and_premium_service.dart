@@ -384,15 +384,6 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   // Preserve existing callers; only native StoreKit verified transactions grant access.
   Future<bool> ensureStoreKitPremiumAccess() => ensurePremiumAccess();
 
-  // Compatibility for older callers; no network verification is performed.
-  Future<bool> verifyPremiumWithServer({
-    bool allowLegacyClaim = false,
-    String? expectedUid,
-    int? expectedGeneration,
-  }) =>
-      verifyStoreKitPremium(
-          expectedUid: expectedUid, expectedGeneration: expectedGeneration);
-
   static DateTime? _date(Object? raw) {
     final n = int.tryParse(raw.toString());
     if (n == null) {

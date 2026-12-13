@@ -162,7 +162,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   }
 
   Future<void> _openDuaComposer() async {
-    if (_checkingPremium || _sending || _restrictionLoading || _accessFailed) {
+    if (_checkingPremium || _sending) {
       return;
     }
 
@@ -186,7 +186,12 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
           await premium.ensureStoreKitPremiumAccess().timeout(_limit);
       if (!mounted) return;
 
-      if (!hasAppleEntitlement) {
+      if (_communityRestriction != null) {
+        _message(appText.accessRestricted);
+        return;
+      }
+      if (!hasAppleEntitlement ||
+          ref.read(premiumServiceProvider).accountUid != widget.uid) {
         await LiquidGlassPaywallSheet.show(context);
         return;
       }
@@ -419,11 +424,15 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
     });
 
     try {
-      final access = await ref
-          .read(premiumServiceProvider.notifier)
-          .ensureStoreKitPremiumAccess()
-          .timeout(_limit);
-      if (!access) throw const HuzurApiException('Premium', statusCode: 403);
+      // createDuaPost reads a fresh signed StoreKit transaction at submission.
+      // A late moderation decision still takes precedence over publishing.
+      if (_communityRestriction != null) {
+        throw const HuzurApiException('Restricted',
+            apiCode: 'community_restricted');
+      }
+      if (ref.read(premiumServiceProvider).accountUid != widget.uid) {
+        throw const HuzurApiException('Session', statusCode: 401);
+      }
       final prefs = await SharedPreferences.getInstance().timeout(_limit);
       if (!mounted || !sheetContext.mounted) return;
       final countryCode = prefs.getString('huzur_world_country_code') ?? 'TR';
@@ -449,7 +458,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       } else {
         _composerError = error is HuzurApiException && error.statusCode == 429
             ? appText.hourlyPostingLimitReached
-            : error is HuzurApiException && error.statusCode == 403
+            : error is HuzurApiException &&
+                    (error.statusCode == 403 || error.statusCode == 409)
                 ? appText.couldNotVerifyPremiumAccessFor
                 : appText.couldNotShareYourPrayerTry;
         if (!sheetContext.mounted) _message(_composerError!);
@@ -824,9 +834,10 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   @override
   Widget build(BuildContext context) {
     final premium = _signedIn &&
-        ref.watch(premiumServiceProvider.select((s) => s.isPremium));
-    final allowed =
-        !_restrictionLoading && !_accessFailed && _communityRestriction == null;
+        ref.watch(premiumServiceProvider
+            .select((s) => s.accountUid == widget.uid && s.isPremium));
+    // A draft is local. A slow or unreachable moderation API must not lock it.
+    final allowed = _communityRestriction == null;
     return RefreshIndicator(
         onRefresh: _refreshCommunityData,
         child: ListView(

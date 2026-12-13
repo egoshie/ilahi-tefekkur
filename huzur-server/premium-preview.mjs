@@ -98,13 +98,18 @@ export function createPremiumPreview({ store, verifySigned, now = Date.now }) {
     if (lifetime ? v.expiresDate!=null : (!timestamp(v.expiresDate)||v.expiresDate<=v.purchaseDate)) {
       fail(400,'invalid_expiration');
     }
-    // No legacy claim or account token reassignment from client data.
-    if (typeof v.appAccountToken!=='string'||!uuid.test(v.appAccountToken)) fail(409,'legacy_claim_requires_review');
-    const token=db.prepare('SELECT token FROM preview_purchase_accounts WHERE uid=?').get(uid)?.token;
-    if (!token || v.appAccountToken.toLowerCase()!==token.toLowerCase()) fail(403,'purchase_account_mismatch');
+    // Missing tokens can only continue an existing, server-owned purchase.
+    // Check and update under one transaction. A caller cannot transfer ownership.
     return store.transaction(()=>{
       const owner=db.prepare('SELECT uid FROM preview_purchase_owners WHERE original_id=?').get(v.originalTransactionId);
       if(owner && owner.uid!==uid) fail(409,'purchase_already_bound');
+      if(v.appAccountToken==null) {
+        if(!owner) fail(409,'legacy_claim_requires_review');
+      } else {
+        const token=db.prepare('SELECT token FROM preview_purchase_accounts WHERE uid=?').get(uid)?.token;
+        if(typeof v.appAccountToken!=='string' || !uuid.test(v.appAccountToken) ||
+            !token || v.appAccountToken.toLowerCase()!==token.toLowerCase()) fail(403,'purchase_account_mismatch');
+      }
       const old=db.prepare('SELECT * FROM preview_purchase_transactions WHERE tx_id=?').get(v.transactionId);
       if(old && (old.original_id!==v.originalTransactionId||old.product_id!==v.productId||old.purchase_at!==v.purchaseDate)) fail(409,'transaction_conflict');
       db.prepare('INSERT OR IGNORE INTO preview_purchase_owners VALUES (?,?)').run(v.originalTransactionId,uid);

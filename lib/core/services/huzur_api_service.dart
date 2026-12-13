@@ -308,10 +308,32 @@ class HuzurApiService {
         AppStartupService.currentUid != expectedUid) {
       throw const HuzurApiException('Premium', statusCode: 403);
     }
-    final verified = await verifyPremiumTransaction(
-        signedTransaction: proof,
-        expectedUid: expectedUid,
-        allowLegacyClaim: false);
+    Map<String, dynamic> verified;
+    try {
+      verified = await verifyPremiumTransaction(
+          signedTransaction: proof,
+          expectedUid: expectedUid,
+          allowLegacyClaim: false);
+    } on HuzurApiException catch (error) {
+      // Some older servers require an explicit retry even for renewals of
+      // transactions already bound to this user. Never claim an unowned JWS.
+      if (!isMissingTokenError(row, error) ||
+          AppStartupService.currentUid != expectedUid) {
+        rethrow;
+      }
+      final existing = await getMyPremiumStatus(expectedUid: expectedUid);
+      if (AppStartupService.currentUid != expectedUid ||
+          !hasExistingOwner(row, existing, expectedUid, DateTime.now())) {
+        rethrow;
+      }
+      verified = await verifyPremiumTransaction(
+          signedTransaction: proof,
+          expectedUid: expectedUid,
+          allowLegacyClaim: true);
+      if (!hasExistingOwner(row, verified, expectedUid, DateTime.now())) {
+        throw const HuzurApiException('Ownership', statusCode: 403);
+      }
+    }
     if (AppStartupService.currentUid != expectedUid ||
         !matchesCommunityEntitlement(
             row, verified, expectedUid, DateTime.now())) {
@@ -325,6 +347,28 @@ class HuzurApiService {
         "country_code": countryCode,
       },
     );
+  }
+
+  static bool isMissingTokenError(
+          Map<Object?, Object?> row, HuzurApiException error) =>
+      row['hasAppAccountToken'] == false &&
+      {400, 403, 409, 422}.contains(error.statusCode) &&
+      const {
+        'legacy_claim_requires_review',
+        'legacy_claim_required',
+        'missing_app_account_token',
+        'app_account_token_required'
+      }.contains(error.apiCode);
+
+  static bool hasExistingOwner(Map<Object?, Object?> row,
+      Map<String, dynamic> existing, String uid, DateTime now) {
+    final original = row['originalId'];
+    return row['hasAppAccountToken'] == false &&
+        original is String &&
+        RegExp(r'^[1-9][0-9]*$').hasMatch(original) &&
+        (existing['firebase_uid'] == uid || existing['uid'] == uid) &&
+        existing['original_transaction_id']?.toString() == original &&
+        matchesCommunityEntitlement(row, existing, uid, now);
   }
 
   static bool matchesCommunityEntitlement(Map<Object?, Object?> row,
@@ -452,44 +496,11 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, String>> _premiumAuthHeaders({String? expectedUid}) async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null || (expectedUid != null && user.uid != expectedUid)) {
-      throw const HuzurApiException(
-        "Premium işlemi için hesabına giriş yapmalısın.",
-        statusCode: 401,
-      );
-    }
-
-    final idToken = await user.getIdToken().timeout(const Duration(seconds: 7));
-    final appCheckToken = await FirebaseAppCheck.instance
-        .getToken()
-        .timeout(const Duration(seconds: 7));
-
-    if (idToken == null ||
-        idToken.isEmpty ||
-        appCheckToken == null ||
-        appCheckToken.isEmpty) {
-      throw const HuzurApiException("Güvenlik tokenları alınamadı.");
-    }
-
-    if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
-      throw const HuzurApiException("Premium işlemi sırasında hesap değişti.",
-          statusCode: 401);
-    }
-
-    return {
-      "Accept": "application/json",
-      "Authorization": "Bearer $idToken",
-      "X-Firebase-AppCheck": appCheckToken,
-    };
-  }
-
-  Future<String> getPremiumAccountToken({String? expectedUid}) async {
+  Future<String> getPremiumAccountToken({required String expectedUid}) async {
     final response = await _client
         .post(
           _validatedBaseUri().resolve("/v1/premium/account-token"),
-          headers: await _premiumAuthHeaders(expectedUid: expectedUid),
+          headers: await _accountHeaders(expectedUid: expectedUid),
         )
         .timeout(const Duration(seconds: 20));
 
@@ -516,10 +527,10 @@ class HuzurApiService {
 
   Future<Map<String, dynamic>> verifyPremiumTransaction({
     required String signedTransaction,
-    bool allowLegacyClaim = false,
-    String? expectedUid,
+    required bool allowLegacyClaim,
+    required String expectedUid,
   }) async {
-    final headers = await _premiumAuthHeaders(expectedUid: expectedUid);
+    final headers = await _accountHeaders(expectedUid: expectedUid);
     headers["Content-Type"] = "application/json";
 
     final response = await _client
@@ -534,9 +545,23 @@ class HuzurApiService {
         .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
+      String? code;
+      try {
+        final error = jsonDecode(utf8.decode(response.bodyBytes));
+        if (error is Map) {
+          final detail = error['code'] ?? error['error'] ?? error['detail'];
+          final value = detail is Map ? detail['code'] : detail;
+          if (value is String && RegExp(r'^[a-z_]{1,64}$').hasMatch(value)) {
+            code = value;
+          }
+        }
+      } on FormatException {
+        // Never retry or expose a proxy error page as an ownership response.
+      }
       throw HuzurApiException(
         "Apple satın alımı Huzur sunucusunda doğrulanamadı.",
         statusCode: response.statusCode,
+        apiCode: code,
       );
     }
 
@@ -547,11 +572,12 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, dynamic>> getMyPremiumStatus({String? expectedUid}) async {
+  Future<Map<String, dynamic>> getMyPremiumStatus(
+      {required String expectedUid}) async {
     final response = await _client
         .get(
           _validatedBaseUri().resolve("/v1/premium/me"),
-          headers: await _premiumAuthHeaders(expectedUid: expectedUid),
+          headers: await _accountHeaders(expectedUid: expectedUid),
         )
         .timeout(const Duration(seconds: 20));
 

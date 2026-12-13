@@ -69,3 +69,20 @@ test('Official verifier adapter requires trusted roots and uses online checks',a
   assert.throws(()=>appleSandboxVerifier({SignedDataVerifier:FakeVerifier,rootCertificates:[]}));
   assert.deepEqual(await appleSandboxVerifier({SignedDataVerifier:FakeVerifier,rootCertificates:[root]})('a.b.c'),{verified:true});
 });
+test('Tokenless Apple renewal must belong to the established owner; no transfer or replay', async t=>{
+  const {premium,a,b,record,base,tick}=fixture(t);
+  await record();
+  tick(60000);
+  const renewal={transactionId:'101',purchaseDate:base.expiresDate,
+    signedDate:base.expiresDate,expiresDate:base.expiresDate+60000,appAccountToken:undefined};
+  await assert.rejects(record(b,renewal),{code:'purchase_already_bound'});
+  await assert.rejects(record(a,{...renewal,appAccountToken:''}),{code:'purchase_account_mismatch'});
+  await assert.rejects(record(a,{...renewal,appAccountToken:premium.accountToken(b)}),{code:'purchase_account_mismatch'});
+  await assert.rejects(record(a,{...renewal,originalTransactionId:'201'}),{code:'legacy_claim_requires_review'});
+  assert.equal((await record(a,renewal)).candidate_active,true);
+  tick(100);
+  const revoked=renewal.signedDate+100;
+  assert.equal((await record(a,{...renewal,revocationDate:revoked,signedDate:revoked})).candidate_active,false);
+  assert.equal((await record(a,renewal)).candidate_active,false);
+  assert.equal(premium.status(b).candidate_active,false);
+});

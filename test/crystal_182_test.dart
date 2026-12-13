@@ -27,17 +27,21 @@ class _Feed extends HuzurApiService {
     required String countryCode,
     required String expectedUid,
   }) async {
+    if (offline) throw TimeoutException('offline');
     posted = body;
     return {'ok': true};
   }
 
   bool restricted = false;
+  bool offline = false;
   @override
   Future<Map<String, dynamic>> getDuaPosts({int limit = 30}) => read();
   @override
-  Future<Map<String, dynamic>> getCurrentUser() async => {
-        'community_restriction': {'active': restricted}
-      };
+  Future<Map<String, dynamic>> getCurrentUser() async => offline
+      ? throw TimeoutException('offline')
+      : {
+          'community_restriction': {'active': restricted}
+        };
   @override
   Future<Map<String, dynamic>> amenDuaPost(String postId) async {
     reactions++;
@@ -50,7 +54,7 @@ class _Access extends StateNotifier<PremiumState>
   _Access(bool premium)
       : super(PremiumState(
             isPremium: premium,
-            accountUid: premium ? "verified-session" : null,
+            accountUid: premium ? 'user' : null,
             activePlanId: premium ? 'annual' : '',
             regionalOffer: const RegionalOffer(
                 localeCode: 'tr',
@@ -252,6 +256,33 @@ void main() {
     await t.pump();
     await t.pump();
     expect(find.text('Dualar şu anda yüklenemedi.'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+  testWidgets(
+      'Offline community preserves the local Premium composer and draft',
+      (t) async {
+    final api = _Feed(() async => throw TimeoutException('offline'))
+      ..offline = true;
+    addTearDown(api.close);
+    await t.pumpWidget(
+        _shell(DuaCommunityPanel(api: api, uid: 'user'), premium: true));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Dua yaz'));
+    await t.pumpAndSettle();
+    const draft = 'Kabul olmasını dilerim';
+    await t.enterText(find.byType(TextField), draft);
+    final send = find.text('Duanı paylaş');
+    await t.ensureVisible(send);
+    await t.tap(send);
+    await t.pumpAndSettle();
+    expect(api.posted, isNull);
+    expect(find.text(draft), findsOneWidget);
+    api.offline = false;
+    await t.ensureVisible(send);
+    await t.tap(send);
+    await t.pumpAndSettle();
+    expect(api.posted, draft);
+    expect(find.text('Dua yaz'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
   for (final role in ['guest', 'free', 'premium', 'restricted']) {

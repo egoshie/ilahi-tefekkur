@@ -98,6 +98,53 @@ void main() {
       expect(allowed(patch), isFalse, reason: patch.keys.first);
     }
   });
+  test(
+      'Legacy compatibility only for a tokenless, verified, identical existing owner',
+      () {
+    final apple = {...monthly, 'hasAppAccountToken': false};
+    final record = <String, dynamic>{
+      'verified': true,
+      'is_premium': true,
+      'uid': 'owner',
+      'original_transaction_id': '781',
+      'product_id': monthly['productId'],
+      'expires_at_ms': monthly['expiresAt']
+    };
+    const missing = HuzurApiException('legacy',
+        statusCode: 409, apiCode: 'legacy_claim_required');
+    const retry = HuzurApiService.isMissingTokenError;
+    const bound = HuzurApiService.hasExistingOwner;
+    expect(retry(apple, missing), isTrue);
+    expect(retry(monthly, missing), isFalse);
+    expect(retry({...apple, 'hasAppAccountToken': true}, missing), isFalse);
+    for (final error in [
+      const HuzurApiException('forbidden', statusCode: 403),
+      const HuzurApiException('wrong',
+          statusCode: 409, apiCode: 'purchase_already_bound'),
+      const HuzurApiException('outage',
+          statusCode: 503, apiCode: 'legacy_claim_required')
+    ]) {
+      expect(retry(apple, error), isFalse);
+    }
+    expect(bound(apple, record, 'owner', now), isTrue);
+    expect(bound(monthly, record, 'owner', now), isFalse);
+    expect(bound(apple, record, 'other', now), isFalse);
+    for (final patch in [
+      {'uid': null},
+      {'firebase_uid': 'other'},
+      {'original_transaction_id': null},
+      {'original_transaction_id': '782'},
+      {'revoked': true},
+      {'verified': false},
+      {'preview_only': true},
+      {'is_premium': false},
+      {'product_id': annual['productId']},
+      {'expires_at_ms': now.millisecondsSinceEpoch}
+    ]) {
+      expect(bound(apple, {...record, ...patch}, 'owner', now), isFalse,
+          reason: patch.keys.first);
+    }
+  });
   test('Late ad completion after account deletion cannot recreate a reward',
       () async {
     final ad = Completer<bool>();
