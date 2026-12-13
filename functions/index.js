@@ -36,6 +36,12 @@ const LIFETIME_ID = 'com.ilahi.tefekkur.lifetime_access';
 
 const {updateQuota} = require('./ai-quota');
 
+const {
+  newTicketId, verifyUnityCallback, canReuseTicket, canRedeemTicket, TICKET_TTL,
+} = require('./unity-ai-rewards');
+
+const UNITY_AI_REWARD_SECRET = defineSecret('UNITY_AI_REWARD_SECRET');
+
 const APPLE_APP_ID = defineString('APPLE_APP_ID', {
   default: '',
 });
@@ -442,6 +448,94 @@ exports.getFreeAiQuestionUsage = aiQuota('read');
 exports.reserveFreeAiQuestion = aiQuota('reserve');
 exports.completeFreeAiQuestion = aiQuota('complete');
 exports.releaseFreeAiQuestion = aiQuota('release');
+
+// Staging: issue one opaque ticket per Apple account. A client completion
+// callback cannot credit a reward; only Unity's signed server callback can.
+function requireAppleRewardUser(request) {
+  requireAppCheck(request);
+  const uid = requireUser(request);
+  if (request.auth.token.firebase?.sign_in_provider !== 'apple.com') {
+    throw new HttpsError('permission-denied', 'Apple sign-in required.');
+  }
+  return uid;
+}
+
+exports.beginAiReward = onCall(
+  {enforceAppCheck: true, consumeAppCheckToken: true},
+  async (request) => {
+    const uid = requireAppleRewardUser(request);
+    const now = Date.now();
+    const sid = newTicketId();
+    const accountRef = db.collection('aiRewardAccounts').doc(uid);
+    const tickets = db.collection('aiRewardTickets');
+    return db.runTransaction(async (tx) => {
+      const account = (await tx.get(accountRef)).data();
+      if (typeof account?.sid === 'string' && /^[a-f0-9]{32}$/.test(account.sid)) {
+        const ticket = (await tx.get(tickets.doc(account.sid))).data();
+        if (canReuseTicket(ticket, uid, now)) {
+          return {sid: account.sid, status: ticket.status, expiresAt: ticket.expiresAt};
+        }
+      }
+      const expiresAt = now + TICKET_TTL;
+      tx.create(tickets.doc(sid), {uid, status: 'pending', expiresAt});
+      tx.set(accountRef, {sid});
+      return {sid, status: 'pending', expiresAt};
+    });
+  },
+);
+
+exports.getAiRewardStatus = onCall(
+  {enforceAppCheck: true, consumeAppCheckToken: true},
+  async (request) => {
+    const uid = requireAppleRewardUser(request);
+    const sid = request.data?.sid;
+    if (typeof sid !== 'string' || !/^[a-f0-9]{32}$/.test(sid)) {
+      throw new HttpsError('invalid-argument', 'Invalid reward ticket.');
+    }
+    const ticket = (await db.collection('aiRewardTickets').doc(sid).get()).data();
+    if (ticket?.uid !== uid) {
+      throw new HttpsError('not-found', 'Reward ticket not found.');
+    }
+    return {status: canReuseTicket(ticket, uid, Date.now()) ? ticket.status : 'expired'};
+  },
+);
+
+exports.unityAiRewardCallback = onRequest(
+  {secrets: [UNITY_AI_REWARD_SECRET]},
+  async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (req.method !== 'GET') {
+      res.status(405).send('Method not allowed');
+      return;
+    }
+    const callback = verifyUnityCallback(req.query, UNITY_AI_REWARD_SECRET.value());
+    if (!callback) {
+      res.status(403).send('Invalid callback');
+      return;
+    }
+    const ticketRef = db.collection('aiRewardTickets').doc(callback.sid);
+    const offerRef = db.collection('aiRewardOffers').doc(callback.offerKey);
+    try {
+      const awarded = await db.runTransaction(async (tx) => {
+        const [ticket, offer] = await Promise.all([tx.get(ticketRef), tx.get(offerRef)]);
+        if (!canRedeemTicket(ticket.data(), Date.now(), offer.exists)) return false;
+        tx.create(offerRef, {createdAt: FieldValue.serverTimestamp()});
+        tx.update(ticketRef, {status: 'earned', earnedAt: FieldValue.serverTimestamp()});
+        return true;
+      });
+      if (!awarded) {
+        res.status(409).send('Duplicate or expired reward');
+        return;
+      }
+      res.status(200).send('1');
+    } catch (error) {
+      // Never log callback URLs, signature, UID, or raw provider messages.
+      console.error('Unity reward transaction failed', error?.name);
+      res.status(503).send('Reward temporarily unavailable');
+    }
+  },
+);
+
 
 exports.createDua = onCall(
   {enforceAppCheck: true, consumeAppCheckToken: true},
