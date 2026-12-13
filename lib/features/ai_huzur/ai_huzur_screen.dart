@@ -372,15 +372,16 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                       child: Text(t.watchAd))
                 ]));
     if (yes != true || !_valid) return false;
-    final result = await QuranRewardedAdService.showReward(
+    final outcome = await QuranRewardedAdService.showReward(
         stillEligible: () => _valid && _guest);
     if (!_valid) return false;
-    if (result == RewardedAdResult.earned) return true;
-    _showMessage(switch (result) {
+    if (outcome.result == RewardedAdResult.earned) return true;
+    final message = switch (outcome.result) {
       RewardedAdResult.disabled => t.aiAdsDisabled,
       RewardedAdResult.unavailable => t.aiAdUnavailable,
       _ => t.aiAdIncomplete,
-    });
+    };
+    _showMessage(outcome.withCode(message));
     return false;
   }
 

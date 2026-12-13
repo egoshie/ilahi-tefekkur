@@ -1,4 +1,7 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter/foundation.dart';
+import 'package:ilahi_tefekkur/l10n/language.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilahi_tefekkur/core/services/quran_rewarded_ad_service.dart';
@@ -9,7 +12,7 @@ void main() {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   const unity = MethodChannel('com.rebeloid.unity_ads');
-  const placement = 'BP_Ödüllü_iOS';
+  const placement = 'BP_Rewarded_iOS';
   const video = MethodChannel('com.rebeloid.unity_ads/videoAd_$placement');
   const native = MethodChannel('com.ilahi.tefekkur/native_bridge');
   final calls = <String>[];
@@ -25,7 +28,11 @@ void main() {
         channel.name,
         channel.codec.encodeMethodCall(MethodCall(method, {
           'placementId': callbackId,
-          'errorCode': 'noFill',
+          'errorCode': switch (method) {
+            'initFailed' => 'invalidArgument',
+            'showFailed' => 'notReady',
+            _ => 'noFill',
+          },
           'errorMessage': 'No video available',
         })),
         null);
@@ -83,8 +90,9 @@ void main() {
   });
   Future<bool> launch() =>
       QuranRewardedAdService.prepare(stillEligible: () => eligible);
-  Future<RewardedAdResult> request() =>
+  Future<RewardedAdOutcome> detailedRequest() =>
       QuranRewardedAdService.showReward(stillEligible: () => eligible);
+  Future<RewardedAdResult> request() async => (await detailedRequest()).result;
 
   test('concurrent startup initializes production once without ATT or load',
       () async {
@@ -154,6 +162,35 @@ void main() {
     showEvent = 'showComplete';
     expect(await request(), RewardedAdResult.earned);
   });
+  test('a failed init, load or show carries its own short code in all locales',
+      () async {
+    initEvent = 'initFailed';
+    expect((await detailedRequest()).errorCode, 'init.invalidArgument');
+    initEvent = 'initComplete';
+    loadEvent = 'loadFailed';
+    final noFill = await detailedRequest();
+    loadEvent = 'loadComplete';
+    showEvent = 'showFailed';
+    final notReady = await detailedRequest();
+    for (final lang in ['tr', 'en', 'ar']) {
+      final t = lookupAppLocalizations(Locale(lang));
+      for (final message in [
+        t.adUnavailableTapListenToTry,
+        t.aiAdUnavailable
+      ]) {
+        expect(noFill.withCode(message), '$message [load.noFill]');
+        expect(notReady.withCode(message), '$message [show.notReady]');
+      }
+    }
+    showEvent = 'showSkipped';
+    final skipped = await detailedRequest();
+    expect(skipped.withCode('Skipped'), 'Skipped');
+    showEvent = 'showComplete';
+    final earned = await detailedRequest();
+    expect(earned.result, RewardedAdResult.earned);
+    expect(earned.errorCode, isNull);
+  });
+
   test('preference or user changes invalidate an in-flight reward', () async {
     disableOnLoad = true;
     expect(await request(), RewardedAdResult.disabled);
@@ -170,10 +207,12 @@ void main() {
       initEvent = stage == 'init' ? '' : 'initComplete';
       loadEvent = stage == 'load' ? '' : 'loadComplete';
       showEvent = stage == 'show' ? '' : 'showComplete';
-      final result = request();
+      final result = detailedRequest();
       await t.pump();
       await t.pump(const Duration(minutes: 4));
-      expect(await result, RewardedAdResult.unavailable);
+      final outcome = await result;
+      expect(outcome.result, RewardedAdResult.unavailable);
+      expect(outcome.errorCode, '$stage.timeout');
     }
     showEvent = 'showComplete';
     expect(await request(), RewardedAdResult.earned);

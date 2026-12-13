@@ -106,7 +106,7 @@ class _MosqueFinderState extends State<MosqueFinder> {
         final response = await client.get(
             Uri.https('overpass-api.de', '/api/interpreter', {'data': query}),
             headers: {
-              'User-Agent': 'Huzur/19.9 (huzurapp@outlook.com)'
+              'User-Agent': 'Huzur/20.0 (huzurapp@outlook.com)'
             }).timeout(const Duration(seconds: 15));
         if (response.statusCode != 200) throw const FormatException();
         final data = jsonDecode(utf8.decode(response.bodyBytes));

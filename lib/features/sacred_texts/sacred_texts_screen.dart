@@ -452,19 +452,20 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       return false;
     }
     setState(() => _rewardAdLoading = true);
-    RewardedAdResult result;
+    RewardedAdOutcome outcome;
     try {
-      result = await QuranRewardedAdService.showReward(stillEligible: () {
+      outcome = await QuranRewardedAdService.showReward(stillEligible: () {
         if (!mounted) return false;
         final current = ref.read(premiumServiceProvider);
         return current.accountUid == owner && !current.isPremium;
       });
     } catch (_) {
-      result = RewardedAdResult.unavailable;
+      outcome = const RewardedAdOutcome(RewardedAdResult.unavailable);
     } finally {
       if (mounted) setState(() => _rewardAdLoading = false);
     }
     if (!mounted) return false;
+    final result = outcome.result;
     if (result == RewardedAdResult.earned) return true;
     final message = switch (result) {
       RewardedAdResult.dismissed => appText.adIncompleteListeningWasNotUnlocked,
@@ -473,7 +474,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       RewardedAdResult.earned => '',
     };
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message),
+      content: Text(outcome.withCode(message)),
       action: result == RewardedAdResult.disabled
           ? SnackBarAction(
               label: appText.preferences, onPressed: _showAdPreferences)
