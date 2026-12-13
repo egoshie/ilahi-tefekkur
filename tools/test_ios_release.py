@@ -75,6 +75,21 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(set(re.findall(args, baseline[key])),
                                  set(re.findall(args, value)), (code, key))
 
+    def test_native_storekit_purchase_and_restore(self):
+        source = (ROOT / "lib/core/services/pricing_and_premium_service.dart").read_text()
+        native = (ROOT / "ios/Runner/AppDelegate.swift").read_text()
+        for method in ("purchasePremiumProduct", "managePremiumSubscriptions",
+                       "verifiedPremiumEntitlements", "syncPremiumPurchases"):
+            self.assertIn(method, source)
+            self.assertIn(method, native)
+        self.assertIn("product.purchase()", native)
+        self.assertIn("AppStore.showManageSubscriptions", native)
+        self.assertIn("StoreKit.Transaction.currentEntitlements", native)
+        self.assertIn("case .verified", native)
+        self.assertNotIn("_api.verifyPremiumTransaction", source)
+        self.assertNotIn("_api.getPremiumAccountToken", source)
+        self.assertNotIn("_iap.buyNonConsumable", source)
+
     def test_ai_project_region_and_calls(self):
         options = (ROOT / "lib/firebase_options.dart").read_text()
         project = json.loads((ROOT / ".firebaserc").read_text())["projects"]["default"]

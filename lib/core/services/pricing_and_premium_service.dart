@@ -863,7 +863,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     for (final purchase in detailsList) {
       if (!_sameAccount(uid, generation)) return;
       if (!_productIds.contains(purchase.productID)) continue;
-        switch (purchase.status) {
+      switch (purchase.status) {
         case PurchaseStatus.pending:
           // Ask to Buy can take days. StoreKit will send another event.
           state = state.copyWith(

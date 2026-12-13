@@ -138,7 +138,7 @@ class PhotoSaveCallbackTarget: NSObject {
                     Task { @MainActor in
                         defer { self.premiumStoreBusy = false }
                         do {
-                            guard let product = try await Product.products(for: [id]).first,
+                            guard let product = try await StoreKit.Product.products(for: [id]).first,
                                   product.id == id else {
                                 result(FlutterError(code: "STOREKIT_PRODUCT_NOT_FOUND", message: nil, details: nil))
                                 return

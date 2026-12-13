@@ -6,6 +6,11 @@ on:
     paths:
       - '.github/workflows/crystal_ios_compile_check.yml'
       - 'pubspec.yaml'
+      - 'ios/**'
+      - 'lib/core/services/pricing_and_premium_service.dart'
+      - 'lib/features/paywall/**'
+      - 'lib/l10n/**'
+      - 'test/**'
   workflow_dispatch:
 
 permissions:
