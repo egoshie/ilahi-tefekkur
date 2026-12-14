@@ -1,4 +1,4 @@
-# Huzur Dini Asistanı · 29.9 yayın kontrolü
+# Huzur Dini Asistanı · 30.0 yayın kontrolü
 
 Uygulama Firebase AI Logic üzerinden Gemini’ye bağlanır. Bu sürümde misafirler Apple ile giriş ekranını görür. Standart hesaplarda ücretsiz soru kotası bulunmaz. Her tamamlanmış metin yanıtı bir reklam hakkı tüketir. StoreKit tarafından doğrulanmış Huzur Özel üyeleri metin ve görsel gönderebilir.
 

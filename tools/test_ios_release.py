@@ -137,3 +137,19 @@ class ReleaseTests(unittest.TestCase):
                      "completeFreeAiQuestion", "releaseFreeAiQuestion"):
             self.assertNotIn(f"'{call}'", screen)
             self.assertIn(f"exports.{call} =", server)
+
+
+class NativeCatalogTests(unittest.TestCase):
+    def test_catalog_is_read_only_and_uses_apple_display_strings(self):
+        native = (ROOT / "ios/Runner/AppDelegate.swift").read_text()
+        service = (ROOT / "lib/core/services/pricing_and_premium_service.dart").read_text()
+        catalog = native.split("private func catalog()", 1)[1].split("private func perform(", 1)[0]
+        for required in ("StoreKit.Product.products(for:", "item.displayPrice", "format.currencyCode",
+                         "matches(item.id, item.type)", "Storefront.current"):
+            self.assertIn(required, catalog)
+        self.assertNotIn("purchase(", catalog)
+        self.assertIn('call.method == "premiumProductCatalog"', native)
+        self.assertIn("'premiumProductCatalog'", service)
+        self.assertNotIn("queryProductDetails(", service)
+        self.assertNotIn("_iap.isAvailable", service)
+        self.assertNotIn("Platform.localeName", service)

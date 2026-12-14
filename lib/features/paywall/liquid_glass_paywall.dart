@@ -78,6 +78,26 @@ class _LiquidGlassPaywallSheetState
       'https://egoshie.github.io/ilahi-tefekkur/eula.html';
 
   String _selectedTier = 'annual';
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refreshPrices);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshPrices());
+  }
+
+  void _refreshPrices() {
+    if (mounted && Platform.isIOS) {
+      ref.read(premiumServiceProvider.notifier).reloadCatalog();
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   bool _checkingDocument = false;
 
@@ -91,7 +111,7 @@ class _LiquidGlassPaywallSheetState
       final page =
           await http.get(Uri.parse(url)).timeout(const Duration(seconds: 6));
       if (!sheet.mounted) return;
-      if (page.statusCode != 200 || !page.body.contains('1.0.0+29.9')) {
+      if (page.statusCode != 200 || !page.body.contains('1.0.0+30.0')) {
         throw StateError('Use release document');
       }
       final opened = await _nativeChannel.invokeMethod<bool>(
@@ -127,7 +147,8 @@ class _LiquidGlassPaywallSheetState
             ? PremiumServiceNotifier.kAnnualId
             : PremiumServiceNotifier.kLifetimeId;
 
-    final canBuy = premium.storeAvailable &&
+    final canBuy = !premium.catalogLoading &&
+        premium.storeAvailable &&
         premium.storeProducts.containsKey(selectedStoreId);
     final selectedPlanAlreadyActive = premium.isPremium &&
         (premium.activePlanId == selectedStoreId ||
@@ -335,6 +356,26 @@ class _LiquidGlassPaywallSheetState
                   ),
                 ),
                 const SizedBox(height: 10),
+                if (!premium.catalogLoading &&
+                    (!premium.storeAvailable ||
+                        premium.storeProducts.length < 3)) ...[
+                  Text(
+                    premium.storeProducts.length == 3
+                        ? context.l10n.purchasesRestricted
+                        : offer.regionLabel.isEmpty
+                            ? context.l10n.couldNotLoadAppStoreProducts
+                            : context.l10n
+                                .catalogRegionUnavailable(offer.regionLabel),
+                    style: const TextStyle(
+                        color: Color(0xFFFFD77A), fontSize: 12, height: 1.4),
+                  ),
+                  TextButton.icon(
+                    key: const ValueKey('retry-store-prices'),
+                    onPressed: notifier.reloadCatalog,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(context.l10n.retry),
+                  ),
+                ],
                 _buildPlanCard(
                   id: 'monthly',
                   title: context.l10n.monthlyHuzurPremium,
@@ -449,7 +490,11 @@ class _LiquidGlassPaywallSheetState
                           )
                         : Text(
                             !canBuy && !selectedPlanAlreadyActive
-                                ? missingPrice
+                                ? !premium.catalogLoading &&
+                                        premium.storeProducts
+                                            .containsKey(selectedStoreId)
+                                    ? context.l10n.appStoreUnavailable
+                                    : missingPrice
                                 : premium.isPremium
                                     ? (selectedPlanAlreadyActive
                                         ? context.l10n.activeOnYourAccount
@@ -464,15 +509,6 @@ class _LiquidGlassPaywallSheetState
                   ),
                 ),
                 const SizedBox(height: 9),
-                if (!canBuy &&
-                    !premium.catalogLoading &&
-                    !selectedPlanAlreadyActive)
-                  TextButton.icon(
-                      onPressed: premium.isLoading
-                          ? null
-                          : () => notifier.reloadCatalog(),
-                      icon: const Icon(Icons.refresh),
-                      label: Text(context.l10n.retry)),
                 if (premium.isPremium) ...[
                   OutlinedButton.icon(
                     onPressed: premium.isLoading

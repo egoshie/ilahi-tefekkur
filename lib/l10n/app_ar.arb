@@ -591,6 +591,8 @@
   "premiumPurchasesAreCurrentlyAvailableOn": "الشراء متاح حاليًا في متجر تطبيقات iOS.",
   "premiumConnectionNotReady": "اتصال الاشتراك غير جاهز.",
   "appStoreUnavailable": "متجر التطبيقات غير متاح.",
+  "catalogRegionUnavailable": "متجر التطبيقات · {p0}. بعض الأسعار غير متاحة. تحقّق من اتصال الإنترنت ومنطقة متجر حساب Apple.",
+  "purchasesRestricted": "عمليات الشراء داخل التطبيق معطّلة على هذا الجهاز.",
   "storePriceUnavailable": "سعر المتجر غير متاح",
   "priceUnavailable": "السعر غير متاح",
   "annualSubscription": "اشتراك سنوي",

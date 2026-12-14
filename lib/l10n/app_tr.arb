@@ -591,6 +591,8 @@
   "premiumPurchasesAreCurrentlyAvailableOn": "Premium satın alımları şu anda iOS App Store üzerinden destekleniyor.",
   "premiumConnectionNotReady": "Premium bağlantısı henüz hazır değil.",
   "appStoreUnavailable": "App Store şu anda kullanılamıyor.",
+  "catalogRegionUnavailable": "App Store mağazası · {p0}. Bazı fiyatlar alınamadı. Bağlantınızı ve Apple hesabınızın mağaza bölgesini kontrol edin.",
+  "purchasesRestricted": "Bu cihazda uygulama içi satın alma izni kapalı.",
   "storePriceUnavailable": "App Store fiyatı alınamadı",
   "priceUnavailable": "Fiyat alınamadı",
   "annualSubscription": "Yıllık abonelik",

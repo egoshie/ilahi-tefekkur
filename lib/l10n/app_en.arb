@@ -591,6 +591,8 @@
   "premiumPurchasesAreCurrentlyAvailableOn": "Premium purchases are currently available on the iOS App Store.",
   "premiumConnectionNotReady": "Premium connection not ready.",
   "appStoreUnavailable": "App Store unavailable.",
+  "catalogRegionUnavailable": "App Store storefront · {p0}. Some prices are unavailable. Check your connection and the store region of your Apple Account.",
+  "purchasesRestricted": "In-app purchases are disabled on this device.",
   "storePriceUnavailable": "App Store price unavailable",
   "priceUnavailable": "Price unavailable",
   "annualSubscription": "Annual subscription",

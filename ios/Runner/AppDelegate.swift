@@ -54,7 +54,7 @@ class PhotoSaveCallbackTarget: NSObject {
     @objc func image(_ image: UIImage, didFinishSavingWithError error: Error?, contextInfo: UnsafeRawPointer?) { completion(error == nil) }
 }
 
-// One owner for Apple's queue. Flutter's IAP plugin only queries display prices.
+// One StoreKit bridge for product metadata, purchasing and verified transactions.
 @MainActor
 private final class PremiumStore {
     private let lifetime = "com.ilahi.tefekkur.lifetime_access"
@@ -149,8 +149,32 @@ private final class PremiumStore {
         FlutterError(code: "STOREKIT_" + code, message: nil, details: nil)
     }
 
+    // A purchase restriction must not prevent displaying Apple's local prices.
+    private func catalog() async throws -> Any {
+        let before = await Storefront.current
+        let products = try await StoreKit.Product.products(for: subscriptions.union([lifetime]))
+        try Task.checkCancellation()
+        let storefront = await Storefront.current
+        guard before?.id == storefront?.id else { return failure("STOREFRONT_CHANGED") }
+        let rows: [[String: String]] = products.compactMap { item in
+            guard matches(item.id, item.type), !item.displayPrice.isEmpty else { return nil }
+            let format = item.priceFormatStyle
+            return [
+                "id": item.id, "displayName": item.displayName,
+                "description": item.description, "displayPrice": item.displayPrice,
+                "currencyCode": format.currencyCode,
+                "currencySymbol": format.locale.currencySymbol ?? format.currencyCode,
+                "locale": format.locale.identifier
+            ]
+        }
+        return ["products": rows, "storefront": storefront?.countryCode ?? "",
+                "canMakePayments": AppStore.canMakePayments] as [String: Any]
+    }
+
     private func perform(_ method: String, _ args: [String: Any]) async throws -> Any {
         switch method {
+        case "premiumProductCatalog":
+            return try await catalog()
         case "verifiedPremiumEntitlements":
             return try await entitlements(proof: args["includeProof"] as? Bool == true)
         case "syncPremiumPurchases":
@@ -164,6 +188,7 @@ private final class PremiumStore {
             try await AppStore.showManageSubscriptions(in: scene)
             return true
         case "purchasePremiumProduct":
+            guard AppStore.canMakePayments else { return failure("PAYMENTS_UNAVAILABLE") }
             guard let id = args["productId"] as? String, id == lifetime || subscriptions.contains(id),
                   let product = try await StoreKit.Product.products(for: [id]).first,
                   product.id == id, matches(id, product.type) else { return failure("PRODUCT") }
@@ -193,7 +218,7 @@ private final class PremiumStore {
 
     // MainActor serializes completion, including a late result after the watchdog.
     func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-        let readOnly = call.method == "verifiedPremiumEntitlements"
+        let readOnly = call.method == "verifiedPremiumEntitlements" || call.method == "premiumProductCatalog"
         let id = UUID()
         if !readOnly {
             guard interactive == nil else { result(failure("BUSY")); return }
@@ -252,7 +277,7 @@ private final class PremiumStore {
         premiumStore = PremiumStore(channel: bridgeChannel)
         bridgeChannel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
             switch call.method {
-            case "verifiedPremiumEntitlements", "purchasePremiumProduct",
+            case "premiumProductCatalog", "verifiedPremiumEntitlements", "purchasePremiumProduct",
                  "managePremiumSubscriptions", "syncPremiumPurchases":
                 guard let store = self?.premiumStore else {
                     result(FlutterError(code: "STOREKIT_UNAVAILABLE", message: nil, details: nil))

@@ -7,7 +7,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +15,95 @@ import 'app_startup_service.dart';
 // Resolve messages at display time so a locale change never requires
 // invalidating an account or querying StoreKit again.
 typedef PremiumMessage = String Function(AppLocalizations text);
+
+// Preserve Apple's localized string, including spacing and bidi marks. No
+// numeric conversion or reformatting based on the phone or interface language.
+typedef StoreKitPrice = ({
+  String displayName,
+  String description,
+  String displayPrice,
+  String currencyCode,
+  String currencySymbol,
+  String locale,
+});
+
+class StoreKitCatalog {
+  const StoreKitCatalog._(this.products, this.storefront, this.canPay);
+  static const empty = StoreKitCatalog._({}, '', false);
+  final Map<String, StoreKitPrice> products;
+  final String storefront;
+  final bool canPay;
+  bool get complete =>
+      products.length == PremiumServiceNotifier._productIds.length;
+
+  static StoreKitCatalog decode(Object? data) {
+    if (data is! Map || data['products'] is! List) {
+      throw const FormatException('Missing StoreKit product list');
+    }
+    final products = <String, StoreKitPrice>{};
+    final duplicates = <String>{};
+    for (final row in data['products'] as List) {
+      if (row is! Map) continue;
+      final id = row['id'];
+      if (id is! String || !PremiumServiceNotifier._productIds.contains(id)) {
+        continue;
+      }
+      final price = row['displayPrice'];
+      if (price is! String || price.trim().isEmpty) continue;
+      if (products.containsKey(id)) duplicates.add(id);
+      String text(String key) => row[key] is String ? row[key] as String : '';
+      products[id] = (
+        displayName: text('displayName'),
+        description: text('description'),
+        displayPrice: price,
+        currencyCode: text('currencyCode'),
+        currencySymbol: text('currencySymbol'),
+        locale: text('locale')
+      );
+    }
+    for (final id in duplicates) {
+      products.remove(id);
+    }
+    return StoreKitCatalog._(
+        Map.unmodifiable(products),
+        data['storefront'] is String ? data['storefront'] as String : '',
+        data['canMakePayments'] == true);
+  }
+
+  // One bounded retry for a cold, empty or incomplete storefront response.
+  // Never join two snapshots from possibly different Apple storefronts.
+  static Future<StoreKitCatalog> load(
+    Future<Object?> Function() query, {
+    required bool Function() alive,
+    Duration timeout = const Duration(seconds: 15),
+    Duration delay = const Duration(milliseconds: 700),
+  }) async {
+    var catalog = empty;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      if (attempt != 0) await Future<void>.delayed(delay);
+      if (!alive()) return empty;
+      try {
+        catalog = decode(await query().timeout(timeout));
+        if (catalog.complete) break;
+      } catch (error) {
+        debugPrint('StoreKit catalog: ${error.runtimeType}');
+      }
+    }
+    return catalog;
+  }
+
+  RegionalOffer get offer {
+    final first = products.values.firstOrNull;
+    return RegionalOffer(
+      localeCode: first?.locale ?? '',
+      regionLabel: storefront,
+      currencySymbol: first?.currencySymbol ?? '',
+      monthlyPrice: products[PremiumServiceNotifier.kMonthlyId]?.displayPrice,
+      annualPrice: products[PremiumServiceNotifier.kAnnualId]?.displayPrice,
+      lifetimePrice: products[PremiumServiceNotifier.kLifetimeId]?.displayPrice,
+    );
+  }
+}
 
 class RegionalOffer {
   final String localeCode;
@@ -122,7 +210,7 @@ class PremiumState {
   final String activePlanId;
   final PremiumMessage? statusMessage;
   final RegionalOffer regionalOffer;
-  final Map<String, ProductDetails> storeProducts;
+  final Map<String, StoreKitPrice> storeProducts;
 
   const PremiumState({
     bool isPremium = false,
@@ -139,6 +227,14 @@ class PremiumState {
     this.storeProducts = const {},
   }) : isPremium = isPremium && accountUid != null && accountUid != '';
 
+  PremiumState withCatalog(StoreKitCatalog catalog) => copyWith(
+        catalogLoading: false,
+        storeAvailable: catalog.canPay && catalog.products.isNotEmpty,
+        storeProducts: catalog.products,
+        regionalOffer: catalog.offer,
+        statusMessage: statusMessage,
+      );
+
   PremiumState copyWith({
     bool? isPremium,
     String? accountUid,
@@ -153,7 +249,7 @@ class PremiumState {
     String? activePlanId,
     PremiumMessage? statusMessage,
     RegionalOffer? regionalOffer,
-    Map<String, ProductDetails>? storeProducts,
+    Map<String, StoreKitPrice>? storeProducts,
   }) {
     return PremiumState(
       isPremium: !clearAccount &&
@@ -200,7 +296,6 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     kLifetimeId,
   };
 
-  late final InAppPurchase _iap = InAppPurchase.instance;
   static const _storeKitBridge =
       MethodChannel('com.ilahi.tefekkur/native_bridge');
 
@@ -340,7 +435,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
             isLoading: true,
             isEntitlementPending: Platform.isIOS,
             activePlanId: 'free',
-            regionalOffer: _detectOffer(Platform.localeName),
+            regionalOffer: StoreKitCatalog.empty.offer,
           ),
         ) {
     unawaited(_initStoreKit());
@@ -687,7 +782,6 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           if (mounted && !_busy) unawaited(refreshFromApple());
         });
       });
-      unawaited(reloadCatalog());
     }
     unawaited(_cleanLegacyFlags()
         .timeout(const Duration(seconds: 3), onTimeout: () {}));
@@ -719,70 +813,16 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   }
 
   Future<void> reloadCatalog() async {
-    if (!mounted || !Platform.isIOS || state.catalogLoading || _busy) return;
+    if (!mounted || !Platform.isIOS || state.catalogLoading) return;
     state = state.copyWith(
         catalogLoading: true, statusMessage: state.statusMessage);
-    try {
-      final available =
-          await _iap.isAvailable().timeout(const Duration(seconds: 15));
-      if (!mounted) return;
-
-      if (!available) {
-        state = state.copyWith(
-          storeAvailable: false,
-          statusMessage:
-              _busy ? state.statusMessage : (t) => t.appStoreUnavailable,
-        );
-        return;
-      }
-
-      final response = await _iap
-          .queryProductDetails(_productIds)
-          .timeout(const Duration(seconds: 20));
-      if (!mounted) return;
-      final products = <String, ProductDetails>{};
-
-      for (final product in response.productDetails) {
-        if (_productIds.contains(product.id) &&
-            product.price.trim().isNotEmpty) {
-          products[product.id] = product;
-        }
-      }
-
-      final base = _detectOffer(Platform.localeName);
-
-      final liveOffer = RegionalOffer(
-        localeCode: base.localeCode,
-        regionLabel: base.regionLabel,
-        currencySymbol: base.currencySymbol,
-        monthlyPrice: products[kMonthlyId]?.price,
-        annualPrice: products[kAnnualId]?.price,
-        lifetimePrice: products[kLifetimeId]?.price,
-      );
-
-      state = state.copyWith(
-        storeAvailable: products.isNotEmpty,
-        storeProducts: products,
-        regionalOffer: liveOffer,
-        statusMessage: state.statusMessage ??
-            (response.notFoundIDs.isNotEmpty
-                ? (t) => t.somePremiumProductsAreMissingFrom
-                : null),
-      );
-    } catch (error) {
-      debugPrint('Store catalog: ${error.runtimeType}');
-      if (!mounted) return;
-      state = state.copyWith(
-        storeAvailable: false,
-        statusMessage:
-            _busy ? state.statusMessage : (t) => t.couldNotLoadAppStoreProducts,
-      );
-    } finally {
-      if (mounted) {
-        state = state.copyWith(
-            catalogLoading: false, statusMessage: state.statusMessage);
-      }
-    }
+    final catalog = await StoreKitCatalog.load(
+      () => _storeKitBridge.invokeMethod<Object?>('premiumProductCatalog'),
+      alive: () => mounted,
+    );
+    // Merge into the latest state so a purchase, restore or account change
+    // that finished while prices loaded can never be rolled back.
+    if (mounted) state = state.withCatalog(catalog);
   }
 
   String? _mapPlanToStoreId(String planId) {
@@ -802,6 +842,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       {String? accountToken, String? tokenOwner}) {
     final id = _mapPlanToStoreId(planId);
     if (id == null ||
+        state.catalogLoading ||
         !state.storeAvailable ||
         !state.storeProducts.containsKey(id)) {
       state = state.copyWith(
@@ -902,30 +943,6 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         message != null) {
       state = state.copyWith(statusMessage: message);
     }
-  }
-
-  static RegionalOffer _detectOffer(String locale) {
-    final lower = locale.toLowerCase();
-
-    if (lower.contains('tr')) {
-      return const RegionalOffer(
-        localeCode: 'tr_TR',
-        regionLabel: 'Türkiye',
-        currencySymbol: 'TL',
-        monthlyPrice: null,
-        annualPrice: null,
-        lifetimePrice: null,
-      );
-    }
-
-    return const RegionalOffer(
-      localeCode: 'en_US',
-      regionLabel: 'Global',
-      currencySymbol: 'USD',
-      monthlyPrice: null,
-      annualPrice: null,
-      lifetimePrice: null,
-    );
   }
 
   @override
