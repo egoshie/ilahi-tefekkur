@@ -20,6 +20,13 @@ import '../../core/services/pricing_and_premium_service.dart';
 import '../../core/theme/glass_container.dart';
 import '../paywall/liquid_glass_paywall.dart';
 import 'ai_privacy_consent.dart';
+import 'ai_quran_context.dart';
+import '../sacred_texts/mushaf_reader.dart';
+import '../sacred_texts/sacred_texts_screen.dart';
+import '../profile/profile_screen.dart';
+import '../rewards/huzur_rewards.dart';
+import '../paywall/legal_document.dart';
+import '../esma/esmaul_husna_sheet.dart';
 
 const _maxQuestionLength = 4000;
 
@@ -78,7 +85,18 @@ Plan: [[HUZUR_ACTION:planner]]
 Zikir: [[HUZUR_ACTION:zikr]]
 Araçlar: [[HUZUR_ACTION:tools]]
 Huzur Özel: [[HUZUR_ACTION:premium]]
-Yalnızca kullanıcı yönlendirme istediğinde etiket ekle. Normal dini cevaplarda etiket ekleme.
+Profil: [[HUZUR_ACTION:profile]]
+Huzur Ödülleri: [[HUZUR_ACTION:rewards]]
+Gizlilik: [[HUZUR_ACTION:privacy]]
+Kullanım koşulları: [[HUZUR_ACTION:terms]]
+Esmaül Hüsna: [[HUZUR_ACTION:esma]]
+Belirli sure için örnek: [[HUZUR_ACTION:surah_36]]
+Belirli ayet için örnek: [[HUZUR_ACTION:ayah_12_92]]
+Sure ve ayet etiketinde doğru sayıları kullan; örnekleri kopyalama.
+Sure veya ayet açma ve dinleme düğmeleri bu etiketlerden oluşturulur.
+Dinletiyi kendiliğinden başlatma. Kullanıcı düğmeye basarsa mevcut hak
+ve reklam kuralları uygulanır. Yalnızca bir uygun etiket ekle.
+Normal dini cevaplarda doğrulanmış bir ayete yönlendirme de sunabilirsin.
 
 Dini konular ve Huzur uygulamasının kullanımı dışında kalan soruları nazikçe geri çevir. Var olmayan bir uygulama düğmesi veya özellik tarif etme.
 ''';
@@ -814,7 +832,39 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   }
 
   Future<void> _openAssistantAction(String action) async {
+    if (!_valid) return;
     HapticFeedback.selectionClick();
+    final target = _quranTarget(action);
+    if (target != null) {
+      final route = action.startsWith('listen_')
+          ? Scaffold(
+              appBar: AppBar(title: Text(context.l10n.quran)),
+              body: SafeArea(
+                child: SacredTextsScreen(
+                    initialSurah: target.$1, initialPlaybackUid: widget.uid),
+              ),
+            )
+          : MushafReader(surah: target.$1, verse: target.$2);
+      await Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => route));
+      return;
+    }
+    final Widget? page = switch (action) {
+      'profile' => const ProfileScreen(),
+      'rewards' => const HuzurRewards(),
+      'privacy' => const LegalDocument(privacy: true),
+      'terms' => const LegalDocument(privacy: false),
+      _ => null,
+    };
+    if (page != null) {
+      await Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => page));
+      return;
+    }
+    if (action == 'esma') {
+      await EsmaulHusnaSheet.show(context);
+      return;
+    }
 
     if (action == 'premium') {
       await LiquidGlassPaywallSheet.show(context);
@@ -953,10 +1003,14 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                             actionLabel:
                                 action == null ? null : _actionLabel(action),
                             onAction: action == null ||
-                                    (action != 'premium' &&
+                                    (_tabAction(action) &&
                                         widget.onNavigateToTab == null)
                                 ? null
                                 : () => _openAssistantAction(action),
+                            onListen: action == null || _quranTarget(action) == null
+                                ? null
+                                : () => _openAssistantAction(
+                                    'listen_${_quranTarget(action)!.$1}'),
                           );
                         },
                       ),
@@ -1124,12 +1178,32 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   }
 }
 
-String? _actionFromText(String text) {
-  final match = RegExp(
-    r'\[\[HUZUR_ACTION:(home|quran|hifz|planner|zikr|tools|premium)\]\]',
-  ).firstMatch(text);
+bool _tabAction(String action) =>
+    const {'home', 'quran', 'hifz', 'planner', 'zikr', 'tools'}.contains(action);
 
-  return match?.group(1);
+(int, int)? _quranTarget(String action) {
+  final match = RegExp(r'^(surah|ayah|listen)_(\d{1,3})(?:_(\d{1,3}))?$')
+      .firstMatch(action);
+  if (match == null) return null;
+  final surah = int.parse(match.group(2)!);
+  final verse = int.tryParse(match.group(3) ?? '') ?? 1;
+  if ((match.group(1) == 'ayah') != (match.group(3) != null)) return null;
+  return AiQuranContext.validReference(surah, verse) ? (surah, verse) : null;
+}
+
+String? _actionFromText(String text) {
+  final matches = RegExp(r'\[\[HUZUR_ACTION:([a-z0-9_]{1,40})\]\]')
+      .allMatches(text);
+  for (final match in matches) {
+    final action = match.group(1)!;
+    if (_tabAction(action) ||
+        const {'premium', 'profile', 'rewards', 'privacy', 'terms', 'esma'}
+            .contains(action) ||
+        (!action.startsWith('listen_') && _quranTarget(action) != null)) {
+      return action;
+    }
+  }
+  return null;
 }
 
 String _actionLabel(String action) {
@@ -1141,14 +1215,34 @@ String _actionLabel(String action) {
     'zikr': appText.openDhikrAndTheNamesOf,
     'tools': appText.openQiblaAndTools,
     'premium': appText.exploreHuzurPremium,
+    'privacy': appText.privacyPolicy,
+    'terms': appText.termsOfUse,
+    'rewards': appText.rewardTitle,
   };
+  final target = _quranTarget(action);
+  if (target != null) {
+    final prefix = switch (appText.localeName) {
+      'en' => 'Open',
+      'ar' => 'افتح',
+      _ => 'Aç',
+    };
+    return '$prefix · ${target.$1}:${target.$2}';
+  }
+  if (action == 'profile') {
+    return switch (appText.localeName) {
+      'en' => 'Profile',
+      'ar' => 'الملف الشخصي',
+      _ => 'Profil',
+    };
+  }
+  if (action == 'esma') return 'Esmaül Hüsna';
 
   return labels[action] ?? appText.openSection;
 }
 
 String _cleanMessageText(String value) {
   return value
-      .replaceAll(RegExp(r'\[\[HUZUR_ACTION:[a-z_]+\]\]'), '')
+      .replaceAll(RegExp(r'\[\[HUZUR_ACTION:[^\]\r\n]{1,80}\]\]'), '')
       .replaceAll(RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true), '')
       .replaceAll('***', '')
       .replaceAll('**', '')
@@ -1178,11 +1272,13 @@ class _MessageBubble extends StatelessWidget {
   final _ChatMessage message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final VoidCallback? onListen;
 
   const _MessageBubble({
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.onListen,
   });
 
   @override
@@ -1256,8 +1352,8 @@ class _MessageBubble extends StatelessWidget {
                     _cleanMessageText(message.text),
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 13.5,
-                      height: 1.5,
+                      fontSize: 15,
+                      height: 1.6,
                     ),
                   ),
                 if (actionLabel != null && onAction != null)
@@ -1294,6 +1390,35 @@ class _MessageBubble extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (!user && !message.isTyping) ...[
+                  const SizedBox(height: 4),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      IconButton(
+                        tooltip: MaterialLocalizations.of(context).copyButtonLabel,
+                        onPressed: () async {
+                          await Clipboard.setData(
+                              ClipboardData(text: _cleanMessageText(message.text)));
+                          if (context.mounted) HapticFeedback.selectionClick();
+                        },
+                        icon: const Icon(Icons.copy_rounded, size: 19,
+                            color: Color(0xFFB4C9BE)),
+                      ),
+                      if (onListen != null)
+                        TextButton.icon(
+                          onPressed: onListen,
+                          icon: const Icon(Icons.headphones_rounded, size: 18),
+                          label: Text(switch (context.l10n.localeName) {
+                            'en' => 'Listen to surah',
+                            'ar' => 'استمع إلى السورة',
+                            _ => 'Sureyi Dinle',
+                          }),
+                        ),
+                    ],
+                  ),
+                ],
+
               ],
             ),
           ),
