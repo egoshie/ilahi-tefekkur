@@ -185,10 +185,14 @@ def catalog(key, bundle):
         api = "v1" if sub else "v2"
         availability = "subscriptionAvailability" if sub else "inAppPurchaseAvailability"
         try:
-            avail = document(key, route + "/" + availability, {}, version=api, single=True)["data"]
-            regions = get(key, avail["type"] + "/" + avail["id"] + "/availableTerritories", {"limit": 200})
-            codes = sorted(item["id"] for item in regions)
-            print("Territories", pid, len(codes), "TUR" in codes, " ".join(codes), flush=True)
+            avail = document(key, route + "/" + availability,
+                             {"include": "availableTerritories", "limit[availableTerritories]": 50},
+                             version=api, single=True)["data"]
+            regions = avail["relationships"]["availableTerritories"]
+            codes = {item["id"] for item in regions["data"]}
+            count = regions.get("meta", {}).get("paging", {}).get("total")
+            turkey = "yes" if "TUR" in codes else "no" if count == len(codes) else "unconfirmed"
+            print("Sale territories", pid, "total", count, "included", len(codes), "TUR", turkey, flush=True)
         except SystemExit as exc:
             errors.append(str(exc))
         try:

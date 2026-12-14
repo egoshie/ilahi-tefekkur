@@ -68,3 +68,32 @@ class BuildTests(unittest.TestCase):
         with patch.object(apple, 'document', side_effect=[apps, {'data': []}, {'data': []}, {'data': [upload]}]), \
                 redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'duplicate'):
             apple.check(None, 'app', '1.0.0', '29.9', 'before')
+
+    def test_catalog_reads_only_configured_products_and_reports_coverage(self):
+        prefix = "com.ilahi.tefekkur."
+        def rows(key, path, params):
+            if path == "apps":
+                return [{"id": "1", "attributes": {"bundleId": "app"}}]
+            if path.endswith("subscriptionGroups"):
+                return [{"id": "2"}]
+            if path.endswith("subscriptions"):
+                return [{"id": i, "attributes": {"productId": prefix + i, "state": "READY_TO_SUBMIT",
+                                                 "subscriptionPeriod": term}}
+                        for i, term in (("annual", "ONE_YEAR"), ("monthly", "ONE_MONTH"))]
+            if path.endswith("inAppPurchasesV2"):
+                return [{"id": "3", "attributes": {"productId": prefix + "lifetime_access",
+                         "state": "READY_TO_SUBMIT", "inAppPurchaseType": "NON_CONSUMABLE"}}]
+            return [{"attributes": {}, "relationships": {"territory": {"data": {"id": "TUR"}}}}]
+
+        def record(key, path, params, version, single):
+            self.assertTrue(single)
+            if path.endswith("iapPriceSchedule"):
+                return {"data": {"id": "prices"}}
+            return {"data": {"relationships": {"availableTerritories": {
+                "meta": {"paging": {"total": 175}}, "data": [{"id": "USA"}]}}}}
+
+        output = io.StringIO()
+        with patch.object(apple, 'get', rows), patch.object(apple, 'document', record), redirect_stdout(output):
+            apple.catalog(None, "app")
+        self.assertEqual(output.getvalue().count("TUR unconfirmed"), 3)
+        self.assertEqual(output.getvalue().count("TUR True"), 3)
