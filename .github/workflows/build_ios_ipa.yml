@@ -1,4 +1,4 @@
-name: Huzur iOS App Store Build — Crystal 100.0 Unity Ads
+name: Huzur iOS App Store Build — Crystal 100.0.1 Unity Ads
 
 on:
   # Development builds must not publish automatically on push.
@@ -63,7 +63,7 @@ jobs:
           elif [ "$CHECK_CATALOG" = true ]; then
             python3 -I tools/apple_build_status.py catalog "$key"
           else
-            python3 -I tools/apple_build_status.py status "$key" 1.0.0 100.0
+            python3 -I tools/apple_build_status.py status "$key" 1.0.0 100.0.1
           fi
 
   build-ios:
@@ -107,7 +107,7 @@ jobs:
         if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep'
         run: |
           set -euo pipefail
-          grep -Fx 'version: 1.0.0+100.0' pubspec.yaml
+          grep -Fx 'version: 1.0.0+100.0.1' pubspec.yaml
           grep -F 'package:firebase_auth/firebase_auth.dart' lib/features/profile/profile_screen.dart
           grep -F 'package:firebase_messaging/firebase_messaging.dart' lib/core/services/community_push_service.dart
           echo 'Crystal UI compatibility build. Existing Firebase and production API remain active.'
@@ -146,7 +146,7 @@ jobs:
           AUDIO_SESSION_MICROPHONE=0 flutter test --no-pub
           AUDIO_SESSION_MICROPHONE=0 python3 tools/ios_dependencies.py configure --dart-define=HUZUR_API_BASE_URL=https://56.228.42.81.nip.io
           grep -Fx 'FLUTTER_BUILD_NAME=1.0.0' ios/Flutter/Generated.xcconfig
-          grep -Fx 'FLUTTER_BUILD_NUMBER=100.0' ios/Flutter/Generated.xcconfig
+          grep -Fx 'FLUTTER_BUILD_NUMBER=100.0.1' ios/Flutter/Generated.xcconfig
           test -d ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage
 
       - name: Configure widget and signing
@@ -342,7 +342,7 @@ jobs:
             archive \
             DART_OBFUSCATION=true \
             EXTRA_GEN_SNAPSHOT_OPTIONS=--strip \
-            SPLIT_DEBUG_INFO="$GITHUB_WORKSPACE/build/huzur-symbols/100.0" \
+            SPLIT_DEBUG_INFO="$GITHUB_WORKSPACE/build/huzur-symbols/100.0.1" \
             DEVELOPMENT_TEAM="$TEAM_ID"
 
           APP_PATH="$ARCHIVE_PATH/Products/Applications/Runner.app"
@@ -365,7 +365,7 @@ jobs:
           WIDGET_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$WIDGET_PATH/Info.plist")
 
           test "$APP_VERSION" = "1.0.0"
-          test "$APP_BUILD" = "100.0"
+          test "$APP_BUILD" = "100.0.1"
           test "$WIDGET_VERSION" = "$APP_VERSION"
           test "$WIDGET_BUILD" = "$APP_BUILD"
 
@@ -427,7 +427,7 @@ jobs:
           with zipfile.ZipFile(sys.argv[1]) as ipa:
               for path in ("Payload/Runner.app/Info.plist", "Payload/Runner.app/PlugIns/HuzurWidgetExtension.appex/Info.plist"):
                   info = plistlib.loads(ipa.read(path))
-                  if (info["CFBundleShortVersionString"], info["CFBundleVersion"]) != ("1.0.0", "100.0"):
+                  if (info["CFBundleShortVersionString"], info["CFBundleVersion"]) != ("1.0.0", "100.0.1"):
                       raise SystemExit("Unexpected exported IPA version")
           PYTHON
           shasum -a 256 output/Huzur-1.0.0-100.0.ipa
@@ -456,7 +456,7 @@ jobs:
       - name: Upload encrypted signed IPA artifact
         uses: actions/upload-artifact@v7
         with:
-          name: Huzur-100.0-AppStore-IPA-Encrypted
+          name: Huzur-100.0.1-AppStore-IPA-Encrypted
           path: ${{ runner.temp }}/Huzur-1.0.0-100.0.ipa.enc
           if-no-files-found: error
           retention-days: 7
@@ -467,12 +467,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          SYMBOL_DIR="$GITHUB_WORKSPACE/build/huzur-symbols/100.0"
+          SYMBOL_DIR="$GITHUB_WORKSPACE/build/huzur-symbols/100.0.1"
           test -s "$SYMBOL_DIR/app.ios-arm64.symbols"
           test -n "$HUZUR_SYMBOLS_ENCRYPTION_KEY"
 
-          SYMBOL_ARCHIVE="$RUNNER_TEMP/Huzur-100.0-Dart-Symbols.tar.gz"
-          ENCRYPTED_ARCHIVE="$RUNNER_TEMP/Huzur-100.0-Dart-Symbols.tar.gz.enc"
+          SYMBOL_ARCHIVE="$RUNNER_TEMP/Huzur-100.0.1-Dart-Symbols.tar.gz"
+          ENCRYPTED_ARCHIVE="$RUNNER_TEMP/Huzur-100.0.1-Dart-Symbols.tar.gz.enc"
 
           tar -czf "$SYMBOL_ARCHIVE" -C "$SYMBOL_DIR" .
           openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 \
@@ -487,8 +487,8 @@ jobs:
       - name: Upload encrypted Dart symbols
         uses: actions/upload-artifact@v7
         with:
-          name: Huzur-100.0-Dart-Symbols-Encrypted
-          path: ${{ runner.temp }}/Huzur-100.0-Dart-Symbols.tar.gz.enc
+          name: Huzur-100.0.1-Dart-Symbols-Encrypted
+          path: ${{ runner.temp }}/Huzur-100.0.1-Dart-Symbols.tar.gz.enc
           if-no-files-found: error
           retention-days: 90
 
@@ -522,7 +522,7 @@ jobs:
           test -s "$IPA_PATH"
 
           unset APPSTORE_API_PRIVATE_KEY_BASE64
-          python3 tools/apple_build_status.py before "$KEY_FILE" 1.0.0 100.0
+          python3 tools/apple_build_status.py before "$KEY_FILE" 1.0.0 100.0.1
           echo "Uploading Huzur IPA to App Store Connect..."
 
           API_PRIVATE_KEYS_DIR="$KEY_DIR" xcrun altool \
@@ -533,7 +533,7 @@ jobs:
             --apiIssuer "$APPSTORE_API_ISSUER_ID"
 
           echo "Apple upload command completed successfully."
-          python3 tools/apple_build_status.py after "$KEY_FILE" 1.0.0 100.0
+          python3 tools/apple_build_status.py after "$KEY_FILE" 1.0.0 100.0.1
 
       - name: Remove temporary signing keychain
         if: always()
