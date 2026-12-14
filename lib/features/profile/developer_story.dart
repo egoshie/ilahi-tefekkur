@@ -161,32 +161,59 @@ class DeveloperLetter extends StatelessWidget {
 
 class ScriptureLicenses extends StatelessWidget {
   const ScriptureLicenses({super.key});
+
   @override
   Widget build(BuildContext context) => ListTile(
-      leading: const Icon(Icons.description_outlined, color: _gold),
-      title: Text(context.l10n.sourcesLabel),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(
-              builder: (c) => Scaffold(
-                  appBar: AppBar(title: Text(c.l10n.sourcesLabel)),
-                  body: SafeArea(
-                      child: FutureBuilder<String>(
-                          future: rootBundle
-                              .loadString('assets/scripture/SOURCES.txt'),
-                          builder: (c, s) {
-                            if (s.hasError) {
-                              return Center(
-                                  child: Text(c.l10n.contentUnavailable));
-                            }
-                            if (!s.hasData) {
-                              return const Center(
-                                  child: CircularProgressIndicator());
-                            }
-                            return SingleChildScrollView(
-                                padding: const EdgeInsets.all(22),
-                                child: SelectableText(s.data!,
-                                    textDirection: TextDirection.ltr));
-                          }))))));
+        leading: const Icon(Icons.description_outlined, color: _gold),
+        title: Text(context.l10n.aiLegalNotices),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.push(
+            context, MaterialPageRoute<void>(builder: (_) => const _Notices())),
+      );
+}
+
+class _Notices extends StatefulWidget {
+  const _Notices();
+  @override
+  State<_Notices> createState() => _NoticesState();
+}
+
+class _NoticesState extends State<_Notices> {
+  late final _text = rootBundle
+      .loadString('assets/scripture/SOURCES.txt')
+      .timeout(const Duration(seconds: 8));
+  @override
+  Widget build(BuildContext context) => Scaffold(
+      appBar: AppBar(title: Text(context.l10n.aiLegalNotices)),
+      body: SafeArea(
+          child: FutureBuilder<String>(
+              future: _text,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(child: Text(context.l10n.contentUnavailable));
+                }
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return ListView(padding: const EdgeInsets.all(18), children: [
+                  Text(context.l10n.aiSourceNotice,
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  for (final section in snapshot.data!
+                      .split(RegExp(r'\n\n(?=Kutsal Kitap • )')))
+                    ExpansionTile(
+                        title: Text(section.split('\n').first),
+                        children: [
+                          Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: SelectableText(
+                                  section.substring(section.indexOf('\n') + 1),
+                                  textDirection: TextDirection.ltr))
+                        ]),
+                  ExpansionTile(title: const Text('Wikipedia'), children: [
+                    SelectableText(
+                        '${context.l10n.aiWikiNote}\nhttps://creativecommons.org/licenses/by-sa/4.0/'),
+                  ])
+                ]);
+              })));
 }

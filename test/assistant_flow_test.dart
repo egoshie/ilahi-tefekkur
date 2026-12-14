@@ -50,6 +50,7 @@ class _Service extends AssistantService {
   Completer<String>? delayed;
   bool sameAccount = true;
   bool verified = true;
+  String reply = 'Yanıt geldi.';
   bool failed = true;
   bool modelReady = true;
   @override
@@ -82,7 +83,7 @@ class _Service extends AssistantService {
     prompts.add(parts);
     if (delayed != null) return delayed!.future;
     if (failed) throw TimeoutException('private error');
-    return 'Yanıt geldi.';
+    return reply;
   }
 }
 
@@ -239,4 +240,80 @@ void main() {
       expect(w.takeException(), isNull);
     });
   }
+
+  testWidgets('Invalid verse fails locally before model or reward request',
+      (w) async {
+    final service = _Service()..failed = false;
+    final memory = _Memory();
+    await _open(w, service, memory, uid: 'owner');
+    await _send(w, 'Yusuf 12:112');
+    expect(find.text(appText.aiInvalidRef), findsOneWidget);
+    expect(service.prompts, isEmpty);
+    expect(service.rewards, 0);
+    expect(memory.thread, isNull);
+  });
+
+  testWidgets(
+      'Unverified reply preserves the earned credit for one successful retry',
+      (w) async {
+    final service = _Service()
+      ..failed = false
+      ..reply = 'Sonuç [[S3]]';
+    final memory = _Memory();
+    await _open(w, service, memory, uid: 'owner');
+    await _send(w, 'Selam');
+    await w.tap(find.text(appText.watchAd));
+    await w.pumpAndSettle();
+    expect(find.text(appText.aiSourceFailed), findsOneWidget);
+    expect(await AccountQuestionRewards.earned('owner'), isTrue);
+    expect(memory.thread, isNull);
+    service.reply = 'Yanıt geldi.';
+    await _send(w);
+    expect(service.rewards, 1);
+    expect(await AccountQuestionRewards.earned('owner'), isFalse);
+    expect(memory.thread!.turns, hasLength(1));
+  });
+
+  testWidgets(
+      'A model cannot insert a playback command, foreground account only',
+      (w) async {
+    final service = _Service()
+      ..failed = false
+      ..reply = 'Selam [[HUZUR_ACTION:listen:36]]';
+    await _open(w, service, _Memory(), uid: 'owner', paid: true);
+    await _send(w, 'Selam');
+    expect(find.text(appText.listenToSurah), findsNothing);
+    expect(find.textContaining('HUZUR_ACTION'), findsNothing);
+    expect(find.byTooltip(appText.aiCopyAnswer), findsWidgets);
+    expect(service.rewards, 0);
+  });
+
+  testWidgets(
+      'Restored Arabic chat exposes validated surah actions on a compact phone',
+      (w) async {
+    await w.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => w.binding.setSurfaceSize(null));
+    final service = _Service();
+    final memory = _Memory()
+      ..thread = ChatThread.start(const ChatTurn('استمع إلى سورة يس',
+          'سورة يس\n\n[[HUZUR_ACTION:open:36]]\n\n[[HUZUR_ACTION:listen:36]]',
+          sources: {'q:36:1': 'يس 36:1'}));
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    await _open(w, service, memory, uid: 'owner', paid: true, code: 'ar');
+    expect(find.text(ar.listenToSurah), findsOneWidget);
+    expect(find.text('يس 36:1'), findsOneWidget);
+    expect(service.prompts, isEmpty);
+    expect(service.rewards, 0);
+    expect(w.takeException(), isNull);
+  });
+  test(
+      'An earlier Gemini consent does not cover the extended reference context',
+      () async {
+    SharedPreferences.setMockInitialValues(
+        {'huzur_ai_gemini_consent_v2_owner': true});
+    expect(await AiPrivacyConsent.hasConsent('owner'), isFalse);
+    await AiPrivacyConsent.setConsent('owner', true);
+    expect(await AiPrivacyConsent.hasConsent('owner'), isTrue);
+    expect(await AiPrivacyConsent.hasConsent('other'), isFalse);
+  });
 }

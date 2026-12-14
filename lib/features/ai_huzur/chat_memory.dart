@@ -100,8 +100,13 @@ class AccountQuestionRewards {
 
 class ChatTurn {
   final String question, answer;
-  const ChatTurn(this.question, this.answer);
-  Map<String, String> toJson() => {'question': question, 'answer': answer};
+  final Map<String, String> sources;
+  const ChatTurn(this.question, this.answer, {this.sources = const {}});
+  Map<String, dynamic> toJson() => {
+        'question': question,
+        'answer': answer,
+        if (sources.isNotEmpty) 'sources': sources
+      };
 }
 
 class ChatThread {
@@ -119,7 +124,12 @@ class ChatThread {
   factory ChatThread.fromJson(Map<String, dynamic> map) {
     final turns = [
       for (final row in map['turns'] as List)
-        ChatTurn(row['question'] as String, row['answer'] as String)
+        ChatTurn(row['question'] as String, row['answer'] as String, sources: {
+          if (row['sources'] is Map)
+            for (final e in (row['sources'] as Map).entries.take(10))
+              if (e.key is String && e.value is String)
+                e.key as String: e.value as String
+        })
     ];
     if (turns.isEmpty) throw const FormatException();
     return ChatThread(
@@ -228,11 +238,14 @@ class ChatMemory {
     final selected = <({int order, Map<String, String> row})>[];
     String clip(String s, int n) =>
         s.length <= n ? s : String.fromCharCodes(s.runes.take(n));
-    var remaining = 32000;
+    var remaining = 12000;
     for (final r in ranked) {
       final row = {
         'question': clip(r.turn.question, 2000),
-        'answer': clip(r.turn.answer, 1500)
+        'answer': clip(
+            r.turn.answer
+                .replaceAll(RegExp(r'\[\[HUZUR_ACTION:[^\]]+\]\]'), ''),
+            1500)
       };
       final length = jsonEncode(row).length;
       if (remaining < length) continue;

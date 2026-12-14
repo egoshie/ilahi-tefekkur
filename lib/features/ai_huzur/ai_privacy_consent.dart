@@ -8,10 +8,10 @@ class AiPrivacyConsent {
   static const String freeQuestionQuotaKey =
       'huzur_dini_asistan_free_questions_v1';
 
-  static String _consentKey(String uid) => 'huzur_ai_gemini_consent_v2_$uid';
+  static String _consentKey(String uid) => 'huzur_ai_gemini_consent_v3_$uid';
 
   static String _acceptedAtKey(String uid) =>
-      'huzur_ai_gemini_consent_accepted_at_v2_$uid';
+      'huzur_ai_gemini_consent_accepted_at_v3_$uid';
 
   static Future<bool> hasConsent(String uid) async {
     final preferences = await SharedPreferences.getInstance()
@@ -45,6 +45,8 @@ class AiPrivacyConsent {
     if (!await preferences.setBool(_consentKey(uid), enabled)) {
       throw StateError('Consent write failed');
     }
+    await preferences.remove('huzur_ai_gemini_consent_v2_$uid');
+    await preferences.remove('huzur_ai_gemini_consent_accepted_at_v2_$uid');
     await preferences.remove('huzur_ai_gemini_consent_v1_$uid');
     await preferences.remove('huzur_ai_gemini_consent_accepted_at_v1_$uid');
 
@@ -63,6 +65,8 @@ class AiPrivacyConsent {
         .timeout(const Duration(seconds: 8));
     await preferences.remove(_consentKey(uid));
     await preferences.remove(_acceptedAtKey(uid));
+    await preferences.remove('huzur_ai_gemini_consent_v2_$uid');
+    await preferences.remove('huzur_ai_gemini_consent_accepted_at_v2_$uid');
     await preferences.remove('huzur_ai_gemini_consent_v1_$uid');
     await preferences.remove('huzur_ai_gemini_consent_accepted_at_v1_$uid');
     await preferences.remove(freeQuestionQuotaKey);

@@ -1024,3 +1024,19 @@ const _arabicNotes = [
     gospelKey: "20:12"
   ),
 ];
+
+Iterable<String> bookAliases(BibleBookMeta book) sync* {
+  yield book.nameTurkish;
+  if (book.nameTurkish.endsWith(' İncili')) {
+    yield book.nameTurkish.split(' ').first;
+  }
+  if (book.bookId >= 40 && book.bookId <= 43) {
+    yield 'إنجيل ${_booksAr[book.bookId - 1]}';
+  }
+  yield* book.nameTurkish
+      .split(RegExp(r'[()]'))
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty);
+  yield _booksEn[book.bookId - 1];
+  yield _booksAr[book.bookId - 1];
+}

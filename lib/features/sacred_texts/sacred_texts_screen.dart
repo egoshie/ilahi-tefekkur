@@ -1,6 +1,7 @@
 import '../../core/services/reward_access.dart';
 import '../rewards/ad_information.dart';
 import 'mushaf_reader.dart';
+import 'quran_audio_player_sheet.dart';
 import 'bible_reader.dart';
 import '../../l10n/readings.dart';
 import '../../l10n/language.dart';
@@ -28,7 +29,16 @@ import 'global_sacred_search_view.dart';
 enum _AdChoice { enable, disable }
 
 class SacredTextsScreen extends ConsumerStatefulWidget {
-  const SacredTextsScreen({super.key});
+  const SacredTextsScreen(
+      {super.key,
+      this.initialTab = 'quran',
+      this.listenSurah,
+      this.listenerUid,
+      this.passage});
+  final String initialTab;
+  final int? listenSurah;
+  final String? listenerUid;
+  final BibleVerseItem? passage;
 
   @override
   ConsumerState<SacredTextsScreen> createState() => _SacredTextsScreenState();
@@ -50,19 +60,26 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
   @override
   void initState() {
     super.initState();
+    _selectedTab = widget.initialTab;
+    _passage = widget.passage;
+    final number = widget.listenSurah;
+    if (number != null && number >= 1 && number <= 114) {
+      _selectedSurah =
+          OfflineSacredRepository.getAllSurahMetadata()[number - 1];
+    }
     ref.listenManual(languageProvider, (_, next) {
       if (!mounted) return;
       _quranRequest++;
       unawaited(_loadInitialCatalogs());
     });
-    _loadInitialCatalogs();
+    _loadInitialCatalogs(playOnce: number);
   }
 
   int _catalogRequest = 0;
   int _quranRequest = 0;
   bool _quranLoadFailed = false;
 
-  Future<void> _loadInitialCatalogs() async {
+  Future<void> _loadInitialCatalogs({int? playOnce}) async {
     final generation = ++_catalogRequest;
     setState(() {
       _loadingQuran = true;
@@ -79,7 +96,26 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       _selectedSurah = surahs.firstWhere(
           (s) => s.number == _selectedSurah?.number,
           orElse: () => surahs.first);
-      await _loadSurahAyahs(_selectedSurah!.number);
+      await _loadSurahAyahs(_selectedSurah!.number,
+          remember: widget.initialTab == 'quran' && playOnce == null);
+      // One user tap in chat, never on restore, tab changes or locale reloads.
+      if (!mounted ||
+          playOnce == null ||
+          generation != _catalogRequest ||
+          _selectedTab != 'quran' ||
+          _selectedSurah?.number != playOnce ||
+          _ayahs.isEmpty ||
+          _ayahs.first.surahNumber != playOnce ||
+          widget.listenerUid == null ||
+          ref.read(premiumServiceProvider).accountUid != widget.listenerUid ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      final started = await _startSurahWithPremiumGate(
+          ref.read(quranAudioProvider.notifier));
+      if (mounted && started && ModalRoute.of(context)?.isCurrent == true) {
+        await showQuranAudioPlayerSheet(context);
+      }
     } catch (_) {
       if (!mounted || generation != _catalogRequest) return;
       setState(() {
@@ -89,7 +125,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     }
   }
 
-  Future<void> _loadSurahAyahs(int surahNum) async {
+  Future<void> _loadSurahAyahs(int surahNum, {bool remember = true}) async {
     final request = ++_quranRequest;
     setState(() {
       _loadingQuran = true;
@@ -116,7 +152,12 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       return;
     }
     final meta = _selectedSurah;
-    if (meta == null || meta.number != surahNum || _ayahs.isEmpty) return;
+    if (meta == null ||
+        meta.number != surahNum ||
+        _ayahs.isEmpty ||
+        !remember) {
+      return;
+    }
     try {
       await ref.read(userProgressProvider.notifier).saveLastRead(
             LastReadPosition(
@@ -388,11 +429,11 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     );
   }
 
-  Future<void> _startSurahWithPremiumGate(
+  Future<bool> _startSurahWithPremiumGate(
     QuranBackgroundAudioNotifier audioNotifier, {
     int? startIndex,
   }) async {
-    await audioNotifier.startSurahPlaylist(
+    return audioNotifier.startSurahPlaylist(
       _ayahs,
       startIndex: startIndex,
       requestReward: _requestSurahReward,

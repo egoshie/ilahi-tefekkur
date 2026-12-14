@@ -386,7 +386,7 @@ class StudioPrint extends StatelessWidget {
         ? 'YTC © 2023–2025 İsmail Serinken · eBible.org · CC BY-ND 4.0'
         : category == 'original' || category == 'bible'
             ? 'eBible.org'
-            : category == 'quran'
+            : category == 'quran' && arabic.trim().isNotEmpty
                 ? 'Tanzil Project · tanzil.net'
                 : '';
     return SizedBox(

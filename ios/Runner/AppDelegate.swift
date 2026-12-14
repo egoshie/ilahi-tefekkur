@@ -1,4 +1,5 @@
 import UIKit
+import ImageIO
 import StoreKit
 import AppTrackingTransparency
 import UnityAds
@@ -327,6 +328,43 @@ private final class RewardRequest: NSObject, UADSRewardedShowDelegate {
     func showDidClick(_ unityAd: UADSRewardedAd) {}
 }
 
+// Decoding and encoding run off the UI thread. Redrawing into a fresh RGB
+// bitmap removes GPS, EXIF, embedded previews and source color profiles.
+enum AssistantImage {
+    static func prepare(_ input: Data) -> Data? {
+        guard !input.isEmpty, input.count <= 15 * 1024 * 1024,
+              let source = CGImageSourceCreateWithData(input as CFData, nil),
+              CGImageSourceGetCount(source) == 1,
+              let type = CGImageSourceGetType(source),
+              ["public.jpeg", "public.png", "public.heic", "public.heif", "org.webmproject.webp"].contains(type as String),
+              let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let w = info[kCGImagePropertyPixelWidth] as? Int,
+              let h = info[kCGImagePropertyPixelHeight] as? Int,
+              w > 0, h > 0, w <= 64000000 / h else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 2560,
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
+              CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete,
+              let context = CGContext(data: nil, width: image.width, height: image.height,
+                                      bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(bounds)
+        context.draw(image, in: bounds)
+        let bytes = NSMutableData()
+        guard let output = context.makeImage(),
+              let target = CGImageDestinationCreateWithData(bytes, "public.jpeg" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(target, output, [kCGImageDestinationLossyCompressionQuality: 0.94] as CFDictionary)
+        guard CGImageDestinationFinalize(target), bytes.length <= 15 * 1024 * 1024 else { return nil }
+        return bytes as Data
+    }
+}
+
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     private var activePhotoTarget: PhotoSaveCallbackTarget?
@@ -472,6 +510,25 @@ WidgetCenter.shared.reloadAllTimelines()
                 }
             case "getLocalTimeZone":
                 result(TimeZone.current.identifier)
+            case "prepareAssistantImage":
+                guard let bytes = call.arguments as? FlutterStandardTypedData else { result(nil); return }
+                let input = bytes.data
+                DispatchQueue.global(qos: .userInitiated).async {
+                    let output = autoreleasepool { AssistantImage.prepare(input) }
+                    DispatchQueue.main.async {
+                        result(output.map { FlutterStandardTypedData(bytes: $0) })
+                    }
+                }
+            case "openWikiRevision":
+                guard let args = call.arguments as? [String: Any],
+                      let lang = args["lang"] as? String, ["tr", "en", "ar"].contains(lang),
+                      let page = args["page"] as? Int, page > 0,
+                      let revision = args["revision"] as? Int, revision > 0,
+                      let url = URL(string: "https://\(lang).wikipedia.org/w/index.php?curid=\(page)&oldid=\(revision)") else {
+                    result(false)
+                    return
+                }
+                UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
             case "openExternalUrl":
                 guard let args = call.arguments as? [String: Any],
                       let raw = args["url"] as? String,

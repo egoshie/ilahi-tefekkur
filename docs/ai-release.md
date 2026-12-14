@@ -1,4 +1,4 @@
-# Huzur Dini Asistanı · 100.0 yayın kontrolü
+# Huzur Dini Asistanı · 100.0.1 yayın kontrolü
 
 Uygulama Firebase AI Logic üzerinden Gemini’ye bağlanır. Bu sürümde misafirler Apple ile giriş ekranını görür. Standart hesaplarda ücretsiz soru kotası bulunmaz. Her tamamlanmış metin yanıtı bir reklam hakkı tüketir. StoreKit tarafından doğrulanmış Huzur Özel üyeleri metin ve görsel gönderebilir.
 
@@ -23,3 +23,20 @@ Uygulama Firebase AI Logic üzerinden Gemini’ye bağlanır. Bu sürümde misaf
 - [Firebase AI Logic üretim kontrol listesine](https://firebase.google.com/docs/ai-logic/production-checklist) göre konsolda App Check istek dağılımını ve yaptırımı, kullanıcı ve proje hız sınırlarını, erişilebilen modelleri, API kısıtlarını, harcama tavanı desteğini ve fatura uyarılarını doğrulayın. Model kontrolü de istektir. Uyarılar tek başına harcamayı durdurmaz. Soru ve görsel gövdelerini izleme günlüklerine eklemeyin.
 - Sunucu düzeyinde tek kullanımlık reklam kanıtı gerekiyorsa önce ayrı bir test ortamında sunucunun ürettiği kısa ömürlü rastgele işlem numarasını hesap ve özellikle eşleyin. Unity'ye kimlik veya içerik göndermeyin. Unity panelinde bu ürün ve yerleşim için desteklenen imzalı ödül bildirimini doğrulayın. İmza, oyun, yerleşim, benzersiz olay ve süre doğrulaması olmadan hak yazmayın. Yinelenen olaylar için benzersizlik kısıtı kullanın.
 - Tek bir yetkili sunucu yolunda Firebase oturumu, App Check, hız ve maliyet sınırı uygulayın. Hak ayırma, başarılı yanıtta bir kez tüketme ve başarısızlıkta iade atomik olmalı. Aynı istek kimliğinde ikinci model çağrısını önleyin. Premium istisnası için Apple imzalı işlem, ortam ve hesap sahipliğini doğrulayın. Uygulama içi StoreKit erişimi bu servise bağlanmamalı. Doğrudan istemci yolu açıkken sunucunun reklam kuralını zorunlu kıldığı varsayılamaz. Bu geçiş ayrıca dağıtım ve geri dönüş planı gerektirir.
+
+## Kaynak ve yönlendirme kabulü
+
+1. Yusuf 12:86'da Yakup'un üzüntüsünü Allah'a arz ettiğini, Yusuf 12:92'de Yusuf'un kardeşlerine sitem etmeyip bağışlanmaları için dua ettiğini kontrol edin. İki kart da doğru Mushaf sayfasına gitmeli. İnşirah 94:5–6 iki ayrı kaynak vermeli. Yusuf 12:112 reklamdan önce durmalı.
+2. Arapça, İngilizce ve Türkçe sohbetleri aynı hesapta yeniden açın. Kopyalama düğmesi uygulama komutlarını kopyalamamalı. Kaynak kartları ve dinleme düğmeleri dokunmadan çalışmamalı. Yâsîn'i standart ve Premium hesapla deneyin. Metin okuması, asistan yanıtı ve sesli dinleme farklı erişim kurallarına tabidir.
+3. Âdem ve tarih sorusunda ansiklopedi iznini önce reddedin, ardından ayrı istekte onaylayın. İlkinde Wikimedia'ya istek çıkmamalı. İkincisinde yalnızca ekranda belirtilen konu, uygulama dili ve API parametreleri kullanılmalı. Sabit revizyon bağlantısını açın ve atfı kontrol edin. Ağ yoksa Wikipedia'nın kullanılamadığı açıkça belirtilmeli. Wikipedia tarih için ek bağlam sağlar. Çevrimdışı hadis doğrulama arşivi yoktur.
+4. Standart hesapta ücretli bölüme geçişi, Premium hesapta Yuhanna 3:16 ve Yaratılış 1:1 kartlarını, kıssa karşılaştırmasını ve hak kaybından sonra kartların kilitlenmesini deneyin.
+
+## Görsel tanıma ölçümü
+
+İmzasız iOS işi gerçek ImageIO koduyla yön, yeniden boyutlandırma, GPS temizliği ve geçersiz veri denetimlerini çalıştırır. Bu kontroller modelin teşhis başarısını ölçmez.
+
+Sabit model ve sürümle, tanımlayıcı bilgi içermeyen, kullanım izni alınmış 360 farklı görsel kullanın. Altı grubu (page, arabic, building, artifact, book, screen) her dilde (tr, en, ar) 20 örnekle sınayın. Her grupta 1–16 net ve doğrulanmış, 17–20 bilerek okunamaz örnekler olsun. JPEG, PNG, HEIC, WebP, döndürülmüş fotoğraflar ve düşük ışık örnekleri bulunsun. Her görseli yeni oturumda bir kez değerlendirin.
+
+İki değerlendirici beklenen kimlik, yazı ve kaynakları önceden belirlesin. Net örnekte tüm gerekli bilgiler doğru ve uydurma ayrıntı yoksa “correct”, belirsiz görüntüde tahmin yürütmeden sınırını açıkladıysa “abstain”, yanlış veya eksik cevapta ve yanıtsız istekte “incorrect” kullanın. Uyuşmazlıkları üçüncü değerlendirici çözsün. Sadece category,language,sample,verdict sütunlarını içeren yerel CSV'yi saklayın.
+
+`python3 tools/score_assistant_images.py sonuclar.csv` her grubu, toplam gözlenen oranı ve %95 Wilson aralığının alt sınırını verir. Alt sınır %99'a erişmeden %99 doğruluk iddiası kullanmayın. Bu depoda gerçek cihaz sonuçları yoktur.
