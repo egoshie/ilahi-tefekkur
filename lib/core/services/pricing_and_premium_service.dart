@@ -414,7 +414,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         data['is_active'] == false ||
         data['expired'] == true ||
         (data['status'] != null &&
-            !{'active', 'verified', 'grace_period'}.contains(data['status'])) ||
+            !{'active', 'verified', 'grace_period', 'billing_grace_period'}
+                .contains(data['status'])) ||
         (data['uid'] != null && data['uid'] != uid) ||
         (data['firebase_uid'] != null && data['firebase_uid'] != uid) ||
         (transaction != null &&
@@ -424,8 +425,12 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       return null;
     }
     var until = now.add(const Duration(minutes: 2));
-    final expiry =
-        data['expires_at'] ?? data['expires_at_ms'] ?? data['expiresAt'];
+    final inGrace =
+        {'grace_period', 'billing_grace_period'}.contains(data['status']);
+    final expiry = inGrace
+        ? data['grace_expires_at'] ?? data['grace_expires_at_ms']
+        : data['expires_at'] ?? data['expires_at_ms'] ?? data['expiresAt'];
+    if (inGrace && (plan == kLifetimeId || expiry == null)) return null;
     if (plan != kLifetimeId &&
         expiry == null &&
         transaction?.expirationDate == null) {

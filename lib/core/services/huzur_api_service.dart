@@ -308,32 +308,12 @@ class HuzurApiService {
         AppStartupService.currentUid != expectedUid) {
       throw const HuzurApiException('Premium', statusCode: 403);
     }
-    Map<String, dynamic> verified;
-    try {
-      verified = await verifyPremiumTransaction(
-          signedTransaction: proof,
-          expectedUid: expectedUid,
-          allowLegacyClaim: false);
-    } on HuzurApiException catch (error) {
-      // Some older servers require an explicit retry even for renewals of
-      // transactions already bound to this user. Never claim an unowned JWS.
-      if (!isMissingTokenError(row, error) ||
-          AppStartupService.currentUid != expectedUid) {
-        rethrow;
-      }
-      final existing = await getMyPremiumStatus(expectedUid: expectedUid);
-      if (AppStartupService.currentUid != expectedUid ||
-          !hasExistingOwner(row, existing, expectedUid, DateTime.now())) {
-        rethrow;
-      }
-      verified = await verifyPremiumTransaction(
-          signedTransaction: proof,
-          expectedUid: expectedUid,
-          allowLegacyClaim: true);
-      if (!hasExistingOwner(row, verified, expectedUid, DateTime.now())) {
-        throw const HuzurApiException('Ownership', statusCode: 403);
-      }
-    }
+    // Verification is never an ownership claim. Even an older server must
+    // never be asked to associate a tokenless receipt with a new account.
+    final verified = await verifyPremiumTransaction(
+        signedTransaction: proof,
+        expectedUid: expectedUid,
+        allowLegacyClaim: false);
     if (AppStartupService.currentUid != expectedUid ||
         !matchesCommunityEntitlement(
             row, verified, expectedUid, DateTime.now())) {
@@ -349,34 +329,28 @@ class HuzurApiService {
     );
   }
 
-  static bool isMissingTokenError(
-          Map<Object?, Object?> row, HuzurApiException error) =>
-      row['hasAppAccountToken'] == false &&
-      {400, 403, 409, 422}.contains(error.statusCode) &&
-      const {
-        'legacy_claim_requires_review',
-        'legacy_claim_required',
-        'missing_app_account_token',
-        'app_account_token_required'
-      }.contains(error.apiCode);
-
-  static bool hasExistingOwner(Map<Object?, Object?> row,
-      Map<String, dynamic> existing, String uid, DateTime now) {
-    final original = row['originalId'];
-    return row['hasAppAccountToken'] == false &&
-        original is String &&
-        RegExp(r'^[1-9][0-9]*$').hasMatch(original) &&
-        (existing['firebase_uid'] == uid || existing['uid'] == uid) &&
-        existing['original_transaction_id']?.toString() == original &&
-        matchesCommunityEntitlement(row, existing, uid, now);
-  }
-
   static bool matchesCommunityEntitlement(Map<Object?, Object?> row,
       Map<String, dynamic> verified, String uid, DateTime now) {
     final local = PremiumServiceNotifier.storeKitEntitlement(row, now);
     final remote =
         PremiumServiceNotifier.entitlement(verified, uid: uid, now: now);
     final original = verified['original_transaction_id'];
+    final environment = verified['environment'];
+    final store = row['storeEnvironment'];
+    if (store != null && store != environment) return false;
+    if (environment != null &&
+        !{'Production', 'Sandbox'}.contains(environment)) {
+      return false;
+    }
+    // Earlier servers did not echo uid or original id. They rejected
+    // tokenless purchases. Only accept these from the owner-aware endpoint.
+    if (row['hasAppAccountToken'] == false &&
+        (environment == null ||
+            (verified['uid'] != uid && verified['firebase_uid'] != uid) ||
+            original == null ||
+            !RegExp(r'^[1-9][0-9]*$').hasMatch(original.toString()))) {
+      return false;
+    }
     return local != null &&
         remote != null &&
         local.plan == remote.plan &&
@@ -530,6 +504,9 @@ class HuzurApiService {
     required bool allowLegacyClaim,
     required String expectedUid,
   }) async {
+    if (allowLegacyClaim) {
+      throw ArgumentError('Unbound legacy purchases cannot be claimed.');
+    }
     final headers = await _accountHeaders(expectedUid: expectedUid);
     headers["Content-Type"] = "application/json";
 
@@ -539,7 +516,7 @@ class HuzurApiService {
           headers: headers,
           body: jsonEncode({
             "signed_transaction": signedTransaction,
-            "allow_legacy_claim": allowLegacyClaim,
+            "allow_legacy_claim": false,
           }),
         )
         .timeout(const Duration(seconds: 30));
@@ -568,29 +545,6 @@ class HuzurApiService {
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const HuzurApiException("Premium doğrulama yanıtı okunamadı.");
-    }
-    return decoded;
-  }
-
-  Future<Map<String, dynamic>> getMyPremiumStatus(
-      {required String expectedUid}) async {
-    final response = await _client
-        .get(
-          _validatedBaseUri().resolve("/v1/premium/me"),
-          headers: await _accountHeaders(expectedUid: expectedUid),
-        )
-        .timeout(const Duration(seconds: 20));
-
-    if (response.statusCode != 200) {
-      throw HuzurApiException(
-        "Premium hesap durumu alınamadı.",
-        statusCode: response.statusCode,
-      );
-    }
-
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is! Map<String, dynamic>) {
-      throw const HuzurApiException("Premium hesap yanıtı okunamadı.");
     }
     return decoded;
   }

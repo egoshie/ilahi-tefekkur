@@ -132,6 +132,9 @@ private final class PremiumStore {
                 if proof {
                     row["signedTransaction"] = verification.jwsRepresentation
                     row["hasAppAccountToken"] = tx.appAccountToken != nil
+                    if #available(iOS 16.0, *) {
+                        row["storeEnvironment"] = tx.environment.rawValue
+                    }
                 }
                 rows.append(row)
             case .unverified(let tx, _):

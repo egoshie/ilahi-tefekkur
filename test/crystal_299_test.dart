@@ -110,24 +110,23 @@ void main() {
       'product_id': monthly['productId'],
       'expires_at_ms': monthly['expiresAt']
     };
-    const missing = HuzurApiException('legacy',
-        statusCode: 409, apiCode: 'legacy_claim_required');
-    const retry = HuzurApiService.isMissingTokenError;
-    const bound = HuzurApiService.hasExistingOwner;
-    expect(retry(apple, missing), isTrue);
-    expect(retry(monthly, missing), isFalse);
-    expect(retry({...apple, 'hasAppAccountToken': true}, missing), isFalse);
-    for (final error in [
-      const HuzurApiException('forbidden', statusCode: 403),
-      const HuzurApiException('wrong',
-          statusCode: 409, apiCode: 'purchase_already_bound'),
-      const HuzurApiException('outage',
-          statusCode: 503, apiCode: 'legacy_claim_required')
-    ]) {
-      expect(retry(apple, error), isFalse);
-    }
+    record['environment'] = 'Production';
+    const bound = HuzurApiService.matchesCommunityEntitlement;
+    expect(
+        bound({...apple, 'storeEnvironment': 'Sandbox'}, record, 'owner', now),
+        isFalse);
+    expect(
+        bound(
+            {...apple, 'storeEnvironment': 'Production'}, record, 'owner', now),
+        isTrue);
+    expect(
+        bound(apple, {...record, 'environment': null}, 'owner', now), isFalse);
+    expect(bound(apple, {...record, 'environment': 'Xcode'}, 'owner', now),
+        isFalse);
     expect(bound(apple, record, 'owner', now), isTrue);
-    expect(bound(monthly, record, 'owner', now), isFalse);
+    expect(bound(monthly, record, 'owner', now), isTrue);
+    expect(bound({...apple, 'hasAppAccountToken': true}, record, 'owner', now),
+        isTrue);
     expect(bound(apple, record, 'other', now), isFalse);
     for (final patch in [
       {'uid': null},
@@ -143,6 +142,46 @@ void main() {
     ]) {
       expect(bound(apple, {...record, ...patch}, 'owner', now), isFalse,
           reason: patch.keys.first);
+    }
+  });
+  test('Legacy claim requests fail before contacting the backend', () async {
+    final api = HuzurApiService();
+    addTearDown(api.close);
+    await expectLater(
+        api.verifyPremiumTransaction(
+            signedTransaction: 'mock',
+            expectedUid: 'owner',
+            allowLegacyClaim: true),
+        throwsArgumentError);
+  });
+  test('Apple and FastAPI must both confirm the billing grace period', () {
+    final end = now.add(const Duration(hours: 1));
+    final apple = {
+      ...monthly,
+      'expiresAt': now.millisecondsSinceEpoch,
+      'gracePeriod': true,
+      'graceExpiresAt': end.millisecondsSinceEpoch,
+      'hasAppAccountToken': false,
+      'storeEnvironment': 'Sandbox'
+    };
+    bool check(Object? grace) => HuzurApiService.matchesCommunityEntitlement(
+        apple,
+        {
+          'uid': 'owner',
+          'verified': true,
+          'is_premium': true,
+          'original_transaction_id': '781',
+          'product_id': monthly['productId'],
+          'environment': 'Sandbox',
+          'status': 'billing_grace_period',
+          'expires_at': now.toIso8601String(),
+          'grace_expires_at': grace
+        },
+        'owner',
+        now);
+    expect(check(end.toIso8601String()), isTrue);
+    for (final invalid in [null, 'invalid', now.toIso8601String()]) {
+      expect(check(invalid), isFalse);
     }
   });
   test('Late ad completion after account deletion cannot recreate a reward',
