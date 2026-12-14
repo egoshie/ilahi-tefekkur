@@ -4,6 +4,10 @@ on:
   # Development builds must not publish automatically on push.
   workflow_dispatch:
     inputs:
+      check_unused_build:
+        description: 'Check only that a candidate iOS build is unused (no archive or upload)'
+        required: false
+        type: string
       check_apple_catalog:
         description: 'Only read Premium products, availability and price coverage'
         required: false
@@ -30,7 +34,7 @@ concurrency:
 
 jobs:
   apple-status:
-    if: (inputs.check_apple_status || inputs.check_apple_catalog) && github.ref == 'refs/heads/feature/crystal-18.0-ads-prep'
+    if: (inputs.check_apple_status || inputs.check_apple_catalog || inputs.check_unused_build != '') && github.ref == 'refs/heads/feature/crystal-18.0-ads-prep'
     name: Check Apple metadata without upload
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -40,6 +44,7 @@ jobs:
           persist-credentials: false
       - name: Read Apple product or build metadata
         env:
+          CANDIDATE: ${{ inputs.check_unused_build }}
           CHECK_CATALOG: ${{ inputs.check_apple_catalog }}
           APP_BUNDLE_ID: com.ilahi.tefekkur.ilahiTefekkur
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -52,14 +57,17 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s' "$APPSTORE_API_PRIVATE_KEY_BASE64" | openssl base64 -d -A -out "$key"
           unset APPSTORE_API_PRIVATE_KEY_BASE64
-          if [ "$CHECK_CATALOG" = true ]; then
+          if [ -n "$CANDIDATE" ]; then
+            [[ "$CANDIDATE" =~ ^[0-9]{1,4}(\.[0-9]{1,2}){0,2}$ ]]
+            python3 -I tools/apple_build_status.py before "$key" 1.0.0 "$CANDIDATE"
+          elif [ "$CHECK_CATALOG" = true ]; then
             python3 -I tools/apple_build_status.py catalog "$key"
           else
             python3 -I tools/apple_build_status.py status "$key" 1.0.0 99.99
           fi
 
   build-ios:
-    if: ${{ !inputs.check_apple_status && !inputs.check_apple_catalog }}
+    if: ${{ !inputs.check_apple_status && !inputs.check_apple_catalog && inputs.check_unused_build == '' }}
     name: Archive and export signed iOS app
     runs-on: macos-26
     timeout-minutes: 60
