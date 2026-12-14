@@ -252,6 +252,71 @@ private final class PremiumStore {
     }
 }
 
+// The plugin multiplexes callbacks by placement. A delayed completion from a
+// timed-out video must never answer the next request on that same placement.
+private final class RewardRequest: NSObject, UnityAdsLoadDelegate, UnityAdsShowDelegate {
+    private let placement = "BP_Rewarded_iOS"
+    private let loading: Bool
+    private var reply: FlutterResult?
+    private var timeout: DispatchWorkItem?
+
+    init(loading: Bool, reply: @escaping FlutterResult) {
+        self.loading = loading
+        self.reply = reply
+    }
+
+    func run(_ argument: Any?) {
+        guard argument as? String == placement,
+              UIApplication.shared.applicationState == .active else {
+            finish("inactive")
+            return
+        }
+        let timer = DispatchWorkItem { [weak self] in self?.finish("timeout") }
+        timeout = timer
+        DispatchQueue.main.asyncAfter(deadline: .now() + (loading ? 20 : 180), execute: timer)
+        if loading {
+            UnityAds.load(placement, loadDelegate: self)
+        } else {
+            guard let host = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .filter({ $0.activationState == .foregroundActive })
+                .flatMap({ $0.windows })
+                .first(where: { $0.isKeyWindow })?.rootViewController,
+                host.presentedViewController == nil else {
+                finish("inactive")
+                return
+            }
+            UnityAds.show(host, placementId: placement, showDelegate: self)
+        }
+    }
+
+    private func finish(_ code: String) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, let send = self.reply else { return }
+            self.reply = nil
+            self.timeout?.cancel()
+            self.timeout = nil
+            send(code)
+        }
+    }
+
+    func unityAdsAdLoaded(_ id: String) {
+        finish(loading && id == placement ? "loaded" : "placement")
+    }
+    func unityAdsAdFailed(toLoad id: String, withError error: UnityAdsLoadError, withMessage message: String) {
+        finish(error == .noFill ? "noFill" : "error_\(error.rawValue)")
+    }
+    func unityAdsShowComplete(_ id: String, withFinish state: UnityAdsShowCompletionState) {
+        guard !loading, id == placement else { finish("placement"); return }
+        finish(state == .showCompletionStateCompleted ? "earned" : "skipped")
+    }
+    func unityAdsShowFailed(_ id: String, withError error: UnityAdsShowError, withMessage message: String) {
+        finish(error == .showErrorNotReady ? "notReady" : "error_\(error.rawValue)")
+    }
+    func unityAdsShowStart(_ id: String) {}
+    func unityAdsShowClick(_ id: String) {}
+}
+
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     private var activePhotoTarget: PhotoSaveCallbackTarget?
@@ -259,6 +324,7 @@ private final class PremiumStore {
     private var nativeBridgeChannel: FlutterMethodChannel?
     private var cachedArtwork: MPMediaItemArtwork?
     private var remoteCommandsConfigured = false
+    private var rewardRequest: RewardRequest?
     private var premiumStore: PremiumStore?
 
 
@@ -344,6 +410,21 @@ WidgetCenter.shared.reloadAllTimelines()
                       url.scheme == "https", url.host == "maps.apple.com"
                 else { result(false); return }
                 UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
+            case "loadRewarded", "showRewarded":
+                guard let self = self, self.rewardRequest == nil else { result("busy"); return }
+                let request = RewardRequest(loading: call.method == "loadRewarded") { [weak self] value in
+                    self?.rewardRequest = nil
+                    result(value)
+                }
+                self.rewardRequest = request
+                request.run(call.arguments)
+            case "reportRewarded":
+                var mail = URLComponents()
+                mail.scheme = "mailto"
+                mail.path = "huzurapp@outlook.com"
+                mail.queryItems = [URLQueryItem(name: "subject", value: "Huzur | Unity Ads | BP_Rewarded_iOS")]
+                guard let url = mail.url else { result(false); return }
+                UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
             case "configureContextualAds":
                 // The Flutter wrapper exposes only the legacy metadata API.
                 // Apply the current iOS SDK privacy controls before initialization.

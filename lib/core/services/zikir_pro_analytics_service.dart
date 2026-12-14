@@ -66,7 +66,18 @@ class ZikirProAnalyticsNotifier extends StateNotifier<ZikirProAnalyticsState> {
   static const String _storageKey = 'huzur_zikir_pro_history_v1';
   late final Future<void> _ready;
   Future<void> _writeTail = Future<void>.value();
+  static const _limit = Duration(seconds: 8);
   bool _disposed = false;
+  bool _failed = false;
+
+  Future<ZikirProAnalyticsState> snapshot() async {
+    await _ready;
+    await _writeTail.timeout(_limit);
+    if (_disposed || _failed || state.isLoading) {
+      throw StateError('Dhikr unavailable');
+    }
+    return state;
+  }
 
   ZikirProAnalyticsNotifier() : super(const ZikirProAnalyticsState()) {
     _ready = _restore();
@@ -74,7 +85,7 @@ class ZikirProAnalyticsNotifier extends StateNotifier<ZikirProAnalyticsState> {
 
   Future<void> _restore() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SharedPreferences.getInstance().timeout(_limit);
       final raw = prefs.getString(_storageKey);
       final decodedHistory = <String, Map<String, int>>{};
       if (raw != null && raw.isNotEmpty) {
@@ -99,6 +110,7 @@ class ZikirProAnalyticsNotifier extends StateNotifier<ZikirProAnalyticsState> {
         state = state.copyWith(history: decodedHistory, isLoading: false);
       }
     } catch (_) {
+      _failed = true;
       if (!_disposed) state = state.copyWith(isLoading: false);
     }
   }
@@ -107,8 +119,10 @@ class ZikirProAnalyticsNotifier extends StateNotifier<ZikirProAnalyticsState> {
     final normalized = title.trim().toLowerCase();
     if (normalized.isEmpty || _disposed) return;
     await _ready;
+    if (_disposed) return;
     _writeTail = _writeTail.catchError((_) {}).then((_) async {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SharedPreferences.getInstance().timeout(_limit);
+      if (_disposed) return;
       final next = <String, Map<String, int>>{
         for (final entry in state.history.entries)
           entry.key: Map<String, int>.from(entry.value),
@@ -125,10 +139,19 @@ class ZikirProAnalyticsNotifier extends StateNotifier<ZikirProAnalyticsState> {
             date.isBefore(DateTime(cutoff.year, cutoff.month, cutoff.day));
       });
 
-      await prefs.setString(_storageKey, jsonEncode(next));
+      if (!await prefs
+          .setString(_storageKey, jsonEncode(next))
+          .timeout(_limit)) {
+        throw StateError('Dhikr storage failed');
+      }
+      _failed = false;
       if (!_disposed) state = state.copyWith(history: next, isLoading: false);
     });
-    await _writeTail;
+    try {
+      await _writeTail;
+    } catch (_) {
+      _failed = true;
+    }
   }
 
   @override

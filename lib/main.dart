@@ -90,17 +90,10 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
   @override
   void initState() {
     super.initState();
-    final free = premiumServiceProvider.select((p) =>
-        !p.isLoading &&
-        !p.isPremium &&
-        !p.isEntitlementPending &&
-        !p.hasLastVerifiedPremium);
-    ref.listenManual(free, (_, eligible) {
-      if (eligible) {
-        unawaited(QuranRewardedAdService.prepare(
-            stillEligible: () => mounted && ref.read(free)));
-      }
-    }, fireImmediately: true);
+    // Do not initialize Unity on launch. Invalidate even an A → B → A
+    // transition that happens entirely while the native overlay is up.
+    ref.listenManual(premiumServiceProvider.select((p) => p.accountUid),
+        (_, __) => QuranRewardedAdService.invalidateSession());
   }
 
   void _selectTab(int index) {

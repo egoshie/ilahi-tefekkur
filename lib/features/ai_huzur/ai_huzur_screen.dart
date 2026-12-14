@@ -1,3 +1,5 @@
+import '../../core/services/reward_access.dart';
+import '../rewards/ad_information.dart';
 import '../../l10n/language.dart';
 import 'dart:async';
 import 'dart:io';
@@ -65,7 +67,7 @@ Zikir: Akışkan Zikirmatik, günlük zikir toplamı, zikir hedefleri, özel zik
 Araçlar: GPS yenileme ve Kıble pusulası.
 
 HUZUR ÖZEL:
-Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat'ın 39 ve İncil'in 27 kitabı, 15 büyük kıssada karşılaştırmalı inceleme, reklamsız, sınırsız Kur'an dinleme ve arka plan tilaveti, 3 özel sayaçtan sonra sınırsız özel zikir sayacı, AI Dini Asistan'da sınırsız metin sorusu ve görsel inceleme, Hıfz Pro akıllı tekrar takvimi, Zikir Pro 7/30 günlük istatistikleri, sunucunun üyeliği doğrulamasıyla toplulukta dua paylaşımı. Story Stüdyosu, kilit ekranı ayet widget'ı ve 99 Esmaül Hüsna rehberi ücretsizdir. Misafirler her yeni sure için bir ödüllü reklam izler. Apple ile giriş yapan standart hesaplar ilk üç tam dinlemede reklam izlemez, sonraki her yeni dinleme için bir ödüllü reklam izler. AI Dini Asistan için Apple ile giriş zorunludur. Standart hesaplar her metin sorusu için bir ödüllü reklam tamamlar; başarısız yanıtta hak korunur. Huzur Özel üyeleri reklamsız ve sınırsız soru sorabilir. Asistan menüsünde yeni sohbet başlatılabilir, geçmiş okunabilir ve hafıza silinebilir. Plan ve erişim ayrıntıları Huzur Özel ekranından kontrol edilmelidir. Kullanıcı adına satın alma yapma ve fiyat tahmin etme.
+Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat'ın 39 ve İncil'in 27 kitabı, 15 büyük kıssada karşılaştırmalı inceleme, reklamsız, sınırsız Kur'an dinleme ve arka plan tilaveti, 3 özel sayaçtan sonra sınırsız özel zikir sayacı, AI Dini Asistan'da sınırsız metin sorusu ve görsel inceleme, Hıfz Pro akıllı tekrar takvimi, Zikir Pro 7/30 günlük istatistikleri, sunucunun üyeliği doğrulamasıyla toplulukta dua paylaşımı. Profildeki Huzur Ödülleri bölümünde standart üyeler isterlerse bir video ile tek seferlik Hıfz çalışması, Zikir Pro önizlemesi, bir kıssa incelemesi veya özel Story tasarımı seçebilir. Huzur Özel bu özellikleri reklamsız sunar. Temel Story Stüdyosu, kilit ekranı ayet widget'ı ve 99 Esmaül Hüsna rehberi ücretsizdir. Misafirler her yeni sure için bir ödüllü reklam izler. Apple ile giriş yapan standart hesaplar ilk üç tam dinlemede reklam izlemez, sonraki her yeni dinleme için bir ödüllü reklam izler. AI Dini Asistan için Apple ile giriş zorunludur. Standart hesaplar her metin sorusu için bir ödüllü reklam tamamlar; başarısız yanıtta hak korunur. Huzur Özel üyeleri reklamsız ve sınırsız soru sorabilir. Asistan menüsünde yeni sohbet başlatılabilir, geçmiş okunabilir ve hafıza silinebilir. Plan ve erişim ayrıntıları Huzur Özel ekranından kontrol edilmelidir. Kullanıcı adına satın alma yapma ve fiyat tahmin etme.
 
 UYGULAMADA YÖNLENDİRME:
 Kullanıcı bir bölümü açmak veya nerede olduğunu öğrenmek istediğinde cevabın en sonuna uygun etiketi ekle. Etiketi açıklama; uygulama onu gerçek bir düğmeye dönüştürür.
@@ -81,7 +83,7 @@ Yalnızca kullanıcı yönlendirme istediğinde etiket ekle. Normal dini cevapla
 Dini konular ve Huzur uygulamasının kullanımı dışında kalan soruları nazikçe geri çevir. Var olmayan bir uygulama düğmesi veya özellik tarif etme.
 ''';
 
-final aiAdProvider = Provider((_) => QuranRewardedAdService.showReward);
+final aiAdProvider = requestVideoProvider;
 
 final chatMemoryProvider =
     Provider.family<ChatMemory, String?>((_, uid) => ChatMemory(uid));
@@ -366,7 +368,10 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         builder: (c) => AlertDialog(
                 scrollable: true,
                 title: Text(t.askAQuestion),
-                content: Text(t.guestQuestionDetail),
+                content: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(t.guestQuestionDetail),
+                  const AdInformationButton()
+                ]),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(c), child: Text(t.cancel)),
@@ -375,12 +380,16 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                       child: Text(t.watchAd))
                 ]));
     if (yes != true || !_valid) return false;
-    bool eligible() => _valid && !ref.read(premiumServiceProvider).isPremium;
+    bool eligible() =>
+        _valid &&
+        ModalRoute.of(context)?.isCurrent == true &&
+        ref.read(premiumServiceProvider).accountUid == widget.uid &&
+        !ref.read(premiumServiceProvider).isPremium;
     if (!eligible()) return false;
     await _assistant.checkModel(widget.uid!, active: eligible);
     if (!_valid) return false;
     final outcome = await ref.read(aiAdProvider)(stillEligible: eligible);
-    if (outcome.result == RewardedAdResult.earned) return true;
+    if (outcome.result == RewardedAdResult.earned) return eligible();
     if (!_valid) return false;
     final message = switch (outcome.result) {
       RewardedAdResult.disabled => t.aiAdsDisabled,

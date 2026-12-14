@@ -39,6 +39,8 @@ class StoryShareSheet extends StatefulWidget {
   final String turkishText;
   final String reference;
   final String? category;
+  // Only the separate single-use sheet can select the new design.
+  final bool Function()? canExportGarden;
 
   const StoryShareSheet({
     super.key,
@@ -46,6 +48,7 @@ class StoryShareSheet extends StatefulWidget {
     required this.turkishText,
     required this.reference,
     this.category,
+    this.canExportGarden,
   });
 
   static Future<void> show(
@@ -83,12 +86,13 @@ enum StudioTheme {
   sky(0xff192b54, 0xff030914, 0xffc2daff),
   parchment(0xfffcf2d8, 0xffe8d3ab, 0xff775121),
   kaaba(0xff704735, 0xff151525, 0xffffce84),
-  glass(0xff07374c, 0xff212449, 0xff9fffea);
+  glass(0xff07374c, 0xff212449, 0xff9fffea),
+  garden(0xff38254c, 0xff082b32, 0xffffdb9a);
 
   final int top, bottom, accent;
   const StudioTheme(this.top, this.bottom, this.accent);
   Illumination get emblem => switch (this) {
-        StudioTheme.sky => Illumination.crescent,
+        StudioTheme.sky || StudioTheme.garden => Illumination.crescent,
         StudioTheme.kaaba => Illumination.kaaba,
         StudioTheme.parchment => Illumination.corner,
         StudioTheme.emerald || StudioTheme.glass => Illumination.rosette,
@@ -99,19 +103,28 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
   static const channel = MethodChannel('com.ilahi.tefekkur/media');
   static const link = 'https://56.228.42.81.nip.io/open';
   final boundary = GlobalKey();
-  StudioTheme tone = StudioTheme.emerald;
+  bool get special => widget.canExportGarden != null;
+  late StudioTheme tone = special ? StudioTheme.garden : StudioTheme.emerald;
+  bool get allowed => widget.canExportGarden?.call() ?? true;
+  void _delivered() {
+    if (mounted && special && ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.pop(context, true);
+    }
+  }
+
   bool story = true, arabic = true, brand = true, serif = true, busy = false;
   TextAlign alignment = TextAlign.center;
   String? feedback;
 
   Future<void> _share(_Destination route) async {
-    if (busy) return;
+    if (busy || !allowed) return;
     setState(() {
       busy = true;
       feedback = null;
     });
     try {
-      await WidgetsBinding.instance.endOfFrame;
+      await WidgetsBinding.instance.endOfFrame
+          .timeout(const Duration(seconds: 5));
       final box =
           boundary.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (box == null || !mounted) return;
@@ -124,7 +137,7 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
       } finally {
         image.dispose();
       }
-      if (!mounted) return;
+      if (!mounted || !allowed) return;
       final t = context.l10n;
       if (route != _Destination.system) {
         final method = switch (route) {
@@ -146,6 +159,7 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
         } on PlatformException {
           ok = false;
         }
+        if (ok) _delivered();
         if (ok || route == _Destination.photos) {
           feedback = switch (route) {
             _Destination.instagram => t.yourHuzurStoryIsReadyIn,
@@ -156,12 +170,15 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
           return;
         }
       }
-      if (!mounted) return;
+      if (!mounted || !allowed) return;
       final anchor = context.findRenderObject() as RenderBox;
       final result = await Share.shareXFiles(
-          [XFile.fromData(bytes, mimeType: 'image/png')],
-          fileNameOverrides: ['Huzur-${story ? "story" : "post"}.png'],
-          sharePositionOrigin: anchor.localToGlobal(Offset.zero) & anchor.size);
+              [XFile.fromData(bytes, mimeType: 'image/png')],
+              fileNameOverrides: ['Huzur-${story ? "story" : "post"}.png'],
+              sharePositionOrigin:
+                  anchor.localToGlobal(Offset.zero) & anchor.size)
+          .timeout(const Duration(minutes: 3));
+      if (result.status == ShareResultStatus.success) _delivered();
       if (result.status == ShareResultStatus.unavailable) {
         feedback = t.couldNotShareThisItem;
       }
@@ -181,7 +198,8 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
       t.stars,
       t.paper,
       t.kaabaSky,
-      t.crystalTemplate
+      t.crystalTemplate,
+      t.nightGarden
     ];
     final options = SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 18),
@@ -197,7 +215,8 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
                 onSelected: (_) => setState(() => story = false))
           ]),
           Wrap(spacing: 6, alignment: WrapAlignment.center, children: [
-            for (final option in StudioTheme.values)
+            for (final option in StudioTheme.values
+                .where((o) => (o == StudioTheme.garden) == special))
               ChoiceChip(
                   showCheckmark: false,
                   avatar: CircleAvatar(
@@ -295,43 +314,46 @@ class _StoryShareSheetState extends State<StoryShareSheet> {
                     translation: widget.turkishText,
                     reference: widget.reference,
                     category: widget.category))));
-    return FractionallySizedBox(
-        heightFactor: .96,
-        child: Material(
-            color: const Color(0xff101a1e),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-            child: SafeArea(
-                child: Column(children: [
-              Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 18),
-                  child: Row(children: [
-                    Expanded(
-                        child: Text(t.studio,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 18,
-                                color: Color(0xffffdc99)))),
-                    Text(story ? '1080 × 1920' : '1080 × 1350',
-                        textScaler: TextScaler.noScaling,
-                        style: const TextStyle(fontSize: 12)),
-                    const CloseButton()
-                  ])),
-              if (busy) const LinearProgressIndicator(),
-              Expanded(
-                  child: AbsorbPointer(
-                      absorbing: busy,
-                      child: Flex(
-                          direction: MediaQuery.orientationOf(context) ==
-                                  Orientation.landscape
-                              ? Axis.horizontal
-                              : Axis.vertical,
-                          children: [
-                            Expanded(flex: 6, child: preview),
-                            Expanded(flex: 5, child: options)
-                          ])))
-            ]))));
+    return PopScope(
+        canPop: !busy,
+        child: FractionallySizedBox(
+            heightFactor: .96,
+            child: Material(
+                color: const Color(0xff101a1e),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(26)),
+                child: SafeArea(
+                    child: Column(children: [
+                  Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 18),
+                      child: Row(children: [
+                        Expanded(
+                            child: Text(t.studio,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 18,
+                                    color: Color(0xffffdc99)))),
+                        Text(story ? '1080 × 1920' : '1080 × 1350',
+                            textScaler: TextScaler.noScaling,
+                            style: const TextStyle(fontSize: 12)),
+                        if (!busy) const CloseButton()
+                      ])),
+                  if (busy) const LinearProgressIndicator(),
+                  Expanded(
+                      child: AbsorbPointer(
+                          absorbing: busy,
+                          child: Flex(
+                              direction: MediaQuery.orientationOf(context) ==
+                                      Orientation.landscape
+                                  ? Axis.horizontal
+                                  : Axis.vertical,
+                              children: [
+                                Expanded(flex: 6, child: preview),
+                                Expanded(flex: 5, child: options)
+                              ])))
+                ])))));
   }
 }
 
@@ -513,6 +535,31 @@ class _Backdrop extends CustomPainter {
             Offset(rand.nextDouble() * s.width, rand.nextDouble() * s.height);
         c.drawCircle(p, rand.nextDouble() * 1.05,
             Paint()..color = gold.withValues(alpha: rand.nextDouble() * .5));
+      }
+    }
+    if (theme == StudioTheme.garden) {
+      // Layered indigo garden, drawn at export resolution.
+      final ink = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .9;
+      for (final center in [
+        const Offset(0, 0),
+        Offset(s.width, s.height),
+        Offset(s.width, 0),
+        Offset(0, s.height)
+      ]) {
+        c.save();
+        c.clipRect(r);
+        c.translate(center.dx, center.dy);
+        for (var i = 0; i < 24; i++) {
+          c.rotate(math.pi / 12);
+          ink.color = gold.withValues(alpha: .32);
+          c.drawOval(const Rect.fromLTWH(-9, 8, 18, 96), ink);
+          ink.color = const Color(0x706cdab1);
+          c.drawOval(const Rect.fromLTWH(-6, 12, 12, 55), ink);
+          c.drawCircle(const Offset(0, 112), 1.8, ink);
+        }
+        c.restore();
       }
     }
     if (theme == StudioTheme.glass) {

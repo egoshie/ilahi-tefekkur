@@ -1,3 +1,4 @@
+import '../rewards/huzur_rewards.dart';
 import 'developer_story.dart';
 import '../../core/services/dhikr_sync_service.dart';
 import '../ai_huzur/chat_memory.dart';
@@ -274,6 +275,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         const LanguageSelector(),
         const DeveloperStoryCard(),
+        const RewardsLink(),
         const ScriptureLicenses(),
         _card(
           Column(
@@ -348,6 +350,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         const LanguageSelector(),
         const DeveloperStoryCard(),
+        const RewardsLink(),
         const ScriptureLicenses(),
         _card(
           Column(

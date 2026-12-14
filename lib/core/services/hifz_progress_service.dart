@@ -122,7 +122,22 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
   static const String _revisionDateKey = 'huzur_hifz_revision_date_v1';
 
   HifzProgressNotifier() : super(const HifzProgressState()) {
-    _restore();
+    _tail = _restore();
+  }
+
+  static const _limit = Duration(seconds: 8);
+  late Future<void> _tail;
+  Future<void> get ready => _tail;
+
+  // Serialize both initial restoration and edits. Each edit reads its
+  // predecessor's committed state, including on a very rapid double tap.
+  Future<void> _edit(Future<void> Function() action) {
+    _tail = _tail.then((_) async {
+      if (mounted) await action();
+    }).catchError((Object error) {
+      debugPrint('Hifz progress: ${error.runtimeType}');
+    });
+    return _tail;
   }
 
   String _todayKey() {
@@ -134,7 +149,7 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
 
   Future<void> _restore() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SharedPreferences.getInstance().timeout(_limit);
       final raw = prefs.getString(_statusesKey);
       final Map<String, String> statuses = {};
 
@@ -184,7 +199,9 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
         );
       }
       try {
-        await prefs.setString(_reviewDatesKey, jsonEncode(reviewDates));
+        await prefs
+            .setString(_reviewDatesKey, jsonEncode(reviewDates))
+            .timeout(_limit);
       } catch (_) {
         // Takvim kaydı yazılamasa da Hıfz durumları yüklenmeye devam eder.
       }
@@ -204,15 +221,23 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
       );
 
       if (savedDate != today) {
-        await prefs.setString(_revisionDateKey, today);
-        await prefs.setInt(_revisionCountKey, 0);
+        await prefs.setString(_revisionDateKey, today).timeout(_limit);
+        await prefs.setInt(_revisionCountKey, 0).timeout(_limit);
       }
     } catch (error) {
       debugPrint('Local storage: ${error.runtimeType}');
     }
   }
 
-  Future<void> setVerseStatus(
+  Future<void> setVerseStatus(int surah, int ayah, HifzVerseStatus? status) =>
+      _edit(() => _setVerseStatus(surah, ayah, status));
+  Future<void> reviewVerseByKey(String key) =>
+      _edit(() => _reviewVerseByKey(key));
+  Future<void> setDailyTarget(int target) =>
+      _edit(() => _setDailyTarget(target));
+  Future<void> recordRevision() => _edit(_recordRevision);
+
+  Future<void> _setVerseStatus(
     int surah,
     int ayah,
     HifzVerseStatus? status,
@@ -238,9 +263,11 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
       nextDueDates[key] = _hifzDayKey(due);
     }
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_statusesKey, jsonEncode(next));
-    await prefs.setString(_reviewDatesKey, jsonEncode(nextDueDates));
+    final prefs = await SharedPreferences.getInstance().timeout(_limit);
+    await prefs.setString(_statusesKey, jsonEncode(next)).timeout(_limit);
+    await prefs
+        .setString(_reviewDatesKey, jsonEncode(nextDueDates))
+        .timeout(_limit);
     if (!mounted) return;
     state = state.copyWith(
       verseStatuses: next,
@@ -248,7 +275,7 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
     );
   }
 
-  Future<void> reviewVerseByKey(String key) async {
+  Future<void> _reviewVerseByKey(String key) async {
     final parts = key.split(':');
     if (parts.length != 2) return;
     final surah = int.tryParse(parts[0]);
@@ -262,30 +289,32 @@ class HifzProgressNotifier extends StateNotifier<HifzProgressState> {
       Duration(days: hifzSuggestedIntervalDays(status, afterReview: true)),
     );
     nextDueDates[key] = _hifzDayKey(nextDue);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_reviewDatesKey, jsonEncode(nextDueDates));
+    final prefs = await SharedPreferences.getInstance().timeout(_limit);
+    await prefs
+        .setString(_reviewDatesKey, jsonEncode(nextDueDates))
+        .timeout(_limit);
     if (!mounted) return;
     state = state.copyWith(reviewDueDates: nextDueDates);
-    await recordRevision();
+    await _recordRevision();
   }
 
-  Future<void> setDailyTarget(int target) async {
+  Future<void> _setDailyTarget(int target) async {
     final safeTarget = target.clamp(1, 100);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_targetKey, safeTarget);
+    final prefs = await SharedPreferences.getInstance().timeout(_limit);
+    await prefs.setInt(_targetKey, safeTarget).timeout(_limit);
     if (!mounted) return;
     state = state.copyWith(dailyTarget: safeTarget);
   }
 
-  Future<void> recordRevision() async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<void> _recordRevision() async {
+    final prefs = await SharedPreferences.getInstance().timeout(_limit);
     final today = _todayKey();
     if (!mounted) return;
     final current = state.dailyDate == today ? state.dailyRevisionCount : 0;
     final next = current + 1;
 
-    await prefs.setString(_revisionDateKey, today);
-    await prefs.setInt(_revisionCountKey, next);
+    await prefs.setString(_revisionDateKey, today).timeout(_limit);
+    await prefs.setInt(_revisionCountKey, next).timeout(_limit);
 
     if (!mounted) return;
     state = state.copyWith(

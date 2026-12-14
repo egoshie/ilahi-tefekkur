@@ -22,8 +22,8 @@ class RewardedAdOutcome {
       errorCode == null ? localizedMessage : '$localizedMessage [$errorCode]';
 }
 
-/// Shared by recitation and signed-in standard AI. Unity routes callbacks by placement,
-/// so the two entry points must never load or present concurrently.
+/// All entry points use a single placement and an exclusive presentation lock.
+/// The SDK receives no feature, profile, account or content metadata.
 class QuranRewardedAdService {
   static const gameId = '800527360';
   static const placementId = 'BP_Rewarded_iOS';
@@ -32,6 +32,20 @@ class QuranRewardedAdService {
   static const _preferenceKey = 'huzur_test_ads_allowed_v1';
   static const _networkTimeout = Duration(seconds: 20);
   static bool _busy = false;
+  static int _epoch = 0;
+  static void invalidateSession() => _epoch++;
+
+  static Future<bool> report() async {
+    try {
+      return await _bridge
+              .invokeMethod<bool>('reportRewarded')
+              .timeout(const Duration(seconds: 8)) ==
+          true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<String?>? _initializing;
   static bool get _supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
@@ -43,6 +57,7 @@ class QuranRewardedAdService {
   }
 
   static Future<void> setAdsAllowed(bool value) async {
+    if (!value) invalidateSession();
     final prefs =
         await SharedPreferences.getInstance().timeout(_networkTimeout);
     if (!await prefs.setBool(_preferenceKey, value).timeout(_networkTimeout)) {
@@ -65,7 +80,7 @@ class QuranRewardedAdService {
   }
 
   // A null code means initialization succeeded. Share both success and
-  // failure with an ad request that arrives during launch.
+  // failure with an ad request that arrives during initialization.
   static Future<String?> _initialize(bool Function() eligible) async {
     try {
       if (!await adsAllowed() || !eligible()) return 'init.ineligible';
@@ -104,7 +119,7 @@ class QuranRewardedAdService {
   static Future<String?> _ensureReady(bool Function() eligible) =>
       _initializing ??= _initialize(eligible);
 
-  /// Launch performs privacy configuration and SDK initialization only.
+  /// Privacy configuration and SDK initialization only.
   /// Neither an ad request nor a tracking prompt is made here.
   static Future<bool> prepare({required bool Function() stillEligible}) async {
     if (!_supported || !stillEligible()) return false;
@@ -113,18 +128,31 @@ class QuranRewardedAdService {
 
   static Future<RewardedAdOutcome> showReward({
     required bool Function() stillEligible,
+    bool Function()? readyToPresent,
   }) async {
     const unavailable = RewardedAdOutcome(RewardedAdResult.unavailable);
     const disabled = RewardedAdOutcome(RewardedAdResult.disabled);
     if (_busy || !_supported || !stillEligible()) return unavailable;
+    final session = _epoch;
+    bool eligible() => session == _epoch && stillEligible();
+    // ATT can briefly suspend the app. On resume the dashboard refreshes
+    // StoreKit. Wait for a confirmed free user before each SDK operation.
+    Future<bool> readyForAd() async {
+      for (var i = 0; i < 40 && eligible(); i++) {
+        if (readyToPresent == null || readyToPresent()) return true;
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+      }
+      return false;
+    }
+
     _busy = true;
     var stage = 'init';
     try {
       if (!await adsAllowed()) return disabled;
-      if (!stillEligible()) return unavailable;
-      final initFailure = await _ensureReady(stillEligible);
+      if (!await readyForAd() || !eligible()) return unavailable;
+      final initFailure = await _ensureReady(eligible);
       if (!await adsAllowed()) return disabled;
-      if (!stillEligible()) return unavailable;
+      if (!eligible()) return unavailable;
       if (initFailure != null) return RewardedAdOutcome.failed(initFailure);
 
       // A refusal or restriction does not block the ad or the reward.
@@ -135,35 +163,33 @@ class QuranRewardedAdService {
           .timeout(const Duration(minutes: 1));
       if (ready != true) return const RewardedAdOutcome.failed('att.inactive');
       if (!await adsAllowed()) return disabled;
-      if (!stillEligible()) return unavailable;
+      if (!eligible()) return unavailable;
 
+      if (!await readyForAd() || !eligible()) return unavailable;
       stage = 'load';
-      final loadFailure = await _stage<String?>((finish) => UnityAds.load(
-            placementId: placementId,
-            onComplete: (id) =>
-                finish(id == placementId ? null : 'load.placement'),
-            onFailed: (_, error, __) => finish('load.${error.name}'),
-          ));
+      final loaded = await _bridge
+          .invokeMethod<String>('loadRewarded', placementId)
+          .timeout(_networkTimeout + const Duration(seconds: 2));
       if (!await adsAllowed()) return disabled;
-      if (!stillEligible()) return unavailable;
-      if (loadFailure != null) return RewardedAdOutcome.failed(loadFailure);
+      if (!eligible()) return unavailable;
+      if (loaded != 'loaded') {
+        return RewardedAdOutcome.failed('load.${_code(loaded)}');
+      }
 
+      if (!await readyForAd() || !eligible()) return unavailable;
       stage = 'show';
-      final outcome = await _stage<RewardedAdOutcome>(
-        (finish) => UnityAds.showVideoAd(
-          placementId: placementId,
-          onComplete: (id) => finish(id == placementId
-              ? const RewardedAdOutcome(RewardedAdResult.earned)
-              : const RewardedAdOutcome.failed('show.placement')),
-          onSkipped: (_) =>
-              finish(const RewardedAdOutcome(RewardedAdResult.dismissed)),
-          onFailed: (_, error, __) =>
-              finish(RewardedAdOutcome.failed('show.${error.name}')),
-        ),
-        timeout: const Duration(minutes: 3),
-      );
+      final shown = await _bridge
+          .invokeMethod<String>('showRewarded', placementId)
+          .timeout(const Duration(minutes: 3, seconds: 2));
       if (!await adsAllowed()) return disabled;
-      return stillEligible() ? outcome : unavailable;
+      if (!eligible()) return unavailable;
+      // A pending catalog/entitlements refresh must not discard a completed
+      // view. Identity, permission and actual Premium status still apply.
+      return switch (shown) {
+        'earned' => const RewardedAdOutcome(RewardedAdResult.earned),
+        'skipped' => const RewardedAdOutcome(RewardedAdResult.dismissed),
+        _ => RewardedAdOutcome.failed('show.${_code(shown)}'),
+      };
     } on TimeoutException {
       return RewardedAdOutcome.failed('$stage.timeout');
     } catch (error) {
@@ -173,4 +199,9 @@ class QuranRewardedAdService {
       _busy = false;
     }
   }
+
+  static String _code(String? value) =>
+      value != null && RegExp(r'^[a-zA-Z0-9_]{1,24}$').hasMatch(value)
+          ? value
+          : 'failed';
 }

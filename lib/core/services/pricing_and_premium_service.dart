@@ -441,6 +441,21 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     unawaited(_initStoreKit());
   }
 
+  // Absence of a verified subscription after a StoreKit error is not proof
+  // of standard membership. A guest or a confirmed free account may opt in.
+  bool get canOfferReward {
+    if (!mounted ||
+        !_accountInitialized ||
+        _accountUid != AppStartupService.currentUid ||
+        state.isLoading ||
+        state.isEntitlementPending ||
+        state.hasLastVerifiedPremium ||
+        state.isPremium) {
+      return false;
+    }
+    return _accountUid == null || _checkedFreeAt != null;
+  }
+
   Future<bool> ensurePremiumAccess() async {
     if (!Platform.isIOS) return false;
     try {

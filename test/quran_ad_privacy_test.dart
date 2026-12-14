@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
@@ -13,7 +14,7 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   const unity = MethodChannel('com.rebeloid.unity_ads');
   const placement = 'BP_Rewarded_iOS';
-  const video = MethodChannel('com.rebeloid.unity_ads/videoAd_$placement');
+  Completer<String>? delayedShow;
   const native = MethodChannel('com.ilahi.tefekkur/native_bridge');
   final calls = <String>[];
   final privacy = <String, bool>{};
@@ -21,6 +22,7 @@ void main() {
   late String initEvent, loadEvent, showEvent, callbackId;
   var disableOnLoad = false;
   var switchAccount = false;
+  var refreshing = false;
 
   Future<void> callback(MethodChannel channel, String method) async {
     if (method.isEmpty) return;
@@ -41,6 +43,8 @@ void main() {
   setUp(() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     SharedPreferences.setMockInitialValues({});
+    refreshing = false;
+    delayedShow = null;
     calls.clear();
     privacy.clear();
     eligible = ready = metadataAccepted = true;
@@ -51,6 +55,28 @@ void main() {
     callbackId = placement;
     messenger.setMockMethodCallHandler(native, (call) async {
       calls.add(call.method);
+      if (call.method == 'loadRewarded' || call.method == 'showRewarded') {
+        // A Swift request has its own single FlutterResult. Only the placement
+        // crosses the channel, never the owner, selection, or question.
+        if (call.arguments != placement) {
+          throw StateError('Unexpected SDK input');
+        }
+        calls.add(call.arguments as String);
+        if (call.method == 'loadRewarded') {
+          if (disableOnLoad) await QuranRewardedAdService.setAdsAllowed(false);
+          if (loadEvent.isEmpty) return Completer<String>().future;
+          if (callbackId != placement) return 'placement';
+          return loadEvent == 'loadComplete' ? 'loaded' : 'noFill';
+        }
+        if (switchAccount) eligible = false;
+        if (delayedShow != null) return delayedShow!.future;
+        if (showEvent.isEmpty) return Completer<String>().future;
+        return switch (showEvent) {
+          'showComplete' => 'earned',
+          'showSkipped' => 'skipped',
+          _ => 'notReady'
+        };
+      }
       return call.method == 'configureContextualAds' || ready;
     });
     messenger.setMockMethodCallHandler(unity, (call) async {
@@ -67,17 +93,6 @@ void main() {
               .add('${call.arguments["gameId"]}:${call.arguments["testMode"]}');
           await callback(unity, initEvent);
           initialized = initEvent == 'initComplete';
-          break;
-        case 'load':
-          calls.add(call.arguments['placementId']);
-          if (disableOnLoad) await QuranRewardedAdService.setAdsAllowed(false);
-          await callback(video, loadEvent);
-          break;
-        case 'showVideo':
-          calls.add(call.arguments['placementId']);
-          if (switchAccount) eligible = false;
-          await callback(video, showEvent);
-          if (showEvent == 'showSkipped') await callback(video, 'showComplete');
           break;
       }
       return true;
@@ -101,7 +116,7 @@ void main() {
         {'ageGate': false, 'gdpr': false, 'ccpa': false, 'pipl': false});
     expect(calls, containsAllInOrder(['configureContextualAds', 'init']));
     expect(calls.where((e) => e == '800527360:false'), hasLength(1));
-    expect(calls, isNot(contains('load')));
+    expect(calls, isNot(contains('loadRewarded')));
     expect(calls, isNot(contains('prepareRewardedAdAttribution')));
   });
   test('premium and existing opt-out skip both SDK and ATT', () async {
@@ -125,12 +140,12 @@ void main() {
         containsAllInOrder([
           '800527360:false',
           'prepareRewardedAdAttribution',
-          'load',
+          'loadRewarded',
           placement,
-          'showVideo',
+          'showRewarded',
           placement
         ]));
-    expect(calls.where((v) => v == 'showVideo'), hasLength(1));
+    expect(calls.where((v) => v == 'showRewarded'), hasLength(1));
     callbackId = 'another';
     expect(await request(), RewardedAdResult.unavailable);
   });
@@ -147,13 +162,13 @@ void main() {
     initEvent = 'initComplete';
     ready = false;
     expect(await request(), RewardedAdResult.unavailable);
-    expect(calls, isNot(contains('load')));
+    expect(calls, isNot(contains('loadRewarded')));
   });
   test('skip, no fill and presentation errors never unlock and allow retry',
       () async {
     loadEvent = 'loadFailed';
     expect(await request(), RewardedAdResult.unavailable);
-    expect(calls, isNot(contains('showVideo')));
+    expect(calls, isNot(contains('showRewarded')));
     loadEvent = 'loadComplete';
     showEvent = 'showSkipped';
     expect(await request(), RewardedAdResult.dismissed);
@@ -194,12 +209,55 @@ void main() {
   test('preference or user changes invalidate an in-flight reward', () async {
     disableOnLoad = true;
     expect(await request(), RewardedAdResult.disabled);
-    expect(calls, isNot(contains('showVideo')));
+    expect(calls, isNot(contains('showRewarded')));
     disableOnLoad = false;
     await QuranRewardedAdService.setAdsAllowed(true);
     switchAccount = true;
     expect(await request(), RewardedAdResult.unavailable);
   });
+  testWidgets('a late completion cannot answer another show or a new session',
+      (t) async {
+    final old = delayedShow = Completer<String>();
+    final first = request();
+    await t.pump();
+    await t.pump(const Duration(minutes: 4));
+    expect(await first, RewardedAdResult.unavailable);
+    final current = delayedShow = Completer<String>();
+    final second = request();
+    await t.pump();
+    old.complete('earned');
+    await t.pump();
+    current.complete('skipped');
+    await t.pump();
+    expect(await second, RewardedAdResult.dismissed);
+    final change = delayedShow = Completer<String>();
+    final third = request();
+    await t.pump();
+    QuranRewardedAdService.invalidateSession();
+    change.complete('earned');
+    await t.pump();
+    expect(await third, RewardedAdResult.unavailable);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('StoreKit refresh blocks load but cannot erase a completed view',
+      (t) async {
+    final completion = delayedShow = Completer<String>();
+    refreshing = true;
+    final request = QuranRewardedAdService.showReward(
+        stillEligible: () => eligible, readyToPresent: () => !refreshing);
+    await t.pump();
+    expect(calls, isEmpty);
+    refreshing = false;
+    await t.pump(const Duration(milliseconds: 160));
+    expect(calls, contains('showRewarded'));
+    refreshing = true;
+    completion.complete('earned');
+    await t.pump();
+    expect((await request).result, RewardedAdResult.earned);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('missing callbacks time out and release the placement',
       (t) async {
     for (final stage in ['init', 'load', 'show']) {

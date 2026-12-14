@@ -111,7 +111,7 @@ class _LiquidGlassPaywallSheetState
       final page =
           await http.get(Uri.parse(url)).timeout(const Duration(seconds: 6));
       if (!sheet.mounted) return;
-      if (page.statusCode != 200 || !page.body.contains('1.0.0+99.99')) {
+      if (page.statusCode != 200 || !page.body.contains('1.0.0+100.0')) {
         throw StateError('Use release document');
       }
       final opened = await _nativeChannel.invokeMethod<bool>(
@@ -625,6 +625,8 @@ class _LiquidGlassPaywallSheetState
                   context.l10n.dhikrProAdvancedStatistics,
                   context.l10n.reportsForAndDaysAndHistory,
                 ),
+                _buildBenefitCard(Icons.filter_vintage_outlined,
+                    context.l10n.rewardTitle, context.l10n.rewardBenefit),
                 const SizedBox(height: 18),
                 Text(
                   context.l10n.freeForEveryone,

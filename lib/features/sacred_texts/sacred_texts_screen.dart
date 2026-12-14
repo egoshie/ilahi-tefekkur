@@ -1,3 +1,5 @@
+import '../../core/services/reward_access.dart';
+import '../rewards/ad_information.dart';
 import 'mushaf_reader.dart';
 import 'bible_reader.dart';
 import '../../l10n/readings.dart';
@@ -408,6 +410,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         title: Text(appText.keepListeningForFree,
             style: const TextStyle(color: Color(0xFFFFE082))),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const AdInformationButton(),
           Text(appText.watchOneRewardedAdToThe,
               style: const TextStyle(color: Colors.white70)),
           const SizedBox(height: 14),
@@ -459,10 +462,12 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     setState(() => _rewardAdLoading = true);
     RewardedAdOutcome outcome;
     try {
-      outcome = await QuranRewardedAdService.showReward(stillEligible: () {
+      outcome = await ref.read(requestVideoProvider)(stillEligible: () {
         if (!mounted) return false;
         final current = ref.read(premiumServiceProvider);
-        return current.accountUid == owner && !current.isPremium;
+        return ModalRoute.of(context)?.isCurrent == true &&
+            current.accountUid == owner &&
+            !current.isPremium;
       });
     } catch (_) {
       outcome = const RewardedAdOutcome(RewardedAdResult.unavailable);
@@ -502,8 +507,11 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
           backgroundColor: const Color(0xFF211B14),
           title: Text(appText.rewardedAdPreferences),
           scrollable: true,
-          content: Text(appText.adPreferencesBody(
-              allowed ? appText.enabledLabel : appText.disabledLabel)),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(appText.adPreferencesBody(
+                allowed ? appText.enabledLabel : appText.disabledLabel)),
+            const AdInformationButton()
+          ]),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
