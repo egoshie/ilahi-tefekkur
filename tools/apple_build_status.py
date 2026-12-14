@@ -48,8 +48,10 @@ def bearer(key):
     return (data + b"." + b64url(raw_signature(sig))).decode("ascii")
 
 
-def document(key, collection, fields):
-    url = "https://api.appstoreconnect.apple.com/v1/" + collection + "?" + urllib.parse.urlencode(fields)
+def document(key, collection, fields, *, version="v1", single=False):
+    url = f"https://api.appstoreconnect.apple.com/{version}/{collection}"
+    if fields:
+        url += "?" + urllib.parse.urlencode(fields)
     for attempt in range(3):
         request = urllib.request.Request(url)
         request.add_unredirected_header("Authorization", "Bearer " + bearer(key))
@@ -58,7 +60,7 @@ def document(key, collection, fields):
                 if response.status != 200 or response.url != url:
                     raise SystemExit("Unexpected App Store Connect response")
                 data = json.load(response)
-                if not isinstance(data.get("data"), list):
+                if not isinstance(data.get("data"), dict if single else list):
                     raise SystemExit("Invalid App Store Connect response")
                 return data
         except urllib.error.HTTPError as error:
@@ -159,7 +161,72 @@ def check(key, bundle, release, build, mode):
     raise SystemExit("Upload sent. Processing unconfirmed. Check Apple before any retry.")
 
 
+def catalog(key, bundle):
+    """Read product metadata only. Never feed ASC prices to the app or change a price."""
+    apps = get(key, "apps", {"filter[bundleId]": bundle, "limit": 2})
+    if len(apps) != 1 or apps[0]["attributes"]["bundleId"] != bundle:
+        raise SystemExit("Cannot identify the App Store Connect app")
+    app = "apps/" + apps[0]["id"]
+    prefix = "com.ilahi.tefekkur."
+    targets = {prefix + suffix for suffix in ("monthly", "annual", "lifetime_access")}
+    found = set()
+    errors = []
+
+    def inspect(row, group=None):
+        attrs = row["attributes"]
+        pid = attrs["productId"]
+        if pid not in targets:
+            return
+        found.add(pid)
+        kind = attrs.get("subscriptionPeriod") or attrs.get("inAppPurchaseType")
+        print("Product", pid, kind, attrs["state"], "group", group, flush=True)
+        sub = group is not None
+        route = ("subscriptions/" if sub else "inAppPurchases/") + row["id"]
+        api = "v1" if sub else "v2"
+        availability = "subscriptionAvailability" if sub else "inAppPurchaseAvailability"
+        try:
+            avail = document(key, route + "/" + availability, {}, version=api, single=True)["data"]
+            regions = get(key, avail["type"] + "/" + avail["id"] + "/availableTerritories", {"limit": 200})
+            codes = sorted(item["id"] for item in regions)
+            print("Territories", pid, len(codes), "TUR" in codes, " ".join(codes), flush=True)
+        except SystemExit as exc:
+            errors.append(str(exc))
+        try:
+            if sub:
+                routes = [route + "/prices"]
+            else:
+                schedule = document(key, route + "/iapPriceSchedule", {}, version=api, single=True)["data"]
+                routes = ["inAppPurchasePriceSchedules/" + schedule["id"] + "/" + part
+                          for part in ("manualPrices", "automaticPrices")]
+            from datetime import datetime, timezone
+            today = datetime.now(timezone.utc).date().isoformat()
+            active = set()
+            for price_route in routes:
+                prices = get(key, price_route, {"include": "territory", "limit": 200})
+                for price in prices:
+                    attr = price["attributes"]
+                    if ((attr.get("startDate") or today) <= today and
+                            (not attr.get("endDate") or attr["endDate"] > today)):
+                        active.add(price["relationships"]["territory"]["data"]["id"])
+            print("Active price territories", pid, len(active), "TUR", "TUR" in active, flush=True)
+        except SystemExit as exc:
+            errors.append(str(exc))
+
+    for index, group in enumerate(get(key, app + "/subscriptionGroups", {"limit": 200}), 1):
+        for sub in get(key, "subscriptionGroups/" + group["id"] + "/subscriptions", {"limit": 200}):
+            inspect(sub, index)
+    for item in get(key, app + "/inAppPurchasesV2", {"limit": 200}):
+        inspect(item)
+    if found != targets:
+        errors.append("Missing products " + ", ".join(sorted(targets - found)))
+    if errors:
+        raise SystemExit("Incomplete Apple catalog check. " + " | ".join(errors))
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "catalog":
+        catalog(Path(sys.argv[2]), os.environ["APP_BUNDLE_ID"])
+        sys.exit(0)
     phase, private_key, marketing_version, number = sys.argv[1:]
     if phase not in {"before", "after", "status"}:
         raise SystemExit("Expected before, after or status")
