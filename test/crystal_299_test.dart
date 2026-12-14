@@ -79,7 +79,8 @@ void main() {
       'uid': 'owner',
       'product_id': monthly['productId'],
       'expires_at_ms': monthly['expiresAt'],
-      'original_transaction_id': 781
+      'original_transaction_id': 781,
+      'environment': 'Production'
     };
     bool allowed(Map<String, dynamic> extra) =>
         HuzurApiService.matchesCommunityEntitlement(

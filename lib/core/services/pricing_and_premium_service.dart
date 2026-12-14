@@ -600,16 +600,50 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     return rows.map((row) => Map<Object?, Object?>.from(row as Map)).toList();
   }
 
-  // Request Apple's proof only for a server operation. Never cache or log JWS.
-  static Future<Map<Object?, Object?>?> communityProof(
+  // A plan chosen for the UI is not necessarily bound to the Firebase
+  // account posting a prayer. Request all verified proofs just for this post.
+  static Future<List<Map<Object?, Object?>>> communityProof(
       String expectedUid) async {
     if (!Platform.isIOS || AppStartupService.currentUid != expectedUid) {
-      return null;
+      return const [];
     }
     final rows = await _nativeEntitlements(proof: true);
-    if (AppStartupService.currentUid != expectedUid) return null;
-    return activeRow(rows, DateTime.now());
+    if (AppStartupService.currentUid != expectedUid) return const [];
+    return rows;
   }
+
+  // Preserve the local plan preference, but retain other current transactions.
+  // Never cache or log the signed representations.
+  static List<Map<Object?, Object?>> communityCandidates(
+      Iterable<Map<Object?, Object?>> rows, DateTime now) {
+    final seen = <String>{};
+    final candidates = rows.where((row) {
+      final proof = row['signedTransaction'];
+      final id = row['transactionId'];
+      // Same envelope limits as FastAPI. Only Apple can verify the contents.
+      return proof is String &&
+          proof.length >= 100 &&
+          proof.length <= 100000 &&
+          _compactJws.hasMatch(proof) &&
+          row['hasAppAccountToken'] is bool &&
+          validAppleId(row['originalId']) &&
+          validAppleId(id) &&
+          storeKitEntitlement(row, now) != null &&
+          seen.add(id as String);
+    }).toList();
+    final preferred = activeRow(candidates, now);
+    if (preferred != null && preferred != candidates.first) {
+      candidates.remove(preferred);
+      candidates.insert(0, preferred);
+    }
+    return candidates;
+  }
+
+  static final _compactJws =
+      RegExp(r'^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$');
+
+  static bool validAppleId(Object? id) =>
+      id is String && RegExp(r'^[1-9][0-9]*$').hasMatch(id);
 
   Future<void> _grantVerifiedAccess(({String plan, DateTime until}) access,
       PremiumMessage message, DateTime? actualExpiry) async {

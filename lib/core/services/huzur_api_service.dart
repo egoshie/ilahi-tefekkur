@@ -300,61 +300,122 @@ class HuzurApiService {
     // No Premium flag is sent. Only the server can authorize posting and it
     // must re-check ownership and expiry atomically on /v1/dua/posts.
     await AppStartupService.ensureFirebaseReady();
-    final row = await PremiumServiceNotifier.communityProof(expectedUid);
-    final proof = row?['signedTransaction'];
-    if (row == null ||
-        proof is! String ||
-        proof.split('.').length != 3 ||
-        AppStartupService.currentUid != expectedUid) {
-      throw const HuzurApiException('Premium', statusCode: 403);
-    }
-    // Verification is never an ownership claim. Even an older server must
-    // never be asked to associate a tokenless receipt with a new account.
-    final verified = await verifyPremiumTransaction(
-        signedTransaction: proof,
-        expectedUid: expectedUid,
-        allowLegacyClaim: false);
-    if (AppStartupService.currentUid != expectedUid ||
-        !matchesCommunityEntitlement(
-            row, verified, expectedUid, DateTime.now())) {
-      throw const HuzurApiException('Premium', statusCode: 403);
-    }
-    return _duaAuthenticatedPost(
-      "/v1/dua/posts",
+    final rows = await PremiumServiceNotifier.communityProof(expectedUid);
+    return publishWithCommunityProof(
+      rows: rows,
       expectedUid: expectedUid,
-      body: {
-        "body": body,
-        "country_code": countryCode,
-      },
+      currentUid: () => AppStartupService.currentUid,
+      verify: (proof) => verifyPremiumTransaction(
+          signedTransaction: proof,
+          expectedUid: expectedUid,
+          allowLegacyClaim: false),
+      publish: () => _duaAuthenticatedPost(
+        "/v1/dua/posts",
+        expectedUid: expectedUid,
+        body: {"body": body, "country_code": countryCode},
+      ),
     );
+  }
+
+  // Only a refusal specific to this purchase permits trying another proof.
+  // Never retry the actual post, auth failures, bad signatures or transport errors.
+  static Future<Map<String, dynamic>> publishWithCommunityProof({
+    required List<Map<Object?, Object?>> rows,
+    required String expectedUid,
+    required String? Function() currentUid,
+    required Future<Map<String, dynamic>> Function(String) verify,
+    required Future<Map<String, dynamic>> Function() publish,
+  }) async {
+    void checkSession() {
+      if (expectedUid.trim().isEmpty || currentUid() != expectedUid) {
+        throw const HuzurApiException('Session', statusCode: 401);
+      }
+    }
+
+    checkSession();
+    const denied = HuzurApiException('Premium', statusCode: 403);
+    final candidates =
+        PremiumServiceNotifier.communityCandidates(rows, DateTime.now());
+    // iOS 15 omits the store. The server always checks the signed environment
+    // against the authenticated UID's configured scope.
+    final stores = candidates.map((row) => row['storeEnvironment']).toSet();
+    if (stores.length > 1 ||
+        stores.any((s) => s != null && s != 'Sandbox' && s != 'Production')) {
+      throw denied;
+    }
+    final elapsed = Stopwatch()..start();
+    const budget = Duration(seconds: 45);
+    HuzurApiException? lastDenial;
+    for (final row in candidates) {
+      checkSession();
+      if (PremiumServiceNotifier.storeKitEntitlement(row, DateTime.now()) ==
+          null) {
+        continue;
+      }
+      final remaining = budget - elapsed.elapsed;
+      if (remaining <= Duration.zero) throw TimeoutException('Premium');
+      final Map<String, dynamic> verified;
+      try {
+        verified =
+            await verify(row['signedTransaction'] as String).timeout(remaining);
+      } on HuzurApiException catch (error) {
+        checkSession();
+        final canTryAnother = switch ((error.statusCode, error.apiCode)) {
+          (
+            409,
+            'purchase_already_bound' ||
+                'purchase_account_or_environment_mismatch'
+          ) ||
+          (
+            403,
+            'legacy_claim_requires_review' || 'purchase_account_mismatch'
+          ) =>
+            true,
+          _ => false,
+        };
+        if (!canTryAnother) rethrow;
+        lastDenial = error;
+        continue;
+      }
+      checkSession();
+      if (matchesCommunityEntitlement(
+          row, verified, expectedUid, DateTime.now())) {
+        return publish();
+      }
+      // A refund or expiry can reach Apple before the device. Never accept
+      // another plan from active_entitlements without its own signed proof.
+      if (!_sameCommunityPurchase(row, verified, expectedUid) ||
+          verified['verified'] != true ||
+          verified['is_premium'] != false ||
+          !{'inactive', 'expired', 'revoked'}.contains(verified['status'])) {
+        throw denied;
+      }
+    }
+    throw lastDenial ?? denied;
+  }
+
+  static bool _sameCommunityPurchase(
+      Map<Object?, Object?> row, Map<String, dynamic> verified, String uid) {
+    final original = verified['original_transaction_id']?.toString();
+    final environment = verified['environment'];
+    final store = row['storeEnvironment'];
+    return uid.isNotEmpty &&
+        (verified['uid'] ?? verified['firebase_uid']) == uid &&
+        (verified['firebase_uid'] == null || verified['firebase_uid'] == uid) &&
+        PremiumServiceNotifier.validAppleId(original) &&
+        original == row['originalId'] &&
+        {'Production', 'Sandbox'}.contains(environment) &&
+        (store == null || store == environment) &&
+        verified['product_id'] == row['productId'];
   }
 
   static bool matchesCommunityEntitlement(Map<Object?, Object?> row,
       Map<String, dynamic> verified, String uid, DateTime now) {
+    if (!_sameCommunityPurchase(row, verified, uid)) return false;
     final local = PremiumServiceNotifier.storeKitEntitlement(row, now);
     final remote =
         PremiumServiceNotifier.entitlement(verified, uid: uid, now: now);
-    final original = verified['original_transaction_id'];
-    final environment = verified['environment'];
-    final store = row['storeEnvironment'];
-    if (store != null && store != environment) return false;
-    if (environment != null &&
-        !{'Production', 'Sandbox'}.contains(environment)) {
-      return false;
-    }
-    // Earlier servers did not echo uid or original id. They rejected
-    // tokenless purchases. Only accept these from the owner-aware endpoint.
-    if (row['hasAppAccountToken'] == false &&
-        (environment == null ||
-            (verified['uid'] != uid && verified['firebase_uid'] != uid) ||
-            original == null ||
-            !RegExp(r'^[1-9][0-9]*$').hasMatch(original.toString()))) {
-      return false;
-    }
-    return local != null &&
-        remote != null &&
-        local.plan == remote.plan &&
-        (original == null || original.toString() == row['originalId']);
+    return local != null && remote != null && local.plan == remote.plan;
   }
 
   Future<Map<String, dynamic>> amenDuaPost(String postId) {
@@ -521,6 +582,11 @@ class HuzurApiService {
         )
         .timeout(const Duration(seconds: 30));
 
+    return decodePremiumVerification(response);
+  }
+
+  static Map<String, dynamic> decodePremiumVerification(
+      http.Response response) {
     if (response.statusCode != 200) {
       String? code;
       try {
@@ -528,7 +594,13 @@ class HuzurApiService {
         if (error is Map) {
           final detail = error['code'] ?? error['error'] ?? error['detail'];
           final value = detail is Map ? detail['code'] : detail;
-          if (value is String && RegExp(r'^[a-z_]{1,64}$').hasMatch(value)) {
+          // The 30.0 endpoint has one older, human-readable token error.
+          if (response.statusCode == 403 &&
+              value ==
+                  'Apple purchase account token does not match this Huzur account.') {
+            code = 'purchase_account_mismatch';
+          } else if (value is String &&
+              RegExp(r'^[a-z_]{1,64}$').hasMatch(value)) {
             code = value;
           }
         }

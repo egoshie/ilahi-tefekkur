@@ -107,7 +107,11 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("com.ilahi.tefekkur." + identifier, service)
         post = api.split("createDuaPost(", 1)[1].split("amenDuaPost(", 1)[0]
         self.assertLess(post.index("communityProof("), post.index("verifyPremiumTransaction("))
-        self.assertLess(post.index("matchesCommunityEntitlement("), post.index("_duaAuthenticatedPost("))
+        self.assertIn("return publishWithCommunityProof(", post)
+        self.assertIn("publish: () => _duaAuthenticatedPost(", post)
+        self.assertEqual(post.count("_duaAuthenticatedPost("), 1)
+        self.assertLess(post.index("matchesCommunityEntitlement("), post.index("return publish()"))
+        self.assertEqual(post.count("publish()"), 1)
         self.assertIn("allowLegacyClaim: false", post)
         self.assertNotIn('"is_premium":', post)
 
