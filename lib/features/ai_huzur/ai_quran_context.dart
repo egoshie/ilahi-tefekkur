@@ -43,7 +43,9 @@ class AiQuranContext {
         final term = _normalize(name);
         if (term.length < 3) continue;
         if (RegExp(
-                '(^|[^\\p{L}\\p{N}])${RegExp.escape(term)}(?=$|[^\\p{L}\\p{N}])',
+                r'(^|[^\p{L}\p{N}])'
+                '${RegExp.escape(term)}'
+                r'(?=$|[^\p{L}\p{N}])',
                 unicode: true)
             .hasMatch(words)) {
           result.add(i + 1);
