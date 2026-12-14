@@ -28,7 +28,7 @@ class BuildTests(unittest.TestCase):
         apps = [{'id': '1', 'attributes': {'bundleId': 'app'}}]
         builds = [[{'attributes': {'version': '29.9', 'processingState': state}}]
                   if state else [] for state in states]
-        with patch.object(apple, 'get', side_effect=[apps, *builds]) as get, \
+        with patch.object(apple, 'recent', return_value=[]), patch.object(apple, 'get', side_effect=[apps, *builds]) as get, \
                 patch.object(apple.time, 'sleep'), redirect_stdout(io.StringIO()):
             apple.check(None, 'app', '1.0.0', '29.9', phase)
             self.assertEqual(get.call_count, len(states) + 1)
@@ -49,3 +49,22 @@ class BuildTests(unittest.TestCase):
             self.query('after', 'INVALID')
         with self.assertRaisesRegex(SystemExit, 'unconfirmed'):
             self.query('after', *(['PROCESSING'] * 31))
+
+    def test_read_only_lookup_uses_linked_platform_and_release(self):
+        row = {'attributes': {'version': '29.9', 'processingState': 'VALID'},
+               'relationships': {'preReleaseVersion': {'data': {'type': 'preReleaseVersions', 'id': 'v'}}}}
+        related = {'type': 'preReleaseVersions', 'id': 'v',
+                   'attributes': {'version': '1.0.0', 'platform': 'IOS'}}
+        data = {'data': [row], 'included': [related]}
+        with patch.object(apple, 'document', side_effect=[data, data, {'data': []}]), redirect_stdout(io.StringIO()):
+            self.assertEqual(apple.recent(None, '1', '1.0.0', '29.9'), [row])
+            related['attributes']['platform'] = 'MAC_OS'
+            self.assertEqual(apple.recent(None, '1', '1.0.0', '29.9'), [])
+
+    def test_pending_delivery_blocks_duplicate_even_without_build(self):
+        upload = {'attributes': {'platform': 'IOS', 'cfBundleShortVersionString': '1.0.0',
+                                 'cfBundleVersion': '29.9', 'state': {'state': 'PROCESSING'}}}
+        apps = {'data': [{'id': '1', 'attributes': {'bundleId': 'app'}}]}
+        with patch.object(apple, 'document', side_effect=[apps, {'data': []}, {'data': []}, {'data': [upload]}]), \
+                redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'duplicate'):
+            apple.check(None, 'app', '1.0.0', '29.9', 'before')

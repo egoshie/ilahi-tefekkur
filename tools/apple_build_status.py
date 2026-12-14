@@ -48,7 +48,7 @@ def bearer(key):
     return (data + b"." + b64url(raw_signature(sig))).decode("ascii")
 
 
-def get(key, collection, fields):
+def document(key, collection, fields):
     url = "https://api.appstoreconnect.apple.com/v1/" + collection + "?" + urllib.parse.urlencode(fields)
     for attempt in range(3):
         request = urllib.request.Request(url)
@@ -57,8 +57,8 @@ def get(key, collection, fields):
             with urllib.request.urlopen(request, timeout=25) as response:
                 if response.status != 200 or response.url != url:
                     raise SystemExit("Unexpected App Store Connect response")
-                data = json.load(response)["data"]
-                if not isinstance(data, list):
+                data = json.load(response)
+                if not isinstance(data.get("data"), list):
                     raise SystemExit("Invalid App Store Connect response")
                 return data
         except urllib.error.HTTPError as error:
@@ -70,6 +70,61 @@ def get(key, collection, fields):
         time.sleep(5 * (attempt + 1))
 
 
+def get(key, collection, fields):
+    return document(key, collection, fields)["data"]
+
+
+def related(data, row, name):
+    link = row.get("relationships", {}).get(name, {}).get("data") or {}
+    return next((item for item in data.get("included", []) if
+                 item["type"] == link.get("type") and item["id"] == link.get("id")), None)
+
+
+def recent(key, app, release, build):
+    # Apple may return no results for a compound preReleaseVersion filter.
+    # Verify the exact release through the actual relationship instead.
+    data = document(key, "builds", {"filter[app]": app, "sort": "-uploadedDate",
+                                     "include": "preReleaseVersion,buildBetaDetail", "limit": 100})
+    matches = []
+    for index, row in enumerate(data["data"]):
+        attrs = row["attributes"]
+        pre = (related(data, row, "preReleaseVersion") or {}).get("attributes", {})
+        if index == 0 or attrs["version"] == build:
+            print("Apple build", pre.get("platform"), pre.get("version"), attrs["version"],
+                  attrs.get("processingState"), attrs.get("uploadedDate"), flush=True)
+        if attrs["version"] != build:
+            continue
+        if not pre.get("platform") or not pre.get("version"):
+            raise SystemExit("Missing Apple release relationship")
+        if pre["platform"] == "IOS" and pre["version"] == release:
+            beta = (related(data, row, "buildBetaDetail") or {}).get("attributes", {})
+            print("TestFlight internal", beta.get("internalBuildState"),
+                  "external", beta.get("externalBuildState"), flush=True)
+            matches.append(row)
+    if matches:
+        return matches
+    # A delivery can exist before Apple has indexed a build. Do not upload again.
+    delivery = document(key, "apps/" + app + "/buildUploads",
+                        {"sort": "-uploadedDate", "include": "build", "limit": 50})
+    for index, row in enumerate(delivery["data"]):
+        attrs = row["attributes"]
+        version, number = attrs.get("cfBundleShortVersionString"), attrs.get("cfBundleVersion")
+        status = attrs.get("state") or {}
+        if index == 0 or number == build:
+            print("Apple delivery", attrs.get("platform"), version, number,
+                  status.get("state"), attrs.get("uploadedDate"), flush=True)
+        if (attrs.get("platform"), version, number) != ("IOS", release, build):
+            continue
+        if status.get("state") == "FAILED":
+            print("Delivery errors", [item.get("code") for item in status.get("errors", [])])
+            raise SystemExit("Apple rejected delivery. Inspect App Store Connect before retrying.")
+        attached = related(delivery, row, "build")
+        if attached:
+            return [attached]
+        return [{"attributes": {"version": build, "processingState": "PROCESSING"}}]
+    return []
+
+
 def check(key, bundle, release, build, mode):
     apps = get(key, "apps", {"filter[bundleId]": bundle, "limit": 2})
     if len(apps) != 1 or apps[0]["attributes"]["bundleId"] != bundle:
@@ -78,7 +133,9 @@ def check(key, bundle, release, build, mode):
                "filter[preReleaseVersion.version]": release,
                "filter[preReleaseVersion.platform]": "IOS", "limit": 2}
     for attempt in range(31):
-        builds = get(key, "builds", filters)
+        builds = [] if mode == "status" else get(key, "builds", filters)
+        if not builds:
+            builds = recent(key, apps[0]["id"], release, build)
         if len(builds) > 1 or (builds and builds[0]["attributes"]["version"] != build):
             raise SystemExit("Ambiguous Apple build result")
         state = builds[0]["attributes"]["processingState"] if builds else "NOT_VISIBLE"
@@ -95,6 +152,8 @@ def check(key, bundle, release, build, mode):
             return
         if state in {"INVALID", "FAILED"}:
             raise SystemExit("Apple processing failed. Do not resubmit this build number.")
+        if mode == "status":
+            raise SystemExit("Apple processing not confirmed. No upload attempted.")
         if attempt < 30:
             time.sleep(20)
     raise SystemExit("Upload sent. Processing unconfirmed. Check Apple before any retry.")
@@ -102,6 +161,6 @@ def check(key, bundle, release, build, mode):
 
 if __name__ == "__main__":
     phase, private_key, marketing_version, number = sys.argv[1:]
-    if phase not in {"before", "after"}:
-        raise SystemExit("Expected before or after")
+    if phase not in {"before", "after", "status"}:
+        raise SystemExit("Expected before, after or status")
     check(Path(private_key), os.environ["APP_BUNDLE_ID"], marketing_version, number, phase)
