@@ -420,8 +420,8 @@ jobs:
           IPA_SOURCE="$(find "$EXPORT_PATH" -maxdepth 1 -name '*.ipa' -print -quit)"
           test -n "$IPA_SOURCE"
 
-          cp "$IPA_SOURCE" output/Huzur-1.0.0-100.0.ipa
-          unzip -t output/Huzur-1.0.0-100.0.ipa >/dev/null
+          cp "$IPA_SOURCE" output/Huzur-1.0.0-100.0.1.ipa
+          unzip -t output/Huzur-1.0.0-100.0.1.ipa >/dev/null
           python3 - "$IPA_SOURCE" <<'PYTHON'
           import plistlib, sys, zipfile
           with zipfile.ZipFile(sys.argv[1]) as ipa:
@@ -430,8 +430,8 @@ jobs:
                   if (info["CFBundleShortVersionString"], info["CFBundleVersion"]) != ("1.0.0", "100.0.1"):
                       raise SystemExit("Unexpected exported IPA version")
           PYTHON
-          shasum -a 256 output/Huzur-1.0.0-100.0.ipa
-          ls -lh output/Huzur-1.0.0-100.0.ipa
+          shasum -a 256 output/Huzur-1.0.0-100.0.1.ipa
+          ls -lh output/Huzur-1.0.0-100.0.1.ipa
 
       - name: Encrypt signed IPA for public artifact storage
         env:
@@ -439,8 +439,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          IPA_SOURCE="output/Huzur-1.0.0-100.0.ipa"
-          IPA_ENCRYPTED="$RUNNER_TEMP/Huzur-1.0.0-100.0.ipa.enc"
+          IPA_SOURCE="output/Huzur-1.0.0-100.0.1.ipa"
+          IPA_ENCRYPTED="$RUNNER_TEMP/Huzur-1.0.0-100.0.1.ipa.enc"
 
           test -s "$IPA_SOURCE"
           test -n "$HUZUR_IPA_ENCRYPTION_KEY"
@@ -457,7 +457,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: Huzur-100.0.1-AppStore-IPA-Encrypted
-          path: ${{ runner.temp }}/Huzur-1.0.0-100.0.ipa.enc
+          path: ${{ runner.temp }}/Huzur-1.0.0-100.0.1.ipa.enc
           if-no-files-found: error
           retention-days: 7
 
@@ -518,7 +518,7 @@ jobs:
 
           openssl pkey -in "$KEY_FILE" -noout
 
-          IPA_PATH="output/Huzur-1.0.0-100.0.ipa"
+          IPA_PATH="output/Huzur-1.0.0-100.0.1.ipa"
           test -s "$IPA_PATH"
 
           unset APPSTORE_API_PRIVATE_KEY_BASE64
