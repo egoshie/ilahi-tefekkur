@@ -67,7 +67,10 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       _quranLoadFailed = false;
     });
     try {
-      final surahs = await ref.read(databaseServiceProvider).fetchAllSurahs();
+      final surahs = await ref
+          .read(databaseServiceProvider)
+          .fetchAllSurahs()
+          .timeout(const Duration(seconds: 20));
       if (!mounted || generation != _catalogRequest) return;
       if (surahs.isEmpty) throw StateError(appText.emptySurahCatalog);
       _surahs = surahs;
@@ -92,8 +95,10 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       _ayahs = [];
     });
     try {
-      final ayahs =
-          await ref.read(databaseServiceProvider).fetchSurahAyahs(surahNum);
+      final ayahs = await ref
+          .read(databaseServiceProvider)
+          .fetchSurahAyahs(surahNum)
+          .timeout(const Duration(seconds: 20));
       if (!mounted || request != _quranRequest) return;
       setState(() {
         _ayahs = ayahs;
@@ -383,7 +388,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
 
   Future<void> _startSurahWithPremiumGate(
     QuranBackgroundAudioNotifier audioNotifier, {
-    required int startIndex,
+    int? startIndex,
   }) async {
     await audioNotifier.startSurahPlaylist(
       _ayahs,
@@ -536,6 +541,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     final progressNotifier = ref.read(userProgressProvider.notifier);
     final audioState = ref.watch(quranAudioProvider.select((audio) => (
           activeAyah: audio.activeAyah,
+          fullNumber: audio.fullSurah ? audio.track?.surahNumber : null,
+          loading: audio.isLoading,
           isPlaying: audio.isPlaying,
           completedSurahCount: audio.completedSurahCount,
           errorMessage: audio.errorMessage,
@@ -550,9 +557,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
 
     final matchedSurahs = _matchingSurahs;
     final ayahsToDisplay = _filteredAyahs;
-    final isCurrentSurahPlaying = audioState.activeAyah != null &&
-        _selectedSurah != null &&
-        audioState.activeAyah!.surahNumber == _selectedSurah!.number;
+    final isCurrentSurahPlaying = _selectedSurah != null &&
+        audioState.fullNumber == _selectedSurah!.number;
 
     return CustomScrollView(
       key: ValueKey(_selectedSurah?.number),
@@ -693,7 +699,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                             _selectedSurah != null
                                 ? context.l10n.versesCaption(
                                     _selectedSurah!.number,
-                                    _selectedSurah!.nameTurkish,
+                                    surahTitle(_selectedSurah!.number,
+                                        _selectedSurah!.nameTurkish),
                                     _selectedSurah!.ayahCount)
                                 : context.l10n.selectASurah,
                             style: const TextStyle(
@@ -715,10 +722,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                             if (isCurrentSurahPlaying) {
                               await audioNotifier.togglePlayPause();
                             } else if (_ayahs.isNotEmpty) {
-                              await _startSurahWithPremiumGate(
-                                audioNotifier,
-                                startIndex: 0,
-                              );
+                              await _startSurahWithPremiumGate(audioNotifier);
                             }
                           },
                           child: Container(
@@ -755,9 +759,16 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  isCurrentSurahPlaying && audioState.isPlaying
-                                      ? context.l10n.pause
-                                      : context.l10n.listenToSurah,
+                                  isCurrentSurahPlaying &&
+                                          audioState.errorMessage != null
+                                      ? context.l10n.retry
+                                      : isCurrentSurahPlaying &&
+                                              audioState.loading
+                                          ? context.l10n.recitationLoading
+                                          : isCurrentSurahPlaying &&
+                                                  audioState.isPlaying
+                                              ? context.l10n.pause
+                                              : context.l10n.listenToSurah,
                                   style: const TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold),

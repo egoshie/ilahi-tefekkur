@@ -735,5 +735,19 @@
   "manageApplePlans": "إدارة اشتراكات Apple",
   "planChangeCheckApple": "أكملت Apple الطلب. تحقق من تاريخ بدء الخطة الجديدة في اشتراكات Apple.",
   "lifetimeRenewalWarning": "الوصول مدى الحياة لا يلغي الاشتراك الشهري أو السنوي تلقائيًا. أدر التجديد في اشتراكات Apple لتجنب الرسوم المتداخلة.",
-  "premiumPrayerBenefit": "مشاركة الدعاء في مجتمع Huzur World ميزة للمشتركين المميزين."
+  "premiumPrayerBenefit": "مشاركة الدعاء في مجتمع Huzur World ميزة للمشتركين المميزين.",
+  "fullSurahAudio": "السورة كاملة",
+  "singleVerseAudio": "آية واحدة",
+  "recitationPlay": "تشغيل",
+  "recitationStop": "إيقاف",
+  "recitationLoading": "جارٍ تحضير الصوت…",
+  "recitationFailed": "تعذّر تشغيل الصوت. تحقّق من اتصالك وحاول مجددًا.",
+  "recitationRemaining": "المتبقي",
+  "recitationTotal": "الإجمالي",
+  "recitationElapsed": "المنقضي",
+  "seekBack15": "رجوع ١٥ ثانية",
+  "seekAhead15": "تقديم ١٥ ثانية",
+  "nextAyahAudio": "الآية التالية",
+  "previousAyahAudio": "الآية السابقة",
+  "recitationRate": "سرعة التشغيل"
 }

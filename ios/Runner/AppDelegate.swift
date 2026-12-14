@@ -383,9 +383,13 @@ WidgetCenter.shared.reloadAllTimelines()
             guard let self = self else { result(false); return }
             switch call.method {
             case "updateNowPlaying":
-                if let args = call.arguments as? [String: Any] { self.configureBackgroundAudioSession(); self.updateNowPlayingMetadata(args: args) }
+                guard let args = call.arguments as? [String: Any] else { result(false); return }
+                self.updateNowPlayingMetadata(args: args)
                 result(true)
-            case "clearNowPlaying": MPNowPlayingInfoCenter.default().nowPlayingInfo = nil; result(true)
+            case "clearNowPlaying":
+                self.configureTransport(active: false)
+                MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+                result(true)
             case "shareToInstagramStory":
                 guard let args = call.arguments as? [String: Any],
                       let td = args["bytes"] as? FlutterStandardTypedData else { result(false); return }
@@ -406,7 +410,6 @@ WidgetCenter.shared.reloadAllTimelines()
 
     override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         if #available(iOS 10.0, *) { UNUserNotificationCenter.current().delegate = self }
-        configureBackgroundAudioSession()
         if #available(iOS 14.0, *) {
 #if canImport(WidgetKit)
 WidgetCenter.shared.reloadAllTimelines()
@@ -414,54 +417,72 @@ WidgetCenter.shared.reloadAllTimelines()
 }
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
-    private func configureBackgroundAudioSession() {
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .default, options: [])
-            try session.setActive(true)
-            UIApplication.shared.beginReceivingRemoteControlEvents()
-        } catch {}
+    // audio_session / just_audio own AVAudioSession activation and interruptions.
+    // Updating metadata must not resume audio during a call or on launch.
+    private func configureTransport(active: Bool, full: Bool = false,
+                                    hasNext: Bool = false, seekable: Bool = false) {
+        let cc = MPRemoteCommandCenter.shared()
+        cc.playCommand.isEnabled = active
+        cc.pauseCommand.isEnabled = active
+        cc.togglePlayPauseCommand.isEnabled = active
+        cc.stopCommand.isEnabled = active
+        cc.nextTrackCommand.isEnabled = active && !full && hasNext
+        cc.previousTrackCommand.isEnabled = active && !full
+        cc.skipForwardCommand.isEnabled = active && full && seekable
+        cc.skipBackwardCommand.isEnabled = active && full && seekable
+        cc.changePlaybackPositionCommand.isEnabled = active && seekable
     }
+
     private func setupRemoteTransportCommands() {
         if remoteCommandsConfigured { return }
         remoteCommandsConfigured = true
         let cc = MPRemoteCommandCenter.shared()
-        cc.playCommand.isEnabled = true
-        cc.playCommand.addTarget { [weak self] _ in
-            DispatchQueue.main.async { self?.mediaChannel?.invokeMethod("remotePlay", arguments: nil) }
-            return .success
+        cc.skipBackwardCommand.preferredIntervals = [15]
+        cc.skipForwardCommand.preferredIntervals = [15]
+        configureTransport(active: false)
+        func connect(_ command: MPRemoteCommand, _ method: String) {
+            command.addTarget { [weak self] _ in
+                DispatchQueue.main.async {
+                    self?.mediaChannel?.invokeMethod(method, arguments: nil)
+                }
+                return .success
+            }
         }
-        cc.pauseCommand.isEnabled = true
-        cc.pauseCommand.addTarget { [weak self] _ in
-            DispatchQueue.main.async { self?.mediaChannel?.invokeMethod("remotePause", arguments: nil) }
-            return .success
-        }
-        cc.nextTrackCommand.isEnabled = true
-        cc.nextTrackCommand.addTarget { [weak self] _ in
-            DispatchQueue.main.async { self?.mediaChannel?.invokeMethod("remoteNext", arguments: nil) }
-            return .success
-        }
-        cc.previousTrackCommand.isEnabled = true
-        cc.previousTrackCommand.addTarget { [weak self] _ in
-            DispatchQueue.main.async { self?.mediaChannel?.invokeMethod("remotePrev", arguments: nil) }
+        connect(cc.playCommand, "remotePlay")
+        connect(cc.pauseCommand, "remotePause")
+        connect(cc.togglePlayPauseCommand, "remoteToggle")
+        connect(cc.stopCommand, "remoteStop")
+        connect(cc.nextTrackCommand, "remoteNext")
+        connect(cc.previousTrackCommand, "remotePrev")
+        connect(cc.skipForwardCommand, "remoteNext")
+        connect(cc.skipBackwardCommand, "remotePrev")
+        cc.changePlaybackPositionCommand.addTarget { [weak self] event in
+            guard let seek = event as? MPChangePlaybackPositionCommandEvent,
+                  seek.positionTime.isFinite else { return .commandFailed }
+            let seconds = seek.positionTime
+            DispatchQueue.main.async {
+                self?.mediaChannel?.invokeMethod("remoteSeek", arguments: seconds)
+            }
             return .success
         }
     }
+
     private func updateNowPlayingMetadata(args: [String: Any]) {
-        let title = args["title"] as? String ?? "Huzur"
-        let artist = args["artist"] as? String ?? "Mishary Rashid Al-Afasy"
-        let album = args["album"] as? String ?? "Huzur • İlahi Tilavet"
-        let isPlaying = args["isPlaying"] as? Bool ?? true
-        let dur = args["durationSeconds"] as? Double ?? 12.0
-        let elp = args["elapsedSeconds"] as? Double ?? 0.0
+        let duration = args["durationSeconds"] as? Double ?? 0
+        let elapsed = args["elapsedSeconds"] as? Double ?? 0
+        let rate = args["rate"] as? Double ?? 1
+        let playing = args["isPlaying"] as? Bool ?? false
+        configureTransport(active: true, full: args["fullSurah"] as? Bool ?? true,
+                           hasNext: args["hasNext"] as? Bool ?? false, seekable: duration > 0)
         var info: [String: Any] = [
-            MPMediaItemPropertyTitle: title,
-            MPMediaItemPropertyArtist: artist,
-            MPMediaItemPropertyAlbumTitle: album,
-            MPMediaItemPropertyPlaybackDuration: dur,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: elp,
-            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0
+            MPMediaItemPropertyTitle: args["title"] as? String ?? "Huzur",
+            MPMediaItemPropertyArtist: args["artist"] as? String ?? "Mishary Rashid Al-Afasy",
+            MPMediaItemPropertyAlbumTitle: args["album"] as? String ?? "Huzur",
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: max(0, elapsed),
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: rate,
+            MPNowPlayingInfoPropertyPlaybackRate: playing ? rate : 0.0
         ]
+        if duration > 0 { info[MPMediaItemPropertyPlaybackDuration] = duration }
         if let artwork = getOrCreateHuzurArtwork() {
             info[MPMediaItemPropertyArtwork] = artwork
         }

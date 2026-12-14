@@ -138,11 +138,11 @@ void main() {
   }
   for (final privacy in [true, false]) {
     testWidgets(
-        'full 30.1 ${privacy ? "privacy" : "license"} document renders offline',
+        'full 99.99 ${privacy ? "privacy" : "license"} document renders offline',
         (t) async {
       await t.pumpWidget(_app('ar', LegalDocument(privacy: privacy)));
       await t.pumpAndSettle();
-      expect(find.textContaining('1.0.0+30.1'), findsOneWidget);
+      expect(find.textContaining('1.0.0+99.99'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(t.takeException(), isNull);
     });

@@ -33,7 +33,8 @@ class _History extends ChatMemory {
 }
 
 class _Player extends Fake implements AudioPlayer {
-  final events = StreamController<PlayerState>();
+  final events = StreamController<PlayerState>.broadcast();
+  final positions = StreamController<Duration>.broadcast(sync: true);
   final urls = <String>[];
   Completer<void>? playbackEnd;
   @override
@@ -41,7 +42,7 @@ class _Player extends Fake implements AudioPlayer {
   @override
   Stream<PlayerState> get playerStateStream => events.stream;
   @override
-  Stream<Duration> get positionStream => const Stream.empty();
+  Stream<Duration> get positionStream => positions.stream;
   @override
   Stream<Duration?> get durationStream => const Stream.empty();
   @override
@@ -77,8 +78,18 @@ class _Player extends Fake implements AudioPlayer {
   }
 
   @override
-  Future<void> dispose() => events.close();
+  Future<void> dispose() async {
+    await events.close();
+    await positions.close();
+  }
+
+  @override
+  Future<void> seek(Duration? position, {int? index}) async {
+    if (position != null) positions.add(position);
+  }
+
   Future<void> end() async {
+    positions.add(const Duration(seconds: 3));
     events.add(PlayerState(true, ProcessingState.completed));
     await Future<void>.delayed(Duration.zero);
   }
@@ -239,9 +250,22 @@ void main() {
               requestReward: () async => true),
           isTrue);
       audio.cycleRepeatMode();
-      audio.cycleRepeatMode();
+      expect(audio.state.repeatMode, QuranRepeatMode.surah);
       await player.end();
       await player.end();
+      expect(player.urls, [
+        'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/1.mp3'
+      ]);
+      expect(audio.state.hasActiveSession, isFalse);
+      expect(await audio.startSurahPlaylist(tracks), isFalse);
+    });
+    test('An explicit verse still uses the original per-ayah recordings',
+        () async {
+      expect(
+          await audio.startSurahPlaylist(tracks,
+              startIndex: 0, requestReward: () async => true),
+          isTrue);
+      await audio.skipToNext();
       expect(player.urls, ['test-0', 'test-1']);
       expect(await audio.startSurahPlaylist(tracks), isFalse);
     });

@@ -735,5 +735,19 @@
   "manageApplePlans": "Manage Apple subscriptions",
   "planChangeCheckApple": "Apple completed the request. Check Apple subscriptions for the new plan's start date.",
   "lifetimeRenewalWarning": "Lifetime access does not automatically cancel an existing monthly or annual subscription. Manage renewal in Apple subscriptions to avoid overlapping charges.",
-  "premiumPrayerBenefit": "Sharing a prayer in Huzur World is a Premium feature."
+  "premiumPrayerBenefit": "Sharing a prayer in Huzur World is a Premium feature.",
+  "fullSurahAudio": "Full surah",
+  "singleVerseAudio": "Single verse",
+  "recitationPlay": "Play",
+  "recitationStop": "Stop",
+  "recitationLoading": "Preparing audio…",
+  "recitationFailed": "Audio unavailable. Check your connection and try again.",
+  "recitationRemaining": "Remaining",
+  "recitationTotal": "Total",
+  "recitationElapsed": "Elapsed",
+  "seekBack15": "Back 15 seconds",
+  "seekAhead15": "Forward 15 seconds",
+  "nextAyahAudio": "Next verse",
+  "previousAyahAudio": "Previous verse",
+  "recitationRate": "Playback speed"
 }

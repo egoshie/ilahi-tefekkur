@@ -1,4 +1,3 @@
-import 'l10n/readings.dart';
 import 'l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -9,7 +8,6 @@ import 'core/services/pricing_and_premium_service.dart';
 import 'core/services/quran_rewarded_ad_service.dart';
 import 'core/services/app_theme_service.dart';
 import 'core/services/prayer_service.dart';
-import 'core/services/quran_background_audio_service.dart';
 import 'core/theme/glass_container.dart';
 import 'core/theme/liquid_glass_theme.dart';
 import 'features/dashboard/main_dashboard_screen.dart';
@@ -92,9 +90,11 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
   @override
   void initState() {
     super.initState();
-    final free =
-        premiumServiceProvider.select((p) => !p.isLoading && !p.isPremium &&
-             !p.isEntitlementPending && !p.hasLastVerifiedPremium);
+    final free = premiumServiceProvider.select((p) =>
+        !p.isLoading &&
+        !p.isPremium &&
+        !p.isEntitlementPending &&
+        !p.hasLastVerifiedPremium);
     ref.listenManual(free, (_, eligible) {
       if (eligible) {
         unawaited(QuranRewardedAdService.prepare(
@@ -111,11 +111,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
 
   @override
   Widget build(BuildContext context) {
-    final (ayah, playing) = ref.watch(quranAudioProvider.select(
-      (state) => (state.activeAyah, state.isPlaying),
-    ));
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final audioNotifier = ref.read(quranAudioProvider.notifier);
 
     final pages = <Widget>[
       MainDashboardScreen(
@@ -147,117 +143,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                 ),
               ),
 
-              // Arka plan Kur'ân tilaveti aktifken görünen Dinamik Mini Oynatıcı
-              if (ayah != null && !keyboardOpen)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
-                  child: GlassContainer(
-                    borderRadius: 22,
-                    emeraldGlow: true,
-                    goldAccentBorder: true,
-                    enableBlur: true,
-                    blurSigma: 18,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    onTap: () {
-                      showQuranAudioPlayerSheet(context);
-                    },
-                    child: Row(
-                      children: [
-                        LiveSvgAudioVisualizer(
-                          isPlaying: playing,
-                          color: const Color(0xFFFFA21A),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                context.l10n.playerVerse(
-                                    surahTitle(
-                                        ayah.surahNumber, ayah.surahName),
-                                    ayah.numberInSurah),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFFFFE082),
-                                ),
-                              ),
-                              Text(
-                                context.l10n
-                                    .misharyRashidAlAfasyBackgroundRecitation,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => audioNotifier.skipToPrevious(),
-                          child: const Padding(
-                            padding: EdgeInsets.all(6),
-                            child: BespokeVectorIcon(
-                              type: BespokeIconType.skipPrev,
-                              color: Colors.white70,
-                              size: 16,
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => audioNotifier.togglePlayPause(),
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFA21A)
-                                  .withValues(alpha: 0.22),
-                              shape: BoxShape.circle,
-                            ),
-                            child: BespokeVectorIcon(
-                              type: playing
-                                  ? BespokeIconType.pauseBars
-                                  : BespokeIconType.playTriangle,
-                              color: const Color(0xFFFFA21A),
-                              size: 15,
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => audioNotifier.skipToNext(),
-                          child: const Padding(
-                            padding: EdgeInsets.all(6),
-                            child: BespokeVectorIcon(
-                              type: BespokeIconType.skipNext,
-                              color: Colors.white70,
-                              size: 16,
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => audioNotifier.stop(),
-                          child: const Padding(
-                            padding: EdgeInsets.all(6),
-                            child: BespokeVectorIcon(
-                              type: BespokeIconType.closeCross,
-                              color: Color(0xFFFFE082),
-                              size: 15,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              if (!keyboardOpen) const QuranMiniPlayer(),
 
               // Floating glass dock; content stays above it.
               if (!keyboardOpen)

@@ -735,5 +735,19 @@
   "manageApplePlans": "Apple aboneliklerini yönet",
   "planChangeCheckApple": "Apple işlemi tamamladı. Yeni planın başlangıç tarihini Apple aboneliklerinden kontrol et.",
   "lifetimeRenewalWarning": "Ömür boyu erişim mevcut aylık veya yıllık aboneliğini otomatik iptal etmez. Çifte ücretlendirmeyi önlemek için Apple aboneliklerinden yenilemeyi yönet.",
-  "premiumPrayerBenefit": "Huzur Dünya topluluğunda dua paylaşımı Huzur Özel üyelerine açıktır."
+  "premiumPrayerBenefit": "Huzur Dünya topluluğunda dua paylaşımı Huzur Özel üyelerine açıktır.",
+  "fullSurahAudio": "Tam sure",
+  "singleVerseAudio": "Tek ayet",
+  "recitationPlay": "Oynat",
+  "recitationStop": "Durdur",
+  "recitationLoading": "Ses hazırlanıyor…",
+  "recitationFailed": "Ses bağlantısı kesildi. Bağlantını kontrol edip tekrar dene.",
+  "recitationRemaining": "Kalan",
+  "recitationTotal": "Toplam",
+  "recitationElapsed": "Geçen",
+  "seekBack15": "15 saniye geri",
+  "seekAhead15": "15 saniye ileri",
+  "nextAyahAudio": "Sonraki ayet",
+  "previousAyahAudio": "Önceki ayet",
+  "recitationRate": "Oynatma hızı"
 }
