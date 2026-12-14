@@ -93,6 +93,19 @@ class HuzurRewards extends ConsumerStatefulWidget {
 
 class _HuzurRewardsState extends ConsumerState<HuzurRewards> {
   RewardFeature? _busy;
+  RewardLease? _reservation;
+
+  void _releaseReservation() {
+    _reservation?.release();
+    _reservation = null;
+  }
+
+  @override
+  void dispose() {
+    _releaseReservation();
+    super.dispose();
+  }
+
   Set<RewardFeature> _saved = {};
   int _revision = 0, _refresh = 0;
   int _topic = 0, _verse = 0;
@@ -103,6 +116,7 @@ class _HuzurRewardsState extends ConsumerState<HuzurRewards> {
     ref.listenManual(premiumServiceProvider.select((s) => s.accountUid),
         (old, uid) {
       _revision++;
+      _releaseReservation();
       _saved = {};
       unawaited(_readCredits(uid));
     }, fireImmediately: true);
@@ -237,8 +251,9 @@ class _HuzurRewardsState extends ConsumerState<HuzurRewards> {
         return;
       }
       if (!premium) {
-        lease = await RewardLedger.reserve(owner, feature,
-            () async => valid() && await _watch(feature, valid));
+        lease = await RewardLedger.reserve(
+            owner, feature, () async => valid() && await _watch(feature, valid),
+            onReserved: (ticket) => _reservation = ticket);
       }
       if (!allowed() || !mounted || ModalRoute.of(context)?.isCurrent != true) {
         return;
@@ -290,7 +305,7 @@ class _HuzurRewardsState extends ConsumerState<HuzurRewards> {
     } catch (_) {
       if (valid()) _message(t.rewardFailed);
     } finally {
-      lease?.release();
+      _releaseReservation();
       if (mounted) {
         setState(() => _busy = null);
         unawaited(_readCredits(ref.read(premiumServiceProvider).accountUid));

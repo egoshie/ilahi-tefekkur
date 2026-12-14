@@ -20,15 +20,34 @@ class RewardReleaseTests(unittest.TestCase):
         self.assertIn('placement = "BP_Rewarded_iOS"', request)
         for api in ("setUserConsent(false)", "setUserOptOut(true)", "setNonBehavioral(true)"):
             self.assertIn("UnityAds." + api, swift)
-        self.assertIn('guard !loading, id == placement', request)
-        self.assertIn('.showCompletionStateCompleted ? "earned" : "skipped"', request)
-        self.assertLess(request.index("self.reply = nil"), request.index("send(code)"))
+        self.assertIn("argument as? String == placement", request)
+        self.assertIn("UADSLoadConfigurationBuilder(placementId: placement)", request)
+        self.assertIn("UADSRewardedAd.load(config)", request)
+        self.assertIn("video.show(config, delegate: self)", request)
+        self.assertIn("guard !loading, let video = video, unityAd === video", request)
+        self.assertIn('finishState == .completed ? "earned" : "skipped"', request)
+        self.assertEqual(request.count('"earned"'), 1)
+        self.assertIn("self?.loadedReward === loaded", swift)
+        self.assertIn("let video = loading ? nil : self.loadedReward", swift)
+        self.assertLess(request.index("self.reply = nil"), request.index("send(code, ad)"))
         self.assertIn("self.timeout?.cancel()", request)
         self.assertIn("self.rewardRequest == nil", swift)
         for method in ("loadRewarded", "showRewarded"):
             self.assertIn(f"invokeMethod<String>('{method}', placementId)", service)
         for forbidden in ("serverId", "setServerId", "currentUid", "coordinate"):
             self.assertNotIn(forbidden, service + request)
+
+    def test_runner_icon_slots_match_the_shipped_pngs(self):
+        icons = ROOT / "ios/Runner/Assets.xcassets/AppIcon.appiconset"
+        slots = json.loads((icons / "Contents.json").read_text())["images"]
+        self.assertEqual({slot["filename"] for slot in slots},
+                         {path.name for path in icons.glob("*.png")})
+        for slot in slots:
+            header = (icons / slot["filename"]).read_bytes()[:24]
+            self.assertEqual(header[:8], bytes.fromhex("89504e470d0a1a0a"))
+            dimension = int(float(slot["size"].split("x")[0]) * int(slot["scale"][0]))
+            self.assertEqual(int.from_bytes(header[16:20], "big"), dimension)
+            self.assertEqual(int.from_bytes(header[20:24], "big"), dimension)
 
     def test_no_launch_or_widget_ads_and_ad_reporting_in_all_locales(self):
         for source in (read("lib/main.dart"), read("lib/core/services/app_startup_service.dart"),

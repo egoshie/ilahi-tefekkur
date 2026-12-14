@@ -97,6 +97,11 @@ void main() {
       String? owner = 'a',
       double scale = 1}) async {
     store = _Access(paid: paid, owner: owner);
+    // The reading catalogs follow the saved app language as well as the
+    // Flutter localization delegates.
+    final languageState = LanguageNotifier();
+    addTearDown(languageState.dispose);
+    expect(await languageState.select(language), isTrue);
     t = lookupAppLocalizations(Locale(language));
     await w.pumpWidget(ProviderScope(
         overrides: [
@@ -145,6 +150,16 @@ void main() {
       await open(w, language: code, scale: 2);
       expect(ads, 0);
       expect(find.text(t.rewardTitle), findsOneWidget);
+      final topic = switch (code) {
+        'ar' => 'الخلق والأمر الإلهي',
+        'en' => 'Creation and the divine command',
+        _ => 'Yoktan Yaratılış',
+      };
+      await w.scrollUntilVisible(find.textContaining(topic), 180,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.textContaining(topic), findsOneWidget);
+      await w.scrollUntilVisible(find.byKey(const ValueKey('open-dhikr')), -180,
+          scrollable: find.byType(Scrollable).first);
       await tap(w, RewardFeature.dhikr);
       expect(ads, 1);
       expect(find.byType(DhikrPreview), findsOneWidget);
@@ -210,6 +225,15 @@ void main() {
     await tap(w, RewardFeature.studio, confirm: false);
     expect(find.byType(StudioPrint), findsOneWidget);
     expect(ads, 1);
+    // Destroy the whole navigator without a route pop, then reopen it.
+    await w.pumpWidget(const SizedBox.shrink());
+    await w.pumpAndSettle();
+    await open(w);
+    await tap(w, RewardFeature.studio, confirm: false);
+    expect(find.byType(StudioPrint), findsOneWidget);
+    expect(ads, 1);
+    await w.tap(find.byType(CloseButton));
+    await w.pumpAndSettle();
   });
 
   testWidgets('Premium opens all four experiences without any ad request',
@@ -269,4 +293,42 @@ void main() {
     expect(copied, 'huzurapp@outlook.com');
     expect(find.text(t.reportCopied), findsOneWidget);
   });
+
+  testWidgets(
+      'Garden save failure keeps the credit, successful 3x retry spends it once',
+      (w) async {
+    await open(w);
+    await tap(w, RewardFeature.studio);
+    const channel = MethodChannel('com.ilahi.tefekkur/media');
+    final images = <Uint8List>[];
+    w.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
+        (call) async {
+      if (call.method != 'saveImageToGallery') throw StateError(call.method);
+      images.add(call.arguments['bytes'] as Uint8List);
+      return images.length > 1;
+    });
+    for (int n = 1; n <= 2; n++) {
+      final save = find.byIcon(Icons.download_rounded);
+      await w.ensureVisible(save);
+      await w.pumpAndSettle();
+      await w.tap(save);
+      await w.tap(save);
+      await w.pump();
+      // Flutter's rasterizer completes on a real thread outside fake time.
+      for (var tick = 0; tick < 150 && images.length < n; tick++) {
+        await w.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await w.pump(const Duration(milliseconds: 10));
+      }
+      expect(images.length, n);
+      await w.pumpAndSettle();
+      final bytes = ByteData.sublistView(images.last);
+      expect(bytes.getUint32(16), 1080);
+      expect(bytes.getUint32(20), 1920);
+      expect(ads, 1);
+      expect(await RewardLedger.earned('a', RewardFeature.studio), n == 1);
+      expect(find.byType(StudioPrint), n == 1 ? findsOneWidget : findsNothing);
+      expect(w.takeException(), isNull);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

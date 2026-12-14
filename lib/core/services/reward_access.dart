@@ -56,7 +56,8 @@ class RewardLedger {
   }
 
   static Future<RewardLease?> reserve(
-      String uid, RewardFeature feature, Future<bool> Function() earn) async {
+      String uid, RewardFeature feature, Future<bool> Function() earn,
+      {void Function(RewardLease)? onReserved}) async {
     if (uid.trim().isEmpty) return null;
     final key = _key(uid, feature);
     if (_locks.containsKey(key)) return null;
@@ -64,6 +65,9 @@ class RewardLedger {
     _locks[key] = lease;
     var accepted = false;
     try {
+      // A navigator can be torn down before its confirmation future resolves.
+      // Let the owner release this specific reservation even in that case.
+      onReserved?.call(lease);
       final prefs = await _storage();
       if (!lease.active) return null;
       if (prefs.getBool(key) != true) {
