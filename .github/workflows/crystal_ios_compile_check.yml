@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   compile:
-    if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep'
+    if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || github.ref == 'refs/heads/feature/crystal-100.0.1-ai-intelligence'
     runs-on: macos-26
     timeout-minutes: 45
     env:
