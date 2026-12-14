@@ -28,7 +28,14 @@ import 'global_sacred_search_view.dart';
 enum _AdChoice { enable, disable }
 
 class SacredTextsScreen extends ConsumerStatefulWidget {
-  const SacredTextsScreen({super.key});
+  final int? initialSurah;
+  final String? initialPlaybackUid;
+
+  const SacredTextsScreen({
+    super.key,
+    this.initialSurah,
+    this.initialPlaybackUid,
+  });
 
   @override
   ConsumerState<SacredTextsScreen> createState() => _SacredTextsScreenState();
@@ -58,6 +65,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     _loadInitialCatalogs();
   }
 
+  bool _initialPlaybackHandled = false;
   int _catalogRequest = 0;
   int _quranRequest = 0;
   bool _quranLoadFailed = false;
@@ -77,9 +85,22 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
       if (surahs.isEmpty) throw StateError(appText.emptySurahCatalog);
       _surahs = surahs;
       _selectedSurah = surahs.firstWhere(
-          (s) => s.number == _selectedSurah?.number,
+          (s) => s.number == (_selectedSurah?.number ?? widget.initialSurah),
           orElse: () => surahs.first);
       await _loadSurahAyahs(_selectedSurah!.number);
+      if (!mounted || generation != _catalogRequest ||
+          _initialPlaybackHandled || widget.initialPlaybackUid == null ||
+          widget.initialSurah != _selectedSurah?.number ||
+          _loadingQuran || _quranLoadFailed || _ayahs.isEmpty ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      _initialPlaybackHandled = true;
+      if (ref.read(premiumServiceProvider).accountUid !=
+          widget.initialPlaybackUid) {
+        return;
+      }
+      await _startSurahWithPremiumGate(ref.read(quranAudioProvider.notifier));
     } catch (_) {
       if (!mounted || generation != _catalogRequest) return;
       setState(() {
