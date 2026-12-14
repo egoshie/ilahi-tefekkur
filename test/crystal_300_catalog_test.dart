@@ -176,11 +176,14 @@ void main() {
       await t.pumpAndSettle();
       expect(store.attempts, 1);
       expect(retry, findsNothing);
-      for (final value in prices.values) {
+      for (final entry in prices.entries) {
+        final value = entry.value;
         await t.scrollUntilVisible(find.text(value), 100,
             scrollable: scrollable);
         await t.pumpAndSettle();
         expect(find.text(value), findsOneWidget);
+        expect(find.text('Store ${entry.key}'), findsOneWidget);
+        expect(find.text('Details'), findsWidgets);
       }
       expect(t.takeException(), isNull);
     });

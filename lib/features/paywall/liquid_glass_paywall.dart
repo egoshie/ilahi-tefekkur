@@ -378,6 +378,8 @@ class _LiquidGlassPaywallSheetState
                 ],
                 _buildPlanCard(
                   id: 'monthly',
+                  product:
+                      premium.storeProducts[PremiumServiceNotifier.kMonthlyId],
                   title: context.l10n.monthlyHuzurPremium,
                   price: offer.monthlyPrice ?? missingPrice,
                   subtitle: context.l10n.renewsMonthlyManageAnytime,
@@ -388,6 +390,8 @@ class _LiquidGlassPaywallSheetState
                 const SizedBox(height: 9),
                 _buildPlanCard(
                   id: 'annual',
+                  product:
+                      premium.storeProducts[PremiumServiceNotifier.kAnnualId],
                   title: context.l10n.annualHuzurPremium,
                   price: offer.annualPrice ?? missingPrice,
                   subtitle: context.l10n.annualSubscriptionManagedInTheApp,
@@ -398,6 +402,8 @@ class _LiquidGlassPaywallSheetState
                 const SizedBox(height: 9),
                 _buildPlanCard(
                   id: 'lifetime',
+                  product:
+                      premium.storeProducts[PremiumServiceNotifier.kLifetimeId],
                   title: context.l10n.lifetimeAccess,
                   price: offer.lifetimePrice ?? missingPrice,
                   subtitle: context.l10n.onePaymentLifetimeAccess,
@@ -732,6 +738,7 @@ class _LiquidGlassPaywallSheetState
 
   Widget _buildPlanCard({
     required String id,
+    required StoreKitPrice? product,
     required String title,
     required String price,
     required String subtitle,
@@ -739,6 +746,8 @@ class _LiquidGlassPaywallSheetState
     required bool active,
   }) {
     final isSelected = _selectedTier == id;
+    final appleName = product?.displayName.trim() ?? '';
+    final detail = product?.description.trim() ?? '';
 
     return GlassContainer(
       goldAccentBorder: isSelected,
@@ -803,7 +812,7 @@ class _LiquidGlassPaywallSheetState
             runSpacing: 4,
             children: [
               Text(
-                title,
+                appleName.isEmpty ? title : appleName,
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -820,6 +829,12 @@ class _LiquidGlassPaywallSheetState
             ],
           ),
           const SizedBox(height: 4),
+          if (detail.isNotEmpty && detail != subtitle && detail != appleName)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(detail,
+                  style: const TextStyle(fontSize: 12, color: Colors.white70)),
+            ),
           Text(
             subtitle,
             style: const TextStyle(
