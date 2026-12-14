@@ -49,10 +49,10 @@ class AiApplicationContext {
             score: tokens.where(_norm(row).contains).length
           )).toList()
             ..sort((a, b) => b.score.compareTo(a.score));
-          documents[path] = [
+          documents[path] = <String>{
             ...rows.take(2),
             for (final row in ranked.take(8)) row.text,
-          ].toSet().toList();
+          }.toList();
         } catch (_) {
           documents[path] = {'unavailable': true};
         }
@@ -87,13 +87,13 @@ class AiApplicationContext {
       ];
       final excerpts = <Map<String, String>>[];
       try {
-        final queryTerms = [
+        final queryTerms = <String>{
           for (final book in books.take(2)) bookTitle(book),
           ...terms.where((s) => !const {
             'suresi', 'ayet', 'ayetinde', 'nedir', 'nasil', 'hakkinda',
             'acikla', 'kuran', 'kerim', 'what', 'about',
           }.contains(s)).take(2),
-        ].toSet().take(3);
+        }.take(3);
         for (final term in queryTerms) {
           final found = await GlobalSacredSearchService()
               .search(term, includeBible: true, limit: 20)
