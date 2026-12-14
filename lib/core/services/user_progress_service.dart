@@ -26,11 +26,29 @@ final userProgressProvider =
 
 class UserProgressNotifier extends StateNotifier<UserProgressState> {
   UserProgressNotifier() : super(const UserProgressState()) {
-    _loadFromPrefs();
+    _pending = _loadFromPrefs().catchError((Object e) {
+      debugPrint('Reading progress: ${e.runtimeType}');
+    });
+  }
+
+  late Future<void> _pending;
+  bool _loaded = false;
+
+  // Reads and writes must observe the last committed snapshot. In particular
+  // two fast taps must not both overwrite a list restored at startup.
+  Future<void> _enqueue(Future<void> Function() write) {
+    return _pending = _pending.then((_) async {
+      if (!mounted) return;
+      if (!_loaded) await _loadFromPrefs();
+      if (mounted) await write();
+    }).catchError((Object e) {
+      debugPrint('Saving progress: ${e.runtimeType}');
+    });
   }
 
   Future<void> _loadFromPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance()
+        .timeout(const Duration(seconds: 5));
     final savedSchema = prefs.getInt('v42_schema_version') ??
         UserProgressState.currentSchemaVersion;
 
@@ -70,10 +88,13 @@ class UserProgressNotifier extends StateNotifier<UserProgressState> {
     final legacyDailyDhikr = prefs.getInt("v42_daily_dhikr");
     if (legacyDailyDhikr != null &&
         !prefs.containsKey("v42_legacy_dhikr_total")) {
-      await prefs.setInt("v42_legacy_dhikr_total", legacyDailyDhikr);
+      await prefs
+          .setInt("v42_legacy_dhikr_total", legacyDailyDhikr)
+          .timeout(const Duration(seconds: 5));
     }
     final dailyDhikr = prefs.getInt(huzurDailyDhikrStorageKey()) ?? 0;
     if (!mounted) return;
+    _loaded = true;
     state = UserProgressState(
       schemaVersion: savedSchema,
       lastRead: lastRead,
@@ -83,47 +104,57 @@ class UserProgressNotifier extends StateNotifier<UserProgressState> {
     );
   }
 
-  Future<void> saveLastRead(LastReadPosition pos) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('v42_last_read', jsonEncode(pos.toJson()));
-    if (!mounted) return;
-    state = state.copyWith(lastRead: pos);
-  }
+  Future<void> saveLastRead(LastReadPosition pos) => _enqueue(() async {
+        final prefs = await SharedPreferences.getInstance()
+            .timeout(const Duration(seconds: 5));
+        await prefs
+            .setString('v42_last_read', jsonEncode(pos.toJson()))
+            .timeout(const Duration(seconds: 5));
+        if (!mounted) return;
+        state = state.copyWith(lastRead: pos);
+      });
 
-  Future<void> toggleFavorite(SavedVerseRef ref) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    final exists = state.favorites.any((e) => e.key == ref.key);
-    final updated = exists
-        ? state.favorites.where((e) => e.key != ref.key).toList()
-        : [ref, ...state.favorites];
-    await prefs.setStringList(
-      'v42_favorites',
-      updated.map((e) => jsonEncode(e.toJson())).toList(),
-    );
-    if (!mounted) return;
-    state = state.copyWith(favorites: updated);
-  }
+  Future<void> toggleFavorite(SavedVerseRef ref) => _enqueue(() async {
+        final prefs = await SharedPreferences.getInstance()
+            .timeout(const Duration(seconds: 5));
+        if (!mounted) return;
+        final exists = state.favorites.any((e) => e.key == ref.key);
+        final updated = exists
+            ? state.favorites.where((e) => e.key != ref.key).toList()
+            : [ref, ...state.favorites];
+        await prefs
+            .setStringList(
+              'v42_favorites',
+              updated.map((e) => jsonEncode(e.toJson())).toList(),
+            )
+            .timeout(const Duration(seconds: 5));
+        if (!mounted) return;
+        state = state.copyWith(favorites: updated);
+      });
 
-  Future<void> toggleBookmark(SavedVerseRef ref) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    final exists = state.bookmarks.any((e) => e.key == ref.key);
-    final updated = exists
-        ? state.bookmarks.where((e) => e.key != ref.key).toList()
-        : [ref, ...state.bookmarks];
-    await prefs.setStringList(
-      'v42_bookmarks',
-      updated.map((e) => jsonEncode(e.toJson())).toList(),
-    );
-    if (!mounted) return;
-    state = state.copyWith(bookmarks: updated);
-  }
+  Future<void> toggleBookmark(SavedVerseRef ref) => _enqueue(() async {
+        final prefs = await SharedPreferences.getInstance()
+            .timeout(const Duration(seconds: 5));
+        if (!mounted) return;
+        final exists = state.bookmarks.any((e) => e.key == ref.key);
+        final updated = exists
+            ? state.bookmarks.where((e) => e.key != ref.key).toList()
+            : [ref, ...state.bookmarks];
+        await prefs
+            .setStringList(
+              'v42_bookmarks',
+              updated.map((e) => jsonEncode(e.toJson())).toList(),
+            )
+            .timeout(const Duration(seconds: 5));
+        if (!mounted) return;
+        state = state.copyWith(bookmarks: updated);
+      });
 
   Future<void> incrementDailyDhikr([int delta = 1]) async {
     if (delta == 0) return;
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance()
+        .timeout(const Duration(seconds: 5));
     final key = huzurDailyDhikrStorageKey();
     final current = prefs.getInt(key) ?? 0;
     final next = (current + delta).clamp(0, 9999999);
