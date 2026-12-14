@@ -61,7 +61,9 @@ class AiWikipediaContext {
       final title = page['title'];
       final extract = page['extract'];
       if (id is! int || id <= 0 || title is! String ||
-          extract is! String || extract.trim().isEmpty) continue;
+          extract is! String || extract.trim().isEmpty) {
+        continue;
+      }
       final bounded = String.fromCharCodes(extract.runes.take(1200));
       result.add(WikipediaEvidence(
         String.fromCharCodes(title.runes.take(160)),
