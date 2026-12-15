@@ -251,10 +251,11 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
 
   Future<void> _editAdaptiveMemory() async {
     if (_busy || !_valid || _guest) return;
+    final t = context.l10n;
     setState(() => _consentPending = true);
     try {
       final current = await AdaptiveMemory.read(_owner);
-      if (!_valid) return;
+      if (!mounted || !_valid) return;
       final choice = await showDialog<AdaptiveMemory>(
         context: context,
         builder: (_) => AdaptiveMemoryPanel(initial: current),
@@ -265,9 +266,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       } else {
         await AdaptiveMemory.clear(_owner);
       }
-      if (_valid) _showMessage(context.l10n.adaptiveSaved);
+      if (_valid) _showMessage(t.adaptiveSaved);
     } catch (_) {
-      if (_valid) _showMessage(context.l10n.couldNotSaveYourPrivacyChoice);
+      if (_valid) _showMessage(t.couldNotSaveYourPrivacyChoice);
     } finally {
       if (mounted) setState(() => _consentPending = false);
     }
@@ -855,6 +856,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     if (!_valid || _busy || chat == null || index == null ||
         index < 0 || index >= chat.turns.length) return;
     if (chat.turns[index].question != message.question) return;
+    final t = context.l10n;
     setState(() => _consentPending = true);
     final turns = [...chat.turns];
     turns[index] = turns[index].withFeedback(verdict);
@@ -868,13 +870,13 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         _threads.removeWhere((item) => item.id == chat.id);
         _threads.insert(0, updated);
         if (verdict == 'wrong' && _input.text.isEmpty) {
-          final draft = '${context.l10n.adaptiveCorrectPrefix} ${message.question}';
+          final draft = '${t.adaptiveCorrectPrefix} ${message.question}';
           _input.text = String.fromCharCodes(draft.runes.take(_maxQuestionLength));
         }
       });
-      _showMessage(context.l10n.adaptiveFeedbackSaved);
+      _showMessage(t.adaptiveFeedbackSaved);
     } catch (_) {
-      if (_valid) _showMessage(context.l10n.chatSaveFailed);
+      if (_valid) _showMessage(t.chatSaveFailed);
     } finally {
       if (mounted) setState(() => _consentPending = false);
     }

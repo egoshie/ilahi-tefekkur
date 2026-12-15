@@ -2,7 +2,7 @@ name: Crystal iOS compile check (no distribution)
 
 on:
   push:
-    branches: [feature/crystal-18.0-ads-prep]
+    branches: [feature/crystal-18.0-ads-prep, feature/crystal-100.0.2-adaptive]
     paths:
       - '.github/workflows/crystal_ios_compile_check.yml'
       - 'pubspec.yaml'
@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   compile:
-    if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep'
+    if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || github.ref == 'refs/heads/feature/crystal-100.0.2-adaptive'
     runs-on: macos-26
     timeout-minutes: 45
     env:

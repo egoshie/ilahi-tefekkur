@@ -1073,7 +1073,7 @@ exports.adaptivePreferences = onCall(
       let preferences;
       try {
         preferences = validatePreferences(data.preferences);
-      } catch (_) {
+      } catch {
         throw new HttpsError('invalid-argument', 'Invalid preferences.');
       }
       await ref.set(preferences);
