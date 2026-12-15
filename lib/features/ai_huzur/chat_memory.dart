@@ -1,4 +1,5 @@
 import '../../core/services/reward_access.dart';
+import 'adaptive_memory.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -202,6 +203,7 @@ class ChatMemory {
   Future<void> clear() => _serial(() async {
         final dir = await _folder;
         if (await dir.exists()) await dir.delete(recursive: true);
+        if (uid != null) await AdaptiveMemory.clear(uid!);
       });
 
   static final _intro = RegExp(

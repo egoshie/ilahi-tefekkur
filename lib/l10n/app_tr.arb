@@ -787,7 +787,7 @@
   "aiLegalNotices": "Yasal bildirimler",
   "aiSourceNotice": "Kur’an metni ve mealler, Kutsal Kitap çevirileri, Wikipedia ve lisans koşulları",
   "aiWikiAsk": "Wikipedia’da ara",
-  "aiWikiInfo": "Yalnızca yukarıdaki hazır konu ve dil Wikimedia’ya iletilir. IP adresin görünür. Soru, görsel ve geçmiş paylaşılmaz. Bulunan özet yanıt için Gemini’ye gönderilir.",
+  "aiWikiInfo": "Yalnızca yukarıdaki hazır konu ve dil Wikimedia’ya iletilir. IP adresin görünür. Soru, görsel ve geçmiş paylaşılmaz. Bulunan özet yanıt için AI sağlayıcısına gönderilir.",
   "aiWithoutWiki": "Aramadan devam et",
   "aiWikiNote": "Wikipedia katkıda bulunanlar · Uyarlanmış özet · CC BY-SA 4.0",
   "aiNoWiki": "Wikipedia doğrulanamadı. Ansiklopedi kaynağı kullanılmadı.",
@@ -804,5 +804,17 @@
   "aiHistory": "Âdem ve tarih",
   "aiTryHistory": "Hz. Âdem anlatısında kutsal metinler ve tarihsel kanıtlar nasıl ayrılır?",
   "aiLocal": "Cihazdaki metin",
-  "aiCommentary": "Karşılaştırmalı okuma notu"
+  "aiCommentary": "Karşılaştırmalı okuma notu",
+  "adaptiveMemoryTitle": "Kişisel hafıza",
+  "adaptiveMemoryLocal": "Tercihler yalnızca bu cihazda ve bu hesap için saklanır. İzin verirsen ilgili eski sohbetler ve seçtiğin anlatım tercihleri AI yanıtına dahil edilir.",
+  "adaptivePreviousChats": "Önceki sohbetlerden yararlan",
+  "adaptiveDetail": "Yanıt uzunluğu",
+  "adaptiveBrief": "Kısa",
+  "adaptiveBalanced": "Dengeli",
+  "adaptiveDetailed": "Ayrıntılı",
+  "adaptiveFormat": "Anlatım biçimi",
+  "adaptiveParagraphs": "Paragraflar",
+  "adaptiveSteps": "Adım adım",
+  "adaptiveSave": "Kaydet",
+  "adaptiveSaved": "Hafıza tercihi kaydedildi"
 }

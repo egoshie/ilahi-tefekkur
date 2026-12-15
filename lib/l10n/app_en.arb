@@ -787,7 +787,7 @@
   "aiLegalNotices": "Legal notices",
   "aiSourceNotice": "Quran, translations, Bible editions, Wikipedia and license terms",
   "aiWikiAsk": "Search Wikipedia",
-  "aiWikiInfo": "Only the preset topic above and the language go to Wikimedia. Your IP is visible. Your question, image and history stay private from Wikimedia. The extract goes to Gemini for this answer.",
+  "aiWikiInfo": "Only the preset topic above and the language go to Wikimedia. Your IP is visible. Your question, image and history stay private from Wikimedia. The extract goes to the AI provider for this answer.",
   "aiWithoutWiki": "Continue without search",
   "aiWikiNote": "Wikipedia contributors · Adapted summary · CC BY-SA 4.0",
   "aiNoWiki": "Wikipedia could not be verified. No encyclopedia source was used.",
@@ -804,5 +804,17 @@
   "aiHistory": "Adam and history",
   "aiTryHistory": "How do we distinguish scripture and historical evidence about Adam?",
   "aiLocal": "On-device text",
-  "aiCommentary": "Comparative reading note"
+  "aiCommentary": "Comparative reading note",
+  "adaptiveMemoryTitle": "Personal memory",
+  "adaptiveMemoryLocal": "Preferences are stored only on this device for this account. If enabled, relevant past chats and selected preferences can be included in AI requests.",
+  "adaptivePreviousChats": "Use earlier chats",
+  "adaptiveDetail": "Answer length",
+  "adaptiveBrief": "Brief",
+  "adaptiveBalanced": "Balanced",
+  "adaptiveDetailed": "Detailed",
+  "adaptiveFormat": "Presentation",
+  "adaptiveParagraphs": "Paragraphs",
+  "adaptiveSteps": "Step by step",
+  "adaptiveSave": "Save",
+  "adaptiveSaved": "Memory preference saved"
 }
