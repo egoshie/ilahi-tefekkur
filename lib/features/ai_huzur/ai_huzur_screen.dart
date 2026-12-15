@@ -189,13 +189,14 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       _messages
         ..clear()
         ..add(_ChatMessage(text: appText.assistantGreeting, isUser: false));
-      for (final turn in thread?.turns ?? const <ChatTurn>[]) {
+      for (final entry in (thread?.turns ?? const <ChatTurn>[]).indexed) {
+        final turn = entry.$2;
         _messages.add(_ChatMessage(text: turn.question, isUser: true));
         _messages.add(_ChatMessage(
             text: turn.answer,
             isUser: false,
             question: turn.question,
-            sources: turn.sources));
+            sources: turn.sources, turnIndex: entry.$1, feedback: turn.feedback));
       }
     });
     _scrollToBottom();
@@ -583,7 +584,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
           _threads.insert(0, chat);
           _messages.add(_ChatMessage(text: display, isUser: true));
           _messages.add(_ChatMessage(
-              text: answer, question: display, isUser: false));
+              text: answer, question: display, isUser: false,
+              turnIndex: chat.turns.length - 1));
         });
         _scrollToBottom();
         try {
@@ -737,6 +739,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       final turn = ChatTurn(display, answer, sources: study.saved);
       final chat = _current?.append(turn) ?? ChatThread.start(turn);
       _current = chat;
+      reply.turnIndex = chat.turns.length - 1;
       _threads.removeWhere((item) => item.id == chat.id);
       _threads.insert(0, chat);
       try {
@@ -783,6 +786,37 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         });
         _scrollToBottom();
       }
+    }
+  }
+
+  Future<void> _feedback(_ChatMessage message, String verdict) async {
+    final chat = _current;
+    final index = message.turnIndex;
+    if (!_valid || _busy || chat == null || index == null ||
+        index < 0 || index >= chat.turns.length) return;
+    if (chat.turns[index].question != message.question) return;
+    setState(() => _consentPending = true);
+    final turns = [...chat.turns];
+    turns[index] = turns[index].withFeedback(verdict);
+    final updated = ChatThread(chat.id, DateTime.now(), turns);
+    try {
+      await _memory.save(updated).timeout(const Duration(seconds: 10));
+      if (!_valid || _current?.id != chat.id) return;
+      setState(() {
+        message.feedback = verdict;
+        _current = updated;
+        _threads.removeWhere((item) => item.id == chat.id);
+        _threads.insert(0, updated);
+        if (verdict == 'wrong' && _input.text.isEmpty) {
+          final draft = '${context.l10n.adaptiveCorrectPrefix} ${message.question}';
+          _input.text = String.fromCharCodes(draft.runes.take(_maxQuestionLength));
+        }
+      });
+      _showMessage(context.l10n.adaptiveFeedbackSaved);
+    } catch (_) {
+      if (_valid) _showMessage(context.l10n.chatSaveFailed);
+    } finally {
+      if (mounted) setState(() => _consentPending = false);
     }
   }
 
@@ -1161,7 +1195,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                           return _MessageBubble(
                               message: message,
                               onAction: (action) => _route(action: action),
-                              onSource: (source) => _route(source: source));
+                              onSource: (source) => _route(source: source),
+                              onFeedback: (verdict) => _feedback(message, verdict));
                         },
                       ),
               ),
@@ -1353,6 +1388,8 @@ class _ChatMessage {
   final String? imagePath;
   final String question;
   Map<String, String> sources;
+  int? turnIndex;
+  String? feedback;
 
   _ChatMessage({
     required this.text,
@@ -1360,6 +1397,8 @@ class _ChatMessage {
     this.isTyping = false,
     this.question = '',
     this.sources = const {},
+    this.turnIndex,
+    this.feedback,
     this.imagePath,
   });
 }
@@ -1368,8 +1407,10 @@ class _MessageBubble extends StatelessWidget {
   final _ChatMessage message;
   final ValueChanged<GuideAction> onAction;
   final ValueChanged<SourceCard> onSource;
+  final ValueChanged<String> onFeedback;
   const _MessageBubble(
-      {required this.message, required this.onAction, required this.onSource});
+      {required this.message, required this.onAction, required this.onSource,
+       required this.onFeedback});
   static const _gold = Color(0xffffd998);
 
   @override
@@ -1558,6 +1599,20 @@ class _MessageBubble extends StatelessWidget {
                                       foregroundColor: _gold),
                                   label: Text(a.label(t)),
                                   onPressed: () => onAction(a))),
+                        if (message.turnIndex != null)
+                          Wrap(spacing: 2, children: [
+                            for (final item in [
+                              ('helpful', Icons.thumb_up_outlined, t.adaptiveHelpful),
+                              ('unhelpful', Icons.thumb_down_outlined, t.adaptiveUnhelpful),
+                              ('wrong', Icons.edit_note_rounded, t.adaptiveWrong),
+                            ])
+                              IconButton(
+                                tooltip: item.$3,
+                                color: message.feedback == item.$1 ? _gold : Colors.white60,
+                                icon: Icon(item.$2, size: 18),
+                                onPressed: () => onFeedback(item.$1),
+                              ),
+                          ]),
                       ]
                     ]))));
   }

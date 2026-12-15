@@ -818,5 +818,10 @@
   "adaptiveSave": "حفظ",
   "adaptiveSaved": "تم حفظ تفضيل الذاكرة",
   "adaptiveListenVerses": "استمع إلى الآيات",
-  "adaptiveVerseReady": "الآيات المحددة جاهزة. اضغط على الزر أدناه للاستماع."
+  "adaptiveVerseReady": "الآيات المحددة جاهزة. اضغط على الزر أدناه للاستماع.",
+  "adaptiveHelpful": "مفيد",
+  "adaptiveUnhelpful": "غير مفيد",
+  "adaptiveWrong": "تصحيح معلومة غير دقيقة",
+  "adaptiveCorrectPrefix": "أعد تقييم الإجابة السابقة باستخدام مصادر موثوقة:",
+  "adaptiveFeedbackSaved": "تم حفظ الملاحظات على هذا الجهاز."
 }

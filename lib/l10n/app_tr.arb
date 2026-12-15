@@ -818,5 +818,10 @@
   "adaptiveSave": "Kaydet",
   "adaptiveSaved": "Hafıza tercihi kaydedildi",
   "adaptiveListenVerses": "Ayetleri dinle",
-  "adaptiveVerseReady": "Seçtiğin ayetler hazır. Dinlemek için aşağıdaki düğmeye dokun."
+  "adaptiveVerseReady": "Seçtiğin ayetler hazır. Dinlemek için aşağıdaki düğmeye dokun.",
+  "adaptiveHelpful": "Faydalı",
+  "adaptiveUnhelpful": "Faydalı değil",
+  "adaptiveWrong": "Yanlış bilgiyi düzelt",
+  "adaptiveCorrectPrefix": "Önceki yanıtı güvenilir kaynaklarla yeniden değerlendir:",
+  "adaptiveFeedbackSaved": "Geri bildirim bu cihazda kaydedildi."
 }

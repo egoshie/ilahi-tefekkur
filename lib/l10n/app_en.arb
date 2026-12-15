@@ -818,5 +818,10 @@
   "adaptiveSave": "Save",
   "adaptiveSaved": "Memory preference saved",
   "adaptiveListenVerses": "Listen to verses",
-  "adaptiveVerseReady": "Your selected verses are ready. Tap the button below to listen."
+  "adaptiveVerseReady": "Your selected verses are ready. Tap the button below to listen.",
+  "adaptiveHelpful": "Helpful",
+  "adaptiveUnhelpful": "Not helpful",
+  "adaptiveWrong": "Correct inaccurate information",
+  "adaptiveCorrectPrefix": "Re-evaluate the previous answer using reliable sources:",
+  "adaptiveFeedbackSaved": "Feedback saved on this device."
 }

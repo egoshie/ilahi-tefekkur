@@ -102,11 +102,15 @@ class AccountQuestionRewards {
 class ChatTurn {
   final String question, answer;
   final Map<String, String> sources;
-  const ChatTurn(this.question, this.answer, {this.sources = const {}});
+  final String? feedback;
+  const ChatTurn(this.question, this.answer, {this.sources = const {}, this.feedback});
+  ChatTurn withFeedback(String value) =>
+      ChatTurn(question, answer, sources: sources, feedback: value);
   Map<String, dynamic> toJson() => {
         'question': question,
         'answer': answer,
-        if (sources.isNotEmpty) 'sources': sources
+        if (sources.isNotEmpty) 'sources': sources,
+        if (feedback != null) 'feedback': feedback
       };
 }
 
@@ -125,7 +129,10 @@ class ChatThread {
   factory ChatThread.fromJson(Map<String, dynamic> map) {
     final turns = [
       for (final row in map['turns'] as List)
-        ChatTurn(row['question'] as String, row['answer'] as String, sources: {
+        ChatTurn(row['question'] as String, row['answer'] as String,
+          feedback: const {'helpful', 'unhelpful', 'wrong'}.contains(row['feedback'])
+              ? row['feedback'] as String : null,
+          sources: {
           if (row['sources'] is Map)
             for (final e in (row['sources'] as Map).entries.take(10))
               if (e.key is String && e.value is String)
@@ -226,6 +233,8 @@ class ChatMemory {
     for (final thread in threads) {
       var i = 0;
       for (final turn in thread.turns.reversed) {
+        // A rejected answer must never be retrieved as remembered knowledge.
+        if (turn.feedback == 'wrong' || turn.feedback == 'unhelpful') continue;
         final question = turn.question.toLowerCase();
         final score = (_intro.hasMatch(question) ? 80 : 0) +
             (thread.id == current ? (i < 6 ? 100 : 20) : 0) +
