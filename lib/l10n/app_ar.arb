@@ -816,5 +816,7 @@
   "adaptiveParagraphs": "فقرات",
   "adaptiveSteps": "خطوة بخطوة",
   "adaptiveSave": "حفظ",
-  "adaptiveSaved": "تم حفظ تفضيل الذاكرة"
+  "adaptiveSaved": "تم حفظ تفضيل الذاكرة",
+  "adaptiveListenVerses": "استمع إلى الآيات",
+  "adaptiveVerseReady": "الآيات المحددة جاهزة. اضغط على الزر أدناه للاستماع."
 }

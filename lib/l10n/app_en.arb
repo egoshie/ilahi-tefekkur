@@ -816,5 +816,7 @@
   "adaptiveParagraphs": "Paragraphs",
   "adaptiveSteps": "Step by step",
   "adaptiveSave": "Save",
-  "adaptiveSaved": "Memory preference saved"
+  "adaptiveSaved": "Memory preference saved",
+  "adaptiveListenVerses": "Listen to verses",
+  "adaptiveVerseReady": "Your selected verses are ready. Tap the button below to listen."
 }

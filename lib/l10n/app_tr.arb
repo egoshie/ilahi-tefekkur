@@ -816,5 +816,7 @@
   "adaptiveParagraphs": "Paragraflar",
   "adaptiveSteps": "Adım adım",
   "adaptiveSave": "Kaydet",
-  "adaptiveSaved": "Hafıza tercihi kaydedildi"
+  "adaptiveSaved": "Hafıza tercihi kaydedildi",
+  "adaptiveListenVerses": "Ayetleri dinle",
+  "adaptiveVerseReady": "Seçtiğin ayetler hazır. Dinlemek için aşağıdaki düğmeye dokun."
 }

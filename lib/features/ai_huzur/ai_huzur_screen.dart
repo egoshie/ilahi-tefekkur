@@ -568,6 +568,31 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
           !_valid) {
         return;
       }
+      // A local navigation request is not a generated AI answer. The actual
+      // recitation still goes through the existing player entitlement gate.
+      final playback = image == null
+          ? GuideAction.requestedVersePlayback(question) : null;
+      if (playback != null) {
+        final answer = '${t.adaptiveVerseReady}\n\n${playback.marker}';
+        final turn = ChatTurn(display, answer);
+        final chat = _current?.append(turn) ?? ChatThread.start(turn);
+        setState(() {
+          _input.clear();
+          _current = chat;
+          _threads.removeWhere((item) => item.id == chat.id);
+          _threads.insert(0, chat);
+          _messages.add(_ChatMessage(text: display, isUser: true));
+          _messages.add(_ChatMessage(
+              text: answer, question: display, isUser: false));
+        });
+        _scrollToBottom();
+        try {
+          await _memory.save(chat).timeout(const Duration(seconds: 10));
+        } catch (_) {
+          if (_valid) _showMessage(t.chatSaveFailed);
+        }
+        return;
+      }
       final study = await AssistantSources.retrieve(question, t, premium: paid)
           .timeout(const Duration(seconds: 20));
       if (!mounted || !_valid) return;
@@ -989,8 +1014,12 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
           destination =
               SacredTextsScreen(initialTab: book.testament, passage: passage);
         case 'listen':
+        case 'listenverses':
           destination = SacredTextsScreen(
-              listenSurah: action!.number, listenerUid: widget.uid);
+              listenSurah: action!.number,
+              listenFirstVerse: action.firstVerse,
+              listenLastVerse: action.lastVerse,
+              listenerUid: widget.uid);
         case 'torah':
         case 'gospel':
         case 'compare':
@@ -1521,7 +1550,7 @@ class _MessageBubble extends StatelessWidget {
                           Padding(
                               padding: const EdgeInsets.only(top: 10),
                               child: FilledButton.tonalIcon(
-                                  icon: Icon(a.name == 'listen'
+                                  icon: Icon(a.name.startsWith('listen')
                                       ? Icons.play_circle_outline
                                       : Icons.arrow_forward_rounded),
                                   style: FilledButton.styleFrom(
