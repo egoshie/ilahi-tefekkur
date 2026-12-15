@@ -32,12 +32,20 @@ class GuideAction {
     'planner': 5
   };
   static const _keywords = {
+    'memory': 'kisisel hafiza|hafiza ayarlari|personal memory|memory settings|الذاكرة الشخصية',
+    'cloudmemory': 'hafiza esitleme|bulut hafizasi|memory sync|مزامنة الذاكرة',
+    'hifzpro': 'hifz pro|akilli tekrar takvimi|smart review calendar|الحفظ الاحترافي',
+    'zikrpro': 'zikir pro|dhikr pro|zikir istatistikleri|dhikr statistics|احصائيات الذكر',
+    'calendar': 'hicri takvim|hijri calendar|التقويم الهجري',
+    'worship': 'ibadet rehberi|abdest rehberi|wudu guide|worship guide|دليل الوضوء',
+    'mosques': 'yakin camiler|cami bul|nearby mosques|المساجد القريبة',
+    'studio': 'story studio|story studyosu|hikaye studyosu|استوديو القصص',
     'rewards':
         'huzur odulleri|huzur odullerini|huzur rewards|rewards|oduller|مكافات هوزور|مكافات',
     'profile':
         'profil|profilim|profilimi|hesabimi|profile|settings|ayarlar|dil secimi|account deletion|الملف الشخصي|حسابي|الاعدادات',
     'community':
-        'dua birak|dua toplulugu|topluluk dualari|share a prayer|community prayers|ادعية المجتمع|شارك دعاء',
+        'dua birak|dua sabitle|duayi sabitle|dua toplulugu|topluluk dualari|pin prayer|share a prayer|community prayers|ادعية المجتمع|شارك دعاء|تثبيت الدعاء',
     'world': 'huzur dunya|huzur dunyayi|huzur world|عالم هوزور',
     'names':
         'esma|esmaul husna|esmaul husnayi|esmaul|names of allah|99 names|اسماء الله الحسنى',
@@ -148,6 +156,14 @@ class GuideAction {
         'open' => t.aiOpenSurah(surahName(number!, t.localeName)),
         'listen' => t.listenToSurah,
         'listenverses' => '${t.adaptiveListenVerses} · ${surahName(number!, t.localeName)} ${firstVerse == lastVerse ? firstVerse : '$firstVerse–$lastVerse'}',
+        'memory' => t.adaptiveMemoryTitle,
+        'cloudmemory' => t.adaptiveCloudTitle,
+        'hifzpro' => t.hifzProSmartReviewCalendar,
+        'zikrpro' => t.dhikrProStatistics,
+        'calendar' => t.calendarTitle,
+        'worship' => t.guide,
+        'mosques' => t.mosques,
+        'studio' => t.huzurStoryStudio,
         'home' => t.openHuzurHome,
         'quran' => t.openQuranAndScriptures,
         'hifz' => t.openMemorizationAcademy,

@@ -28,13 +28,44 @@ class HistoryTopic {
 
   static HistoryTopic? forQuestion(String question) {
     final text = fold(question);
+    HistoryTopic? best;
+    var score = 0;
     for (final topic in topics) {
-      if (hasTerm(text, topic.keywords)) return topic;
+      for (final keyword in topic.keywords.split('|')) {
+        if (hasTerm(text, keyword) && keyword.length > score) {
+          best = topic;
+          score = keyword.length;
+        }
+      }
     }
-    return null;
+    return best;
   }
 
   static const topics = [
+    HistoryTopic('Osman Gazi', 'Osman I', 'عثمان الأول',
+        'osman gazi|osman bey|osman i|عثمان الاول'),
+    HistoryTopic('Orhan Gazi', 'Orhan', 'أورخان غازي',
+        'orhan gazi|orhan bey|orhan|اورخان غازي'),
+    HistoryTopic('Fatih Sultan Mehmed', 'Mehmed II', 'محمد الفاتح',
+        'fatih sultan mehmet|fatih sultan mehmed|mehmed ii|محمد الفاتح'),
+    HistoryTopic('Sultanahmet Camii', 'Blue Mosque, Istanbul', 'جامع السلطان أحمد',
+        'sultanahmet camii|blue mosque|جامع السلطان احمد'),
+    HistoryTopic('Kubbetü’s-Sahre', 'Dome of the Rock', 'قبة الصخرة',
+        'kubbetus sahre|dome of the rock|قبة الصخرة'),
+    HistoryTopic('Mescid-i Aksâ', 'Al-Aqsa Mosque', 'المسجد الأقصى',
+        'mescidi aksa|mescid i aksa|al aqsa mosque|المسجد الاقصى'),
+    HistoryTopic('Kurtuba Camii', 'Mosque–Cathedral of Córdoba', 'مسجد قرطبة',
+        'kurtuba camii|cordoba mosque|مسجد قرطبة'),
+    HistoryTopic('İbn Sînâ', 'Avicenna', 'ابن سينا',
+        'ibn sina|avicenna|ابن سينا'),
+    HistoryTopic('İbn Haldun', 'Ibn Khaldun', 'ابن خلدون',
+        'ibn haldun|ibn khaldun|ابن خلدون'),
+    HistoryTopic('Hârizmî', 'Al-Khwarizmi', 'الخوارزمي',
+        'harizmi|al khwarizmi|الخوارزمي'),
+    HistoryTopic('Beytülhikme', 'House of Wisdom', 'بيت الحكمة',
+        'beytulhikme|house of wisdom|بيت الحكمة'),
+    HistoryTopic('Moğol İmparatorluğu', 'Mongol Empire', 'إمبراطورية المغول',
+        'mogol imparatorlugu|mongol empire|امبراطورية المغول'),
     HistoryTopic('İslam tarihi', 'History of Islam', 'التاريخ الإسلامي',
         'islam tarihi|history of islam|islamic history|التاريخ الاسلامي|تاريخ الاسلام'),
     HistoryTopic(

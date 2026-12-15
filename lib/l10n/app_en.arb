@@ -839,5 +839,6 @@
   "pinSuccess": "Prayer pinned",
   "pinStart": "Start pin",
   "pinUnavailable": "Pinning is unavailable right now.",
-  "pinPending": "Waiting for ad verification. Check again."
+  "pinPending": "Waiting for ad verification. Check again.",
+  "adaptiveBrand": "Huzur Intelligence"
 }

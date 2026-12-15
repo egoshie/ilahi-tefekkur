@@ -839,5 +839,6 @@
   "pinSuccess": "Dua sabitlendi",
   "pinStart": "Sabitleme başlat",
   "pinUnavailable": "Sabitleme şu anda kullanılamıyor.",
-  "pinPending": "Reklam doğrulaması bekleniyor. Tekrar kontrol et."
+  "pinPending": "Reklam doğrulaması bekleniyor. Tekrar kontrol et.",
+  "adaptiveBrand": "Huzur Intelligence"
 }

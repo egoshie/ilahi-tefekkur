@@ -3,6 +3,11 @@ import '../../core/services/scripture_library.dart';
 import '../../core/theme/illuminations.dart';
 import '../../l10n/readings.dart';
 import '../esma/esmaul_husna_sheet.dart';
+import '../hifz/hifz_pro_panel.dart';
+import '../tasbih/zikir_pro_panel.dart';
+import '../qibla_and_extras/devotional_tools.dart';
+import '../qibla_and_extras/mosque_finder.dart';
+import '../../core/theme/story_share_sheet.dart';
 import '../paywall/legal_document.dart';
 import '../profile/profile_screen.dart';
 import '../rewards/huzur_rewards.dart';
@@ -87,7 +92,7 @@ Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat
 Araçlar altında Hicri takvim, camiler ve ibadet rehberi de var. Profilde dil,
 hesap silme, geliştirici hikâyesi ve yasal bildirimler bulunur. Huzur Dünya
 Kâbe yönünü ve uzaklığı gösterir. Dua Bırak'ta topluluk kurallarına uyulur.
-Tam sure dinleme, tek ayet ve uyku zamanlayıcısını karıştırma.
+Tam sure, tek ayet ve en fazla 30 ardışık ayetin dinletisi farklıdır. Kişisel hafıza isteğe bağlıdır; bulut eşitlemesi yalnızca iki sunum tercihini kapsar. Dua sabitleme ancak sunucu özelliği etkinse ve iki doğrulanmış reklam tamamlanırsa kullanılabilir. Henüz etkin olduğunu veya işlemin yapıldığını varsayma. Kullanıcıya uygulamadaki izin ve erişim kontrollerini atlatma.
 Gizlilik ve kullanım koşulları için ekli güncel metni esas al. Şartlar hakkında
 eksik ayrıntıları uydurma. Kullanıcı adına işlem yaptığını iddia etme.
 ''';
@@ -1044,6 +1049,23 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         navigate(tab);
         return;
       }
+      if (name == 'memory') {
+        await _editAdaptiveMemory();
+        return;
+      }
+      if (name == 'cloudmemory') {
+        await _cloudPreferences();
+        return;
+      }
+      if (name == 'studio') {
+        final verses = await ScriptureLibrary.quran();
+        if (!mounted || !_valid) return;
+        final selected = verses.firstWhere((v) => v.surah == 94 && v.number == 5);
+        await StoryShareSheet.show(context, category: 'quran',
+            arabic: selected.text, turkishText: selected.meaning(t.localeName),
+            reference: '${surahName(selected.surah, t.localeName)} 94:5');
+        return;
+      }
       if (name == 'premium') {
         await LiquidGlassPaywallSheet.show(context);
         return;
@@ -1086,6 +1108,25 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       }
       Widget destination;
       switch (name) {
+        case 'hifzpro':
+        case 'zikrpro':
+        case 'calendar':
+        case 'worship':
+        case 'mosques':
+          destination = Scaffold(
+            backgroundColor: const Color(0xff11131a),
+            appBar: AppBar(title: Text(action!.label(t))),
+            body: SafeArea(child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: switch (name) {
+                'hifzpro' => const HifzProPanel(),
+                'zikrpro' => const ZikirProPanel(),
+                'calendar' => const HijriTools(),
+                'worship' => const WorshipGuide(),
+                _ => const MosqueFinder(),
+              },
+            )),
+          );
         case 'open':
           destination = MushafReader(surah: action!.number!);
         case 'q':
@@ -1161,7 +1202,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       final t = context.l10n;
       return Scaffold(
         backgroundColor: const Color(0xff11131a),
-        appBar: AppBar(title: Text(t.huzurFaithAssistant)),
+        appBar: AppBar(title: Text(t.adaptiveBrand)),
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -1219,7 +1260,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                           icon: const Icon(Icons.menu),
                           onPressed: () => Scaffold.of(c).openDrawer())),
                   Expanded(
-                      child: Text(t.huzurFaithAssistant,
+                      child: Text(t.adaptiveBrand,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -1511,7 +1552,7 @@ class _MessageBubble extends StatelessWidget {
                               size: 16, color: _gold),
                           const SizedBox(width: 8),
                           Expanded(
-                              child: Text(t.huzurFaithAssistantShort,
+                              child: Text(t.adaptiveBrand,
                                   style: const TextStyle(
                                       fontSize: 11,
                                       letterSpacing: .6,

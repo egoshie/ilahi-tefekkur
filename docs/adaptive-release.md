@@ -7,13 +7,15 @@ Implemented in source:
 - Optional explicit Firebase callable upload/download/delete of two presentation preferences only; no raw chats. Requires deployment and real-device validation. Account deletion trigger is included.
 - Graphite/navy assistant styling, three languages, and provider-neutral normal chat wording; accurate provider disclosures remain in consent and legal documents.
 - Exact validated single-verse and contiguous range playback (up to 30 verses), using the existing player and reward gate.
-- Isolated prayer-pin server prototype and synthetic tests: two signed reward callbacks, two completed pins per UTC day, four verified views maximum, five-hour expiry, ownership/moderation/expiry checks and replay protection. Not connected to the production API or UI. The prototype is not a production database migration.
+- Isolated prayer-pin server prototype and synthetic tests: two signed reward callbacks, two completed pins per UTC day, four verified views maximum, five-hour expiry, ownership/moderation/expiry checks and replay protection. Capability-gated Flutter UI, iOS opaque reward token bridge and preview feed ordering are now implemented. Not connected to production. The prototype is not a production database migration.
 
 Remaining before distribution:
 - Run validation and unsigned iOS compilation on the final commit, resolve any failures, and exercise on a device.
-- Verify the actual production FastAPI/PostgreSQL source, Unity server-side callback configuration and supported SDK correlation method. Do not trust client ad-completion flags for public pin privileges. Implement and test production migration, endpoint authorization, feed ordering, pin UI and account/day concurrency. Confirm existing prayer publishing eligibility separately.
+- Verify the actual production FastAPI/PostgreSQL source, Unity server-side callback configuration and supported SDK correlation method. Do not trust client ad-completion flags for public pin privileges. Implement and test production migration, endpoint authorization, feed ordering and account/day concurrency. Verify the staged UI on device. Confirm existing prayer publishing eligibility separately.
 - Deploy and validate the two preference-related Firebase functions, deletion behavior, App Check and permissions. No deployment was performed by these commits.
-- Finish moderated, verified shared correction corpus; never publish raw user chats or treat feedback as verified knowledge. Expand app-wide routes and improve RAG, history, hadith, vision, and complete design/accessibility acceptance.
+- Finish moderated, verified shared correction corpus; never publish raw user chats or treat feedback as verified knowledge. New direct routes for memory, Hifz Pro, Zikir Pro, calendar, worship guide, mosque finder and Story Studio, plus a larger fixed Wikipedia catalog, are in development. Improve RAG, hadith, vision, and complete design/accessibility acceptance.
 - App Store upload is intentionally blocked in the branch workflow. Remove the release gate only after acceptance of the remaining work.
 
 No live server, stable branch, App Store release, or production user data was changed.
+
+Unity S2S requires explicit activation by Unity support and a configured secret callback. The app's capability gate stays closed unless the API advertises `pin_capability: s2s-v1`. Only opaque single-use tokens go to Unity; no prayer, chat or Firebase UID is provided. The production adapter must verify callbacks independently of client results.

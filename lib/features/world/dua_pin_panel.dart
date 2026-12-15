@@ -132,10 +132,9 @@ class _DuaPinPanelState extends State<DuaPinPanel> {
           const SizedBox(height: 20),
           LinearProgressIndicator(value: state.ads / 2),
           const SizedBox(height: 10),
-          Text(t.pinAds + ': ' + state.ads.toString() + '/2'),
-          Text(t.pinRemaining + ': ' + state.remaining.toString() + '/2'),
-          Text(t.pinReset + ': ' + MaterialLocalizations.of(context).formatTimeOfDay(
-            TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(state.resetsAt).toLocal()))),
+          Text('${t.pinAds}: ${state.ads}/2'),
+          Text('${t.pinRemaining}: ${state.remaining}/2'),
+          Text('${t.pinReset}: ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(state.resetsAt).toLocal()))}'),
         ],
         if (pinned) ...[
           const SizedBox(height: 12),
@@ -157,7 +156,7 @@ class _DuaPinPanelState extends State<DuaPinPanel> {
           FilledButton(
             onPressed: _busy || _waiting || state.ads >= 2 || state.remaining == 0
                 ? null : _watch,
-            child: Text(t.watchAd + ' (' + (state.ads + 1).toString() + '/2)'),
+            child: Text('${t.watchAd} (${state.ads + 1}/2)'),
           ),
         ],
       ],
