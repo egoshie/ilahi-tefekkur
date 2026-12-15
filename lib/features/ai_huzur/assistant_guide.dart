@@ -76,7 +76,9 @@ class GuideAction {
       final a = int.parse(verses[2]!);
       final b = int.parse(verses[3]!);
       if (!References.valid(n, a) || !References.valid(n, b) ||
-          b < a || b - a >= 30) return null;
+          b < a || b - a >= 30) {
+        return null;
+      }
       return GuideAction._('listenverses', n, a, b);
     }
     final match = RegExp(r'^(open|listen):([1-9]\d{0,2})$').firstMatch(id);
@@ -100,14 +102,18 @@ class GuideAction {
   static GuideAction? requestedVersePlayback(String question) {
     final text = fold(question);
     if (!RegExp('dinle|okut|listen|recit|play |استمع|سماع|شغل|تلاوة')
-        .hasMatch(text)) return null;
+        .hasMatch(text)) {
+      return null;
+    }
     try {
       final refs = References.parse(question, maxVerses: 30);
       if (refs.isEmpty || refs.any((a) => a.book != 0)) return null;
       final start = refs.first;
       for (var i = 0; i < refs.length; i++) {
         if (refs[i].chapter != start.chapter ||
-            refs[i].verse != start.verse + i) return null;
+            refs[i].verse != start.verse + i) {
+          return null;
+        }
       }
       return GuideAction._('listenverses', start.chapter, start.verse,
           refs.last.verse);

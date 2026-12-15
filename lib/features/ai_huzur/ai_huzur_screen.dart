@@ -854,7 +854,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     final chat = _current;
     final index = message.turnIndex;
     if (!_valid || _busy || chat == null || index == null ||
-        index < 0 || index >= chat.turns.length) return;
+        index < 0 || index >= chat.turns.length) {
+      return;
+    }
     if (chat.turns[index].question != message.question) return;
     final t = context.l10n;
     setState(() => _consentPending = true);
