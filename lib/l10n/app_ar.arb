@@ -823,5 +823,12 @@
   "adaptiveUnhelpful": "غير مفيد",
   "adaptiveWrong": "تصحيح معلومة غير دقيقة",
   "adaptiveCorrectPrefix": "أعد تقييم الإجابة السابقة باستخدام مصادر موثوقة:",
-  "adaptiveFeedbackSaved": "تم حفظ الملاحظات على هذا الجهاز."
+  "adaptiveFeedbackSaved": "تم حفظ الملاحظات على هذا الجهاز.",
+  "adaptiveCloudTitle": "مزامنة الذاكرة",
+  "adaptiveCloudInfo": "يمكن حفظ طول الإجابة وطريقة العرض فقط في حسابك. لا تُرفع المحادثات أو المعلومات الشخصية. يحل التنزيل محل تفضيلات العرض المحلية. يحذف خيار الحذف النسختين المحلية والسحابية.",
+  "adaptiveCloudSave": "حفظ التفضيلات في السحابة",
+  "adaptiveCloudLoad": "تنزيل تفضيلات السحابة",
+  "adaptiveCloudDelete": "حذف تفضيلات السحابة",
+  "adaptiveCloudEmpty": "لا توجد تفضيلات سحابية محفوظة.",
+  "adaptiveCloudUnavailable": "المزامنة غير متاحة. تبقى التفضيلات المحلية محفوظة."
 }

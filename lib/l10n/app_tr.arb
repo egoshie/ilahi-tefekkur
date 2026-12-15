@@ -823,5 +823,12 @@
   "adaptiveUnhelpful": "Faydalı değil",
   "adaptiveWrong": "Yanlış bilgiyi düzelt",
   "adaptiveCorrectPrefix": "Önceki yanıtı güvenilir kaynaklarla yeniden değerlendir:",
-  "adaptiveFeedbackSaved": "Geri bildirim bu cihazda kaydedildi."
+  "adaptiveFeedbackSaved": "Geri bildirim bu cihazda kaydedildi.",
+  "adaptiveCloudTitle": "Hafıza eşitleme",
+  "adaptiveCloudInfo": "Yalnızca yanıt uzunluğu ve anlatım biçimi hesabına kaydedilebilir. Sohbetler veya kişisel bilgiler yüklenmez. İndirme mevcut anlatım tercihlerini değiştirir. Silme bu cihazdaki tercihleri ve bulut kopyasını kaldırır.",
+  "adaptiveCloudSave": "Tercihleri buluta kaydet",
+  "adaptiveCloudLoad": "Buluttan tercihleri al",
+  "adaptiveCloudDelete": "Bulut tercihlerini sil",
+  "adaptiveCloudEmpty": "Bulutta kayıtlı tercih yok.",
+  "adaptiveCloudUnavailable": "Hafıza eşitleme kullanılamıyor. Yerel tercihler korunuyor."
 }

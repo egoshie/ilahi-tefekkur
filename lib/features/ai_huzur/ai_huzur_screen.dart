@@ -31,6 +31,7 @@ import 'package:image_picker/image_picker.dart';
 import 'chat_memory.dart';
 import 'adaptive_memory.dart';
 import 'adaptive_memory_panel.dart';
+import 'adaptive_cloud.dart';
 import '../../core/services/quran_rewarded_ad_service.dart';
 import '../../core/services/app_startup_service.dart';
 
@@ -272,6 +273,58 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     }
   }
 
+  Future<void> _cloudPreferences() async {
+    if (!_valid || _busy || _guest) return;
+    final t = context.l10n;
+    setState(() => _consentPending = true);
+    try {
+      final action = await showDialog<String>(
+        context: context,
+        builder: (dialog) => SimpleDialog(
+          title: Text(t.adaptiveCloudTitle),
+          children: [
+            Padding(padding: const EdgeInsets.all(16),
+                child: Text(t.adaptiveCloudInfo)),
+            SimpleDialogOption(onPressed: () => Navigator.pop(dialog, 'save'),
+                child: Text(t.adaptiveCloudSave)),
+            SimpleDialogOption(onPressed: () => Navigator.pop(dialog, 'read'),
+                child: Text(t.adaptiveCloudLoad)),
+            SimpleDialogOption(onPressed: () => Navigator.pop(dialog, 'delete'),
+                child: Text(t.adaptiveCloudDelete)),
+            SimpleDialogOption(onPressed: () => Navigator.pop(dialog),
+                child: Text(t.cancel)),
+          ],
+        ),
+      );
+      if (action == null || !_valid) return;
+      final current = await AdaptiveMemory.read(_owner);
+      if (!_valid) return;
+      if (action == 'save') {
+        await AdaptiveCloud.upload(_owner, current);
+      } else if (action == 'read') {
+        final remote = await AdaptiveCloud.download(_owner);
+        if (!_valid) return;
+        if (remote == null) {
+          _showMessage(t.adaptiveCloudEmpty);
+          return;
+        }
+        await AdaptiveMemory(
+          enabled: true, previousChats: current.previousChats,
+          detail: remote.detail, format: remote.format,
+        ).save(_owner);
+      } else if (action == 'delete') {
+        await AdaptiveCloud.erase(_owner);
+        if (!_valid) return;
+        await AdaptiveMemory.clear(_owner);
+      }
+      if (_valid) _showMessage(t.adaptiveSaved);
+    } catch (_) {
+      if (_valid) _showMessage(t.adaptiveCloudUnavailable);
+    } finally {
+      if (mounted) setState(() => _consentPending = false);
+    }
+  }
+
   Widget _drawer(BuildContext c) {
     final t = c.l10n;
     void close() => Navigator.of(c).pop();
@@ -347,6 +400,13 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                           close();
                           _editAdaptiveMemory();
                         }),
+              ListTile(
+                  title: Text(t.adaptiveCloudTitle),
+                  leading: const Icon(Icons.cloud_outlined),
+                  onTap: _busy || _guest ? null : () {
+                    close();
+                    _cloudPreferences();
+                  }),
               ListTile(
                   title: Text(t.withdrawAi),
                   leading: const Icon(Icons.privacy_tip_outlined),
