@@ -269,7 +269,12 @@ private final class RewardRequest: NSObject, UADSRewardedShowDelegate {
     }
 
     func run(_ argument: Any?) {
-        guard argument as? String == placement,
+        let pin = argument as? [String: String]
+        let token = pin?["token"]
+        let validPin = !loading && pin?["placement"] == placement &&
+            pin?.count == 2 &&
+            token?.range(of: "^[a-f0-9]{48}$", options: .regularExpression) != nil
+        guard (argument as? String == placement || validPin),
               UIApplication.shared.applicationState == .active else {
             finish("inactive")
             return
@@ -300,7 +305,10 @@ private final class RewardRequest: NSObject, UADSRewardedShowDelegate {
             finish("inactive")
             return
         }
-        let config = UADSShowConfigurationBuilder().with(viewController: host).build()
+        let builder = UADSShowConfigurationBuilder().with(viewController: host)
+        let config = validPin && token != nil
+            ? builder.with(customRewardString: token!).build()
+            : builder.build()
         video.show(config, delegate: self)
     }
 
@@ -459,7 +467,7 @@ WidgetCenter.shared.reloadAllTimelines()
                       url.scheme == "https", url.host == "maps.apple.com"
                 else { result(false); return }
                 UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
-            case "loadRewarded", "showRewarded":
+            case "loadRewarded", "showRewarded", "showRewardedPin":
                 guard let self = self, self.rewardRequest == nil else { result("busy"); return }
                 let loading = call.method == "loadRewarded"
                 let video = loading ? nil : self.loadedReward

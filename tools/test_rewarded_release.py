@@ -34,6 +34,9 @@ class RewardReleaseTests(unittest.TestCase):
         self.assertIn("self.rewardRequest == nil", swift)
         for method in ("loadRewarded", "showRewarded"):
             self.assertIn(f"invokeMethod<String>('{method}', placementId)", service)
+        self.assertIn('with(customRewardString:', request)
+        self.assertIn('^[a-f0-9]{48}$', request)
+        self.assertIn('showRewardedPin', service)
         for forbidden in ("serverId", "setServerId", "currentUid", "coordinate"):
             self.assertNotIn(forbidden, service + request)
 

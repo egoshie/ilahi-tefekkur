@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createDuaPinPreview } from './dua-pin-preview.mjs';
 
 // Local preview only. Never copy production user-generated content into this
 // database. New posts are pending until a trusted reviewer approves them.
@@ -29,7 +30,7 @@ const countryList = [...codes].map(country_code => ({
   country_code, country_name: names.of(country_code)
 })).sort((a,b) => a.country_name.localeCompare(b.country_name,'tr'));
 
-export function createWorldPreview({ store, now = Date.now }) {
+export function createWorldPreview({ store, now = Date.now, pinSecret = null }) {
   const db = store.db;
   db.exec(`
     CREATE TABLE IF NOT EXISTS world_profiles (
@@ -66,6 +67,7 @@ export function createWorldPreview({ store, now = Date.now }) {
       PRIMARY KEY(uid,target), CHECK(uid <> target)
     );
   `);
+  const pin = pinSecret == null ? null : createDuaPinPreview({store, now, secret:pinSecret});
   const profile = uid => ({
     country_code: db.prepare('SELECT country_code FROM world_profiles WHERE uid=?').get(uid)?.country_code ?? null,
     community_restriction: { active: false },
@@ -85,7 +87,8 @@ export function createWorldPreview({ store, now = Date.now }) {
     return { id: row.id, body: row.body, country_code: row.country_code,
       country_name: names.of(row.country_code), author_public_id: row.uid,
       is_mine: row.uid === uid, amin_count: amenCount(row.id),
-      created_at: new Date(row.created_at).toISOString() };
+      created_at: new Date(row.created_at).toISOString(),
+      ...(pin?.pinned(row.id) ?? {}) };
   }
   function sync(uid,input) {
     const {request_id, count, country_code, day_key} = input;
@@ -112,7 +115,19 @@ export function createWorldPreview({ store, now = Date.now }) {
       AND NOT EXISTS (SELECT 1 FROM preview_blocks b
         WHERE (b.uid=? AND b.target=d.uid) OR (b.target=? AND b.uid=d.uid))
       ORDER BY d.created_at DESC, d.id LIMIT ?`).all(now(),uid,uid,limit);
-    return {posts:rows.map(row=>present(row,uid))};
+    if (!pin) return {posts:rows.map(row=>present(row,uid))};
+    const active = db.prepare(`SELECT d.* FROM preview_duas d
+      WHERE d.status='active' AND d.expires_at>?
+      AND EXISTS (SELECT 1 FROM preview_pin_intents p
+        WHERE p.post_id=d.id AND p.removed=0 AND p.pinned_until>?)
+      AND NOT EXISTS (SELECT 1 FROM preview_blocks b
+        WHERE (b.uid=? AND b.target=d.uid) OR (b.target=? AND b.uid=d.uid))`
+      ).all(now(),now(),uid,uid).map(row=>present(row,uid));
+    active.sort((a,b)=>b.pinned_at-a.pinned_at || a.id.localeCompare(b.id));
+    const ids=new Set(active.map(row=>row.id));
+    return {pin_capability:'s2s-v1',posts:[
+      ...active,...rows.filter(row=>!ids.has(row.id)).map(row=>present(row,uid))
+    ].slice(0,limit)};
   }
   function create(uid,input) {
     const text = typeof input.body === 'string' ? input.body.trim() : '';
@@ -167,6 +182,13 @@ export function createWorldPreview({ store, now = Date.now }) {
       else db.prepare('DELETE FROM preview_blocks WHERE uid=? AND target=?').run(uid,target);
       return {success:true};
     }
+    const pinStart=/^\/v1\/dua\/posts\/([a-f0-9-]{36})\/pin$/.exec(path);
+    const pinStep=/^\/v1\/dua\/pins\/([a-f0-9]{48})\/(ad|status)$/.exec(path);
+    if(pin && method==='POST' && (pinStart || pinStep)) {
+      requireUser(uid);
+      if(pinStart) return pin.begin(uid,pinStart[1]);
+      return pinStep[2]==='ad' ? pin.issue(uid,pinStep[1]) : pin.status(uid,pinStep[1]);
+    }
     const match=/^\/v1\/dua\/posts\/([a-f0-9-]{36})(?:\/(amin|report))?$/.exec(path);
     if(match) {
       requireUser(uid);
@@ -200,5 +222,5 @@ export function createWorldPreview({ store, now = Date.now }) {
     }
     return undefined;
   }
-  return {route,profile,approve};
+  return {route,profile,approve, pin};
 }

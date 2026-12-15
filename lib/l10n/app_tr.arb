@@ -830,5 +830,14 @@
   "adaptiveCloudLoad": "Buluttan tercihleri al",
   "adaptiveCloudDelete": "Bulut tercihlerini sil",
   "adaptiveCloudEmpty": "Bulutta kayıtlı tercih yok.",
-  "adaptiveCloudUnavailable": "Hafıza eşitleme kullanılamıyor. Yerel tercihler korunuyor."
+  "adaptiveCloudUnavailable": "Hafıza eşitleme kullanılamıyor. Yerel tercihler korunuyor.",
+  "pinPrayer": "Duayı sabitle",
+  "pinRules": "İki doğrulanmış ödüllü reklamla duan 5 saat üstte görünür. Günde en fazla iki sabitleme. İsteğe bağlıdır.",
+  "pinAds": "Reklam",
+  "pinRemaining": "Kalan hak",
+  "pinReset": "Yenilenme",
+  "pinSuccess": "Dua sabitlendi",
+  "pinStart": "Sabitleme başlat",
+  "pinUnavailable": "Sabitleme şu anda kullanılamıyor.",
+  "pinPending": "Reklam doğrulaması bekleniyor. Tekrar kontrol et."
 }

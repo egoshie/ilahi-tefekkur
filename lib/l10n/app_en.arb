@@ -830,5 +830,14 @@
   "adaptiveCloudLoad": "Download cloud preferences",
   "adaptiveCloudDelete": "Delete cloud preferences",
   "adaptiveCloudEmpty": "No cloud preferences found.",
-  "adaptiveCloudUnavailable": "Memory sync is unavailable. Local preferences are retained."
+  "adaptiveCloudUnavailable": "Memory sync is unavailable. Local preferences are retained.",
+  "pinPrayer": "Pin prayer",
+  "pinRules": "Two verified rewarded ads pin your prayer for 5 hours. Up to two pins per day. Optional.",
+  "pinAds": "Ads",
+  "pinRemaining": "Remaining",
+  "pinReset": "Reset",
+  "pinSuccess": "Prayer pinned",
+  "pinStart": "Start pin",
+  "pinUnavailable": "Pinning is unavailable right now.",
+  "pinPending": "Waiting for ad verification. Check again."
 }
