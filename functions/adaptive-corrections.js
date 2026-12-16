@@ -78,6 +78,14 @@ async function correctionHandler(db, data, uid, reviewer, HttpsError) {
     const snap = await proposals.where('status', '==', 'pending').limit(50).get();
     return {proposals: snap.docs.map((doc) => ({id: doc.id, ...doc.data()}))};
   }
+  if (keys(data, 'action,topic') && data.action === 'history' && validTopic(data.topic)) {
+    const snap = await heads.doc(String(data.topic)).collection('revisions')
+      .orderBy('revision', 'desc').limit(30).get();
+    return {revisions: snap.docs.map((doc) => {
+      const row = doc.data();
+      return {revision: row.revision, refs: row.refs, operation: row.operation};
+    })};
+  }
   if (keys(data, 'action,id') && data.action === 'reject' && validId(data.id)) {
     await db.runTransaction(async (tx) => {
       const ref = proposals.doc(data.id);

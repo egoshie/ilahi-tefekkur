@@ -52,6 +52,24 @@ class ReviewedSources {
     return Map<String, dynamic>.from(response.data as Map);
   }
 
+  static Future<bool> canReview(String uid) async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null || user.uid != uid) return false;
+      final token = await user.getIdTokenResult().timeout(const Duration(seconds: 5));
+      return FirebaseAuth.instance.currentUser?.uid == uid &&
+          token.claims?['huzurSourceReviewer'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<Map<String, dynamic>> review(
+      String uid, Map<String, Object> operation) async {
+    if (!await canReview(uid)) throw StateError('Reviewer required');
+    return _call(uid, operation);
+  }
+
   static Future<Map<int, List<VerseAddress>>> read(String uid) async {
     try {
       return decode((await _call(uid, {'action': 'read'}))['topics']);

@@ -853,5 +853,15 @@
   "adaptiveAppLanguage": "App language",
   "adaptiveLearning": "Learning style",
   "adaptiveExamples": "With examples",
-  "adaptiveConcepts": "Concepts first"
+  "adaptiveConcepts": "Concepts first",
+  "adaptiveReviewTitle": "Source review",
+  "adaptiveReviewEvidence": "Local Mushaf: proposed verse and surrounding context. Distinguish Arabic text, translation and interpretation.",
+  "adaptiveReviewConfirm": "Approve only after verifying that the verse is relevant to this topic.",
+  "adaptiveReviewApprove": "Verified — approve",
+  "adaptiveReviewReject": "Reject",
+  "adaptiveReviewHistory": "Catalog history",
+  "adaptiveReviewRollback": "Restore this revision",
+  "adaptiveReviewOriginal": "Bundled sources only",
+  "adaptiveReviewUnavailable": "Review unavailable. Check access and connection, then refresh.",
+  "adaptiveReviewEmpty": "No pending source suggestions."
 }

@@ -12,4 +12,4 @@ Callable adaptiveCorrections operations:
 - reject: {action: "reject", id: "<proposal id>"}; reviewer only.
 - rollback: {action: "rollback", topic: 0, expectedRevision: 2, target: 1}; creates a new immutable revision. Target zero restores bundled-only retrieval.
 
-The expected revision is the current head revision (zero if none). Read and review the latest catalog after a conflict; do not automatically override a concurrent reviewer. Admin UI and real Firebase Emulator/concurrency acceptance are still needed. Do not grant reviewers broadly. No live deployment was performed.
+The expected revision is the current head revision (zero if none). Read and review the latest catalog after a conflict; do not automatically override a concurrent reviewer. Reviewer UI is included in the AI history menu for accounts with the reviewer claim. It displays the local verse and surrounding context before approval, and requires confirmation for rollback. The history operation {action: "history", topic: 0} returns the latest 30 revision summaries. Real Firebase Emulator/concurrency acceptance is still needed. Do not grant reviewers broadly. No live deployment was performed.

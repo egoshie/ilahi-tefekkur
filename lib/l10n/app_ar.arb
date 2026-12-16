@@ -853,5 +853,15 @@
   "adaptiveAppLanguage": "لغة التطبيق",
   "adaptiveLearning": "أسلوب التعلم",
   "adaptiveExamples": "مع أمثلة",
-  "adaptiveConcepts": "المفاهيم أولاً"
+  "adaptiveConcepts": "المفاهيم أولاً",
+  "adaptiveReviewTitle": "مراجعة المصادر",
+  "adaptiveReviewEvidence": "المصحف المحلي: الآية المقترحة وسياق الآيات المجاورة. ميّز النص العربي عن الترجمة والتفسير.",
+  "adaptiveReviewConfirm": "وافق فقط بعد التحقق من صلة الآية بهذا الموضوع.",
+  "adaptiveReviewApprove": "تحققت، أوافق",
+  "adaptiveReviewReject": "رفض",
+  "adaptiveReviewHistory": "سجل الأرشيف",
+  "adaptiveReviewRollback": "استعادة هذا الإصدار",
+  "adaptiveReviewOriginal": "المصادر المحلية فقط",
+  "adaptiveReviewUnavailable": "المراجعة غير متاحة. تحقق من الصلاحية والاتصال ثم حدّث.",
+  "adaptiveReviewEmpty": "لا توجد اقتراحات مصادر قيد الانتظار."
 }

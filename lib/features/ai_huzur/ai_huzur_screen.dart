@@ -38,6 +38,7 @@ import 'adaptive_memory.dart';
 import 'adaptive_memory_panel.dart';
 import 'adaptive_cloud.dart';
 import 'reviewed_sources.dart';
+import 'source_review_screen.dart';
 import 'topic_passages.dart';
 import '../../core/services/quran_rewarded_ad_service.dart';
 import '../../core/services/app_startup_service.dart';
@@ -153,6 +154,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   ChatThread? _current;
   bool _historyReady = false;
   bool _historyFailed = false;
+  bool _canReviewSources = false;
   bool get _guest => widget.uid == null;
   bool get _blocked => _guest;
   bool get _busy => _sending || _consentPending;
@@ -165,7 +167,22 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     if (!_guest) {
       unawaited(_restore());
       unawaited(_loadReward());
+      unawaited(_loadSourceReviewer());
     }
+  }
+
+  Future<void> _loadSourceReviewer() async {
+    final allowed = await ReviewedSources.canReview(_owner);
+    if (_valid) setState(() => _canReviewSources = allowed);
+  }
+
+  Future<void> _openSourceReviewer() async {
+    if (!_valid || _busy || !_canReviewSources) return;
+    final allowed = await ReviewedSources.canReview(_owner);
+    if (!mounted || !_valid || !allowed) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => SourceReviewScreen(uid: _owner),
+    ));
   }
 
   Future<void> _restore() async {
@@ -416,6 +433,15 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                     close();
                     _cloudPreferences();
                   }),
+              if (_canReviewSources)
+                ListTile(
+                  title: Text(t.adaptiveReviewTitle),
+                  leading: const Icon(Icons.fact_check_outlined),
+                  onTap: _busy ? null : () {
+                    close();
+                    _openSourceReviewer();
+                  },
+                ),
               ListTile(
                   title: Text(t.withdrawAi),
                   leading: const Icon(Icons.privacy_tip_outlined),

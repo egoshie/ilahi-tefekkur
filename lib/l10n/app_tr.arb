@@ -853,5 +853,15 @@
   "adaptiveAppLanguage": "Uygulama dili",
   "adaptiveLearning": "Öğrenme biçimi",
   "adaptiveExamples": "Örneklerle",
-  "adaptiveConcepts": "Kavramlarla"
+  "adaptiveConcepts": "Kavramlarla",
+  "adaptiveReviewTitle": "Kaynak inceleme",
+  "adaptiveReviewEvidence": "Yerel Mushaf: önerilen ayet ve komşu ayetlerin bağlamı. Arapça metin, meal ve yorum ayrımına dikkat et.",
+  "adaptiveReviewConfirm": "Yalnızca ayetin bu konuya gerçekten uygun olduğunu doğruladıysan onayla.",
+  "adaptiveReviewApprove": "Doğruladım, onayla",
+  "adaptiveReviewReject": "Reddet",
+  "adaptiveReviewHistory": "Arşiv geçmişi",
+  "adaptiveReviewRollback": "Bu sürüme geri dön",
+  "adaptiveReviewOriginal": "Yalnızca yerel kaynaklar",
+  "adaptiveReviewUnavailable": "İnceleme kullanılamıyor. Yetkini ve bağlantını kontrol edip yenile.",
+  "adaptiveReviewEmpty": "Bekleyen kaynak önerisi yok."
 }
