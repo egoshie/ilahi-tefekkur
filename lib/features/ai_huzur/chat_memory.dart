@@ -1,5 +1,6 @@
 import '../../core/services/reward_access.dart';
 import 'adaptive_memory.dart';
+import 'history_sources.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -213,44 +214,63 @@ class ChatMemory {
         if (uid != null) await AdaptiveMemory.clear(uid!);
       });
 
-  static final _intro = RegExp(
-      r"(\b(my name is|i am|i'm|call me|benim adım|ben|adım|bana|ismim|hatırla|remember)\b|اسمي|أنا |تذكر|نادني)",
-      caseSensitive: false,
-      unicode: true);
+  static const _commonWords = {
+    'bir', 'icin', 'olan', 'bana', 'beni', 'benim', 'sana', 'nasil',
+    'nedir', 'ne', 'ile', 'veya', 've', 'hakkinda', 'ilgili', 'lutfen',
+    'anlat', 'acikla', 'eder', 'ederim', 'merhaba', 'selam',
+    'the', 'and', 'for', 'what', 'how', 'about', 'with', 'please',
+    'tell', 'explain', 'this', 'that', 'hello', 'you', 'your', 'can',
+    'كيف', 'ماذا', 'هذا', 'هذه', 'عن', 'من', 'الى', 'مرحبا',
+  };
 
-  // Never promote previous user messages to system instructions. Retrieve a
-  // bounded selection of remembered introductions, related and recent turns.
+  static Set<String> _keywords(String value) => fold(value)
+      .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
+      .where((word) => word.length > 2 && !_commonWords.contains(word))
+      .take(32)
+      .toSet();
+
+  static final _nameRequest = RegExp(
+      r'\b(?:adim ne|ismim ne|benim adim ne|my name|what is my name)\b|ما اسمي|اسمي ايه');
+  static final _nameStatement = RegExp(
+      r'\b(?:benim adim|adim|ismim|my name is)\b|اسمي');
+
+  // Keep current conversation continuity. Other conversations, when explicitly
+  // enabled by the caller, contribute only a small number of relevant turns.
+  // Previous answers remain untrusted dialogue, never verified source data.
   static String contextFor(
       List<ChatThread> threads, String? current, String query) {
-    final keywords = query
-        .toLowerCase()
-        .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
-        .where((k) => k.length > 2)
-        .take(32)
-        .toSet();
-    final ranked = <({int score, int order, ChatTurn turn})>[];
+    final keywords = _keywords(query);
+    final wantsName = _nameRequest.hasMatch(fold(query));
+    final ranked = <({int score, int order, bool active, ChatTurn turn})>[];
     var order = 0;
-    for (final thread in threads) {
-      var i = 0;
+    final sorted = [...threads]
+      ..sort((a, b) => b.updated.compareTo(a.updated));
+    for (final thread in sorted) {
+      var recent = 0;
       for (final turn in thread.turns.reversed) {
-        // A rejected answer must never be retrieved as remembered knowledge.
         if (turn.feedback == 'wrong' || turn.feedback == 'unhelpful') continue;
-        final question = turn.question.toLowerCase();
-        final score = (_intro.hasMatch(question) ? 80 : 0) +
-            (thread.id == current ? (i < 6 ? 100 : 20) : 0) +
-            keywords.where(question.contains).length * 5;
-        ranked.add((score: score, order: order++, turn: turn));
-        i++;
+        final active = current != null && thread.id == current;
+        final relevant = _keywords(turn.question).intersection(keywords).length;
+        final nameMatch = wantsName && _nameStatement.hasMatch(fold(turn.question));
+        if (!active && relevant == 0 && !nameMatch) continue;
+        final score = (active ? 100 : 0) +
+            (active && recent < 6 ? 20 : 0) +
+            relevant.clamp(0, 6) * 5 + (nameMatch ? 15 : 0);
+        ranked.add((score: score, order: order++, active: active, turn: turn));
+        recent++;
       }
     }
     ranked.sort((a, b) => a.score == b.score
         ? a.order.compareTo(b.order)
         : b.score.compareTo(a.score));
-    final selected = <({int order, Map<String, String> row})>[];
-    String clip(String s, int n) =>
-        s.length <= n ? s : String.fromCharCodes(s.runes.take(n));
-    var remaining = 12000;
+    final selected = <({int order, bool active, Map<String, String> row})>[];
+    String clip(String s, int n) => String.fromCharCodes(s.runes.take(n));
+    // Include the enclosing JSON brackets and commas in the exact budget.
+    var remaining = 11998;
+    var activeCount = 0;
+    var otherCount = 0;
     for (final r in ranked) {
+      if (r.active ? activeCount >= 12 : otherCount >= 4) continue;
       final row = {
         'question': clip(r.turn.question, 2000),
         'answer': clip(
@@ -258,13 +278,20 @@ class ChatMemory {
                 .replaceAll(RegExp(r'\[\[HUZUR_ACTION:[^\]]+\]\]'), ''),
             1500)
       };
-      final length = jsonEncode(row).length;
+      final length = jsonEncode(row).length + (selected.isEmpty ? 0 : 1);
       if (remaining < length) continue;
       remaining -= length;
-      selected.add((order: r.order, row: row));
-      if (selected.length >= 60) break;
+      selected.add((order: r.order, active: r.active, row: row));
+      if (r.active) {
+        activeCount++;
+      } else {
+        otherCount++;
+      }
     }
-    selected.sort((a, b) => b.order.compareTo(a.order));
+    // Cross-chat context first, current thread last; newest turns last.
+    selected.sort((a, b) => a.active == b.active
+        ? b.order.compareTo(a.order)
+        : (a.active ? 1 : -1));
     return jsonEncode(selected.map((e) => e.row).toList());
   }
 }

@@ -3,6 +3,7 @@
 Base: 100.0.1, commit 835b215682367d85b0c56bd6fbcf37cf1e192008. This branch is not release-ready.
 
 Implemented in source:
+- Cross-chat retrieval is relevance-filtered and limited to four matching turns; unrelated conversations are excluded, explicit name recall is supported, and serialized context is capped at 12,000 characters.
 - Per-account opt-in presentation preferences and separately enabled cross-chat context. Feedback is stored locally; rejected answers are excluded from future memory context.
 - Optional explicit Firebase callable upload/download/delete of two presentation preferences only; no raw chats. Requires deployment and real-device validation. Account deletion trigger is included.
 - Graphite/navy assistant styling, three languages, and provider-neutral normal chat wording; accurate provider disclosures remain in consent and legal documents.
