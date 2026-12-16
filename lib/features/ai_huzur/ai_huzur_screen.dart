@@ -979,7 +979,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       ),
     );
     if (confirmed != true || !_valid || _busy ||
-        _input.text.isNotEmpty || _selectedImage != null) return;
+        _input.text.isNotEmpty || _selectedImage != null) {
+      return;
+    }
     // The normal path still applies consent, premium and reward checks.
     _input.text = message.question;
     await _send();
