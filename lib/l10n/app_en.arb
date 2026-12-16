@@ -848,7 +848,7 @@
   "adaptiveSourceSubmit": "Submit for review",
   "adaptiveSourceSubmitted": "Source suggestion submitted for review.",
   "adaptiveSourceUnavailable": "Unable to submit the source suggestion. Your local chat is unchanged.",
-  "adaptiveRetryDraft": "Prepare question again",
+  "adaptiveRetryDraft": "Regenerate text answer",
   "adaptiveAnswerLanguage": "Answer language",
   "adaptiveAppLanguage": "App language",
   "adaptiveLearning": "Learning style",
@@ -863,5 +863,6 @@
   "adaptiveReviewRollback": "Restore this revision",
   "adaptiveReviewOriginal": "Bundled sources only",
   "adaptiveReviewUnavailable": "Review unavailable. Check access and connection, then refresh.",
-  "adaptiveReviewEmpty": "No pending source suggestions."
+  "adaptiveReviewEmpty": "No pending source suggestions.",
+  "adaptiveRetryConfirm": "The previous answer is kept. The same question is sent as a new text request without the old image. Standard accounts follow the existing reward and access requirements."
 }

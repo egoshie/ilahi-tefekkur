@@ -690,7 +690,13 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         }
         return;
       }
-      final reviewed = image == null && TopicPassages.matchingTopics(question).isNotEmpty
+      // Explicit verse and quoted-text requests already have local evidence.
+      // Do not add a network round trip for them.
+      final useReviewed = image == null &&
+          References.parse(question).isEmpty &&
+          !RegExp(r'["“«]([^"”»\n]{4,90})["”»]').hasMatch(question) &&
+          TopicPassages.matchingTopics(question).isNotEmpty;
+      final reviewed = useReviewed
           ? await ReviewedSources.read(owner) : <int, List<VerseAddress>>{};
       if (!_valid) return;
       final study = await AssistantSources.retrieve(question, t,
@@ -954,11 +960,29 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   }
 
   Future<void> _retryAnswer(_ChatMessage message) async {
-    if (!_valid || _busy || message.question.isEmpty || _input.text.isNotEmpty) {
+    if (!_valid || _busy || message.question.isEmpty ||
+        _input.text.isNotEmpty || _selectedImage != null) {
       return;
     }
-    // A new request uses the ordinary consent, access and reward checks.
+    final t = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: Text(t.adaptiveRetryDraft),
+        content: Text(t.adaptiveRetryConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(t.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true),
+              child: Text(t.retry)),
+        ],
+      ),
+    );
+    if (confirmed != true || !_valid || _busy ||
+        _input.text.isNotEmpty || _selectedImage != null) return;
+    // The normal path still applies consent, premium and reward checks.
     _input.text = message.question;
+    await _send();
   }
 
   Future<void> _feedback(_ChatMessage message, String verdict) async {

@@ -7,6 +7,7 @@ Implemented in source:
 - Address-only shared correction pipeline in source: explicit submit, UTC quota, Apple UID/App Check, reviewer-only moderation, immutable catalog revisions and rollback; optional catalog read falls back to bundled sources. A claim-gated reviewer screen displays bundled evidence and revision history, with explicit approval and rollback confirmation. Firebase deployment and real integration acceptance remain required.
 - Per-account opt-in presentation preferences and separately enabled cross-chat context. Feedback is stored locally; rejected answers are excluded from future memory context.
 - Optional explicit Firebase callable upload/download/delete of four bounded presentation preferences (length, format, answer language, learning style) only; no raw chats. Requires deployment and real-device validation. Account deletion trigger is included.
+- Visual transcript matching scans original Arabic only, rejects non-unique matches, and avoids using translations or headings as image evidence. Text-answer regeneration requires explicit confirmation and uses the ordinary access flow. Explicit verse/quotation requests skip the shared catalog network call.
 - Graphite/navy assistant styling, three languages, and provider-neutral normal chat wording; accurate provider disclosures remain in consent and legal documents.
 - Bounded local topic-to-verse address index for common Turkish, English and Arabic questions. Multi-topic retrieval interleaves addresses; explicit verse requests retain priority. The index does not ingest feedback or publish personal data.
 - Exact validated single-verse and contiguous range playback (up to 30 verses), using the existing player and reward gate.
@@ -15,8 +16,8 @@ Implemented in source:
 Remaining before distribution:
 - Run validation and unsigned iOS compilation on the final commit, resolve any failures, and exercise on a device.
 - Verify the actual production FastAPI/PostgreSQL source, Unity server-side callback configuration and supported SDK correlation method. Do not trust client ad-completion flags for public pin privileges. Implement and test production migration, endpoint authorization, feed ordering and account/day concurrency. Verify the staged UI on device. Confirm existing prayer publishing eligibility separately.
-- Deploy and validate the two preference-related Firebase functions, deletion behavior, App Check and permissions. No deployment was performed by these commits.
-- Finish moderated, verified shared correction corpus; never publish raw user chats or treat feedback as verified knowledge. New direct routes for memory, Hifz Pro, Zikir Pro, calendar, worship guide, mosque finder and Story Studio, plus a larger fixed Wikipedia catalog, are in development. Improve RAG, hadith, vision, and complete design/accessibility acceptance.
+- Deploy and validate adaptivePreferences, deleteAdaptivePreferencesForAccount and adaptiveCorrections, including deletion behavior, App Check, reviewer permissions and concurrency. No deployment was performed by these commits.
+- Seed and validate the reviewed source catalog with actual editorial review, complete real-device design, accessibility, navigation and blinded visual acceptance. Current RAG uses verified bundled Quran addresses and approved additions; a licensed hadith corpus has not been integrated. Wikipedia uses fixed topics only. Never publish private chat data or claim model retraining.
 - App Store upload is intentionally blocked in the branch workflow. Remove the release gate only after acceptance of the remaining work.
 
 No live server, stable branch, App Store release, or production user data was changed.

@@ -848,7 +848,7 @@
   "adaptiveSourceSubmit": "Onaya gönder",
   "adaptiveSourceSubmitted": "Kaynak önerisi incelemeye gönderildi.",
   "adaptiveSourceUnavailable": "Kaynak önerisi gönderilemedi. Yerel sohbetin korunuyor.",
-  "adaptiveRetryDraft": "Soruyu yeniden hazırla",
+  "adaptiveRetryDraft": "Metin yanıtını yeniden oluştur",
   "adaptiveAnswerLanguage": "Yanıt dili",
   "adaptiveAppLanguage": "Uygulama dili",
   "adaptiveLearning": "Öğrenme biçimi",
@@ -863,5 +863,6 @@
   "adaptiveReviewRollback": "Bu sürüme geri dön",
   "adaptiveReviewOriginal": "Yalnızca yerel kaynaklar",
   "adaptiveReviewUnavailable": "İnceleme kullanılamıyor. Yetkini ve bağlantını kontrol edip yenile.",
-  "adaptiveReviewEmpty": "Bekleyen kaynak önerisi yok."
+  "adaptiveReviewEmpty": "Bekleyen kaynak önerisi yok.",
+  "adaptiveRetryConfirm": "Önceki yanıt korunur. Aynı soru yeni bir metin isteği olarak gönderilir; eski görsel eklenmez. Standart hesaplarda mevcut reklam ve erişim koşulları geçerlidir."
 }

@@ -102,22 +102,17 @@ class Study {
       return body;
     }
     try {
-      final results = await GlobalSacredSearchService()
-          .search(quote, limit: 2)
-          .timeout(const Duration(seconds: 8));
-      if (results.length != 1) return body;
-      final verse = results.single.ayah;
-      if (verse == null ||
-          !fold(verse.arabicText).contains(quote) ||
-          !References.valid(verse.surahNumber, verse.numberInSurah)) {
+      final verse = await GlobalSacredSearchService()
+          .uniqueArabicVerse(quote).timeout(const Duration(seconds: 8));
+      if (verse == null || !References.valid(verse.surah, verse.number)) {
         return body;
       }
-      final n = verse.surahNumber;
-      final number = verse.numberInSurah;
+      final n = verse.surah;
+      final number = verse.number;
       _add(
           'q:$n:$number',
           '${t.aiVisualMatch} · ${surahName(n, t.localeName)} $n:$number',
-          {'kind': 'Local text match', 'arabic': verse.arabicText});
+          {'kind': 'Local text match', 'arabic': verse.text});
     } on Exception {
       // The visual description can still be used without a source match.
       return body;

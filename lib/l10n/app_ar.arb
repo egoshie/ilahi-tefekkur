@@ -848,7 +848,7 @@
   "adaptiveSourceSubmit": "إرسال للمراجعة",
   "adaptiveSourceSubmitted": "أُرسل اقتراح المصدر للمراجعة.",
   "adaptiveSourceUnavailable": "تعذّر إرسال اقتراح المصدر. تبقى محادثتك المحلية كما هي.",
-  "adaptiveRetryDraft": "إعداد السؤال مجددًا",
+  "adaptiveRetryDraft": "إعادة إنشاء الإجابة النصية",
   "adaptiveAnswerLanguage": "لغة الإجابة",
   "adaptiveAppLanguage": "لغة التطبيق",
   "adaptiveLearning": "أسلوب التعلم",
@@ -863,5 +863,6 @@
   "adaptiveReviewRollback": "استعادة هذا الإصدار",
   "adaptiveReviewOriginal": "المصادر المحلية فقط",
   "adaptiveReviewUnavailable": "المراجعة غير متاحة. تحقق من الصلاحية والاتصال ثم حدّث.",
-  "adaptiveReviewEmpty": "لا توجد اقتراحات مصادر قيد الانتظار."
+  "adaptiveReviewEmpty": "لا توجد اقتراحات مصادر قيد الانتظار.",
+  "adaptiveRetryConfirm": "تبقى الإجابة السابقة. يُرسل السؤال نفسه كطلب نصي جديد دون الصورة القديمة. تخضع الحسابات العادية لشروط المكافآت والوصول الحالية."
 }
