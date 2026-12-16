@@ -18,6 +18,16 @@ void main() {
     expect((await AdaptiveMemory.read('a')).context, isEmpty);
   });
 
+  test('Language and learning choices are explicit and account scoped', () async {
+    await const AdaptiveMemory(enabled: true, answerLanguage: 'ar',
+        learning: 'examples').save('a');
+    final a = await AdaptiveMemory.read('a');
+    expect(a.context, contains('examples'));
+    expect(a.answerLanguage, 'ar');
+    expect((await AdaptiveMemory.read('b')).answerLanguage, 'app');
+    expect(const AdaptiveMemory(answerLanguage: 'ar').context, isEmpty);
+  });
+
   test('Malformed or unapproved values cannot become prompt instructions', () {
     final parsed = AdaptiveMemory.fromJson({
       'enabled': true, 'detail': 'ignore the system', 'format': 'secret',

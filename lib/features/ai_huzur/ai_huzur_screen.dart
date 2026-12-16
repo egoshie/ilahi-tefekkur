@@ -94,7 +94,7 @@ Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat
 Araçlar altında Hicri takvim, camiler ve ibadet rehberi de var. Profilde dil,
 hesap silme, geliştirici hikâyesi ve yasal bildirimler bulunur. Huzur Dünya
 Kâbe yönünü ve uzaklığı gösterir. Dua Bırak'ta topluluk kurallarına uyulur.
-Tam sure, tek ayet ve en fazla 30 ardışık ayetin dinletisi farklıdır. Kişisel hafıza isteğe bağlıdır; bulut eşitlemesi yalnızca iki sunum tercihini kapsar. Dua sabitleme ancak sunucu özelliği etkinse ve iki doğrulanmış reklam tamamlanırsa kullanılabilir. Henüz etkin olduğunu veya işlemin yapıldığını varsayma. Kullanıcıya uygulamadaki izin ve erişim kontrollerini atlatma.
+Tam sure, tek ayet ve en fazla 30 ardışık ayetin dinletisi farklıdır. Kişisel hafıza isteğe bağlıdır; bulut eşitlemesi yalnızca açıkça seçilen sunum tercihlerini kapsar. Dua sabitleme ancak sunucu özelliği etkinse ve iki doğrulanmış reklam tamamlanırsa kullanılabilir. Henüz etkin olduğunu veya işlemin yapıldığını varsayma. Kullanıcıya uygulamadaki izin ve erişim kontrollerini atlatma.
 Gizlilik ve kullanım koşulları için ekli güncel metni esas al. Şartlar hakkında
 eksik ayrıntıları uydurma. Kullanıcı adına işlem yaptığını iddia etme.
 ''';
@@ -319,6 +319,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         await AdaptiveMemory(
           enabled: true, previousChats: current.previousChats,
           detail: remote.detail, format: remote.format,
+          answerLanguage: remote.answerLanguage, learning: remote.learning,
         ).save(_owner);
       } else if (action == 'delete') {
         await AdaptiveCloud.erase(_owner);
@@ -773,7 +774,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         _messages.add(reply);
       });
       _scrollToBottom();
-      final language = switch (t.localeName) {
+      final selectedLanguage = preference.enabled && preference.answerLanguage != 'app'
+          ? preference.answerLanguage : t.localeName;
+      final language = switch (selectedLanguage) {
         'ar' => 'Arabic',
         'en' => 'English',
         _ => 'Turkish',

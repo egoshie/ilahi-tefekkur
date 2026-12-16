@@ -2,7 +2,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'adaptive_memory.dart';
 
-/// User-initiated synchronization of two presentation settings only.
+/// User-initiated synchronization of bounded presentation settings only.
 /// No account ID, question, answer, or religious preference is sent.
 class AdaptiveCloud {
   static Future<Map<String, dynamic>> _call(
@@ -27,7 +27,10 @@ class AdaptiveCloud {
     if (!local.enabled) throw StateError('Memory is disabled');
     final data = await _call(uid, {
       'action': 'save',
-      'preferences': {'detail': local.detail, 'format': local.format},
+      'preferences': {
+        'detail': local.detail, 'format': local.format,
+        'answerLanguage': local.answerLanguage, 'learning': local.learning,
+      },
     });
     if (data['preferences'] is! Map) throw StateError('Invalid response');
   }

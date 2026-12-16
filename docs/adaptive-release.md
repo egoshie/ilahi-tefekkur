@@ -6,7 +6,7 @@ Implemented in source:
 - Cross-chat retrieval is relevance-filtered and limited to four matching turns; unrelated conversations are excluded, explicit name recall is supported, and serialized context is capped at 12,000 characters.
 - Address-only shared correction pipeline in source: explicit submit, UTC quota, Apple UID/App Check, reviewer-only moderation, immutable catalog revisions and rollback; optional catalog read falls back to bundled sources. Firebase deployment and real integration acceptance remain required.
 - Per-account opt-in presentation preferences and separately enabled cross-chat context. Feedback is stored locally; rejected answers are excluded from future memory context.
-- Optional explicit Firebase callable upload/download/delete of two presentation preferences only; no raw chats. Requires deployment and real-device validation. Account deletion trigger is included.
+- Optional explicit Firebase callable upload/download/delete of four bounded presentation preferences (length, format, answer language, learning style) only; no raw chats. Requires deployment and real-device validation. Account deletion trigger is included.
 - Graphite/navy assistant styling, three languages, and provider-neutral normal chat wording; accurate provider disclosures remain in consent and legal documents.
 - Bounded local topic-to-verse address index for common Turkish, English and Arabic questions. Multi-topic retrieval interleaves addresses; explicit verse requests retain priority. The index does not ingest feedback or publish personal data.
 - Exact validated single-verse and contiguous range playback (up to 30 verses), using the existing player and reward gate.

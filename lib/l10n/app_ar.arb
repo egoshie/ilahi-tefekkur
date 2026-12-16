@@ -825,7 +825,7 @@
   "adaptiveCorrectPrefix": "أعد تقييم الإجابة السابقة باستخدام مصادر موثوقة:",
   "adaptiveFeedbackSaved": "تم حفظ الملاحظات على هذا الجهاز.",
   "adaptiveCloudTitle": "مزامنة الذاكرة",
-  "adaptiveCloudInfo": "يمكن حفظ طول الإجابة وطريقة العرض فقط في حسابك. لا تُرفع المحادثات أو المعلومات الشخصية. يحل التنزيل محل تفضيلات العرض المحلية. يحذف خيار الحذف النسختين المحلية والسحابية.",
+  "adaptiveCloudInfo": "يمكن حفظ طول الإجابة وطريقة العرض ولغة الإجابة وأسلوب التعلم فقط في حسابك. لا تُرفع المحادثات. يحل التنزيل محل التفضيلات المحلية ويحذف الحذف النسختين المحلية والسحابية.",
   "adaptiveCloudSave": "حفظ التفضيلات في السحابة",
   "adaptiveCloudLoad": "تنزيل تفضيلات السحابة",
   "adaptiveCloudDelete": "حذف تفضيلات السحابة",
@@ -848,5 +848,10 @@
   "adaptiveSourceSubmit": "إرسال للمراجعة",
   "adaptiveSourceSubmitted": "أُرسل اقتراح المصدر للمراجعة.",
   "adaptiveSourceUnavailable": "تعذّر إرسال اقتراح المصدر. تبقى محادثتك المحلية كما هي.",
-  "adaptiveRetryDraft": "إعداد السؤال مجددًا"
+  "adaptiveRetryDraft": "إعداد السؤال مجددًا",
+  "adaptiveAnswerLanguage": "لغة الإجابة",
+  "adaptiveAppLanguage": "لغة التطبيق",
+  "adaptiveLearning": "أسلوب التعلم",
+  "adaptiveExamples": "مع أمثلة",
+  "adaptiveConcepts": "المفاهيم أولاً"
 }

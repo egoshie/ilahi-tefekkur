@@ -825,7 +825,7 @@
   "adaptiveCorrectPrefix": "Önceki yanıtı güvenilir kaynaklarla yeniden değerlendir:",
   "adaptiveFeedbackSaved": "Geri bildirim bu cihazda kaydedildi.",
   "adaptiveCloudTitle": "Hafıza eşitleme",
-  "adaptiveCloudInfo": "Yalnızca yanıt uzunluğu ve anlatım biçimi hesabına kaydedilebilir. Sohbetler veya kişisel bilgiler yüklenmez. İndirme mevcut anlatım tercihlerini değiştirir. Silme bu cihazdaki tercihleri ve bulut kopyasını kaldırır.",
+  "adaptiveCloudInfo": "Yalnızca yanıt uzunluğu, anlatım biçimi, yanıt dili ve öğrenme biçimi hesabına kaydedilebilir. Sohbetler yüklenmez. İndirme yerel tercihleri değiştirir; silme yerel ve bulut kopyalarını kaldırır.",
   "adaptiveCloudSave": "Tercihleri buluta kaydet",
   "adaptiveCloudLoad": "Buluttan tercihleri al",
   "adaptiveCloudDelete": "Bulut tercihlerini sil",
@@ -848,5 +848,10 @@
   "adaptiveSourceSubmit": "Onaya gönder",
   "adaptiveSourceSubmitted": "Kaynak önerisi incelemeye gönderildi.",
   "adaptiveSourceUnavailable": "Kaynak önerisi gönderilemedi. Yerel sohbetin korunuyor.",
-  "adaptiveRetryDraft": "Soruyu yeniden hazırla"
+  "adaptiveRetryDraft": "Soruyu yeniden hazırla",
+  "adaptiveAnswerLanguage": "Yanıt dili",
+  "adaptiveAppLanguage": "Uygulama dili",
+  "adaptiveLearning": "Öğrenme biçimi",
+  "adaptiveExamples": "Örneklerle",
+  "adaptiveConcepts": "Kavramlarla"
 }

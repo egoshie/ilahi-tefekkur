@@ -825,7 +825,7 @@
   "adaptiveCorrectPrefix": "Re-evaluate the previous answer using reliable sources:",
   "adaptiveFeedbackSaved": "Feedback saved on this device.",
   "adaptiveCloudTitle": "Memory sync",
-  "adaptiveCloudInfo": "Only answer length and presentation style can be stored in your account. Chats and personal information are not uploaded. Download replaces local presentation preferences. Delete removes the cloud and local preference copies.",
+  "adaptiveCloudInfo": "Only answer length, presentation, answer language and learning style can be saved to your account. Chats are not uploaded. Download replaces local preferences; delete removes local and cloud copies.",
   "adaptiveCloudSave": "Save preferences to cloud",
   "adaptiveCloudLoad": "Download cloud preferences",
   "adaptiveCloudDelete": "Delete cloud preferences",
@@ -848,5 +848,10 @@
   "adaptiveSourceSubmit": "Submit for review",
   "adaptiveSourceSubmitted": "Source suggestion submitted for review.",
   "adaptiveSourceUnavailable": "Unable to submit the source suggestion. Your local chat is unchanged.",
-  "adaptiveRetryDraft": "Prepare question again"
+  "adaptiveRetryDraft": "Prepare question again",
+  "adaptiveAnswerLanguage": "Answer language",
+  "adaptiveAppLanguage": "App language",
+  "adaptiveLearning": "Learning style",
+  "adaptiveExamples": "With examples",
+  "adaptiveConcepts": "Concepts first"
 }

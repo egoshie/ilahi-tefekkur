@@ -16,6 +16,8 @@ class _AdaptiveMemoryPanelState extends State<AdaptiveMemoryPanel> {
   late bool _previous = widget.initial.previousChats;
   late String _detail = widget.initial.detail;
   late String _format = widget.initial.format;
+  late String _language = widget.initial.answerLanguage;
+  late String _learning = widget.initial.learning;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +41,8 @@ class _AdaptiveMemoryPanelState extends State<AdaptiveMemoryPanel> {
                 _previous = false;
                 _detail = 'balanced';
                 _format = 'paragraphs';
+                _language = 'app';
+                _learning = 'balanced';
               }
             }),
           ),
@@ -73,6 +77,26 @@ class _AdaptiveMemoryPanelState extends State<AdaptiveMemoryPanel> {
               onSelected: _enabled
                   ? (_) => setState(() => _format = entry.key) : null,
             ),
+          const SizedBox(height: 10),
+          Text(t.adaptiveAnswerLanguage),
+          Wrap(spacing: 6, children: [
+            for (final entry in {
+              'app': t.adaptiveAppLanguage, 'tr': 'Türkçe',
+              'en': 'English', 'ar': 'العربية',
+            }.entries)
+              ChoiceChip(label: Text(entry.value), selected: _language == entry.key,
+                  onSelected: _enabled ? (_) => setState(() => _language = entry.key) : null),
+          ]),
+          const SizedBox(height: 10),
+          Text(t.adaptiveLearning),
+          Wrap(spacing: 6, children: [
+            for (final entry in {
+              'balanced': t.adaptiveBalanced, 'examples': t.adaptiveExamples,
+              'concepts': t.adaptiveConcepts,
+            }.entries)
+              ChoiceChip(label: Text(entry.value), selected: _learning == entry.key,
+                  onSelected: _enabled ? (_) => setState(() => _learning = entry.key) : null),
+          ]),
         ],
       ),
       actions: [
@@ -81,6 +105,7 @@ class _AdaptiveMemoryPanelState extends State<AdaptiveMemoryPanel> {
           onPressed: () => Navigator.pop(context, AdaptiveMemory(
             enabled: _enabled, previousChats: _previous,
             detail: _detail, format: _format,
+            answerLanguage: _language, learning: _learning,
           )),
           child: Text(t.adaptiveSave),
         ),

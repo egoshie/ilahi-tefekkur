@@ -14,3 +14,10 @@ test('Only explicit bounded presentation preferences are accepted', () => {
     TypeError);
   assert.throws(() => validatePreferences(null), TypeError);
 });
+
+test('New presentation preferences accept only bounded choices', () => {
+  const value = {detail: 'brief', format: 'steps', answerLanguage: 'ar', learning: 'examples'};
+  assert.deepEqual(validatePreferences(value), value);
+  assert.throws(() => validatePreferences({...value, learning: 'private'}), TypeError);
+  assert.throws(() => validatePreferences({...value, answerLanguage: 'invalid'}), TypeError);
+});

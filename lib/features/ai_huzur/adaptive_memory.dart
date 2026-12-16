@@ -9,11 +9,15 @@ class AdaptiveMemory {
   final bool previousChats;
   final String detail;
   final String format;
+  final String answerLanguage;
+  final String learning;
   const AdaptiveMemory({
     this.enabled = false,
     this.previousChats = false,
     this.detail = 'balanced',
     this.format = 'paragraphs',
+    this.answerLanguage = 'app',
+    this.learning = 'balanced',
   });
 
   static String key(String uid) =>
@@ -30,6 +34,10 @@ class AdaptiveMemory {
           ? value['detail'] as String : 'balanced',
       format: const {'paragraphs', 'steps'}.contains(value['format'])
           ? value['format'] as String : 'paragraphs',
+      answerLanguage: const {'app', 'tr', 'en', 'ar'}.contains(value['answerLanguage'])
+          ? value['answerLanguage'] as String : 'app',
+      learning: const {'balanced', 'examples', 'concepts'}.contains(value['learning'])
+          ? value['learning'] as String : 'balanced',
     );
   }
 
@@ -38,11 +46,15 @@ class AdaptiveMemory {
     'previousChats': enabled && previousChats,
     'detail': enabled ? detail : 'balanced',
     'format': enabled ? format : 'paragraphs',
+    'answerLanguage': enabled ? answerLanguage : 'app',
+    'learning': enabled ? learning : 'balanced',
   };
 
   String get context => enabled ? jsonEncode({
     'answerLength': detail,
     'presentation': format,
+    if (answerLanguage != 'app') 'answerLanguage': answerLanguage,
+    if (learning != 'balanced') 'learning': learning,
   }) : '';
 
   static Future<AdaptiveMemory> read(String uid) async {
