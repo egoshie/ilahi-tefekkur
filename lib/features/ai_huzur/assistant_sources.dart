@@ -9,6 +9,7 @@ import '../../l10n/language.dart';
 import '../../l10n/readings.dart';
 import 'assistant_guide.dart';
 import 'history_sources.dart';
+import 'topic_passages.dart';
 
 class SourceCard {
   final String key, title;
@@ -233,6 +234,11 @@ class AssistantSources {
       } else if (topic?.passage != null) {
         refs.addAll(References.parse(topic!.passage!));
       }
+      final curated = TopicPassages.forQuestion(question);
+      for (final address in curated) {
+        if (refs.length >= 4) break;
+        refs.add(address);
+      }
       String? term;
       for (final row in _ideas) {
         if (hasTerm(text, row.$1)) {
@@ -263,7 +269,11 @@ class AssistantSources {
               words.first.replaceFirst(RegExp(r'(?:ler|lar)(?:le|la)?$'), '');
         }
       }
-      if (term != null) {
+      // Prefer deterministic local passages for supported topics. Quoted
+      // text and comparative requests still use the existing search path.
+      if (term != null &&
+          refs.length < 4 &&
+          (curated.isEmpty || quote != null || (premium && wantsBible))) {
         final results = await GlobalSacredSearchService()
             .search(term, includeBible: premium && wantsBible, limit: 6)
             .timeout(const Duration(seconds: 12));
