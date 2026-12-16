@@ -117,8 +117,8 @@ async function correctionHandler(db, data, uid, reviewer, HttpsError) {
       const head = heads.doc(String(data.topic));
       const old = (await tx.get(head)).data();
       if (!old || old.revision !== data.expectedRevision) fail('aborted', 'Catalog changed.');
-      const target = data.target === 0 ? {refs: []} :
-        (await tx.get(head.collection('revisions').doc(String(data.target)))).data();
+      const target = data.target === 0 ? {refs: []}
+        : (await tx.get(head.collection('revisions').doc(String(data.target)))).data();
       if (!target || !Array.isArray(target.refs)) fail('not-found', 'Revision missing.');
       const next = {topic: data.topic, refs: target.refs, revision: old.revision + 1, edition};
       tx.create(head.collection('revisions').doc(String(next.revision)),

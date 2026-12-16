@@ -45,9 +45,12 @@ class TopicPassages {
       {Map<int, List<VerseAddress>> reviewed = const {}}) {
     final matches = [
       for (final i in matchingTopics(question))
-        [...(reviewed[i] ?? const <VerseAddress>[]).where((a) =>
-            a.book == 0 && References.valid(a.chapter, a.verse))
-            .map((a) => (a.chapter, a.verse)), ..._topics[i].$2].toSet().toList(),
+        {
+          for (final a in reviewed[i] ?? const <VerseAddress>[])
+            if (a.book == 0 && References.valid(a.chapter, a.verse))
+              (a.chapter, a.verse),
+          ..._topics[i].$2,
+        }.toList(),
     ];
     final addresses = <VerseAddress>{};
     // Interleave topics so a two-topic question gets evidence for both.
