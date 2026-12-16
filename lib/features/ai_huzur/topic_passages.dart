@@ -28,7 +28,28 @@ class TopicPassages {
     final text = fold(question);
     final matches = [
       for (final row in _topics)
-        if (hasTerm(text, row.$1)) row.$2,
+        if (row.$1.split('|').any((alias) {
+          final normalized = fold(alias);
+          return hasTerm(text, normalized) ||
+              (RegExp(r'^[\u0600-\u06ff]+
+    final addresses = <VerseAddress>{};
+    // Interleave topics so a two-topic question gets evidence for both.
+    for (var index = 0; index < 2; index++) {
+      for (final passages in matches) {
+        final (chapter, verse) = passages[index];
+        if (References.valid(chapter, verse)) {
+          addresses.add((book: 0, chapter: chapter, verse: verse));
+        }
+        if (addresses.length == 4) return addresses.toList();
+      }
+    }
+    return addresses.toList();
+  }
+}
+).hasMatch(normalized) &&
+                  hasTerm(text, 'و$normalized'));
+        }))
+          row.$2,
     ];
     final addresses = <VerseAddress>{};
     // Interleave topics so a two-topic question gets evidence for both.

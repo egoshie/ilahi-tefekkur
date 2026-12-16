@@ -234,7 +234,10 @@ class AssistantSources {
       } else if (topic?.passage != null) {
         refs.addAll(References.parse(topic!.passage!));
       }
-      final curated = TopicPassages.forQuestion(question);
+      final quote = RegExp(r'["“«]([^"”»\n]{4,90})["”»]').firstMatch(question);
+      final curated = quote == null
+          ? TopicPassages.forQuestion(question)
+          : <VerseAddress>[];
       for (final address in curated) {
         if (refs.length >= 4) break;
         refs.add(address);
@@ -246,7 +249,6 @@ class AssistantSources {
           break;
         }
       }
-      final quote = RegExp(r'["“«]([^"”»\n]{4,90})["”»]').firstMatch(question);
       term = quote?[1] ?? term;
       if (term == null && wantsBible && topic?.passage != null) {
         term = topic!.title(lang).split(' (').first;

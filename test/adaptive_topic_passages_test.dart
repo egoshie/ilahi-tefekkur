@@ -12,10 +12,7 @@ void main() {
       'Patience and gratitude',
       'الصبر والشكر',
     ]) {
-      // Arabic conjunction is tested with separate words below, because the
-      // topic matcher deliberately requires whole words.
-      final input = question == 'الصبر والشكر' ? 'الصبر و الشكر' : question;
-      final refs = TopicPassages.forQuestion(input);
+      final refs = TopicPassages.forQuestion(question);
       expect(refs.map((a) => '${a.chapter}:${a.verse}'),
           ['2:153', '14:7', '39:10', '31:12']);
     }
