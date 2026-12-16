@@ -24,31 +24,19 @@ class TopicPassages {
     ('israf|israftan|wastefulness|الاسراف|الإسراف', [(7, 31), (17, 26)]),
   ];
 
+  static bool _matches(String text, String alias) {
+    final normalized = fold(alias);
+    if (hasTerm(text, normalized)) return true;
+    final arabic = normalized.runes.every(
+        (code) => code >= 0x0600 && code <= 0x06ff);
+    return arabic && hasTerm(text, 'و$normalized');
+  }
+
   static List<VerseAddress> forQuestion(String question) {
     final text = fold(question);
     final matches = [
       for (final row in _topics)
-        if (row.$1.split('|').any((alias) {
-          final normalized = fold(alias);
-          return hasTerm(text, normalized) ||
-              (RegExp(r'^[\u0600-\u06ff]+
-    final addresses = <VerseAddress>{};
-    // Interleave topics so a two-topic question gets evidence for both.
-    for (var index = 0; index < 2; index++) {
-      for (final passages in matches) {
-        final (chapter, verse) = passages[index];
-        if (References.valid(chapter, verse)) {
-          addresses.add((book: 0, chapter: chapter, verse: verse));
-        }
-        if (addresses.length == 4) return addresses.toList();
-      }
-    }
-    return addresses.toList();
-  }
-}
-).hasMatch(normalized) &&
-                  hasTerm(text, 'و$normalized'));
-        }))
+        if (row.$1.split('|').any((alias) => _matches(text, alias)))
           row.$2,
     ];
     final addresses = <VerseAddress>{};
