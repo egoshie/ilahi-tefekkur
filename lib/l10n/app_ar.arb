@@ -840,5 +840,13 @@
   "pinStart": "بدء التثبيت",
   "pinUnavailable": "التثبيت غير متاح الآن.",
   "pinPending": "بانتظار التحقق من الإعلان. تحقق مرة أخرى.",
-  "adaptiveBrand": "حضور الذكي"
+  "adaptiveBrand": "حضور الذكي",
+  "adaptiveSuggestSource": "اقتراح تصحيح مصدر",
+  "adaptiveSourceConsent": "يُرسل رمز موضوع ثابت ورقم السورة والآية فقط. لا تُرسل محادثتك أو اسمك أو الإجابة. لا يُستخدم الاقتراح إلا بعد مراجعة المصدر وموافقة المشرف. الإرسال اختياري.",
+  "adaptiveSourceChapter": "رقم السورة",
+  "adaptiveSourceVerse": "رقم الآية",
+  "adaptiveSourceSubmit": "إرسال للمراجعة",
+  "adaptiveSourceSubmitted": "أُرسل اقتراح المصدر للمراجعة.",
+  "adaptiveSourceUnavailable": "تعذّر إرسال اقتراح المصدر. تبقى محادثتك المحلية كما هي.",
+  "adaptiveRetryDraft": "إعداد السؤال مجددًا"
 }

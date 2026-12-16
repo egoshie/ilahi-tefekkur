@@ -36,6 +36,7 @@ const LIFETIME_ID = 'com.ilahi.tefekkur.lifetime_access';
 
 const {updateQuota} = require('./ai-quota');
 const {validatePreferences} = require('./adaptive-preferences');
+const {correctionHandler} = require('./adaptive-corrections');
 const functionsV1 = require('firebase-functions/v1');
 
 const APPLE_APP_ID = defineString('APPLE_APP_ID', {
@@ -1086,4 +1087,19 @@ exports.adaptivePreferences = onCall(
 exports.deleteAdaptivePreferencesForAccount = functionsV1.region(REGION)
   .auth.user().onDelete(async (user) => {
     await db.collection('adaptivePreferences').doc(user.uid).delete();
+    await db.collection('adaptiveCorrectionQuota').doc(user.uid).delete();
   });
+
+// Shared, address-only source suggestions. Never store chat text here.
+exports.adaptiveCorrections = onCall(
+  {enforceAppCheck: true, consumeAppCheckToken: true},
+  async (request) => {
+    const uid = requireUser(request);
+    requireAppCheck(request);
+    if (request.auth.token.firebase?.sign_in_provider !== 'apple.com') {
+      throw new HttpsError('permission-denied', 'Apple sign-in required.');
+    }
+    return correctionHandler(db, request.data, uid,
+      request.auth.token.huzurSourceReviewer === true, HttpsError);
+  },
+);

@@ -840,5 +840,13 @@
   "pinStart": "Sabitleme başlat",
   "pinUnavailable": "Sabitleme şu anda kullanılamıyor.",
   "pinPending": "Reklam doğrulaması bekleniyor. Tekrar kontrol et.",
-  "adaptiveBrand": "Huzur Intelligence"
+  "adaptiveBrand": "Huzur Intelligence",
+  "adaptiveSuggestSource": "Kaynak düzeltmesi öner",
+  "adaptiveSourceConsent": "Yalnızca sabit konu kodu, sure ve ayet numarası gönderilir. Sohbetin, adın ve yanıtın gönderilmez. Öneri ancak kaynak incelemesi ve yönetici onayından sonra kullanılabilir. Gönderim isteğe bağlıdır.",
+  "adaptiveSourceChapter": "Sure numarası",
+  "adaptiveSourceVerse": "Ayet numarası",
+  "adaptiveSourceSubmit": "Onaya gönder",
+  "adaptiveSourceSubmitted": "Kaynak önerisi incelemeye gönderildi.",
+  "adaptiveSourceUnavailable": "Kaynak önerisi gönderilemedi. Yerel sohbetin korunuyor.",
+  "adaptiveRetryDraft": "Soruyu yeniden hazırla"
 }

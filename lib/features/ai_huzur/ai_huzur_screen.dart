@@ -37,6 +37,8 @@ import 'chat_memory.dart';
 import 'adaptive_memory.dart';
 import 'adaptive_memory_panel.dart';
 import 'adaptive_cloud.dart';
+import 'reviewed_sources.dart';
+import 'topic_passages.dart';
 import '../../core/services/quran_rewarded_ad_service.dart';
 import '../../core/services/app_startup_service.dart';
 
@@ -661,8 +663,11 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         }
         return;
       }
-      final study = await AssistantSources.retrieve(question, t, premium: paid)
-          .timeout(const Duration(seconds: 20));
+      final reviewed = image == null && TopicPassages.matchingTopics(question).isNotEmpty
+          ? await ReviewedSources.read(owner) : <int, List<VerseAddress>>{};
+      if (!_valid) return;
+      final study = await AssistantSources.retrieve(question, t,
+          premium: paid, reviewed: reviewed).timeout(const Duration(seconds: 20));
       if (!mounted || !_valid) return;
       if (study.lockedPassage) {
         await LiquidGlassPaywallSheet.show(context);
@@ -853,6 +858,78 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
         _scrollToBottom();
       }
     }
+  }
+
+  Future<void> _submitSourceCorrection(_ChatMessage message) async {
+    if (!_valid || _busy || _guest) return;
+    final topics = TopicPassages.matchingTopics(message.question);
+    if (topics.length != 1) return;
+    final t = context.l10n;
+    setState(() => _consentPending = true);
+    try {
+      var chapter = '';
+      var verse = '';
+      final selected = await showDialog<VerseAddress>(
+        context: context,
+        builder: (dialog) => StatefulBuilder(
+          builder: (context, update) {
+            final c = int.tryParse(chapter) ?? 0;
+            final v = int.tryParse(verse) ?? 0;
+            return AlertDialog(
+              scrollable: true,
+              title: Text(t.adaptiveSuggestSource),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(t.adaptiveSourceConsent),
+                  const SizedBox(height: 12),
+                  TextField(
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(3)],
+                    decoration: InputDecoration(labelText: t.adaptiveSourceChapter),
+                    onChanged: (value) => update(() => chapter = value),
+                  ),
+                  TextField(
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(3)],
+                    decoration: InputDecoration(labelText: t.adaptiveSourceVerse),
+                    onChanged: (value) => update(() => verse = value),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(dialog),
+                    child: Text(t.cancel)),
+                FilledButton(
+                  onPressed: References.valid(c, v)
+                      ? () => Navigator.pop(dialog, (book: 0, chapter: c, verse: v))
+                      : null,
+                  child: Text(t.adaptiveSourceSubmit),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+      if (selected == null || !_valid) return;
+      await ReviewedSources.submit(
+          _owner, topics.single, selected.chapter, selected.verse);
+      if (_valid) _showMessage(t.adaptiveSourceSubmitted);
+    } catch (_) {
+      if (_valid) _showMessage(t.adaptiveSourceUnavailable);
+    } finally {
+      if (mounted) setState(() => _consentPending = false);
+    }
+  }
+
+  Future<void> _retryAnswer(_ChatMessage message) async {
+    if (!_valid || _busy || message.question.isEmpty || _input.text.isNotEmpty) {
+      return;
+    }
+    // A new request uses the ordinary consent, access and reward checks.
+    _input.text = message.question;
   }
 
   Future<void> _feedback(_ChatMessage message, String verdict) async {
@@ -1301,7 +1378,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                               message: message,
                               onAction: (action) => _route(action: action),
                               onSource: (source) => _route(source: source),
-                              onFeedback: (verdict) => _feedback(message, verdict));
+                              onFeedback: (verdict) => _feedback(message, verdict),
+                              onCorrection: () => _submitSourceCorrection(message),
+                              onRetry: () => _retryAnswer(message));
                         },
                       ),
               ),
@@ -1513,9 +1592,10 @@ class _MessageBubble extends StatelessWidget {
   final ValueChanged<GuideAction> onAction;
   final ValueChanged<SourceCard> onSource;
   final ValueChanged<String> onFeedback;
+  final VoidCallback onCorrection, onRetry;
   const _MessageBubble(
       {required this.message, required this.onAction, required this.onSource,
-       required this.onFeedback});
+       required this.onFeedback, required this.onCorrection, required this.onRetry});
   static const _gold = Color(0xffffd998);
 
   @override
@@ -1716,6 +1796,17 @@ class _MessageBubble extends StatelessWidget {
                                 color: message.feedback == item.$1 ? _gold : Colors.white60,
                                 icon: Icon(item.$2, size: 18),
                                 onPressed: () => onFeedback(item.$1),
+                              ),
+                            IconButton(
+                              tooltip: t.adaptiveRetryDraft,
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              onPressed: onRetry,
+                            ),
+                            if (TopicPassages.matchingTopics(message.question).length == 1)
+                              IconButton(
+                                tooltip: t.adaptiveSuggestSource,
+                                icon: const Icon(Icons.fact_check_outlined, size: 18),
+                                onPressed: onCorrection,
                               ),
                           ]),
                       ]

@@ -210,7 +210,8 @@ class AssistantSources {
   ];
 
   static Future<Study> retrieve(String question, AppLocalizations t,
-      {required bool premium}) async {
+      {required bool premium,
+      Map<int, List<VerseAddress>> reviewed = const {}}) async {
     final text = fold(question);
     final actions = GuideAction.forQuestion(question);
     final study = Study(actions);
@@ -236,7 +237,7 @@ class AssistantSources {
       }
       final quote = RegExp(r'["“«]([^"”»\n]{4,90})["”»]').firstMatch(question);
       final curated = quote == null
-          ? TopicPassages.forQuestion(question)
+          ? TopicPassages.forQuestion(question, reviewed: reviewed)
           : <VerseAddress>[];
       for (final address in curated) {
         if (refs.length >= 4) break;

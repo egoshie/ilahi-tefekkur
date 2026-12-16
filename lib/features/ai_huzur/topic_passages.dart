@@ -32,17 +32,28 @@ class TopicPassages {
     return arabic && hasTerm(text, 'و$normalized');
   }
 
-  static List<VerseAddress> forQuestion(String question) {
+  // Stable numeric identifiers: append new topics, never reorder existing ones.
+  static List<int> matchingTopics(String question) {
     final text = fold(question);
+    return [
+      for (var i = 0; i < _topics.length; i++)
+        if (_topics[i].$1.split('|').any((alias) => _matches(text, alias))) i,
+    ];
+  }
+
+  static List<VerseAddress> forQuestion(String question,
+      {Map<int, List<VerseAddress>> reviewed = const {}}) {
     final matches = [
-      for (final row in _topics)
-        if (row.$1.split('|').any((alias) => _matches(text, alias)))
-          row.$2,
+      for (final i in matchingTopics(question))
+        [...(reviewed[i] ?? const <VerseAddress>[]).where((a) =>
+            a.book == 0 && References.valid(a.chapter, a.verse))
+            .map((a) => (a.chapter, a.verse)), ..._topics[i].$2].toSet().toList(),
     ];
     final addresses = <VerseAddress>{};
     // Interleave topics so a two-topic question gets evidence for both.
-    for (var index = 0; index < 2; index++) {
+    for (var index = 0; index < 4; index++) {
       for (final passages in matches) {
+        if (index >= passages.length) continue;
         final (chapter, verse) = passages[index];
         if (References.valid(chapter, verse)) {
           addresses.add((book: 0, chapter: chapter, verse: verse));

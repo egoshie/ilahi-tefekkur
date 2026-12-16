@@ -840,5 +840,13 @@
   "pinStart": "Start pin",
   "pinUnavailable": "Pinning is unavailable right now.",
   "pinPending": "Waiting for ad verification. Check again.",
-  "adaptiveBrand": "Huzur Intelligence"
+  "adaptiveBrand": "Huzur Intelligence",
+  "adaptiveSuggestSource": "Suggest a source correction",
+  "adaptiveSourceConsent": "Only a fixed topic code, chapter and verse number are sent. Your chat, name and answer are not sent. Suggestions require source review and moderator approval before use. Submission is optional.",
+  "adaptiveSourceChapter": "Surah number",
+  "adaptiveSourceVerse": "Verse number",
+  "adaptiveSourceSubmit": "Submit for review",
+  "adaptiveSourceSubmitted": "Source suggestion submitted for review.",
+  "adaptiveSourceUnavailable": "Unable to submit the source suggestion. Your local chat is unchanged.",
+  "adaptiveRetryDraft": "Prepare question again"
 }
