@@ -16,6 +16,8 @@ on:
       - 'docs/*.html'
       - '.github/workflows/build_ios_ipa.yml'
       - 'test/**'
+      - 'production-backend/**'
+      - '.github/workflows/production_pin_staging.yml'
   workflow_dispatch:
 
 permissions:
