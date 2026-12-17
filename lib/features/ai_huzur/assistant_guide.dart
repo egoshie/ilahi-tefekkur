@@ -1,3 +1,4 @@
+import '../../core/services/adaptive_release_scope.dart';
 import '../../core/services/database_seeder.dart';
 import '../../core/services/offline_sacred_repository.dart';
 import '../../l10n/language.dart';
@@ -75,6 +76,9 @@ class GuideAction {
   };
 
   static GuideAction? parse(String id) {
+    if (id == 'cloudmemory' && !AdaptiveReleaseScope.cloudPreferences) {
+      return null;
+    }
     if (_keywords.containsKey(id)) return GuideAction._(id);
     final verses = RegExp(
         r'^listenverses:([1-9]\d{0,2}):([1-9]\d{0,2}):([1-9]\d{0,2})$')
@@ -148,7 +152,8 @@ class GuideAction {
     }
     return [
       for (final entry in _keywords.entries)
-        if (hasTerm(text, entry.value)) GuideAction._(entry.key)
+        if ((entry.key != 'cloudmemory' || AdaptiveReleaseScope.cloudPreferences) &&
+            hasTerm(text, entry.value)) GuideAction._(entry.key)
     ].take(3).toList();
   }
 

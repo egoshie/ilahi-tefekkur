@@ -18,8 +18,13 @@ on:
         required: false
         default: false
         type: boolean
+      internal_testflight:
+        description: 'Explicitly acknowledge internal TestFlight evaluation only; no public release'
+        required: false
+        default: false
+        type: boolean
       upload_to_app_store:
-        description: 'Upload the verified IPA to App Store Connect'
+        description: 'Upload the verified IPA to App Store Connect for internal testing'
         required: true
         default: false
         type: boolean
@@ -85,11 +90,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Block distribution until adaptive readiness
+      - name: Require explicit internal TestFlight scope for upload
         if: inputs.upload_to_app_store
+        env:
+          INTERNAL_TESTFLIGHT: ${{ inputs.internal_testflight }}
         run: |
-          echo '::error::Adaptive release requires live prayer pin verification, cloud deployment and final acceptance.'
-          exit 1
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/feature/crystal-100.0.2-adaptive'
+          test "$INTERNAL_TESTFLIGHT" = true
+          scope=lib/core/services/adaptive_release_scope.dart
+          grep -Fx '  static bool get prayerPins => false;' "$scope"
+          grep -Fx '  static bool get cloudPreferences => false;' "$scope"
+          grep -Fx '  static bool get sharedCorrections => false;' "$scope"
+          echo 'Internal evaluation only. Deferred server-dependent features disabled. Public release not authorized.'
 
       - name: Require validation and unsigned iOS build for this commit
         if: github.ref == 'refs/heads/feature/crystal-100.0.2-adaptive'
@@ -499,7 +512,7 @@ jobs:
           retention-days: 90
 
       - name: Upload IPA to App Store Connect
-        if: github.event_name == 'workflow_dispatch' && inputs.upload_to_app_store && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/huzur-14.5' || github.ref == 'refs/heads/feature/ai-huzur' || github.ref == 'refs/heads/feature/huzur-16.2' || github.ref == 'refs/heads/testflight/crystal-17.9-premium-fix' || github.ref == 'refs/heads/feature/crystal-100.0.2-adaptive')
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_to_app_store && inputs.internal_testflight && github.ref == 'refs/heads/feature/crystal-100.0.2-adaptive'
         env:
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}

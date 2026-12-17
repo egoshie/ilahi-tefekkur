@@ -1,3 +1,4 @@
+import '../../core/services/adaptive_release_scope.dart';
 import '../../l10n/geography.dart';
 import '../../l10n/language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,7 +106,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       }
       setState(() {
         _posts = posts;
-        _pinEnabled = response['pin_capability'] == 's2s-v1';
+        _pinEnabled = AdaptiveReleaseScope.prayerPins &&
+            response['pin_capability'] == 's2s-v1';
         _loadFailed = false;
       });
     } catch (e) {

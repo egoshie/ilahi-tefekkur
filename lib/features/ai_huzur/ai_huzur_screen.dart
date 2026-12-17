@@ -1,3 +1,4 @@
+import '../../core/services/adaptive_release_scope.dart';
 import '../../core/services/database_seeder.dart';
 import '../../core/services/scripture_library.dart';
 import '../../core/theme/illuminations.dart';
@@ -167,7 +168,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
     if (!_guest) {
       unawaited(_restore());
       unawaited(_loadReward());
-      unawaited(_loadSourceReviewer());
+      if (AdaptiveReleaseScope.sharedCorrections) {
+        unawaited(_loadSourceReviewer());
+      }
     }
   }
 
@@ -299,7 +302,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   }
 
   Future<void> _cloudPreferences() async {
-    if (!_valid || _busy || _guest) return;
+    if (!AdaptiveReleaseScope.cloudPreferences || !_valid || _busy || _guest) {
+      return;
+    }
     final t = context.l10n;
     setState(() => _consentPending = true);
     try {
@@ -426,14 +431,15 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
                           close();
                           _editAdaptiveMemory();
                         }),
-              ListTile(
+              if (AdaptiveReleaseScope.cloudPreferences)
+                ListTile(
                   title: Text(t.adaptiveCloudTitle),
                   leading: const Icon(Icons.cloud_outlined),
                   onTap: _busy || _guest ? null : () {
                     close();
                     _cloudPreferences();
                   }),
-              if (_canReviewSources)
+              if (AdaptiveReleaseScope.sharedCorrections && _canReviewSources)
                 ListTile(
                   title: Text(t.adaptiveReviewTitle),
                   leading: const Icon(Icons.fact_check_outlined),
@@ -692,7 +698,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
       }
       // Explicit verse and quoted-text requests already have local evidence.
       // Do not add a network round trip for them.
-      final useReviewed = image == null &&
+      final useReviewed = AdaptiveReleaseScope.sharedCorrections && image == null &&
           References.parse(question).isEmpty &&
           !RegExp(r'["“«]([^"”»\n]{4,90})["”»]').hasMatch(question) &&
           TopicPassages.matchingTopics(question).isNotEmpty;
@@ -896,7 +902,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen> {
   }
 
   Future<void> _submitSourceCorrection(_ChatMessage message) async {
-    if (!_valid || _busy || _guest) return;
+    if (!AdaptiveReleaseScope.sharedCorrections || !_valid || _busy || _guest) {
+      return;
+    }
     final topics = TopicPassages.matchingTopics(message.question);
     if (topics.length != 1) return;
     final t = context.l10n;
@@ -1857,7 +1865,8 @@ class _MessageBubble extends StatelessWidget {
                               icon: const Icon(Icons.refresh_rounded, size: 18),
                               onPressed: onRetry,
                             ),
-                            if (TopicPassages.matchingTopics(message.question).length == 1)
+                            if (AdaptiveReleaseScope.sharedCorrections &&
+                                TopicPassages.matchingTopics(message.question).length == 1)
                               IconButton(
                                 tooltip: t.adaptiveSuggestSource,
                                 icon: const Icon(Icons.fact_check_outlined, size: 18),

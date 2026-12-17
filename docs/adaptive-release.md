@@ -1,6 +1,6 @@
 # Crystal 100.0.2 — development status
 
-Base: 100.0.1, commit 835b215682367d85b0c56bd6fbcf37cf1e192008. This branch is not release-ready.
+Base: 100.0.1, commit 835b215682367d85b0c56bd6fbcf37cf1e192008. Scoped internal TestFlight candidate; public release is not authorized.
 
 Implemented in source:
 - Cross-chat retrieval is relevance-filtered and limited to four matching turns; unrelated conversations are excluded, explicit name recall is supported, and serialized context is capped at 12,000 characters.
@@ -25,3 +25,6 @@ No live server, stable branch, App Store release, or production user data was ch
 Unity S2S requires explicit activation by Unity support and a configured secret callback. The app's capability gate stays closed unless the API advertises `pin_capability: s2s-v1`. Only opaque single-use tokens go to Unity; no prayer, chat or Firebase UID is provided. The production adapter must verify callbacks independently of client results.
 
 Production SQL migration, conditional FastAPI adapter, signature verification and a source-hash-checked overlay generator are staged under production-backend/. The live server and capability remain unchanged. PostgreSQL fixture and Python signature tests are configured in Production PostgreSQL pin staging; real schema, proxy, Unity and device acceptance remain blocking.
+
+## 100.0.2 reduced release scope
+Owner requested postponement of prayer pinning. The client explicitly disables pins even if the server advertises capability. New cloud preference synchronization and shared corrections are also disabled at UI, route and callable boundaries pending verified Firebase deployment; local adaptive memory, bundled Quran retrieval, verified navigation, vision text matching, existing ads, community posting and premium remain available. The prepared backend and Firebase code are retained. No new service deployment is required for these deferred features. The workflow permits an explicitly acknowledged internal TestFlight upload only after all three exact-commit CI checks, signing and Apple build-number validation. This is not App Store review submission or public release. Real-device and production acceptance are still required before public distribution.

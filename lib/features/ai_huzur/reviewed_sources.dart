@@ -1,3 +1,4 @@
+import '../../core/services/adaptive_release_scope.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -37,6 +38,9 @@ class ReviewedSources {
 
   static Future<Map<String, dynamic>> _call(
       String uid, Map<String, Object> data) async {
+    if (!AdaptiveReleaseScope.sharedCorrections) {
+      throw StateError('Shared corrections not available in this build');
+    }
     if (FirebaseAuth.instance.currentUser?.uid != uid) {
       throw StateError('Account changed');
     }
@@ -53,6 +57,7 @@ class ReviewedSources {
   }
 
   static Future<bool> canReview(String uid) async {
+    if (!AdaptiveReleaseScope.sharedCorrections) return false;
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null || user.uid != uid) return false;

@@ -1,3 +1,4 @@
+import '../../core/services/adaptive_release_scope.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'adaptive_memory.dart';
@@ -7,6 +8,9 @@ import 'adaptive_memory.dart';
 class AdaptiveCloud {
   static Future<Map<String, dynamic>> _call(
       String uid, Map<String, Object> data) async {
+    if (!AdaptiveReleaseScope.cloudPreferences) {
+      throw StateError('Cloud preferences not available in this build');
+    }
     if (FirebaseAuth.instance.currentUser?.uid != uid) {
       throw StateError('Account changed');
     }

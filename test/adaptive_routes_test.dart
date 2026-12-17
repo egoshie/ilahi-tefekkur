@@ -6,7 +6,6 @@ void main() {
   test('Specific navigation actions do not bypass authorization', () {
     for (final entry in {
       'Kişisel hafıza': 'memory',
-      'Hafıza eşitleme': 'cloudmemory',
       'Hıfz Pro': 'hifzpro',
       'Zikir Pro': 'zikrpro',
       'Hicri takvim': 'calendar',
@@ -17,6 +16,12 @@ void main() {
       expect(GuideAction.fromMessage('[[HUZUR_ACTION:${entry.value}]]',
           'Merhaba'), isEmpty);
     }
+  });
+
+  test('Deferred cloud navigation cannot be opened from chat', () {
+    expect(GuideAction.parse('cloudmemory'), isNull);
+    expect(GuideAction.forQuestion('Hafıza eşitleme')
+        .any((a) => a.id == 'cloudmemory'), isFalse);
   });
 
   test('More specific history topic wins without forwarding raw text', () {
