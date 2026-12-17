@@ -23,3 +23,5 @@ Remaining before distribution:
 No live server, stable branch, App Store release, or production user data was changed.
 
 Unity S2S requires explicit activation by Unity support and a configured secret callback. The app's capability gate stays closed unless the API advertises `pin_capability: s2s-v1`. Only opaque single-use tokens go to Unity; no prayer, chat or Firebase UID is provided. The production adapter must verify callbacks independently of client results.
+
+Production SQL migration, conditional FastAPI adapter, signature verification and a source-hash-checked overlay generator are staged under production-backend/. The live server and capability remain unchanged. PostgreSQL fixture and Python signature tests are configured in Production PostgreSQL pin staging; real schema, proxy, Unity and device acceptance remain blocking.

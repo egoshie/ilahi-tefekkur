@@ -30,6 +30,10 @@ jobs:
       PGDATABASE: huzur_test
     steps:
       - uses: actions/checkout@v7
+      - name: Check Python adapter and callback signature
+        run: |
+          python3 -m compileall -q production-backend/app production-backend/prepare_patch.py
+          python3 -m unittest discover -s production-backend/tests -p 'test_*.py'
       - name: Exercise staged migration on PostgreSQL
         run: |
           set -euo pipefail
