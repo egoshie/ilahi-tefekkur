@@ -35,9 +35,6 @@ const PRODUCT_IDS = new Set([
 const LIFETIME_ID = 'com.ilahi.tefekkur.lifetime_access';
 
 const {updateQuota} = require('./ai-quota');
-const {validatePreferences} = require('./adaptive-preferences');
-const {correctionHandler} = require('./adaptive-corrections');
-const functionsV1 = require('firebase-functions/v1');
 
 const APPLE_APP_ID = defineString('APPLE_APP_ID', {
   default: '',
@@ -1047,59 +1044,5 @@ exports.appStoreServerNotifications = onRequest(
 
       res.status(400).send('Invalid notification');
     }
-  },
-);
-
-
-// Explicitly synchronized presentation settings only, never chat contents.
-exports.adaptivePreferences = onCall(
-  {enforceAppCheck: true, consumeAppCheckToken: true},
-  async (request) => {
-    const uid = requireUser(request);
-    requireAppCheck(request);
-    if (request.auth.token.firebase?.sign_in_provider !== 'apple.com') {
-      throw new HttpsError('permission-denied', 'Apple sign-in required.');
-    }
-    const data = request.data;
-    const ref = db.collection('adaptivePreferences').doc(uid);
-    if (data?.action === 'read' && Object.keys(data).length === 1) {
-      const snap = await ref.get();
-      return {preferences: snap.exists ? validatePreferences(snap.data()) : null};
-    }
-    if (data?.action === 'delete' && Object.keys(data).length === 1) {
-      await ref.delete();
-      return {deleted: true};
-    }
-    if (data?.action === 'save' && Object.keys(data).length === 2) {
-      let preferences;
-      try {
-        preferences = validatePreferences(data.preferences);
-      } catch {
-        throw new HttpsError('invalid-argument', 'Invalid preferences.');
-      }
-      await ref.set(preferences);
-      return {preferences};
-    }
-    throw new HttpsError('invalid-argument', 'Invalid operation.');
-  },
-);
-
-exports.deleteAdaptivePreferencesForAccount = functionsV1.region(REGION)
-  .auth.user().onDelete(async (user) => {
-    await db.collection('adaptivePreferences').doc(user.uid).delete();
-    await db.collection('adaptiveCorrectionQuota').doc(user.uid).delete();
-  });
-
-// Shared, address-only source suggestions. Never store chat text here.
-exports.adaptiveCorrections = onCall(
-  {enforceAppCheck: true, consumeAppCheckToken: true},
-  async (request) => {
-    const uid = requireUser(request);
-    requireAppCheck(request);
-    if (request.auth.token.firebase?.sign_in_provider !== 'apple.com') {
-      throw new HttpsError('permission-denied', 'Apple sign-in required.');
-    }
-    return correctionHandler(db, request.data, uid,
-      request.auth.token.huzurSourceReviewer === true, HttpsError);
   },
 );

@@ -163,24 +163,6 @@ void main() {
   Future<void> settle() =>
       Future<void>.delayed(const Duration(milliseconds: 5));
 
-  test('Selected verse range advances only inside its bounds', () async {
-    final audio = make();
-    final selected = fatiha.sublist(1, 3);
-    expect(await audio.startSurahPlaylist(selected, startIndex: 0,
-        advanceVerseRange: true), isTrue);
-    expect(audio.state.currentIndex, 0);
-    decks.last.complete(duplicate: true);
-    await settle();
-    expect(audio.state.currentIndex, 1);
-    expect(decks.length, 2);
-    decks.last.complete();
-    await settle();
-    expect(audio.state.currentIndex, 1);
-    expect(audio.state.completedSurahCount, 0);
-    expect(decks.length, 2);
-  });
-
-
   test('All 114 full recordings stay on the Alafasy surah endpoints', () {
     for (int n = 1; n <= 114; n++) {
       expect(QuranBackgroundAudioNotifier.surahSources(n), [

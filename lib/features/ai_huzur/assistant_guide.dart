@@ -1,4 +1,3 @@
-import '../../core/services/adaptive_release_scope.dart';
 import '../../core/services/database_seeder.dart';
 import '../../core/services/offline_sacred_repository.dart';
 import '../../l10n/language.dart';
@@ -18,11 +17,8 @@ String surahName(int n, String lang) => switch (lang) {
 class GuideAction {
   final String name;
   final int? number;
-  final int? firstVerse, lastVerse;
-  const GuideAction._(this.name, [this.number, this.firstVerse, this.lastVerse]);
-  String get id => firstVerse != null
-      ? '$name:$number:$firstVerse:$lastVerse'
-      : number == null ? name : '$name:$number';
+  const GuideAction._(this.name, [this.number]);
+  String get id => number == null ? name : '$name:$number';
   String get marker => '[[HUZUR_ACTION:$id]]';
   static const tabs = {
     'home': 0,
@@ -33,20 +29,12 @@ class GuideAction {
     'planner': 5
   };
   static const _keywords = {
-    'memory': 'kisisel hafiza|hafiza ayarlari|personal memory|memory settings|الذاكرة الشخصية',
-    'cloudmemory': 'hafiza esitleme|bulut hafizasi|memory sync|مزامنة الذاكرة',
-    'hifzpro': 'hifz pro|akilli tekrar takvimi|smart review calendar|الحفظ الاحترافي',
-    'zikrpro': 'zikir pro|dhikr pro|zikir istatistikleri|dhikr statistics|احصائيات الذكر',
-    'calendar': 'hicri takvim|hijri calendar|التقويم الهجري',
-    'worship': 'ibadet rehberi|abdest rehberi|wudu guide|worship guide|دليل الوضوء',
-    'mosques': 'yakin camiler|cami bul|nearby mosques|المساجد القريبة',
-    'studio': 'story studio|story studyosu|hikaye studyosu|استوديو القصص',
     'rewards':
         'huzur odulleri|huzur odullerini|huzur rewards|rewards|oduller|مكافات هوزور|مكافات',
     'profile':
         'profil|profilim|profilimi|hesabimi|profile|settings|ayarlar|dil secimi|account deletion|الملف الشخصي|حسابي|الاعدادات',
     'community':
-        'dua birak|dua sabitle|duayi sabitle|dua toplulugu|topluluk dualari|pin prayer|share a prayer|community prayers|ادعية المجتمع|شارك دعاء|تثبيت الدعاء',
+        'dua birak|dua toplulugu|topluluk dualari|share a prayer|community prayers|ادعية المجتمع|شارك دعاء',
     'world': 'huzur dunya|huzur dunyayi|huzur world|عالم هوزور',
     'names':
         'esma|esmaul husna|esmaul husnayi|esmaul|names of allah|99 names|اسماء الله الحسنى',
@@ -76,23 +64,7 @@ class GuideAction {
   };
 
   static GuideAction? parse(String id) {
-    if (id == 'cloudmemory' && !AdaptiveReleaseScope.cloudPreferences) {
-      return null;
-    }
     if (_keywords.containsKey(id)) return GuideAction._(id);
-    final verses = RegExp(
-        r'^listenverses:([1-9]\d{0,2}):([1-9]\d{0,2}):([1-9]\d{0,2})$')
-        .firstMatch(id);
-    if (verses != null) {
-      final n = int.parse(verses[1]!);
-      final a = int.parse(verses[2]!);
-      final b = int.parse(verses[3]!);
-      if (!References.valid(n, a) || !References.valid(n, b) ||
-          b < a || b - a >= 30) {
-        return null;
-      }
-      return GuideAction._('listenverses', n, a, b);
-    }
     final match = RegExp(r'^(open|listen):([1-9]\d{0,2})$').firstMatch(id);
     if (match == null) return null;
     final n = int.parse(match[2]!);
@@ -100,7 +72,7 @@ class GuideAction {
   }
 
   static final _tag =
-      RegExp(r'\[\[HUZUR_ACTION:([a-z]+(?::[1-9]\d{0,2}){0,3})\]\]');
+      RegExp(r'\[\[HUZUR_ACTION:([a-z]+(?::[1-9]\d{0,2})?)\]\]');
   static Iterable<GuideAction> fromMessage(
       String answer, String question) sync* {
     final allowed = forQuestion(question).map((a) => a.id).toSet();
@@ -110,33 +82,7 @@ class GuideAction {
     }
   }
 
-  /// Only a user-requested contiguous range can become an audio action.
-  static GuideAction? requestedVersePlayback(String question) {
-    final text = fold(question);
-    if (!RegExp('dinle|okut|listen|recit|play |استمع|سماع|شغل|تلاوة')
-        .hasMatch(text)) {
-      return null;
-    }
-    try {
-      final refs = References.parse(question, maxVerses: 30);
-      if (refs.isEmpty || refs.any((a) => a.book != 0)) return null;
-      final start = refs.first;
-      for (var i = 0; i < refs.length; i++) {
-        if (refs[i].chapter != start.chapter ||
-            refs[i].verse != start.verse + i) {
-          return null;
-        }
-      }
-      return GuideAction._('listenverses', start.chapter, start.verse,
-          refs.last.verse);
-    } on SourceProblem {
-      return null;
-    }
-  }
-
   static List<GuideAction> forQuestion(String question) {
-    final playback = requestedVersePlayback(question);
-    if (playback != null) return [playback];
     final text = fold(question);
     final audio = RegExp('dinle|okut|listen|recit|play |استمع|سماع|شغل|تلاوة')
         .hasMatch(text);
@@ -152,23 +98,13 @@ class GuideAction {
     }
     return [
       for (final entry in _keywords.entries)
-        if ((entry.key != 'cloudmemory' || AdaptiveReleaseScope.cloudPreferences) &&
-            hasTerm(text, entry.value)) GuideAction._(entry.key)
+        if (hasTerm(text, entry.value)) GuideAction._(entry.key)
     ].take(3).toList();
   }
 
   String label(AppLocalizations t) => switch (name) {
         'open' => t.aiOpenSurah(surahName(number!, t.localeName)),
         'listen' => t.listenToSurah,
-        'listenverses' => '${t.adaptiveListenVerses} · ${surahName(number!, t.localeName)} ${firstVerse == lastVerse ? firstVerse : '$firstVerse–$lastVerse'}',
-        'memory' => t.adaptiveMemoryTitle,
-        'cloudmemory' => t.adaptiveCloudTitle,
-        'hifzpro' => t.hifzProSmartReviewCalendar,
-        'zikrpro' => t.dhikrProStatistics,
-        'calendar' => t.calendarTitle,
-        'worship' => t.guide,
-        'mosques' => t.mosques,
-        'studio' => t.huzurStoryStudio,
         'home' => t.openHuzurHome,
         'quran' => t.openQuranAndScriptures,
         'hifz' => t.openMemorizationAcademy,
@@ -249,9 +185,9 @@ class References {
       verse >= 1 &&
       verse <= OfflineSacredRepository.kSurahAyahCounts[surah - 1];
 
-  static List<VerseAddress> parse(String input, {int maxVerses = 6}) {
+  static List<VerseAddress> parse(String input) {
     final text = fold(
-        input.replaceAll(RegExp(r'(?<=[\d٠-٩۰-۹])\s*(?:-|ile|to|إلى)\s*(?=[\d٠-٩۰-۹])', caseSensitive: false), '–'));
+        input.replaceAll(RegExp(r'(?<=[\d٠-٩۰-۹])\s*-\s*(?=[\d٠-٩۰-۹])'), '–'));
     final result = <VerseAddress>{};
     void add(int book, int chapter, int first, int last) {
       if (first <= 0 ||
@@ -264,10 +200,10 @@ class References {
                   last > 200)) {
         throw SourceProblem.missing;
       }
-      if (last - first >= maxVerses) throw SourceProblem.limit;
+      if (last - first >= 6) throw SourceProblem.limit;
       for (int v = first; v <= last; v++) {
         result.add((book: book, chapter: chapter, verse: v));
-        if (result.length > maxVerses) throw SourceProblem.limit;
+        if (result.length > 6) throw SourceProblem.limit;
       }
     }
 

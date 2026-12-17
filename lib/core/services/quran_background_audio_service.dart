@@ -143,8 +143,7 @@ class QuranBackgroundAudioNotifier
   bool _adPending = false;
   int _sourceIndex = 0, _seekRevision = 0;
   // An earned but unplayed start is valid only for this account and selection.
-  (int, int?, int?)? _pendingReward;
-  bool _advanceVerseRange = false;
+  (int, int?)? _pendingReward;
 
   QuranBackgroundAudioNotifier({
     String? uid,
@@ -303,7 +302,6 @@ class QuranBackgroundAudioNotifier
   Future<bool> startSurahPlaylist(
     List<LiveAyahItem> ayahs, {
     int? startIndex,
-    bool advanceVerseRange = false,
     Future<bool> Function()? requestReward,
   }) async {
     if (!mounted || ayahs.isEmpty || _adPending) return false;
@@ -318,13 +316,7 @@ class QuranBackgroundAudioNotifier
     }
     final full = startIndex == null;
     final item = ayahs[index];
-    if (advanceVerseRange && (full || ayahs.length > 30 ||
-        index != 0 || ayahs.indexed.any((entry) =>
-            entry.$2.numberInSurah != item.numberInSurah + entry.$1))) {
-      return false;
-    }
-    final key = (number, full ? null : item.numberInSurah,
-        advanceVerseRange ? ayahs.last.numberInSurah : null);
+    final key = (number, full ? null : item.numberInSurah);
     final revision = ++_revision;
     final uid = _uid;
     final speed = state.playbackSpeed;
@@ -332,7 +324,6 @@ class QuranBackgroundAudioNotifier
         state.mode == (full ? RecitationMode.surah : RecitationMode.ayah)
             ? state.repeatMode
             : QuranRepeatMode.off;
-    _advanceVerseRange = advanceVerseRange;
     _retire();
     if (state.hasActiveSession) unawaited(_media('clearNowPlaying'));
     state = QuranAudioPlaybackState(
@@ -578,12 +569,6 @@ class QuranBackgroundAudioNotifier
     }
     final player = _player;
     if (player == null) return;
-    if (_advanceVerseRange && repeat != QuranRepeatMode.ayah &&
-        state.currentIndex + 1 < list.length) {
-      state = state.copyWith(currentIndex: state.currentIndex + 1);
-      await _open();
-      return;
-    }
     // Keep the verse available for manual previous/next, without advancing.
     try {
       await player.pause().timeout(_controlTimeout);

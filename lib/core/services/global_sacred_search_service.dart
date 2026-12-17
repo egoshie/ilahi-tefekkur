@@ -41,32 +41,6 @@ typedef _Query = ({
 typedef _Hit = ({int book, int chapter, int verse, String text});
 
 class GlobalSacredSearchService {
-  // Only the original Arabic text is evidence for a visual transcript.
-  // Scan until a second exact word-boundary match disproves uniqueness.
-  static int? uniqueArabicIndex(
-      ({String term, List<MushafVerse> verses}) query) {
-    final term = TurkishSearchNormalizer.normalize(query.term);
-    if (term.length < 24 || term.length > 200 ||
-        term.split(' ').length < 5 ||
-        !RegExp(r'^[\u0621-\u063a\u0641-\u064a ]+$').hasMatch(term)) {
-      return null;
-    }
-    int? found;
-    for (var i = 0; i < query.verses.length; i++) {
-      final normalized = TurkishSearchNormalizer.normalize(query.verses[i].text);
-      if (!(' $normalized ').contains(' $term ')) continue;
-      if (found != null) return null;
-      found = i;
-    }
-    return found;
-  }
-
-  Future<MushafVerse?> uniqueArabicVerse(String transcript) async {
-    final all = await ScriptureLibrary.quran();
-    final index = await compute(uniqueArabicIndex, (term: transcript, verses: all));
-    return index == null ? null : all[index];
-  }
-
   static List<_Hit> _match(_Query q) {
     final term = TurkishSearchNormalizer.normalize(q.term);
     if (term.isEmpty) return [];

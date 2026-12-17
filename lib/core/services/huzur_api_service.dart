@@ -260,25 +260,6 @@ class HuzurApiService {
     return decoded;
   }
 
-  // The signed Unity callback, not the client, grants pin progress.
-  Future<Map<String, dynamic>> beginDuaPin(String postId, String uid) =>
-      _duaAuthenticatedPost(
-        '/v1/dua/posts/${Uri.encodeComponent(postId)}/pin',
-        expectedUid: uid,
-      );
-
-  Future<Map<String, dynamic>> duaPinStatus(String intent, String uid) =>
-      _duaAuthenticatedPost(
-        '/v1/dua/pins/${Uri.encodeComponent(intent)}/status',
-        expectedUid: uid,
-      );
-
-  Future<Map<String, dynamic>> issueDuaPinAd(String intent, String uid) =>
-      _duaAuthenticatedPost(
-        '/v1/dua/pins/${Uri.encodeComponent(intent)}/ad',
-        expectedUid: uid,
-      );
-
   Future<Map<String, dynamic>> getDuaPosts({int limit = 30}) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {

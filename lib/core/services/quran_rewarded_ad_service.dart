@@ -129,14 +129,9 @@ class QuranRewardedAdService {
   static Future<RewardedAdOutcome> showReward({
     required bool Function() stillEligible,
     bool Function()? readyToPresent,
-    String? pinRewardToken,
   }) async {
     const unavailable = RewardedAdOutcome(RewardedAdResult.unavailable);
     const disabled = RewardedAdOutcome(RewardedAdResult.disabled);
-    if (pinRewardToken != null &&
-        !RegExp(r'^[a-f0-9]{48}$').hasMatch(pinRewardToken)) {
-      return unavailable;
-    }
     if (_busy || !_supported || !stillEligible()) return unavailable;
     final session = _epoch;
     bool eligible() => session == _epoch && stillEligible();
@@ -183,11 +178,8 @@ class QuranRewardedAdService {
 
       if (!await readyForAd() || !eligible()) return unavailable;
       stage = 'show';
-      final shown = await (pinRewardToken == null
-              ? _bridge.invokeMethod<String>('showRewarded', placementId)
-              : _bridge.invokeMethod<String>('showRewardedPin', {
-                  'placement': placementId, 'token': pinRewardToken,
-                }))
+      final shown = await _bridge
+          .invokeMethod<String>('showRewarded', placementId)
           .timeout(const Duration(minutes: 3, seconds: 2));
       if (!await adsAllowed()) return disabled;
       if (!eligible()) return unavailable;

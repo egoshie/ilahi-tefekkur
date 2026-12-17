@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ilahi_tefekkur/core/services/scripture_library.dart';
-import 'package:ilahi_tefekkur/core/services/global_sacred_search_service.dart';
 import 'package:ilahi_tefekkur/features/ai_huzur/assistant_guide.dart';
 import 'package:ilahi_tefekkur/features/ai_huzur/assistant_sources.dart';
 import 'package:ilahi_tefekkur/features/ai_huzur/assistant_media.dart';
@@ -267,23 +266,6 @@ void main() {
       expect(await wiki.lookup(topic, 'en'), isNull);
     }
   });
-  test('Visual transcript matching uses only Arabic text and rejects ambiguity',
-      () {
-    const phrase = 'هذا نص عربي طويل للاختبار فقط';
-    MushafVerse row(int id, String arabic, String translation) =>
-        MushafVerse(id, [1, id, 1, 1, arabic, translation, '', '']);
-    final first = row(1, phrase, '');
-    final other = row(2, 'نص مختلف', phrase);
-    expect(GlobalSacredSearchService.uniqueArabicIndex(
-        (term: phrase, verses: [first, other])), 0);
-    expect(GlobalSacredSearchService.uniqueArabicIndex(
-        (term: phrase, verses: [first, row(2, phrase, '')])), isNull);
-    expect(GlobalSacredSearchService.uniqueArabicIndex(
-        (term: phrase, verses: [other])), isNull);
-    expect(GlobalSacredSearchService.uniqueArabicIndex(
-        (term: 'نص', verses: [first])), isNull);
-  });
-
   test('Only a unique local Arabic text match supplies an image reference',
       () async {
     final s = Study([]);

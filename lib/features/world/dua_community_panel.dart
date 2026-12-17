@@ -1,4 +1,3 @@
-import '../../core/services/adaptive_release_scope.dart';
 import '../../l10n/geography.dart';
 import '../../l10n/language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/huzur_api_service.dart';
-import 'dua_pin_panel.dart';
 import '../../core/services/pricing_and_premium_service.dart';
 import '../paywall/liquid_glass_paywall.dart';
 
@@ -39,7 +37,6 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   bool _restrictionLoading = true;
   Map<String, dynamic>? _communityRestriction;
   bool _loadFailed = false, _accessFailed = false;
-  bool _pinEnabled = false;
   int _generation = 0, _accessGeneration = 0;
   Timer? _poll;
   final Set<String> _supported = {};
@@ -106,8 +103,6 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       }
       setState(() {
         _posts = posts;
-        _pinEnabled = AdaptiveReleaseScope.prayerPins &&
-            response['pin_capability'] == 's2s-v1';
         _loadFailed = false;
       });
     } catch (e) {
@@ -930,25 +925,6 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
         ));
   }
 
-  Future<void> _pinPost(String id) async {
-    final uid = widget.uid;
-    if (!_pinEnabled || uid == null || _communityRestriction != null ||
-        _restrictionLoading || _accessFailed || _busyPosts.contains(id)) {
-      return;
-    }
-    setState(() => _busyPosts.add(id));
-    try {
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => DuaPinPanel(api: _api, uid: uid, postId: id),
-      );
-      if (mounted) await _loadPosts();
-    } finally {
-      if (mounted) setState(() => _busyPosts.remove(id));
-    }
-  }
-
   Widget _buildPostCard(Map<String, dynamic> post) {
     final id = post['id']?.toString() ?? '';
     final country = post['country_name']?.toString() ?? context.l10n.worldShort;
@@ -1009,8 +985,6 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                       if (publicId != null && publicId.isNotEmpty) {
                         _blockUser(publicId);
                       }
-                    } else if (action == 'pin') {
-                      _pinPost(id);
                     } else if (action == 'delete') {
                       _deleteOwnPost(id);
                     } else {
@@ -1047,11 +1021,6 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                         value: 'block',
                         child: Text(context.l10n.blockUser),
                       ),
-                    if (_pinEnabled && _signedIn && post['is_mine'] == true)
-                      PopupMenuItem(
-                        value: 'pin',
-                        child: Text(context.l10n.pinPrayer),
-                      ),
                     if (_signedIn && post['is_mine'] == true)
                       PopupMenuItem(
                         value: 'delete',
@@ -1061,18 +1030,6 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 ),
             ],
           ),
-          if (_pinEnabled && post['pinned_until'] is int)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(children: [
-                const Icon(Icons.push_pin_rounded, color: _gold, size: 15),
-                const SizedBox(width: 6),
-                Expanded(child: Text(
-                  context.l10n.pinSuccess,
-                  style: const TextStyle(color: _gold, fontSize: 12),
-                )),
-              ]),
-            ),
           const SizedBox(height: 9),
           Text(
             body,
