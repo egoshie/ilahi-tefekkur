@@ -1,5 +1,6 @@
 """Read-only App Store Connect check, scoped to the iOS app, release and build."""
 import base64
+import re
 import json
 import os
 import subprocess
@@ -82,11 +83,44 @@ def related(data, row, name):
                  item["type"] == link.get("type") and item["id"] == link.get("id")), None)
 
 
-def recent(key, app, release, build):
+def build_number(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,4}(?:\.[0-9]{1,2}){0,2}", value):
+        raise SystemExit("Unverified CFBundleVersion format")
+    parts = tuple(map(int, value.split(".")))
+    if not parts[0]:
+        raise SystemExit("Non-positive CFBundleVersion")
+    return parts + (0,) * (3 - len(parts))
+
+
+def guard_order(page, key, release, build, uploads=False):
+    candidate = build_number(build)
+    # Check both build and delivery history. Never follow a URL
+    # from the API with authorization outside this collection/app.
+    for row in page["data"]:
+        attrs = row["attributes"]
+        if uploads:
+            train = {"version": attrs.get("cfBundleShortVersionString"),
+                     "platform": attrs.get("platform")}
+            number = attrs.get("cfBundleVersion")
+        else:
+            train = (related(page, row, "preReleaseVersion") or {}).get("attributes", {})
+            number = attrs.get("version")
+        if not train.get("platform") or not train.get("version") or not number:
+            raise SystemExit("Incomplete build history; upload blocked")
+        if train["platform"] == "IOS" and train["version"] == release:
+            if build_number(number) >= candidate:
+                raise SystemExit(f"Blocked duplicate or lower build {build}; Apple iOS {release}: {number}")
+    if page.get("links", {}).get("next"):
+        raise SystemExit("Incomplete build history (additional pages); upload blocked")
+
+
+def recent(key, app, release, build, *, verify_order=False):
     # Apple may return no results for a compound preReleaseVersion filter.
     # Verify the exact release through the actual relationship instead.
     data = document(key, "builds", {"filter[app]": app, "sort": "-uploadedDate",
                                      "include": "preReleaseVersion,buildBetaDetail", "limit": 100})
+    if verify_order:
+        guard_order(data, key, release, build)
     matches = []
     for index, row in enumerate(data["data"]):
         attrs = row["attributes"]
@@ -108,6 +142,8 @@ def recent(key, app, release, build):
     # A delivery can exist before Apple has indexed a build. Do not upload again.
     delivery = document(key, "apps/" + app + "/buildUploads",
                         {"sort": "-uploadedDate", "include": "build", "limit": 50})
+    if verify_order:
+        guard_order(delivery, key, release, build, True)
     for index, row in enumerate(delivery["data"]):
         attrs = row["attributes"]
         version, number = attrs.get("cfBundleShortVersionString"), attrs.get("cfBundleVersion")
@@ -128,6 +164,7 @@ def recent(key, app, release, build):
 
 
 def check(key, bundle, release, build, mode):
+    build_number(build)
     apps = get(key, "apps", {"filter[bundleId]": bundle, "limit": 2})
     if len(apps) != 1 or apps[0]["attributes"]["bundleId"] != bundle:
         raise SystemExit("Cannot identify the App Store Connect app")
@@ -137,7 +174,7 @@ def check(key, bundle, release, build, mode):
     for attempt in range(31):
         builds = [] if mode == "status" else get(key, "builds", filters)
         if not builds:
-            builds = recent(key, apps[0]["id"], release, build)
+            builds = recent(key, apps[0]["id"], release, build, verify_order=mode == "before")
         if len(builds) > 1 or (builds and builds[0]["attributes"]["version"] != build):
             raise SystemExit("Ambiguous Apple build result")
         state = builds[0]["attributes"]["processingState"] if builds else "NOT_VISIBLE"

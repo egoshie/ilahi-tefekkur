@@ -2,7 +2,7 @@ name: Crystal iOS compile check (no distribution)
 
 on:
   push:
-    branches: [feature/crystal-18.0-ads-prep]
+    branches: [feature/crystal-18.0-ads-prep, feature/crystal-99.99.99-adaptive]
     paths:
       - '.github/workflows/crystal_ios_compile_check.yml'
       - 'pubspec.yaml'
@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   compile:
-    if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep'
+    if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive'
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -73,4 +73,10 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build
           test -d "$RUNNER_TEMP/CrystalCompile/Build/Products/Release-iphoneos/Runner.app"
+          APP="$RUNNER_TEMP/CrystalCompile/Build/Products/Release-iphoneos/Runner.app"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          for file in "$APP/Info.plist" "$APP"/PlugIns/*.appex/Info.plist; do
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$file")" = "99.99.99"
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$file")" = "1.0.0"
+          done
           echo "Unsigned compile only. No signed IPA, deployment, or App Store upload."

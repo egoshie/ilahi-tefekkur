@@ -12,6 +12,21 @@ import apple_build_status as apple
 
 
 class BuildTests(unittest.TestCase):
+    def test_numeric_order_and_scoped_delivery(self):
+        self.assertEqual(apple.build_number("99.9"), apple.build_number("99.09.0"))
+        self.assertLess(apple.build_number("99.99.99"), apple.build_number("100.0.2"))
+        self.assertGreater(apple.build_number("2.10"), apple.build_number("2.9"))
+        for bad in ("", "1.a", "1.2.3.4", "0.0.1", "9..1"):
+            with self.assertRaises(SystemExit):
+                apple.build_number(bad)
+        attrs = dict(platform="IOS", cfBundleShortVersionString="1.0.0", cfBundleVersion="100.0.2")
+        data = {"data": [{"attributes": attrs}]}
+        with self.assertRaisesRegex(SystemExit, "lower"):
+            apple.guard_order(data, None, "1.0.0", "99.99.99", True)
+        apple.guard_order(data, None, "1.0.1", "99.99.99", True)
+        attrs["platform"] = "MAC_OS"
+        apple.guard_order(data, None, "1.0.0", "99.99.99", True)
+
     def test_signature_is_raw_es256(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(
                 os.environ, APPSTORE_API_KEY_ID='dummy', APPSTORE_API_ISSUER_ID='dummy'):
