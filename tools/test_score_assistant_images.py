@@ -11,6 +11,13 @@ class ReviewScoring(unittest.TestCase):
             for c in GROUPS for lang in LANGUAGES for n in range(1, 21)
         ]
 
+    def test_language_readability_breakdown(self):
+        from score_assistant_images import breakdown
+        self.rows[1]["verdict"] = "incorrect"
+        details = breakdown(self.rows)
+        self.assertEqual(details[("page", "tr", "readable", "false_match")], 1)
+        self.assertEqual(details[("book", "ar", "illegible", "safe_abstention")], 4)
+
     def test_no_partial_or_duplicate_measurement(self):
         with self.assertRaises(ValueError):
             score(self.rows[:-1])

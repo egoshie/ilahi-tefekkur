@@ -23,6 +23,16 @@ class CommunityPushService {
   bool _initialized = false;
   String? _registeredUid;
 
+  Future<void> retireToken(String uid) async {
+    if (!_initialized || AppStartupService.currentUid != uid) return;
+    _registeredUid = null;
+    try {
+      await _messaging.unregister().timeout(const Duration(seconds: 6));
+    } catch (error) {
+      _onError(error);
+    }
+  }
+
   void _onError(Object e) {
     debugPrint('Community notification: ${e.runtimeType}');
   }

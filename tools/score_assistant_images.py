@@ -32,9 +32,24 @@ def score(rows):
     return passed, p, lower
 
 
+def breakdown(rows):
+    score(rows)
+    details = Counter()
+    for r in rows:
+        readable = int(r["sample"]) <= 16
+        outcome = {"abstain": "missed" if readable else "safe_abstention",
+                   "correct": "correct" if readable else "unsupported",
+                   "incorrect": "false_match"}[r["verdict"]]
+        details[(r["category"], r["language"], "readable" if readable else "illegible", outcome)] += 1
+    return details
+
+
 if __name__ == "__main__":
     with open(sys.argv[1], encoding="utf-8-sig", newline="") as source:
-        counts, accuracy, floor = score(csv.DictReader(source))
+        rows = list(csv.DictReader(source))
+        counts, accuracy, floor = score(rows)
+    for group, count in sorted(breakdown(rows).items()):
+        print(*group, count)
     for group in GROUPS:
         print(f"{group} {counts[group]}/60")
     print(f"Overall {accuracy:.2%} • Wilson lower bound (95% CI) {floor:.2%}")

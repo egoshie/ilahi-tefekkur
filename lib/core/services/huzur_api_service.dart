@@ -373,21 +373,15 @@ class HuzurApiService {
           signedTransaction: proof,
           expectedUid: expectedUid,
           allowLegacyClaim: false),
-      publish: () async {
-        try {
-          return await _duaAuthenticatedPost(
-            "/v1/dua/posts",
-            expectedUid: expectedUid,
-            body: {"body": body, "country_code": countryCode},
-            operationId: operationId,
-          );
-        } on HuzurApiException catch (e) {
-          if (e.statusCode == null) throw DuaSubmission.uncertain;
-          rethrow;
-        } catch (_) {
-          throw DuaSubmission.uncertain;
-        }
-      },
+      publish: () => _duaAuthenticatedPost(
+        "/v1/dua/posts",
+        expectedUid: expectedUid,
+        body: {"body": body, "country_code": countryCode},
+        operationId: operationId,
+      ).onError<HuzurApiException>((error, stack) {
+        if (error.statusCode == null) throw DuaSubmission.uncertain;
+        Error.throwWithStackTrace(error, stack);
+      }),
     );
   }
 

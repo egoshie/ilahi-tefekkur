@@ -19,11 +19,12 @@ void main() {
       expect(request['expectedRevision'], rev);
       rev++;
       value = request['preferences'];
-      if (value is Map)
+      if (value is Map) {
         expect(
             (value as Map).keys,
             unorderedEquals(
                 ['detail', 'format', 'answerLanguage', 'learning']));
+      }
     }
     return {'revision': rev, 'preferences': value};
   }

@@ -1,3 +1,4 @@
+import '../../core/services/community_push_service.dart';
 import '../ai_huzur/adaptive_cloud.dart';
 import '../ai_huzur/adaptive_memory.dart';
 import '../../core/services/dua_submission.dart';
@@ -135,7 +136,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     try {
       final uid = AppStartupService.currentUid;
-      if (uid != null) AdaptiveCloud.cancel(uid);
+      if (uid != null) {
+        AdaptiveCloud.cancel(uid);
+        await CommunityPushService.instance.retireToken(uid);
+        if (AppStartupService.currentUid != uid) return;
+      }
       await FirebaseAuth.instance
           .signOut()
           .timeout(const Duration(seconds: 30));
@@ -215,6 +220,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       // Önce geliştiricinin kontrolündeki sunucu verilerini sil.
       // Bu adım başarısızsa Apple/Firebase hesabı silinmez; kullanıcı tekrar deneyebilir.
+      await CommunityPushService.instance.retireToken(user.uid);
       await _api.deleteMyAccount(expectedUid: user.uid);
       if (AppStartupService.currentUid != user.uid) {
         throw StateError('Account changed during deletion');
