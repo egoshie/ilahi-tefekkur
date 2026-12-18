@@ -350,6 +350,10 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
       if (action == null || !_valid) return;
       final current = await AdaptiveMemory.read(_owner);
       if (!_valid) return;
+      if (action != 'delete' && !current.enabled) {
+        _showMessage(t.adaptiveEnableFirst);
+        return;
+      }
       if (action == 'save') {
         await AdaptiveCloud.upload(_owner, current);
       } else if (action == 'read') {

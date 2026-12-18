@@ -824,7 +824,7 @@
   "pinSlots": "Bugün kalan reklam başlatma hakkı (yarıda kalanlar dahil)",
   "pinnedPrayers": "Sabitlenen dualar",
   "adaptiveMemoryTitle": "Kişisel hafıza",
-  "adaptiveMemoryLocal": "Tercihler yalnızca bu cihazda ve bu hesap için saklanır. İzin verirsen ilgili eski sohbetler ve seçtiğin anlatım tercihleri AI yanıtına dahil edilir.",
+  "adaptiveMemoryLocal": "Bu cihazda bu hesap için seçtiğin tercihler saklanır. Önceki sohbetlerden ilgili kesitler yalnız ayrıca izin verirsen yanıtlarda kullanılır. Bir tercihi sıfırlamak için varsayılanını seç. Kapatmak tüm tercihleri ve varsa eşitlenen kopyayı temizler.",
   "adaptivePreviousChats": "Önceki sohbetlerden yararlan",
   "adaptiveDetail": "Yanıt uzunluğu",
   "adaptiveBrief": "Kısa",
@@ -875,5 +875,6 @@
   "adaptiveReviewEmpty": "Bekleyen kaynak önerisi yok.",
   "adaptiveRetryConfirm": "Önceki yanıt korunur. Aynı soru yeni bir metin isteği olarak gönderilir; eski görsel eklenmez. Standart hesaplarda mevcut reklam ve erişim koşulları geçerlidir.",
   "adaptiveOpenReady": "İlgili bölümü aşağıdaki düğmeyle açabilirsin.",
-  "adaptiveIncorrect": "Yanlış bilgi bildir"
+  "adaptiveIncorrect": "Yanlış bilgi bildir",
+  "adaptiveEnableFirst": "Önce bu cihazda kişisel hafızayı açın."
 }

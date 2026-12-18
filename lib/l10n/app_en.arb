@@ -824,7 +824,7 @@
   "pinSlots": "Ad starts left today (attempts count)",
   "pinnedPrayers": "Pinned prayers",
   "adaptiveMemoryTitle": "Personal memory",
-  "adaptiveMemoryLocal": "Preferences are stored only on this device for this account. If enabled, relevant past chats and selected preferences can be included in AI requests.",
+  "adaptiveMemoryLocal": "Choices are stored on this device for this account. Only with separate consent are relevant past chat excerpts used in answers. Select a default to reset one choice. Turning memory off clears settings, including any synced copy.",
   "adaptivePreviousChats": "Use earlier chats",
   "adaptiveDetail": "Answer length",
   "adaptiveBrief": "Brief",
@@ -875,5 +875,6 @@
   "adaptiveReviewEmpty": "No pending source suggestions.",
   "adaptiveRetryConfirm": "The previous answer is kept. The same question is sent as a new text request without the old image. Standard accounts follow the existing reward and access requirements.",
   "adaptiveOpenReady": "Use the button below to open the selection.",
-  "adaptiveIncorrect": "Flag incorrect information"
+  "adaptiveIncorrect": "Flag incorrect information",
+  "adaptiveEnableFirst": "Turn on personal memory on this device first."
 }

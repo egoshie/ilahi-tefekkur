@@ -94,6 +94,16 @@ class AdaptiveCloud {
     guard();
     if (!join && link == null) return AdaptiveMemory.read(uid);
     final local = await AdaptiveMemory.read(uid);
+    guard();
+    if (!local.enabled && !eraseAll && link?['pending'] != 'delete') {
+      // Explicitly turning on sync can never opt a device into memory.
+      if (join) throw StateError('Local memory consent required');
+      return null;
+    }
+    if (link?['pending'] == 'delete' && edit != null && !eraseAll) {
+      await AdaptiveMemory.clear(uid);
+      throw StateError('Deletion is pending');
+    }
     final pending = eraseAll
         ? 'delete'
         : edit != null
@@ -115,7 +125,18 @@ class AdaptiveCloud {
     final head = data['revision'] as int;
     // Deletion wins over queued edits. On a newer head, discard stale
     // writes and present a conflict rather than silently overwriting it.
-    final conflict = pending == 'save' && (base ?? 0) != head;
+    final newConsent = join &&
+        edit?.enabled == true &&
+        link == null &&
+        data['preferences'] == null;
+    final conflict = pending == 'save' && (base ?? 0) != head && !newConsent;
+    // A lost acknowledgement must not wipe a newer choice made elsewhere.
+    if (pending == 'delete' &&
+        !eraseAll &&
+        head != base &&
+        data['preferences'] != null) {
+      throw StateError('Confirm deletion of the newer revision');
+    }
     if (pending == 'delete' ||
         pending == 'save' && !conflict && local.enabled) {
       data = await call(uid, {
@@ -134,6 +155,7 @@ class AdaptiveCloud {
     }
     final raw = data['preferences'];
     if (raw == null) {
+      if (pending == null && link == null && head == 0) return null;
       await AdaptiveMemory.clear(uid);
       guard();
       await unlink(uid);

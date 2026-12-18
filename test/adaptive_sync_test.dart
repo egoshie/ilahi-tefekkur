@@ -77,15 +77,45 @@ void main() {
     expect((await AdaptiveMemory.read('a')).enabled, isFalse);
     expect(value, isNull);
   });
+  test('Only fresh explicit consent can restart sync after deletion', () async {
+    await AdaptiveCloud.reconcile('a',
+        join: true, edit: first, transport: remote);
+    await AdaptiveCloud.reconcile('a', eraseAll: true, transport: remote);
+    final before = calls;
+    expect((await AdaptiveCloud.forRequest('a', transport: remote)).enabled,
+        isFalse);
+    expect(calls, before);
+    expect(
+        (await AdaptiveCloud.reconcile('a',
+                join: true, edit: update, transport: remote))
+            ?.learning,
+        'examples');
+    expect(rev, 3);
+  });
+
+  test(
+      'Do not silently enable personalization when downloading without consent',
+      () async {
+    rev = 7;
+    value = {'format': 'steps', 'detail': 'brief'};
+    await expectLater(
+        AdaptiveCloud.reconcile('b', join: true, transport: remote),
+        throwsStateError);
+    expect((await AdaptiveMemory.read('b')).enabled, isFalse);
+    expect(calls, 0);
+  });
+
   test('Late read after logout has no side effects', () async {
     final response = Completer<Map<String, dynamic>>();
     final start = Completer<void>();
+    await first.save('ale');
     final task = AdaptiveCloud.reconcile('ale', join: true, transport: (_, __) {
       start.complete();
       return response.future;
     });
     await start.future;
     AdaptiveCloud.cancel('ale');
+    await AdaptiveMemory.clear('ale');
     response.complete({'preferences': first.toJson(), 'revision': 2});
     await expectLater(task, throwsStateError);
     expect((await AdaptiveMemory.read('ale')).enabled, isFalse);
