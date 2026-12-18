@@ -107,7 +107,7 @@
   "huzurFaithAssistantShort": "HUZUR DİNİ ASİSTAN",
   "preparingAnAnswer": "Yanıt hazırlanıyor ",
   "aiDataSharingConsent": "AI veri paylaşım izni",
-  "toGenerateAnAnswerHuzurSends": "İzin verirsen sorun, seçtiğin görsel ve önceki sohbetlerinden ilgili bölümler, kendinle ilgili paylaştığın bilgiler dahil, Firebase AI Logic aracılığıyla Google Gemini’ye gönderilir. Sorular ve yanıtlar bu cihazda saklanır. Görseller geçmişe kaydedilmez. Asistan yalnızca Apple ile giriş yaptıktan sonra kullanılabilir. İlgili yerel kaynaklar ve yalnızca ayrıca onaylarsan Wikipedia özeti de gönderilir.",
+  "toGenerateAnAnswerHuzurSends": "Onay verirsen sorun, seçtiğin görsel, bu sohbetin ilgili bölümleri ve yerel kaynaklar Firebase AI Logic aracılığıyla Google Gemini’ye gönderilir. Sunum tercihlerin ve diğer sohbetlerden ilgili bölümler yalnızca kendi ayarlarını ayrı ayrı açarsan eklenir. Önceki mesajlarda paylaştığın kişisel bilgiler de bu bölümlerde yer alabilir. Wikipedia özeti için ayrıca izin istenir. Yazışmalar bu cihazda saklanır. Görseller geçmişe kaydedilmez. Asistan için Apple ile giriş gerekir.",
   "providersMayProcessTechnicalDataSuch": "İstek sırasında IP adresi ve bağlantı gibi teknik bilgiler de ilgili hizmet sağlayıcılar tarafından işlenebilir. Google ve Firebase hizmetlerinin veri saklama ve işleme koşulları kendi güncel şartlarına tabidir. Huzur bu sağlayıcıların sistemlerindeki saklama sürelerini bağımsız olarak belirlemez.",
   "doNotSendPasswordsIdNumbers": "Lütfen şifre, kimlik numarası, finansal bilgi veya başkalarına ait özel/hassas bilgileri göndermemeye dikkat et.",
   "iUnderstandAndExplicitlyConsentTo": "Bu veri aktarımını anladım ve açıkça kabul ediyorum.",

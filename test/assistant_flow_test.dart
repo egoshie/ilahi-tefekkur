@@ -45,6 +45,7 @@ class _Memory extends ChatMemory {
 class _Service extends AssistantService {
   final actions = <String>[];
   final prompts = <List<Part>>[];
+  final instructions = <String>[];
   int rewards = 0;
   int completed = 0;
   Completer<String>? delayed;
@@ -80,6 +81,7 @@ class _Service extends AssistantService {
   @override
   Future<String> generate(String? uid, String instruction, List<Part> parts,
       {required bool Function() active}) async {
+    instructions.add(instruction);
     prompts.add(parts);
     if (delayed != null) return delayed!.future;
     if (failed) throw TimeoutException('private error');
@@ -195,6 +197,15 @@ void main() {
     expect(service.prompts, isEmpty);
     expect(find.textContaining('[AI-configuration]'), findsOneWidget);
     expect(await AccountQuestionRewards.earned('owner'), isFalse);
+  });
+  testWidgets('The app guide must agree with long same-surah playback',
+      (w) async {
+    final service = _Service()..failed = false;
+    await _open(w, service, _Memory(), uid: 'owner', paid: true);
+    await _send(w, 'Sesli okuma nasıl çalışır?');
+    expect(
+        service.instructions.single.contains('en fazla 30 ardışık'), isFalse);
+    expect(service.instructions.single.contains('aynı sure'), isTrue);
   });
   testWidgets('Premium cannot double-send or save a response after logout',
       (w) async {

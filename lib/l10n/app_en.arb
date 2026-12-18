@@ -107,7 +107,7 @@
   "huzurFaithAssistantShort": "HUZUR FAITH ASSISTANT",
   "preparingAnAnswer": "Preparing an answer…",
   "aiDataSharingConsent": "AI data sharing consent",
-  "toGenerateAnAnswerHuzurSends": "With your consent, your question, any selected image and relevant excerpts of previous chats, including personal details you shared, go to Google Gemini via Firebase AI Logic. Text is saved on this device. Images aren’t saved in history. The assistant requires Sign in with Apple. Relevant local sources are included. A Wikipedia extract is sent only if you separately approve the search.",
+  "toGenerateAnAnswerHuzurSends": "With your consent, your question, any image you select, relevant parts of this conversation and local sources go to Google Gemini via Firebase AI Logic. Your presentation preferences and excerpts from other chats are included only if you enable each setting. Excerpts may contain personal details you shared. Wikipedia extracts require separate permission. Chat text is saved on this device. Images are not saved in history. Sign in with Apple is required.",
   "providersMayProcessTechnicalDataSuch": "Providers may process technical data such as your IP address and connection details. Google and Firebase handle and retain data under their current terms. Huzur does not independently control their retention periods.",
   "doNotSendPasswordsIdNumbers": "Do not send passwords, ID numbers, financial details or others’ private or sensitive information.",
   "iUnderstandAndExplicitlyConsentTo": "I understand and explicitly consent to this data transfer.",
