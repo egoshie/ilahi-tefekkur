@@ -207,6 +207,37 @@ void main() {
         service.instructions.single.contains('en fazla 30 ardışık'), isFalse);
     expect(service.instructions.single.contains('aynı sure'), isTrue);
   });
+  testWidgets(
+      'Answer tools stay accessible and never spend a reward on feedback or cancelled retry',
+      (w) async {
+    final service = _Service();
+    final memory = _Memory()
+      ..thread =
+          ChatThread.start(const ChatTurn('Selam', 'İlk satır\nİkinci satır'));
+    await _open(w, service, memory, uid: 'owner');
+    final feedback = find.byTooltip(appText.adaptiveUnhelpful);
+    await w.ensureVisible(feedback);
+    await w.pumpAndSettle();
+    expect(find.byType(SelectionArea), findsWidgets);
+    expect(w.getSize(feedback).shortestSide, greaterThanOrEqualTo(48));
+    expect(find.bySemanticsLabel(appText.adaptiveUnhelpful), findsOneWidget);
+    await w.tap(feedback);
+    await w.pumpAndSettle();
+    expect(memory.thread!.turns.single.feedback, 'unhelpful');
+    await w.pump(const Duration(seconds: 6));
+    await w.pumpAndSettle();
+    final retry = find.byTooltip(appText.adaptiveRetryDraft);
+    await w.ensureVisible(retry);
+    await w.pumpAndSettle();
+    await w.tap(retry);
+    await w.pumpAndSettle();
+    expect(find.text(appText.adaptiveRetryConfirm), findsOneWidget);
+    await w.tap(find.text(appText.cancel));
+    await w.pumpAndSettle();
+    expect(service.rewards, 0);
+    expect(service.prompts, isEmpty);
+    expect(w.takeException(), isNull);
+  });
   testWidgets('Premium cannot double-send or save a response after logout',
       (w) async {
     final service = _Service()..delayed = Completer<String>();

@@ -109,6 +109,7 @@ class GuideAction {
       RegExp(r'\[\[HUZUR_ACTION:([a-z]+(?::[1-9]\d{0,2}){0,3})\]\]');
   static Iterable<GuideAction> fromMessage(
       String answer, String question) sync* {
+    if (!answer.contains('[[HUZUR_ACTION:')) return;
     final allowed = forQuestion(question).map((a) => a.id).toSet();
     for (final id in _tag.allMatches(answer).map((m) => m[1]!).toSet()) {
       final action = parse(id);

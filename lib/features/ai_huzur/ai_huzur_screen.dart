@@ -1782,6 +1782,35 @@ class _ChatMessage {
   });
 }
 
+/// Use a single ink surface for the row. Each action keeps a 48pt hit area,
+/// focus traversal, long-press description and accessibility semantics.
+class _AnswerAction extends StatelessWidget {
+  final String tooltip;
+  final Widget icon;
+  final VoidCallback onPressed;
+  final Color color;
+  const _AnswerAction(
+      {required this.tooltip,
+      required this.icon,
+      required this.onPressed,
+      this.color = Colors.white70});
+  @override
+  Widget build(BuildContext context) => Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+          message: tooltip,
+          excludeFromSemantics: true,
+          child: InkResponse(
+              onTap: onPressed,
+              radius: 22,
+              child: SizedBox.square(
+                  dimension: 48,
+                  child: Center(
+                      child: IconTheme(
+                          data: IconThemeData(color: color), child: icon))))));
+}
+
 class _MessageBubble extends StatelessWidget {
   final _ChatMessage message;
   final ValueChanged<GuideAction> onAction;
@@ -1847,7 +1876,7 @@ class _MessageBubble extends StatelessWidget {
                                       fontWeight: FontWeight.w700,
                                       color: _gold))),
                           if (!message.isTyping)
-                            IconButton(
+                            _AnswerAction(
                                 tooltip: t.aiCopyAnswer,
                                 icon: const Icon(Icons.copy_rounded,
                                     size: 18, color: Colors.white70),
@@ -1897,9 +1926,10 @@ class _MessageBubble extends StatelessWidget {
                             padding: EdgeInsets.only(top: 14),
                             child: _TypingIndicator())
                       else if (user || !text.contains('\n'))
-                        SelectableText(text, style: style)
+                        SelectionArea(child: Text(text, style: style))
                       else
-                        SelectableText.rich(TextSpan(style: style, children: [
+                        SelectionArea(
+                            child: Text.rich(TextSpan(style: style, children: [
                           for (final line in text.split('\n').indexed)
                             TextSpan(
                                 text: '${line.$1 > 0 ? '\n' : ''}${line.$2}',
@@ -1909,7 +1939,7 @@ class _MessageBubble extends StatelessWidget {
                                         fontWeight: FontWeight.w700,
                                         color: _gold)
                                     : null)
-                        ])),
+                        ]))),
                       if (!user && !message.isTyping) ...[
                         if (cards.isNotEmpty) ...[
                           const Divider(color: Colors.white12, height: 26),
@@ -1993,53 +2023,57 @@ class _MessageBubble extends StatelessWidget {
                                   label: Text(a.label(t)),
                                   onPressed: () => onAction(a))),
                         if (message.turnIndex != null)
-                          Wrap(spacing: 2, children: [
-                            for (final item in [
-                              (
-                                'helpful',
-                                Icons.thumb_up_outlined,
-                                t.adaptiveHelpful
-                              ),
-                              (
-                                'unhelpful',
-                                Icons.thumb_down_outlined,
-                                t.adaptiveUnhelpful
-                              ),
-                              (
-                                'wrong',
-                                Icons.flag_outlined,
-                                t.adaptiveIncorrect
-                              ),
-                              (
-                                'correct',
-                                Icons.edit_note_rounded,
-                                t.adaptiveWrong
-                              ),
-                            ])
-                              IconButton(
-                                tooltip: item.$3,
-                                color: message.feedback == item.$1
-                                    ? _gold
-                                    : Colors.white60,
-                                icon: Icon(item.$2, size: 18),
-                                onPressed: () => onFeedback(item.$1),
-                              ),
-                            IconButton(
-                              tooltip: t.adaptiveRetryDraft,
-                              icon: const Icon(Icons.refresh_rounded, size: 18),
-                              onPressed: onRetry,
-                            ),
-                            if (AdaptiveReleaseScope.sharedCorrections &&
-                                TopicPassages.matchingTopics(message.question)
-                                        .length ==
-                                    1)
-                              IconButton(
-                                tooltip: t.adaptiveSuggestSource,
-                                icon: const Icon(Icons.fact_check_outlined,
-                                    size: 18),
-                                onPressed: onCorrection,
-                              ),
-                          ]),
+                          Material(
+                              type: MaterialType.transparency,
+                              child: Wrap(spacing: 2, children: [
+                                for (final item in [
+                                  (
+                                    'helpful',
+                                    Icons.thumb_up_outlined,
+                                    t.adaptiveHelpful
+                                  ),
+                                  (
+                                    'unhelpful',
+                                    Icons.thumb_down_outlined,
+                                    t.adaptiveUnhelpful
+                                  ),
+                                  (
+                                    'wrong',
+                                    Icons.flag_outlined,
+                                    t.adaptiveIncorrect
+                                  ),
+                                  (
+                                    'correct',
+                                    Icons.edit_note_rounded,
+                                    t.adaptiveWrong
+                                  ),
+                                ])
+                                  _AnswerAction(
+                                    tooltip: item.$3,
+                                    color: message.feedback == item.$1
+                                        ? _gold
+                                        : Colors.white60,
+                                    icon: Icon(item.$2, size: 18),
+                                    onPressed: () => onFeedback(item.$1),
+                                  ),
+                                _AnswerAction(
+                                  tooltip: t.adaptiveRetryDraft,
+                                  icon: const Icon(Icons.refresh_rounded,
+                                      size: 18),
+                                  onPressed: onRetry,
+                                ),
+                                if (AdaptiveReleaseScope.sharedCorrections &&
+                                    TopicPassages.matchingTopics(
+                                                message.question)
+                                            .length ==
+                                        1)
+                                  _AnswerAction(
+                                    tooltip: t.adaptiveSuggestSource,
+                                    icon: const Icon(Icons.fact_check_outlined,
+                                        size: 18),
+                                    onPressed: onCorrection,
+                                  ),
+                              ])),
                       ]
                     ]))));
   }
