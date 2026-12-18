@@ -94,10 +94,7 @@ class GuideAction {
       final n = int.parse(verses[1]!);
       final a = int.parse(verses[2]!);
       final b = int.parse(verses[3]!);
-      if (!References.valid(n, a) ||
-          !References.valid(n, b) ||
-          b < a ||
-          b - a >= 30) {
+      if (!References.valid(n, a) || !References.valid(n, b) || b < a) {
         return null;
       }
       return GuideAction._(id.split(':').first, n, a, b);
@@ -127,7 +124,7 @@ class GuideAction {
       return null;
     }
     try {
-      final refs = References.parse(question, maxVerses: 30);
+      final refs = References.parse(question, maxVerses: 286);
       if (refs.isEmpty || refs.any((a) => a.book != 0)) return null;
       final start = refs.first;
       for (var i = 0; i < refs.length; i++) {
@@ -171,12 +168,18 @@ class GuideAction {
 
   static List<GuideAction> forQuestion(String question) {
     final playback = passage(question);
+    if (playback != null) return [playback];
     try {
-      References.parse(question, maxVerses: 30);
+      final addresses = References.parse(question, maxVerses: 286);
+      if (addresses.isNotEmpty &&
+          RegExp('dinle|okut|listen|recit|play |استمع|سماع|شغل|تلاوة')
+              .hasMatch(fold(question))) {
+        // Several disjoint verses must never become a whole-surah listen.
+        return [];
+      }
     } on SourceProblem {
       return [];
     }
-    if (playback != null) return [playback];
     final text = fold(question);
     final audio = RegExp('dinle|okut|listen|recit|play |استمع|سماع|شغل|تلاوة')
         .hasMatch(text);

@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/v42_models.dart';
 import 'pricing_and_premium_service.dart';
 import 'app_startup_service.dart';
+import 'offline_sacred_repository.dart';
 
 enum RecitationMode { surah, ayah }
 
@@ -320,7 +321,9 @@ class QuranBackgroundAudioNotifier
     final item = ayahs[index];
     if (advanceVerseRange &&
         (full ||
-            ayahs.length > 30 ||
+            item.numberInSurah < 1 ||
+            ayahs.last.numberInSurah >
+                OfflineSacredRepository.kSurahAyahCounts[number - 1] ||
             index != 0 ||
             ayahs.indexed.any((entry) =>
                 entry.$2.numberInSurah != item.numberInSurah + entry.$1))) {

@@ -123,7 +123,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
             last == null ||
             first < 1 ||
             last < first ||
-            last - first >= 30) {
+            last > _ayahs.length) {
           return;
         }
         final selected = _ayahs
@@ -134,10 +134,12 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                 .any((entry) => entry.$2.numberInSurah != first + entry.$1)) {
           return;
         }
-        started = await audio.startSurahPlaylist(selected,
-            startIndex: 0,
-            advanceVerseRange: true,
-            requestReward: _requestSurahReward);
+        started = selected.length == _ayahs.length
+            ? await _startSurahWithPremiumGate(audio)
+            : await audio.startSurahPlaylist(selected,
+                startIndex: 0,
+                advanceVerseRange: true,
+                requestReward: _requestSurahReward);
       } else {
         started = await _startSurahWithPremiumGate(audio);
       }

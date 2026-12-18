@@ -27,7 +27,13 @@ void main() {
         'listenverses:12:86:92');
     expect(GuideAction.requestedVersePlayback('İnşirah 94:9 dinle'), isNull);
     expect(GuideAction.parse('listenverses:12:92:86'), isNull);
-    expect(GuideAction.parse('listenverses:2:1:31'), isNull);
+    // The local player is bounded by the actual source; generated context
+    // stays limited to six verses independently.
+    expect(GuideAction.parse('listenverses:2:1:31')?.lastVerse, 31);
+    expect(GuideAction.parse('listenverses:2:1:287'), isNull);
+    expect(GuideAction.passage('Play 2:1–286')?.lastVerse, 286);
+    expect(GuideAction.forQuestion('Yusuf 12:86, 12:92 dinle'), isEmpty);
+    expect(() => References.parse('2:1–31'), throwsA(SourceProblem.limit));
     expect(GuideAction.requestedVersePlayback('Yasin Suresini dinle'), isNull);
     expect(
         GuideAction.fromMessage('[[HUZUR_ACTION:listenverses:2:255:255]]',
