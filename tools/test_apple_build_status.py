@@ -27,6 +27,19 @@ class BuildTests(unittest.TestCase):
         attrs["platform"] = "MAC_OS"
         apple.guard_order(data, None, "1.0.0", "99.99.99", True)
 
+    def test_adaptive_candidate_requires_complete_older_apple_history(self):
+        attrs = dict(platform="IOS", cfBundleShortVersionString="1.0.0",
+                     cfBundleVersion="100.0.2")
+        page = {"data": [{"attributes": attrs}]}
+        apple.guard_order(page, None, "1.0.0", "100.0.3", uploads=True)
+        with self.assertRaisesRegex(SystemExit, "additional pages"):
+            apple.guard_order({**page, "links": {"next": "more"}}, None,
+                              "1.0.0", "100.0.3", uploads=True)
+        for prior in ("100.0.3", "100.0.4"):
+            attrs["cfBundleVersion"] = prior
+            with self.assertRaisesRegex(SystemExit, "duplicate or lower"):
+                apple.guard_order(page, None, "1.0.0", "100.0.3", uploads=True)
+
     def test_signature_is_raw_es256(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(
                 os.environ, APPSTORE_API_KEY_ID='dummy', APPSTORE_API_ISSUER_ID='dummy'):

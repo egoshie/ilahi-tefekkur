@@ -4,7 +4,7 @@ import 'package:ilahi_tefekkur/features/ai_huzur/adaptive_cloud.dart';
 import 'package:ilahi_tefekkur/features/ai_huzur/reviewed_sources.dart';
 
 void main() {
-  test('99.99.99 keeps unverified online additions unavailable', () async {
+  test('100.0.3 keeps unverified online additions unavailable', () async {
     expect(AdaptiveReleaseScope.prayerPins, isFalse);
     expect(AdaptiveReleaseScope.cloudPreferences, isFalse);
     expect(AdaptiveReleaseScope.sharedCorrections, isFalse);
