@@ -73,7 +73,8 @@ class DuaSubmission {
     }
 
     try {
-      final pending = await read();
+      final saved = await read();
+      final pending = saved?['rejected'] == true ? null : saved;
       check();
       final id = pending?['id'] as String? ?? _id();
       if (pending != null) {
@@ -111,11 +112,25 @@ class DuaSubmission {
         if (!acknowledged(result)) throw uncertain;
         await clear();
       } on HuzurApiException catch (e) {
-        if (e.apiCode == 'result_unknown' || e.apiCode == 'submission_conflict') {
+        if (e.apiCode == 'result_unknown' ||
+            e.apiCode == 'submission_conflict') {
           rethrow;
         }
         // A refusal before publication or a definite validation rejection.
-        if (pending == null) await clear();
+        // A refused request may be edited even after a route change.
+        // Keep the text, but never reuse the ID for an edited submission.
+        if (pending == null && current()) {
+          if (!await prefs.setString(
+              _key,
+              jsonEncode({
+                'body': body,
+                'country': country,
+                'id': id,
+                'rejected': true
+              }))) {
+            await prefs.reload();
+          }
+        }
         rethrow;
       } catch (_) {
         throw uncertain;

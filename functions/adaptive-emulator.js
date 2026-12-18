@@ -69,4 +69,3 @@ test('Anonymous reference requires explicit consent and verified admin review', 
   await op({action: 'reject', id: next.id}, true);
   await assert.rejects(op({...approve, id: next.id, expectedRevision: 3}, true));
 });
-

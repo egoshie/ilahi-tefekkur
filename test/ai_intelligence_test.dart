@@ -45,6 +45,12 @@ void main() {
     expect(list.last['arabic'], contains('تَثْرِيبَ'));
     expect(list.first['neighbor context, not for citation'], contains('85.'));
     expect(s.contextJson.length, lessThan(4000));
+    expect(s.contextJson, contains('Jacob (Yaqub)'));
+    expect(s.contextJson, contains('Joseph (Yusuf)'));
+    expect(() => s.checkAnswer('Yusuf dedi [[S1]]', t),
+        throwsA(SourceProblem.unsupported));
+    expect(() => s.checkAnswer('Jacob spoke [[S2]]', t),
+        throwsA(SourceProblem.unsupported));
     expect(s.checkAnswer('Yakup [[S1]]\nYusuf [[S2]]', t), contains('12:92'));
     for (final body in [
       'Ayet “bu metin kaynakta mevcut değildir”',

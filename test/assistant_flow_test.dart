@@ -241,6 +241,27 @@ void main() {
     });
   }
 
+  for (final q in [
+    'Bakara Suresi’nin 255. ayetini dinlet.',
+    'Yusuf Suresi’nin 86 ile 92. ayetleri arasını oku.',
+    'Yusuf 86’dan 92’ye kadar dinlet.',
+    'Dua Bırak bölümünü aç.',
+    'Huzur Ödülleri’ne git.'
+  ]) {
+    testWidgets('Local route waits for a tap, without an AI reward: $q',
+        (w) async {
+      final service = _Service();
+      final memory = _Memory();
+      await _open(w, service, memory, uid: 'owner');
+      await _send(w, q);
+      expect(service.rewards, 0);
+      expect(service.prompts, isEmpty);
+      expect(memory.thread?.turns.single.answer, contains('[[HUZUR_ACTION:'));
+      expect(find.byType(AiHuzurScreen), findsOneWidget);
+      expect(w.takeException(), isNull);
+    });
+  }
+
   testWidgets('Invalid verse fails locally before model or reward request',
       (w) async {
     final service = _Service()..failed = false;

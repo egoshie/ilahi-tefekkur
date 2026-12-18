@@ -164,6 +164,18 @@ class Study {
     body = body.replaceAllMapped(RegExp(r'\[\[S(\d+)\]\]'), (m) {
       final number = int.tryParse(m[1]!) ?? 0;
       if (number < 1 || number > cards.length) throw SourceProblem.unsupported;
+      final key = cards[number - 1].key;
+      if (key == 'q:12:86' || key == 'q:12:92') {
+        final line =
+            fold(body.substring(0, m.start).split(RegExp(r'[\n.!?]')).last);
+        final wrong =
+            key == 'q:12:86' ? 'yusuf|joseph|يوسف' : 'yakup|yakub|jacob|يعقوب';
+        if (RegExp('(?:^| )(?:$wrong)(?: (?:said|spoke|dedi|konusuyor|konusur))?\$')
+                .hasMatch(line) ||
+            RegExp('(?:konusan|speaker|قال) (?:$wrong)\$').hasMatch(line)) {
+          throw SourceProblem.unsupported;
+        }
+      }
       return '〔${cards[number - 1].title}〕';
     });
     if (body.contains('[[')) throw SourceProblem.unsupported;

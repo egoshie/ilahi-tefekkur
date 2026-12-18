@@ -76,4 +76,3 @@ async function changeSettings(db, uid, data, ErrorType) {
 }
 
 module.exports = {validatePreferences, changeSettings, removePersonalData, closedRef};
-

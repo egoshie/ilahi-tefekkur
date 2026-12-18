@@ -288,8 +288,10 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
           ref.read(premiumServiceProvider).accountUid != widget.uid) {
         return;
       }
-      _uncertain = pending != null;
-      if (pending != null) _draft = pending['body'];
+      _uncertain = pending != null && pending['rejected'] != true;
+      if (pending != null && (_draft.isEmpty || _uncertain)) {
+        _draft = pending['body'];
+      }
       _composerError = _uncertain ? context.l10n.submissionUnknown : null;
       await showModalBottomSheet<void>(
         context: context,
@@ -485,7 +487,14 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                                 !sheetContext.mounted) {
                               return;
                             }
-                            await DuaSubmission(widget.uid!).clear();
+                            try {
+                              await DuaSubmission(widget.uid!).clear();
+                            } catch (_) {
+                              if (mounted) {
+                                _message(appText.couldNotCompleteThisActionTry);
+                              }
+                              return;
+                            }
                             if (mounted && sheetContext.mounted) {
                               Navigator.pop(sheetContext);
                             }
@@ -593,9 +602,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
         _message(appText.yourCommunityAccessHasBeenRestricted);
       } else {
         final apiError = error is HuzurApiException ? error : null;
-        _uncertain = await DuaSubmission(widget.uid!)
-            .read()
-            .then((v) => v != null, onError: (_) => true);
+        _uncertain = await DuaSubmission(widget.uid!).read().then(
+            (v) => v != null && v['rejected'] != true,
+            onError: (_) => true);
         if (!mounted) return;
         _composerError = switch ((apiError?.apiCode, apiError?.statusCode)) {
           ('result_unknown', _) => appText.submissionUnknown,

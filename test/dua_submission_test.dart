@@ -4,6 +4,7 @@ import 'package:ilahi_tefekkur/core/services/huzur_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Api extends HuzurApiService {
+  bool refuse = false;
   final operations = <String?>[];
   bool fail = true, legacy = false, found = false;
   static const ack = {
@@ -17,6 +18,7 @@ class Api extends HuzurApiService {
       required String expectedUid,
       String? operationId}) async {
     operations.add(operationId);
+    if (refuse) throw const HuzurApiException('invalid', statusCode: 422);
     return fail ? {'created': true} : ack;
   }
 
@@ -31,6 +33,23 @@ class Api extends HuzurApiService {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  test(
+      'A definite refusal keeps an editable draft without reusing the receipt key',
+      () async {
+    final api = Api()..refuse = true;
+    addTearDown(api.close);
+    final draft = DuaSubmission('A');
+    await expectLater(draft.send(api, 'first draft', 'TR', current: () => true),
+        throwsA(isA<HuzurApiException>()));
+    expect((await DuaSubmission('A').read())?['rejected'], isTrue);
+    expect((await draft.read())?['body'], 'first draft');
+    api
+      ..refuse = false
+      ..fail = false;
+    await draft.send(api, 'edited version', 'TR', current: () => true);
+    expect(api.operations.toSet(), hasLength(2));
+    expect(await draft.read(), isNull);
+  });
   for (final mode in ['legacy', 'found', 'retry']) {
     test('Incomplete POST survives restart / $mode', () async {
       final api = Api()
