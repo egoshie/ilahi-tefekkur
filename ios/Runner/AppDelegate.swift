@@ -268,8 +268,13 @@ private final class RewardRequest: NSObject, UADSRewardedShowDelegate {
         self.reply = reply
     }
 
-    func run(_ argument: Any?) {
-        guard argument as? String == placement,
+    func run(_ argument: Any?, pinRequest: Bool) {
+        let pin = argument as? [String: String]
+        let token = pin?["token"]
+        let validPin = !loading && pin?["placement"] == placement &&
+            pin?.count == 2 &&
+            token?.range(of: "^[a-f0-9]{48}$", options: .regularExpression) != nil
+        guard (pinRequest ? validPin : argument as? String == placement),
               UIApplication.shared.applicationState == .active else {
             finish("inactive")
             return
@@ -300,7 +305,8 @@ private final class RewardRequest: NSObject, UADSRewardedShowDelegate {
             finish("inactive")
             return
         }
-        let config = UADSShowConfigurationBuilder().with(viewController: host).build()
+        let builder = UADSShowConfigurationBuilder().with(viewController: host)
+        let config = token.map { builder.with(customRewardString: $0).build() } ?? builder.build()
         video.show(config, delegate: self)
     }
 
@@ -459,7 +465,7 @@ WidgetCenter.shared.reloadAllTimelines()
                       url.scheme == "https", url.host == "maps.apple.com"
                 else { result(false); return }
                 UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
-            case "loadRewarded", "showRewarded":
+            case "loadRewarded", "showRewarded", "showRewardedPin":
                 guard let self = self, self.rewardRequest == nil else { result("busy"); return }
                 let loading = call.method == "loadRewarded"
                 let video = loading ? nil : self.loadedReward
@@ -479,7 +485,7 @@ WidgetCenter.shared.reloadAllTimelines()
                     result(value)
                 }
                 self.rewardRequest = request
-                request.run(call.arguments)
+                request.run(call.arguments, pinRequest: call.method == "showRewardedPin")
             case "reportRewarded":
                 var mail = URLComponents()
                 mail.scheme = "mailto"

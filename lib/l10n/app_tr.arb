@@ -811,5 +811,16 @@
   "submissionRejected": "Dua metnini, ülkeyi ve topluluk kurallarını kontrol et.",
   "submissionService": "Hizmete şu anda ulaşılamıyor. Taslağın korunuyor.",
   "submissionDiscard": "Bekleyen taslağı kaldır",
-  "submissionDiscardWarning": "Önce akışa bak. Paylaşılmış bir dua silinmez. Bu cihazdaki bekleyen taslak ve işlem bağlantısı silinecek."
+  "submissionDiscardWarning": "Önce akışa bak. Paylaşılmış bir dua silinmez. Bu cihazdaki bekleyen taslak ve işlem bağlantısı silinecek.",
+  "pinPrayer": "Duayı sabitle",
+  "pinRules": "İki doğrulanmış ödüllü reklamla duan 5 saat üstte görünür. Günde en fazla iki sabitleme. İsteğe bağlıdır.",
+  "pinAds": "Reklam",
+  "pinRemaining": "Kalan hak",
+  "pinReset": "Yenilenme",
+  "pinSuccess": "Dua sabitlendi",
+  "pinStart": "Sabitleme başlat",
+  "pinUnavailable": "Sabitleme şu anda kullanılamıyor.",
+  "pinPending": "Reklam doğrulaması bekleniyor. Tekrar kontrol et.",
+  "pinSlots": "Bugün kalan reklam başlatma hakkı (yarıda kalanlar dahil)",
+  "pinnedPrayers": "Sabitlenen dualar"
 }

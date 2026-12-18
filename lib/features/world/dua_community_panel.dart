@@ -1,4 +1,5 @@
 import '../../core/services/dua_submission.dart';
+import '../../core/services/adaptive_release_scope.dart';
 import '../../l10n/geography.dart';
 import '../../l10n/language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/huzur_api_service.dart';
+import 'dua_pin_panel.dart';
 import '../../core/services/pricing_and_premium_service.dart';
 import '../paywall/liquid_glass_paywall.dart';
 
@@ -39,6 +41,84 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   bool _restrictionLoading = true;
   Map<String, dynamic>? _communityRestriction;
   bool _loadFailed = false, _accessFailed = false;
+  bool _pinEnabled = false;
+  final _serverClock = Stopwatch();
+  int _serverAt = 0;
+  int get _now => _serverAt + _serverClock.elapsedMilliseconds;
+  List<Map<String, dynamic>> _pinned = [];
+  Timer? _pinTick;
+  Future<void> _loadPins(int generation) async {
+    final watch = Stopwatch()..start();
+    try {
+      final data =
+          await _api.getDuaPins(widget.uid).timeout(const Duration(seconds: 5));
+      if (!mounted || generation != _generation) return;
+      if (data["capability"] != "s2s-v1") throw const FormatException();
+      final server = data['server_ms'] as int;
+      final seen = <String>{};
+      final pins = (data["posts"] as List)
+          .whereType<Map<String, dynamic>>()
+          .where((p) =>
+              p["id"] is String &&
+              p['body'] is String &&
+              p['amin_count'] is int &&
+              p['pinned_until'] is int &&
+              p['pinned_until'] > server &&
+              seen.add(p["id"]))
+          .toList();
+      for (final pin in pins) {
+        for (final previous in _pinned) {
+          if (pin['id'] == previous['id'] &&
+              _supported.contains(pin['id']) &&
+              previous['amin_count'] > pin['amin_count']) {
+            pin['amin_count'] = previous['amin_count'];
+          }
+        }
+      }
+      _pinTick?.cancel();
+      setState(() {
+        _pinEnabled = true;
+        _serverAt = server + watch.elapsedMilliseconds;
+        _serverClock
+          ..reset()
+          ..start();
+        _pinned = pins;
+      });
+      if (pins.isNotEmpty) {
+        _pinTick = Timer.periodic(const Duration(seconds: 1), (timer) {
+          if (!mounted || _pinned.isEmpty) {
+            timer.cancel();
+            return;
+          }
+          if (WidgetsBinding.instance.lifecycleState !=
+              AppLifecycleState.resumed) {
+            return;
+          }
+          setState(() => _pinned.removeWhere((p) => p["pinned_until"] <= _now));
+        });
+      }
+    } catch (_) {
+      if (!mounted || generation != _generation) return;
+      _pinTick?.cancel();
+      setState(() {
+        _pinEnabled = false;
+        _pinned = [];
+      });
+    }
+  }
+
+  String _countdown(int until) {
+    final d = Duration(milliseconds: (until - _now).clamp(0, 18000000));
+    return '${d.inHours}:${(d.inMinutes % 60).toString().padLeft(2, "0")}:${(d.inSeconds % 60).toString().padLeft(2, "0")}';
+  }
+
+  bool _enoughTime(Map<String, dynamic> post) {
+    final expires = DateTime.tryParse(post['expires_at']?.toString() ?? '');
+    return post['pinned_until'] == null &&
+        expires != null &&
+        expires.millisecondsSinceEpoch - _now >= 18000000;
+  }
+
   int _generation = 0, _accessGeneration = 0;
   Timer? _poll;
   final Set<String> _supported = {};
@@ -65,6 +145,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   Future<void> _loadPosts({bool background = false}) async {
     if (!mounted) return;
     final generation = ++_generation;
+    if (AdaptiveReleaseScope.prayerPins) unawaited(_loadPins(generation));
     if (!background) {
       setState(() {
         _loading = true;
@@ -105,6 +186,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       }
       setState(() {
         _posts = posts;
+
         _loadFailed = false;
       });
     } catch (e) {
@@ -202,7 +284,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       // doğrulandı. Burada ikinci bir Firebase Premium kontrolü yok.
       // Dua API'si Firebase Auth ve App Check ile korunmaya devam eder.
       final pending = await DuaSubmission(widget.uid!).read();
-      if (!mounted || ref.read(premiumServiceProvider).accountUid != widget.uid) {
+      if (!mounted ||
+          ref.read(premiumServiceProvider).accountUid != widget.uid) {
         return;
       }
       _uncertain = pending != null;
@@ -554,6 +637,12 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
 
       if (!mounted) return;
       setState(() {
+        for (final post in _pinned) {
+          if (post['id'] == postId) {
+            _supported.add(postId);
+            post['amin_count'] = count;
+          }
+        }
         final index = _posts.indexWhere(
           (post) => post['id']?.toString() == postId,
         );
@@ -883,6 +972,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   @override
   void dispose() {
     _poll?.cancel();
+    _pinTick?.cancel();
     // A session change disposes this panel while its modal can still be open.
     final route = _composerRoute;
     if (route != null) {
@@ -978,14 +1068,45 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
               TextButton(
                   onPressed: _refreshCommunityData,
                   child: Text(context.l10n.tryAgain)),
-            ] else if (_posts.isEmpty)
+            ] else if (_posts.isEmpty && _pinned.isEmpty)
               Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(context.l10n.noPrayersSharedYet,
                       textAlign: TextAlign.center)),
-            ..._posts.map(_buildPostCard),
+            if (_pinned.isNotEmpty) ...[
+              Text(context.l10n.pinnedPrayers,
+                  style: const TextStyle(color: _gold)),
+              ..._pinned.map(_buildPostCard),
+              const Divider()
+            ],
+            ..._posts
+                .where((post) => !_pinned.any((pin) => pin['id'] == post['id']))
+                .map(_buildPostCard),
           ],
         ));
+  }
+
+  Future<void> _pinPost(String id) async {
+    final uid = widget.uid;
+    if (!_pinEnabled ||
+        uid == null ||
+        _communityRestriction != null ||
+        _restrictionLoading ||
+        _accessFailed ||
+        _busyPosts.contains(id)) {
+      return;
+    }
+    setState(() => _busyPosts.add(id));
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => DuaPinPanel(api: _api, uid: uid, postId: id),
+      );
+      if (mounted) await _loadPosts();
+    } finally {
+      if (mounted) setState(() => _busyPosts.remove(id));
+    }
   }
 
   Widget _buildPostCard(Map<String, dynamic> post) {
@@ -1048,6 +1169,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                       if (publicId != null && publicId.isNotEmpty) {
                         _blockUser(publicId);
                       }
+                    } else if (action == 'pin') {
+                      _pinPost(id);
                     } else if (action == 'delete') {
                       _deleteOwnPost(id);
                     } else {
@@ -1084,6 +1207,14 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                         value: 'block',
                         child: Text(context.l10n.blockUser),
                       ),
+                    if (_pinEnabled &&
+                        _enoughTime(post) &&
+                        _signedIn &&
+                        post['is_mine'] == true)
+                      PopupMenuItem(
+                        value: 'pin',
+                        child: Text(context.l10n.pinPrayer),
+                      ),
                     if (_signedIn && post['is_mine'] == true)
                       PopupMenuItem(
                         value: 'delete',
@@ -1093,6 +1224,19 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 ),
             ],
           ),
+          if (_pinEnabled && post['pinned_until'] is int)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(children: [
+                const Icon(Icons.push_pin_rounded, color: _gold, size: 15),
+                const SizedBox(width: 6),
+                Expanded(
+                    child: Text(
+                  '${context.l10n.pinSuccess}   \u2066${_countdown(post["pinned_until"])}\u2069',
+                  style: const TextStyle(color: _gold, fontSize: 12),
+                )),
+              ]),
+            ),
           const SizedBox(height: 9),
           Text(
             body,

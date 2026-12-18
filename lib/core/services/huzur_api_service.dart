@@ -275,6 +275,39 @@ class HuzurApiService {
     return decoded;
   }
 
+  Future<Map<String, dynamic>> getDuaPins(String? uid) async {
+    const path = '/v1/dua/pins';
+    if (uid == null) return _publicGet(path);
+    final headers = await _accountHeaders(expectedUid: uid);
+    final response = await _client
+        .get(_validatedBaseUri().resolve(path), headers: headers)
+        .timeout(const Duration(seconds: 4));
+    if (response.statusCode != 200 ||
+        FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('Unavailable');
+    }
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
+
+  // The signed Unity callback, not the client, grants pin progress.
+  Future<Map<String, dynamic>> beginDuaPin(String postId, String uid) =>
+      _duaAuthenticatedPost(
+        '/v1/dua/posts/${Uri.encodeComponent(postId)}/pin',
+        expectedUid: uid,
+      );
+
+  Future<Map<String, dynamic>> duaPinStatus(String intent, String uid) =>
+      _duaAuthenticatedPost(
+        '/v1/dua/pins/${Uri.encodeComponent(intent)}/status',
+        expectedUid: uid,
+      );
+
+  Future<Map<String, dynamic>> issueDuaPinAd(String intent, String uid) =>
+      _duaAuthenticatedPost(
+        '/v1/dua/pins/${Uri.encodeComponent(intent)}/ad',
+        expectedUid: uid,
+      );
+
   Future<Map<String, dynamic>> getDuaPosts({int limit = 30}) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {

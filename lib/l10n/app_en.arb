@@ -811,5 +811,16 @@
   "submissionRejected": "Check your text, country and the community rules.",
   "submissionService": "The service is unavailable. Your draft is safe.",
   "submissionDiscard": "Dismiss pending draft",
-  "submissionDiscardWarning": "Check the feed first. Only the pending draft and receipt key on this device will be removed. Published prayers remain."
+  "submissionDiscardWarning": "Check the feed first. Only the pending draft and receipt key on this device will be removed. Published prayers remain.",
+  "pinPrayer": "Pin prayer",
+  "pinRules": "Two verified rewarded ads pin your prayer for 5 hours. Up to two pins per day. Optional.",
+  "pinAds": "Ads",
+  "pinRemaining": "Remaining",
+  "pinReset": "Reset",
+  "pinSuccess": "Prayer pinned",
+  "pinStart": "Start pin",
+  "pinUnavailable": "Pinning is unavailable right now.",
+  "pinPending": "Waiting for ad verification. Check again.",
+  "pinSlots": "Ad starts left today (attempts count)",
+  "pinnedPrayers": "Pinned prayers"
 }
