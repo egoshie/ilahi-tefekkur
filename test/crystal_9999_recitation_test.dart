@@ -163,6 +163,46 @@ void main() {
   Future<void> settle() =>
       Future<void>.delayed(const Duration(milliseconds: 5));
 
+  test(
+      'Yusuf 86–92 plays seven sources and never starts 93, even with duplicate events',
+      () async {
+    final audio = make();
+    await audio.startSurahPlaylist(surah(12, 111).sublist(85, 92),
+        startIndex: 0, advanceVerseRange: true);
+    for (int i = 0; i < 7; i++) {
+      expect(audio.state.currentIndex, i);
+      decks.last.complete(duplicate: true);
+      await settle();
+    }
+    expect(decks.length, 7);
+    expect(audio.state.completedSurahCount, 0);
+    expect(
+        await audio.startSurahPlaylist([baqara[254]],
+            startIndex: 0, advanceVerseRange: true),
+        isTrue);
+    decks.last.complete();
+    await settle();
+    expect(decks.length, 8);
+  });
+  test('Selected verse range advances only inside its bounds', () async {
+    final audio = make();
+    final selected = fatiha.sublist(1, 3);
+    expect(
+        await audio.startSurahPlaylist(selected,
+            startIndex: 0, advanceVerseRange: true),
+        isTrue);
+    expect(audio.state.currentIndex, 0);
+    decks.last.complete(duplicate: true);
+    await settle();
+    expect(audio.state.currentIndex, 1);
+    expect(decks.length, 2);
+    decks.last.complete();
+    await settle();
+    expect(audio.state.currentIndex, 1);
+    expect(audio.state.completedSurahCount, 0);
+    expect(decks.length, 2);
+  });
+
   test('All 114 full recordings stay on the Alafasy surah endpoints', () {
     for (int n = 1; n <= 114; n++) {
       expect(QuranBackgroundAudioNotifier.surahSources(n), [

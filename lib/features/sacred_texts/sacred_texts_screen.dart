@@ -33,10 +33,13 @@ class SacredTextsScreen extends ConsumerStatefulWidget {
       {super.key,
       this.initialTab = 'quran',
       this.listenSurah,
+      this.listenFirstVerse,
+      this.listenLastVerse,
       this.listenerUid,
       this.passage});
   final String initialTab;
   final int? listenSurah;
+  final int? listenFirstVerse, listenLastVerse;
   final String? listenerUid;
   final BibleVerseItem? passage;
 
@@ -111,8 +114,33 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
           ModalRoute.of(context)?.isCurrent != true) {
         return;
       }
-      final started = await _startSurahWithPremiumGate(
-          ref.read(quranAudioProvider.notifier));
+      final audio = ref.read(quranAudioProvider.notifier);
+      final first = widget.listenFirstVerse;
+      final last = widget.listenLastVerse;
+      bool started;
+      if (first != null || last != null) {
+        if (first == null ||
+            last == null ||
+            first < 1 ||
+            last < first ||
+            last - first >= 30) {
+          return;
+        }
+        final selected = _ayahs
+            .where((a) => a.numberInSurah >= first && a.numberInSurah <= last)
+            .toList();
+        if (selected.length != last - first + 1 ||
+            selected.indexed
+                .any((entry) => entry.$2.numberInSurah != first + entry.$1)) {
+          return;
+        }
+        started = await audio.startSurahPlaylist(selected,
+            startIndex: 0,
+            advanceVerseRange: true,
+            requestReward: _requestSurahReward);
+      } else {
+        started = await _startSurahWithPremiumGate(audio);
+      }
       if (mounted && started && ModalRoute.of(context)?.isCurrent == true) {
         await showQuranAudioPlayerSheet(context);
       }

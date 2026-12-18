@@ -9,6 +9,7 @@ import '../../l10n/language.dart';
 import '../../l10n/readings.dart';
 import 'assistant_guide.dart';
 import 'history_sources.dart';
+import 'topic_passages.dart';
 
 class SourceCard {
   final String key, title;
@@ -101,22 +102,18 @@ class Study {
       return body;
     }
     try {
-      final results = await GlobalSacredSearchService()
-          .search(quote, limit: 2)
+      final verse = await GlobalSacredSearchService()
+          .uniqueArabicVerse(quote)
           .timeout(const Duration(seconds: 8));
-      if (results.length != 1) return body;
-      final verse = results.single.ayah;
-      if (verse == null ||
-          !fold(verse.arabicText).contains(quote) ||
-          !References.valid(verse.surahNumber, verse.numberInSurah)) {
+      if (verse == null || !References.valid(verse.surah, verse.number)) {
         return body;
       }
-      final n = verse.surahNumber;
-      final number = verse.numberInSurah;
+      final n = verse.surah;
+      final number = verse.number;
       _add(
           'q:$n:$number',
           '${t.aiVisualMatch} · ${surahName(n, t.localeName)} $n:$number',
-          {'kind': 'Local text match', 'arabic': verse.arabicText});
+          {'kind': 'Local text match', 'arabic': verse.text});
     } on Exception {
       // The visual description can still be used without a source match.
       return body;
@@ -209,7 +206,8 @@ class AssistantSources {
   ];
 
   static Future<Study> retrieve(String question, AppLocalizations t,
-      {required bool premium}) async {
+      {required bool premium,
+      Map<int, List<VerseAddress>> reviewed = const {}}) async {
     final text = fold(question);
     final actions = GuideAction.forQuestion(question);
     final study = Study(actions);
@@ -233,6 +231,14 @@ class AssistantSources {
       } else if (topic?.passage != null) {
         refs.addAll(References.parse(topic!.passage!));
       }
+      final quote = RegExp(r'["“«]([^"”»\n]{4,90})["”»]').firstMatch(question);
+      final curated = quote == null
+          ? TopicPassages.forQuestion(question, reviewed: reviewed)
+          : <VerseAddress>[];
+      for (final address in curated) {
+        if (refs.length >= 4) break;
+        refs.add(address);
+      }
       String? term;
       for (final row in _ideas) {
         if (hasTerm(text, row.$1)) {
@@ -240,7 +246,6 @@ class AssistantSources {
           break;
         }
       }
-      final quote = RegExp(r'["“«]([^"”»\n]{4,90})["”»]').firstMatch(question);
       term = quote?[1] ?? term;
       if (term == null && wantsBible && topic?.passage != null) {
         term = topic!.title(lang).split(' (').first;
@@ -263,7 +268,11 @@ class AssistantSources {
               words.first.replaceFirst(RegExp(r'(?:ler|lar)(?:le|la)?$'), '');
         }
       }
-      if (term != null) {
+      // Prefer deterministic local passages for supported topics. Quoted
+      // text and comparative requests still use the existing search path.
+      if (term != null &&
+          refs.length < 4 &&
+          (curated.isEmpty || quote != null || (premium && wantsBible))) {
         final results = await GlobalSacredSearchService()
             .search(term, includeBible: premium && wantsBible, limit: 6)
             .timeout(const Duration(seconds: 12));
@@ -306,6 +315,10 @@ class AssistantSources {
         study._add('q:${v.surah}:${v.number}',
             '${surahName(v.surah, lang)} ${v.surah}:${v.number}', {
           'kind': 'Quran • Tanzil',
+          if (v.surah == 12 && v.number == 86)
+            'speaker in context': 'Jacob (Yaqub) to his sons, not Joseph',
+          if (v.surah == 12 && v.number == 92)
+            'speaker in context': 'Joseph (Yusuf) to his brothers, not Jacob',
           'arabic': v.text,
           lang == 'ar' ? 'tafsir (Jalalayn)' : 'translation': v.meaning(lang),
           'neighbor context, not for citation': context.join(' / '),
