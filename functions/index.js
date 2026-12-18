@@ -35,6 +35,9 @@ const PRODUCT_IDS = new Set([
 const LIFETIME_ID = 'com.ilahi.tefekkur.lifetime_access';
 
 const {updateQuota} = require('./ai-quota');
+const {changeSettings, removePersonalData} = require('./adaptive-preferences');
+const {correctionHandler} = require('./adaptive-corrections');
+const functionsV1 = require('firebase-functions/v1');
 
 const APPLE_APP_ID = defineString('APPLE_APP_ID', {
   default: '',
@@ -1044,5 +1047,38 @@ exports.appStoreServerNotifications = onRequest(
 
       res.status(400).send('Invalid notification');
     }
+  },
+);
+
+
+// Explicitly synchronized presentation settings only, never chat contents.
+exports.adaptivePreferences = onCall(
+  {enforceAppCheck: true, consumeAppCheckToken: true},
+  async (request) => {
+    const uid = requireUser(request);
+    requireAppCheck(request);
+    if (request.auth.token.firebase?.sign_in_provider !== 'apple.com') {
+      throw new HttpsError('permission-denied', 'Apple sign-in required.');
+    }
+    return changeSettings(db, uid, request.data, HttpsError);
+  },
+);
+
+exports.deleteAdaptivePreferencesForAccount = functionsV1.region(REGION)
+  .auth.user().onDelete(async (user) => {
+    await removePersonalData(db, user.uid);
+  });
+
+// Shared, address-only source suggestions. Never store chat text here.
+exports.adaptiveCorrections = onCall(
+  {enforceAppCheck: true, consumeAppCheckToken: true},
+  async (request) => {
+    const uid = requireUser(request);
+    requireAppCheck(request);
+    if (request.auth.token.firebase?.sign_in_provider !== 'apple.com') {
+      throw new HttpsError('permission-denied', 'Apple sign-in required.');
+    }
+    return correctionHandler(db, request.data, uid,
+      request.auth.token.huzurSourceReviewer === true, HttpsError);
   },
 );
