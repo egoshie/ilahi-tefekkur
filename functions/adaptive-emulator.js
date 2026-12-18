@@ -12,7 +12,7 @@ const a = 'fixture-account-a';
 const b = 'fixture-account-b';
 const invoke = (name, uid, data, reviewer = false, app = {}) => fn[name].run({
   auth: {uid, token: {firebase: {sign_in_provider: 'apple.com'}, huzurSourceReviewer: reviewer}},
-  app, data,
+  app, data: {owner: uid, ...data},
 });
 const read = {action: 'read'};
 const save = {action: 'save', expectedRevision: 0,
@@ -31,6 +31,7 @@ test('Only attested calls. No direct client reads or writes', async () => {
 });
 
 test('Two devices contend, stale write cannot revive deletion, account closure wins', async () => {
+  await assert.rejects(invoke('adaptivePreferences', a, {...save, owner: b}));
   const op = (data) => invoke('adaptivePreferences', a, data);
   const results = await Promise.allSettled([op(save), op(save)]);
   assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);

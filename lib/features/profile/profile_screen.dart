@@ -1,3 +1,5 @@
+import '../ai_huzur/adaptive_cloud.dart';
+import '../ai_huzur/adaptive_memory.dart';
 import '../../core/services/dua_submission.dart';
 import '../rewards/huzur_rewards.dart';
 import 'developer_story.dart';
@@ -132,6 +134,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _busy = true);
 
     try {
+      final uid = AppStartupService.currentUid;
+      if (uid != null) AdaptiveCloud.cancel(uid);
       await FirebaseAuth.instance
           .signOut()
           .timeout(const Duration(seconds: 30));
@@ -231,6 +235,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       // Bu hesaba ait yerel AI iznini ve AI kullanım sayacını temizle.
       await Future.wait([
+        AdaptiveCloud.unlink(user.uid),
+        AdaptiveMemory.clear(user.uid),
         ChatMemory(user.uid).clear(),
         DuaSubmission(user.uid).clear(),
         AiPrivacyConsent.clearForAccount(user.uid),

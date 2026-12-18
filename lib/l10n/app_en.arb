@@ -843,12 +843,12 @@
   "adaptiveCorrectPrefix": "Re-evaluate the previous answer using reliable sources:",
   "adaptiveFeedbackSaved": "Feedback saved on this device.",
   "adaptiveCloudTitle": "Memory sync",
-  "adaptiveCloudInfo": "Only answer length, presentation, answer language and learning style can be saved to your account. Chats are not uploaded. Download replaces local preferences; delete removes local and cloud copies.",
+  "adaptiveCloudInfo": "Save or load to enable sync. Only four style settings are linked to your Firebase account. Chat history permission stays local. Newer server settings win conflicts. Turning memory off also clears synced settings.",
   "adaptiveCloudSave": "Save preferences to cloud",
   "adaptiveCloudLoad": "Download cloud preferences",
   "adaptiveCloudDelete": "Delete cloud preferences",
   "adaptiveCloudEmpty": "No cloud preferences found.",
-  "adaptiveCloudUnavailable": "Memory sync is unavailable. Local preferences are retained.",
+  "adaptiveCloudUnavailable": "Sync unconfirmed. Check your settings again. Pending changes will retry on reconnect.",
   "adaptiveBrand": "Huzur Intelligence",
   "adaptiveSuggestSource": "Suggest a source correction",
   "adaptiveSourceConsent": "Only a fixed topic code, chapter and verse number are sent. Your chat, name and answer are not sent. Suggestions require source review and moderator approval before use. Submission is optional.",
@@ -873,5 +873,7 @@
   "adaptiveReviewOriginal": "Bundled sources only",
   "adaptiveReviewUnavailable": "Review unavailable. Check access and connection, then refresh.",
   "adaptiveReviewEmpty": "No pending source suggestions.",
-  "adaptiveRetryConfirm": "The previous answer is kept. The same question is sent as a new text request without the old image. Standard accounts follow the existing reward and access requirements."
+  "adaptiveRetryConfirm": "The previous answer is kept. The same question is sent as a new text request without the old image. Standard accounts follow the existing reward and access requirements.",
+  "adaptiveOpenReady": "Use the button below to open the selection.",
+  "adaptiveIncorrect": "Flag incorrect information"
 }

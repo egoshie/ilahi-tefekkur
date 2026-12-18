@@ -843,12 +843,12 @@
   "adaptiveCorrectPrefix": "Önceki yanıtı güvenilir kaynaklarla yeniden değerlendir:",
   "adaptiveFeedbackSaved": "Geri bildirim bu cihazda kaydedildi.",
   "adaptiveCloudTitle": "Hafıza eşitleme",
-  "adaptiveCloudInfo": "Yalnızca yanıt uzunluğu, anlatım biçimi, yanıt dili ve öğrenme biçimi hesabına kaydedilebilir. Sohbetler yüklenmez. İndirme yerel tercihleri değiştirir; silme yerel ve bulut kopyalarını kaldırır.",
+  "adaptiveCloudInfo": "Eşitlemeyi başlatmak için kaydet veya yükle. Yalnızca dört anlatım tercihi Firebase hesabına bağlanır. Eski sohbet izni bu cihaza özeldir. Çakışmada sunucudaki yeni sürüm korunur. Kapatmak eşitlenen tercihleri de siler.",
   "adaptiveCloudSave": "Tercihleri buluta kaydet",
   "adaptiveCloudLoad": "Buluttan tercihleri al",
   "adaptiveCloudDelete": "Bulut tercihlerini sil",
   "adaptiveCloudEmpty": "Bulutta kayıtlı tercih yok.",
-  "adaptiveCloudUnavailable": "Hafıza eşitleme kullanılamıyor. Yerel tercihler korunuyor.",
+  "adaptiveCloudUnavailable": "Eşitleme doğrulanamadı. Tercihleri yeniden kontrol et. Bekleyen işlemler bağlantı kurulduğunda yeniden denenecek.",
   "adaptiveBrand": "Huzur Intelligence",
   "adaptiveSuggestSource": "Kaynak düzeltmesi öner",
   "adaptiveSourceConsent": "Yalnızca sabit konu kodu, sure ve ayet numarası gönderilir. Sohbetin, adın ve yanıtın gönderilmez. Öneri ancak kaynak incelemesi ve yönetici onayından sonra kullanılabilir. Gönderim isteğe bağlıdır.",
@@ -873,5 +873,7 @@
   "adaptiveReviewOriginal": "Yalnızca yerel kaynaklar",
   "adaptiveReviewUnavailable": "İnceleme kullanılamıyor. Yetkini ve bağlantını kontrol edip yenile.",
   "adaptiveReviewEmpty": "Bekleyen kaynak önerisi yok.",
-  "adaptiveRetryConfirm": "Önceki yanıt korunur. Aynı soru yeni bir metin isteği olarak gönderilir; eski görsel eklenmez. Standart hesaplarda mevcut reklam ve erişim koşulları geçerlidir."
+  "adaptiveRetryConfirm": "Önceki yanıt korunur. Aynı soru yeni bir metin isteği olarak gönderilir; eski görsel eklenmez. Standart hesaplarda mevcut reklam ve erişim koşulları geçerlidir.",
+  "adaptiveOpenReady": "İlgili bölümü aşağıdaki düğmeyle açabilirsin.",
+  "adaptiveIncorrect": "Yanlış bilgi bildir"
 }

@@ -143,11 +143,25 @@ class GuideAction {
     }
   }
 
+  static GuideAction? localNavigation(String question) {
+    final selected = passage(question);
+    if (selected != null) return selected;
+    final text = fold(question);
+    if (!RegExp(r'(?:^|\s)(?:ac|git|open|go to|افتح|اذهب)(?:$|\s|[.!])')
+        .hasMatch(text)) {
+      return null;
+    }
+    final actions = forQuestion(question);
+    return actions.length == 1 ? actions.single : null;
+  }
+
   static GuideAction? passage(String question) {
     final audio = requestedVersePlayback(question);
     if (audio != null) return audio;
     if (!RegExp(r'(?:\boku|goster|ac\b|open|read|show|اقرأ|اقرا|افتح|اعرض)')
-        .hasMatch(fold(question))) return null;
+        .hasMatch(fold(question))) {
+      return null;
+    }
     final reading = requestedVersePlayback('listen $question');
     return reading == null
         ? null

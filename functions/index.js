@@ -1060,7 +1060,9 @@ exports.adaptivePreferences = onCall(
     if (request.auth.token.firebase?.sign_in_provider !== 'apple.com') {
       throw new HttpsError('permission-denied', 'Apple sign-in required.');
     }
-    return changeSettings(db, uid, request.data, HttpsError);
+    const {owner, ...payload} = request.data ?? {};
+    if (owner !== uid) throw new HttpsError('permission-denied', 'Account changed.');
+    return changeSettings(db, uid, payload, HttpsError);
   },
 );
 
@@ -1078,7 +1080,9 @@ exports.adaptiveCorrections = onCall(
     if (request.auth.token.firebase?.sign_in_provider !== 'apple.com') {
       throw new HttpsError('permission-denied', 'Apple sign-in required.');
     }
-    return correctionHandler(db, request.data, uid,
+    const {owner, ...payload} = request.data ?? {};
+    if (owner !== uid) throw new HttpsError('permission-denied', 'Account changed.');
+    return correctionHandler(db, payload, uid,
       request.auth.token.huzurSourceReviewer === true, HttpsError);
   },
 );
