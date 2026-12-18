@@ -1,0 +1,127 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'huzur_api_service.dart';
+
+/// The write-ahead record survives route changes and process death. Never retry
+/// a post on a 404/timeout from a server without receipt support.
+class DuaSubmission {
+  final String uid;
+  DuaSubmission(this.uid);
+  static final _sending = <String>{};
+  static final _uuid = RegExp(r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$',
+      caseSensitive: false);
+  static String _id() {
+    final random = Random.secure();
+    final bytes = List.generate(16, (_) => random.nextInt(256));
+    bytes[6] = bytes[6] & 15 | 64;
+    bytes[8] = bytes[8] & 63 | 128;
+    final hex = bytes.map((n) => n.toRadixString(16).padLeft(2, '0')).join();
+    return [
+      hex.substring(0, 8),
+      hex.substring(8, 12),
+      hex.substring(12, 16),
+      hex.substring(16, 20),
+      hex.substring(20)
+    ].join('-');
+  }
+
+  String get _key =>
+      'huzur.dua.intent.v1.${base64Url.encode(utf8.encode(uid))}';
+  static bool acknowledged(Map<String, dynamic> response) {
+    final post = response['post'];
+    return response['created'] == true &&
+        post is Map &&
+        post['id'] is String &&
+        _uuid.hasMatch(post['id']) &&
+        post['id'] != '00000000-0000-0000-0000-000000000000';
+  }
+
+  Future<SharedPreferences> get _prefs =>
+      SharedPreferences.getInstance().timeout(const Duration(seconds: 5));
+  Future<Map?> read() async {
+    final saved = (await _prefs).getString(_key);
+    if (saved == null) return null;
+    final row = jsonDecode(saved) as Map;
+    if (row['body'] is! String ||
+        row['country'] is! String ||
+        !_uuid.hasMatch(row['id'] as String)) {
+      throw const FormatException();
+    }
+    return row;
+  }
+
+  Future<void> clear() async {
+    final p = await _prefs;
+    if (!await p.remove(_key)) {
+      await p.reload();
+      throw StateError('draft storage');
+    }
+  }
+
+  static const uncertain =
+      HuzurApiException('receipt', apiCode: 'result_unknown');
+
+  Future<void> send(HuzurApiService api, String body, String country,
+      {required bool Function() current}) async {
+    if (!_sending.add(uid)) {
+      throw const HuzurApiException('busy', apiCode: 'pending');
+    }
+    void check() {
+      if (!current()) throw const HuzurApiException('session', statusCode: 401);
+    }
+
+    try {
+      final pending = await read();
+      check();
+      final id = pending?['id'] as String? ?? _id();
+      if (pending != null) {
+        if (body != pending['body']) throw uncertain;
+        country = pending['country'];
+        final Map<String, dynamic> prior;
+        try {
+          prior = await api.submissionStatus(uid, id);
+        } catch (_) {
+          throw uncertain;
+        }
+        check();
+        if (acknowledged(prior)) {
+          await clear();
+          return;
+        }
+        if (prior['created'] != false || prior['idempotency'] != 'v1') {
+          throw uncertain;
+        }
+      }
+      final prefs = await _prefs;
+      check();
+      if (!await prefs.setString(
+          _key, jsonEncode({'body': body, 'country': country, 'id': id}))) {
+        await prefs.reload();
+        throw StateError('draft storage');
+      }
+      check();
+      try {
+        final result = await api.createDuaPost(
+            body: body,
+            countryCode: country,
+            expectedUid: uid,
+            operationId: id);
+        if (!acknowledged(result)) throw uncertain;
+        await clear();
+      } on HuzurApiException catch (e) {
+        if (e.apiCode == 'result_unknown' || e.apiCode == 'submission_conflict') {
+          rethrow;
+        }
+        // A refusal before publication or a definite validation rejection.
+        if (pending == null) await clear();
+        rethrow;
+      } catch (_) {
+        throw uncertain;
+      }
+    } finally {
+      _sending.remove(uid);
+    }
+  }
+}

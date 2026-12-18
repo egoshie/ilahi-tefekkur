@@ -1,3 +1,4 @@
+import '../../core/services/dua_submission.dart';
 import '../rewards/huzur_rewards.dart';
 import 'developer_story.dart';
 import '../../core/services/dhikr_sync_service.dart';
@@ -231,6 +232,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // Bu hesaba ait yerel AI iznini ve AI kullanım sayacını temizle.
       await Future.wait([
         ChatMemory(user.uid).clear(),
+        DuaSubmission(user.uid).clear(),
         AiPrivacyConsent.clearForAccount(user.uid),
         AccountQuestionRewards.clearForAccount(user.uid),
         LastVerifiedPremium.clearForAccount(user.uid),

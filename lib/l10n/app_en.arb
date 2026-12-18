@@ -804,5 +804,12 @@
   "aiHistory": "Adam and history",
   "aiTryHistory": "How do we distinguish scripture and historical evidence about Adam?",
   "aiLocal": "On-device text",
-  "aiCommentary": "Comparative reading note"
+  "aiCommentary": "Comparative reading note",
+  "submissionUnknown": "Delivery is uncertain. Check the feed first. A retry requires server confirmation that it can identify this request.",
+  "submissionCheck": "Check and retry if needed",
+  "submissionConflict": "This request was used for different content. Check the feed.",
+  "submissionRejected": "Check your text, country and the community rules.",
+  "submissionService": "The service is unavailable. Your draft is safe.",
+  "submissionDiscard": "Dismiss pending draft",
+  "submissionDiscardWarning": "Check the feed first. Only the pending draft and receipt key on this device will be removed. Published prayers remain."
 }

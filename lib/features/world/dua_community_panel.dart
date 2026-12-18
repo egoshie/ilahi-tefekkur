@@ -1,3 +1,4 @@
+import '../../core/services/dua_submission.dart';
 import '../../l10n/geography.dart';
 import '../../l10n/language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
   static const _turquoise = Color(0xFF75DCCF);
 
   late final HuzurApiService _api = widget.api ?? HuzurApiService();
+  bool _uncertain = false;
   String _draft = '';
   String? _composerError;
   ModalRoute<void>? _composerRoute;
@@ -199,7 +201,13 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       // Premium yetkisi Apple StoreKit 2 tarafından cihazda
       // doğrulandı. Burada ikinci bir Firebase Premium kontrolü yok.
       // Dua API'si Firebase Auth ve App Check ile korunmaya devam eder.
-      _composerError = null;
+      final pending = await DuaSubmission(widget.uid!).read();
+      if (!mounted || ref.read(premiumServiceProvider).accountUid != widget.uid) {
+        return;
+      }
+      _uncertain = pending != null;
+      if (pending != null) _draft = pending['body'];
+      _composerError = _uncertain ? context.l10n.submissionUnknown : null;
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -324,7 +332,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
               const SizedBox(height: 20),
               TextFormField(
                 initialValue: _draft,
-                readOnly: _sending,
+                readOnly: _sending || _uncertain,
                 onChanged: (text) {
                   _draft = text;
                   if (_composerError != null) {
@@ -366,6 +374,42 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                 style: const TextStyle(
                     color: Colors.white38, fontSize: 10, height: 1.45),
               ),
+              if (_uncertain)
+                TextButton(
+                    onPressed: _sending
+                        ? null
+                        : () async {
+                            final yes = await showDialog<bool>(
+                                context: context,
+                                builder: (dialog) => AlertDialog(
+                                        scrollable: true,
+                                        content: Text(context
+                                            .l10n.submissionDiscardWarning),
+                                        actions: [
+                                          TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(dialog, false),
+                                              child: Text(context.l10n.cancel)),
+                                          TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(dialog, true),
+                                              child: Text(context
+                                                  .l10n.submissionDiscard))
+                                        ]));
+                            if (yes != true ||
+                                !mounted ||
+                                _sending ||
+                                !sheetContext.mounted) {
+                              return;
+                            }
+                            await DuaSubmission(widget.uid!).clear();
+                            if (mounted && sheetContext.mounted) {
+                              Navigator.pop(sheetContext);
+                            }
+                            _uncertain = false;
+                            _draft = '';
+                          },
+                    child: Text(context.l10n.submissionDiscard)),
               const SizedBox(height: 17),
               FilledButton.icon(
                 onPressed:
@@ -380,8 +424,11 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
                         ),
                       )
                     : const Icon(Icons.send_rounded, size: 17),
-                label: Text(
-                    _sending ? context.l10n.sharing : context.l10n.postPrayer),
+                label: Text(_sending
+                    ? context.l10n.sharing
+                    : _uncertain
+                        ? context.l10n.submissionCheck
+                        : context.l10n.postPrayer),
                 style: FilledButton.styleFrom(
                   backgroundColor: _gold,
                   foregroundColor: const Color(0xFF17120A),
@@ -437,17 +484,23 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
       if (!mounted || !sheetContext.mounted) return;
       final countryCode = prefs.getString('huzur_world_country_code') ?? 'TR';
 
-      await _api.createDuaPost(
-        body: body,
-        countryCode: countryCode,
-        expectedUid: widget.uid!,
-      );
-
+      final uid = widget.uid!;
+      await DuaSubmission(uid).send(_api, body, countryCode,
+          current: () =>
+              mounted &&
+              widget.uid == uid &&
+              ref.read(premiumServiceProvider).accountUid == uid);
+      if (!mounted ||
+          widget.uid != uid ||
+          ref.read(premiumServiceProvider).accountUid != uid) {
+        return;
+      }
+      _uncertain = false;
       if (!mounted) return;
       _draft = '';
       if (sheetContext.mounted) Navigator.of(sheetContext).pop();
       _message(appText.prayerShared);
-      await _loadPosts();
+      unawaited(_loadPosts());
     } catch (error) {
       if (!mounted) return;
       if (error is HuzurApiException &&
@@ -456,12 +509,22 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel> {
         if (sheetContext.mounted) Navigator.of(sheetContext).pop();
         _message(appText.yourCommunityAccessHasBeenRestricted);
       } else {
-        _composerError = error is HuzurApiException && error.statusCode == 429
-            ? appText.hourlyPostingLimitReached
-            : error is HuzurApiException &&
-                    (error.statusCode == 403 || error.statusCode == 409)
-                ? appText.couldNotVerifyPremiumAccessFor
-                : appText.couldNotShareYourPrayerTry;
+        final apiError = error is HuzurApiException ? error : null;
+        _uncertain = await DuaSubmission(widget.uid!)
+            .read()
+            .then((v) => v != null, onError: (_) => true);
+        if (!mounted) return;
+        _composerError = switch ((apiError?.apiCode, apiError?.statusCode)) {
+          ('result_unknown', _) => appText.submissionUnknown,
+          ('submission_conflict', _) => appText.submissionConflict,
+          (_, 401) => appText.aiSessionFailed,
+          ('post_rejected', 403) => appText.accessRestricted,
+          (_, 403) || (_, 409) => appText.couldNotVerifyPremiumAccessFor,
+          (_, 422) => appText.submissionRejected,
+          (_, 429) => appText.hourlyPostingLimitReached,
+          (_, int n) when n >= 500 => appText.submissionService,
+          _ => appText.couldNotShareYourPrayerTry,
+        };
         if (!sheetContext.mounted) _message(_composerError!);
       }
       debugPrint('Huzur dua paylaşımı: ${error.runtimeType}');

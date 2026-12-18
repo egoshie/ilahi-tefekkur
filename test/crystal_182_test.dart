@@ -26,11 +26,20 @@ class _Feed extends HuzurApiService {
     required String body,
     required String countryCode,
     required String expectedUid,
+    String? operationId,
   }) async {
     if (offline) throw TimeoutException('offline');
     posted = body;
-    return {'ok': true};
+    return {
+      'created': true,
+      'post': {'id': '5ad02d8b-e53f-4007-b749-a495a728f7ba'}
+    };
   }
+
+  @override
+  Future<Map<String, dynamic>> submissionStatus(
+          String owner, String operation) async =>
+      {'created': false, 'idempotency': 'v1'};
 
   bool restricted = false;
   bool offline = false;
@@ -278,8 +287,9 @@ void main() {
     expect(api.posted, isNull);
     expect(find.text(draft), findsOneWidget);
     api.offline = false;
-    await t.ensureVisible(send);
-    await t.tap(send);
+    final retry = find.text(appText.submissionCheck);
+    await t.ensureVisible(retry);
+    await t.tap(retry);
     await t.pumpAndSettle();
     expect(api.posted, draft);
     expect(find.text('Dua yaz'), findsOneWidget);

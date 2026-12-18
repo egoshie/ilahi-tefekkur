@@ -804,5 +804,12 @@
   "aiHistory": "Âdem ve tarih",
   "aiTryHistory": "Hz. Âdem anlatısında kutsal metinler ve tarihsel kanıtlar nasıl ayrılır?",
   "aiLocal": "Cihazdaki metin",
-  "aiCommentary": "Karşılaştırmalı okuma notu"
+  "aiCommentary": "Karşılaştırmalı okuma notu",
+  "submissionUnknown": "Paylaşımın sonucu belirsiz. Önce akışı kontrol et. Yalnızca sunucu aynı işlemi güvenle tanıyabiliyorsa tekrar göndereceğiz.",
+  "submissionCheck": "Sonucu kontrol et ve gerekirse tekrar dene",
+  "submissionConflict": "İstek daha önce farklı bir içerikle işlendi. Akışı kontrol et.",
+  "submissionRejected": "Dua metnini, ülkeyi ve topluluk kurallarını kontrol et.",
+  "submissionService": "Hizmete şu anda ulaşılamıyor. Taslağın korunuyor.",
+  "submissionDiscard": "Bekleyen taslağı kaldır",
+  "submissionDiscardWarning": "Önce akışa bak. Paylaşılmış bir dua silinmez. Bu cihazdaki bekleyen taslak ve işlem bağlantısı silinecek."
 }

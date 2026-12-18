@@ -6,6 +6,7 @@ import "package:firebase_auth/firebase_auth.dart";
 import "package:http/http.dart" as http;
 
 import 'app_startup_service.dart';
+import 'dua_submission.dart';
 import 'pricing_and_premium_service.dart';
 
 class HuzurApiException implements Exception {
@@ -181,7 +182,8 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, String>> _accountHeaders({String? expectedUid}) async {
+  Future<Map<String, String>> _accountHeaders(
+      {String? expectedUid, bool fresh = false}) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || (expectedUid != null && user.uid != expectedUid)) {
       throw const HuzurApiException(
@@ -190,9 +192,10 @@ class HuzurApiService {
       );
     }
 
-    final idToken = await user.getIdToken().timeout(const Duration(seconds: 7));
+    final idToken =
+        await user.getIdToken(fresh).timeout(const Duration(seconds: 7));
     final appCheckToken = await FirebaseAppCheck.instance
-        .getToken()
+        .getToken(fresh)
         .timeout(const Duration(seconds: 7));
 
     if (idToken == null ||
@@ -217,8 +220,10 @@ class HuzurApiService {
     String path, {
     Map<String, dynamic>? body,
     String? expectedUid,
+    String? operationId,
   }) async {
     final headers = await _accountHeaders(expectedUid: expectedUid);
+    if (operationId != null) headers['Idempotency-Key'] = operationId;
 
     if (body != null) {
       headers["Content-Type"] = "application/json";
@@ -244,6 +249,16 @@ class HuzurApiService {
         }
       } catch (_) {
         // Non-JSON API errors are kept generic for the user.
+      }
+      if (operationId != null) {
+        if (response.statusCode >= 500 || response.statusCode == 408) {
+          throw DuaSubmission.uncertain;
+        }
+        apiCode = apiCode ??
+            (serverDetail == 'submission_conflict'
+                ? 'submission_conflict'
+                : 'post_rejected');
+        serverDetail = null;
       }
       throw HuzurApiException(
         "Dua işlemi tamamlanamadı.",
@@ -292,15 +307,31 @@ class HuzurApiService {
     return decoded;
   }
 
+  Future<Map<String, dynamic>> submissionStatus(
+      String owner, String operation) async {
+    final headers = await _accountHeaders(expectedUid: owner);
+    headers['Idempotency-Key'] = operation;
+    final response = await _client
+        .get(_validatedBaseUri().resolve('/v1/dua/submission'),
+            headers: headers)
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode != 200 || AppStartupService.currentUid != owner) {
+      throw DuaSubmission.uncertain;
+    }
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
+
   Future<Map<String, dynamic>> createDuaPost({
     required String body,
     required String countryCode,
     required String expectedUid,
+    String? operationId,
   }) async {
     // No Premium flag is sent. Only the server can authorize posting and it
     // must re-check ownership and expiry atomically on /v1/dua/posts.
     await AppStartupService.ensureFirebaseReady();
-    final rows = await PremiumServiceNotifier.communityProof(expectedUid);
+    final rows = await PremiumServiceNotifier.communityProof(expectedUid)
+        .timeout(const Duration(seconds: 30));
     return publishWithCommunityProof(
       rows: rows,
       expectedUid: expectedUid,
@@ -309,11 +340,21 @@ class HuzurApiService {
           signedTransaction: proof,
           expectedUid: expectedUid,
           allowLegacyClaim: false),
-      publish: () => _duaAuthenticatedPost(
-        "/v1/dua/posts",
-        expectedUid: expectedUid,
-        body: {"body": body, "country_code": countryCode},
-      ),
+      publish: () async {
+        try {
+          return await _duaAuthenticatedPost(
+            "/v1/dua/posts",
+            expectedUid: expectedUid,
+            body: {"body": body, "country_code": countryCode},
+            operationId: operationId,
+          );
+        } on HuzurApiException catch (e) {
+          if (e.statusCode == null) throw DuaSubmission.uncertain;
+          rethrow;
+        } catch (_) {
+          throw DuaSubmission.uncertain;
+        }
+      },
     );
   }
 
@@ -568,20 +609,29 @@ class HuzurApiService {
     if (allowLegacyClaim) {
       throw ArgumentError('Unbound legacy purchases cannot be claimed.');
     }
-    final headers = await _accountHeaders(expectedUid: expectedUid);
-    headers["Content-Type"] = "application/json";
+    Future<http.Response> verify(bool fresh) async {
+      final headers =
+          await _accountHeaders(expectedUid: expectedUid, fresh: fresh);
+      headers["Content-Type"] = "application/json";
 
-    final response = await _client
-        .post(
-          _validatedBaseUri().resolve("/v1/premium/verify"),
-          headers: headers,
-          body: jsonEncode({
-            "signed_transaction": signedTransaction,
-            "allow_legacy_claim": false,
-          }),
-        )
-        .timeout(const Duration(seconds: 30));
+      return await _client
+          .post(
+            _validatedBaseUri().resolve("/v1/premium/verify"),
+            headers: headers,
+            body: jsonEncode({
+              "signed_transaction": signedTransaction,
+              "allow_legacy_claim": false,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
+    }
 
+    // A single refresh for /verify only. Never replay a publishing POST.
+    var response = await verify(false);
+    if (response.statusCode == 401 &&
+        AppStartupService.currentUid == expectedUid) {
+      response = await verify(true);
+    }
     return decodePremiumVerification(response);
   }
 
