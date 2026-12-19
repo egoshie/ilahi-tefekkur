@@ -76,7 +76,7 @@ jobs:
           APP="$RUNNER_TEMP/CrystalCompile/Build/Products/Release-iphoneos/Runner.app"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           for file in "$APP/Info.plist" "$APP"/PlugIns/*.appex/Info.plist; do
-            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$file")" = "100.0.3"
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$file")" = "199.99.99"
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$file")" = "1.0.0"
           done
           echo "Unsigned compile only. No signed IPA, deployment, or App Store upload."

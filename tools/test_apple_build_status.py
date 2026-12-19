@@ -40,6 +40,16 @@ class BuildTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "duplicate or lower"):
                 apple.guard_order(page, None, "1.0.0", "100.0.3", uploads=True)
 
+    def test_final_candidate_order(self):
+        attrs = dict(platform="IOS", cfBundleShortVersionString="1.0.0",
+                     cfBundleVersion="100.0.3")
+        history = {"data": [{"attributes": attrs}]}
+        apple.guard_order(history, None, "1.0.0", "199.99.99", uploads=True)
+        for previous in ("199.99.99", "200.0"):
+            attrs["cfBundleVersion"] = previous
+            with self.assertRaisesRegex(SystemExit, "duplicate or lower"):
+                apple.guard_order(history, None, "1.0.0", "199.99.99", uploads=True)
+
     def test_signature_is_raw_es256(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(
                 os.environ, APPSTORE_API_KEY_ID='dummy', APPSTORE_API_ISSUER_ID='dummy'):
