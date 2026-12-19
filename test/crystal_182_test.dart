@@ -19,6 +19,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _Feed extends HuzurApiService {
   _Feed(this.read);
   Future<Map<String, dynamic>> Function() read;
+  Future<Map<String, dynamic>> Function()? pins;
+  @override
+  Future<Map<String, dynamic>> getDuaPins(String? uid) async {
+    if (pins == null) throw StateError('no pin service');
+    return pins!();
+  }
+
   int reactions = 0;
   String? posted;
   @override
@@ -96,6 +103,76 @@ Widget _shell(Widget child,
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  for (final premium in [false, true]) {
+    testWidgets(
+        'Own prayer menu and pinned feed tolerate an outage, Premium $premium',
+        (t) async {
+      final now = DateTime.utc(2026, 12, 18);
+      final post = <String, dynamic>{
+        'body': 'Kulun duası',
+        'id': 'a',
+        'is_mine': true,
+        'amin_count': 1,
+        'expires_at': now.add(const Duration(hours: 12)).toIso8601String(),
+        'country_code': 'TR',
+      };
+      final api = _Feed(() async => {
+            'posts': [
+              {...post, 'id': 'b', 'is_mine': false, 'body': 'Başka bir dua'},
+              post
+            ]
+          });
+      addTearDown(api.close);
+      var show = false;
+      final active = {
+        ...post,
+        'pinned_until': now.millisecondsSinceEpoch + 18000000
+      };
+      api.pins = () async => {
+            'capability': 's2s-v2',
+            'game_id': '800527360',
+            'placement': 'BP_Rewarded_iOS',
+            'phase': 'live',
+            'verified_pair': true,
+            'can_pin': true,
+            'server_ms': now.millisecondsSinceEpoch,
+            'posts': show ? [active, active] : [],
+          };
+      await t.pumpWidget(
+          _shell(DuaCommunityPanel(uid: 'user', api: api), premium: premium));
+      await t.pumpAndSettle();
+      await t.tap(find.byType(PopupMenuButton<String>).first);
+      await t.pumpAndSettle();
+      expect(find.text('Duayı sabitle'), findsNothing);
+      Navigator.of(t.element(find.byType(DuaCommunityPanel))).pop();
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.byType(PopupMenuButton<String>).last);
+      await t.tap(find.byType(PopupMenuButton<String>).last);
+      await t.pumpAndSettle();
+      expect(find.text('Duayı sabitle'), findsOneWidget);
+      Navigator.of(t.element(find.byType(DuaCommunityPanel))).pop();
+      await t.pumpAndSettle();
+      show = true;
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pump(const Duration(seconds: 31));
+      await t.pump();
+      expect(find.text('Kulun duası'), findsOneWidget);
+      expect(find.text('Sabitlenen dualar'), findsOneWidget);
+      expect(find.textContaining('Sabitlendi'), findsOneWidget);
+      api.pins = () async => throw TimeoutException('pins');
+      await t.tap(find.byIcon(Icons.refresh_rounded));
+      await t.pump(const Duration(seconds: 1));
+      await t.pump();
+      expect(find.text('Sabitlenen dualar'), findsNothing);
+      expect(find.text('Kulun duası'), findsOneWidget);
+      await t.ensureVisible(find.text('Âmin  ·  1'));
+      await t.tap(find.text('Âmin  ·  1'));
+      await t.pump();
+      expect(api.reactions, 1);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
   test('The three ARB files contain identical keys and placeholders', () {
     Map<String, dynamic> read(String code) =>
         jsonDecode(File('lib/l10n/app_$code.arb').readAsStringSync())

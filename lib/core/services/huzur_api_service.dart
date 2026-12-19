@@ -302,9 +302,9 @@ class HuzurApiService {
         expectedUid: uid,
       );
 
-  Future<Map<String, dynamic>> issueDuaPinAd(String intent, String uid) =>
+  Future<Map<String, dynamic>> issueDuaPinAd(String intent, String uid, int step) =>
       _duaAuthenticatedPost(
-        '/v1/dua/pins/${Uri.encodeComponent(intent)}/ad',
+        '/v1/dua/pins/${Uri.encodeComponent(intent)}/ad?step=$step',
         expectedUid: uid,
       );
 

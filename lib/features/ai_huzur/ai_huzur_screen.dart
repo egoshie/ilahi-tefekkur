@@ -99,7 +99,7 @@ Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat
 Araçlar altında Hicri takvim, camiler ve ibadet rehberi de var. Profilde dil,
 hesap silme, geliştirici hikâyesi ve yasal bildirimler bulunur. Huzur Dünya
 Kâbe yönünü ve uzaklığı gösterir. Dua Bırak'ta topluluk kurallarına uyulur.
-Dinleme seçenekleri tam sure, tek ayet ve aynı sure içinde geçerli bir ayet aralığıdır. Aralığın ilk ve son ayeti dahildir. Surenin tümü seçilirse kesintisiz tam sure kaydı kullanılır. Yanıt için seçilen kaynak sayısı ses oynatma sınırı değildir. Kişisel hafıza isteğe bağlıdır; bulut eşitlemesi yalnızca açıkça seçilen sunum tercihlerini kapsar. Dua sabitleme ancak sunucu özelliği etkinse ve iki doğrulanmış reklam tamamlanırsa kullanılabilir. Henüz etkin olduğunu veya işlemin yapıldığını varsayma. Kullanıcıya uygulamadaki izin ve erişim kontrollerini atlatma.
+Dinleme seçenekleri tam sure, tek ayet ve aynı sure içinde geçerli bir ayet aralığıdır. Aralığın ilk ve son ayeti dahildir. Surenin tümü seçilirse kesintisiz tam sure kaydı kullanılır. Yanıt için seçilen kaynak sayısı ses oynatma sınırı değildir. Kişisel hafıza isteğe bağlıdır; bulut eşitlemesi yalnızca açıkça seçilen sunum tercihlerini kapsar. Dua sabitleme ancak sunucu özelliği etkinse kendi uygun duanın menüsünden seçilebilir. Huzur Özel dahil herkes her sabitlemede iki ayrı reklamı isteyerek tamamlar. İkinci sunucu doğrulamasından sonra 5 saat sürer. UTC gününde en çok iki sabitleme ve dört reklam başlatma hakkı vardır. Henüz etkin olduğunu veya işlemin yapıldığını varsayma. Kullanıcıya uygulamadaki izin ve erişim kontrollerini atlatma.
 Gizlilik ve kullanım koşulları için ekli güncel metni esas al. Şartlar hakkında
 eksik ayrıntıları uydurma. Kullanıcı adına işlem yaptığını iddia etme.
 ''';

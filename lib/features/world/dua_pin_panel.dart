@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../core/services/app_startup_service.dart';
 import '../../core/services/huzur_api_service.dart';
@@ -9,9 +11,16 @@ class DuaPinState {
   final int ads, remaining, expiresAt, resetsAt;
   final int? pinnedUntil;
   final bool waiting;
-  final int slots;
+  final int slots, serverMs;
+  bool get canStart =>
+      !waiting &&
+      pinnedUntil == null &&
+      remaining > 0 &&
+      slots >= 2 - ads &&
+      ads < 2 &&
+      expiresAt > serverMs;
   const DuaPinState(this.id, this.ads, this.remaining, this.expiresAt,
-      this.resetsAt, this.pinnedUntil, this.waiting, this.slots);
+      this.resetsAt, this.pinnedUntil, this.waiting, this.slots, this.serverMs);
 
   factory DuaPinState.parse(Map<String, dynamic> value) {
     final id = value['id'];
@@ -27,6 +36,7 @@ class DuaPinState {
         value["server_ms"] is! int) {
       throw const FormatException();
     }
+    final now = value['server_ms'] as int;
     final pinned = value['pinned_until'];
     if (id is! String ||
         !RegExp(r'^[a-f0-9]{48}$').hasMatch(id) ||
@@ -38,13 +48,20 @@ class DuaPinState {
         remaining > 2 ||
         expires is! int ||
         resets is! int ||
-        expires <= 0 ||
-        resets <= 0 ||
-        (pinned != null && (pinned is! int || ads != 2 || pinned <= 0))) {
+        now <= 0 ||
+        expires <= now ||
+        expires > resets ||
+        resets - now > const Duration(days: 1).inMilliseconds ||
+        (ads == 2) != (pinned != null) ||
+        (pinned != null &&
+            (pinned is! int ||
+                waiting ||
+                pinned <= now ||
+                pinned - now > const Duration(hours: 5).inMilliseconds))) {
       throw const FormatException('Invalid pin state');
     }
-    return DuaPinState(
-        id, ads, remaining, expires, resets, pinned as int?, waiting, slots);
+    return DuaPinState(id, ads, remaining, expires, resets, pinned as int?,
+        waiting, slots, now);
   }
 }
 
@@ -62,150 +79,306 @@ class DuaPinPanel extends StatefulWidget {
   State<DuaPinPanel> createState() => _DuaPinPanelState();
 }
 
-class _DuaPinPanelState extends State<DuaPinPanel> {
+class _DuaPinPanelState extends State<DuaPinPanel> with WidgetsBindingObserver {
   DuaPinState? _state;
-  bool _busy = false, _waiting = false;
+  bool _busy = false;
   String? _error;
+  Timer? _poll, _deadline;
+  int _polls = 0;
   bool get _valid => mounted && AppStartupService.currentUid == widget.uid;
+  bool get _visible => _valid && ModalRoute.of(context)?.isCurrent == true;
 
-  Future<void> _refresh({bool begin = false}) async {
-    if (!_valid || _busy) return;
-    final t = context.l10n;
-    setState(() {
-      _busy = true;
-      _error = null;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_visible) unawaited(_refresh());
     });
-    try {
-      final next = DuaPinState.parse(begin || _state == null
-          ? await widget.api.beginDuaPin(widget.postId, widget.uid)
-          : await widget.api.duaPinStatus(_state!.id, widget.uid));
-      if (!_valid) return;
-      if (_state != null && next.id != _state!.id) {
-        throw const FormatException('Pin identity changed');
-      }
-      setState(() {
-        _waiting = next.waiting;
-        if (_waiting) _error = t.pinPending;
-        _state = next;
-      });
-    } catch (_) {
-      if (_valid) setState(() => _error = t.pinUnavailable);
-    } finally {
-      if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    _deadline?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _visible && !_busy) {
+      unawaited(_refresh());
     }
   }
 
-  Future<void> _watch() async {
+  // Never infer progress from a device callback. The two distinct, signed
+  // orders may arrive after the video closes or after a lost HTTP response.
+  Future<void> _refresh({bool watch = false, bool poll = false}) async {
     final previous = _state;
-    if (!_valid ||
+    if (!_visible ||
         _busy ||
-        _waiting ||
-        previous == null ||
-        previous.ads >= 2 ||
-        previous.remaining == 0) {
+        (watch && (previous?.canStart != true || _error != null))) {
       return;
     }
     final t = context.l10n;
+    _poll?.cancel();
+    _deadline?.cancel();
+    if (!poll) _polls = 0;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      if (!await QuranRewardedAdService.adsAllowed() || !_valid) {
-        if (_valid) setState(() => _error = t.pinUnavailable);
-        return;
+      RewardedAdOutcome? outcome;
+      if (watch && previous != null) {
+        outcome = await QuranRewardedAdService.showReward(
+          stillEligible: () => _visible,
+          reservePin: () async {
+            final issued = await widget.api
+                .issueDuaPinAd(previous.id, widget.uid, previous.ads + 1)
+                .timeout(const Duration(seconds: 18));
+            if (!_visible ||
+                issued['id'] != previous.id ||
+                issued['step'] != previous.ads + 1 ||
+                issued['placement'] != QuranRewardedAdService.placementId) {
+              throw const FormatException();
+            }
+            return issued['sid'] as String;
+          },
+        );
+        if (!_valid) return;
       }
-      final outcome = await QuranRewardedAdService.showReward(
-        stillEligible: () =>
-            _valid && ModalRoute.of(context)?.isCurrent == true,
-        reservePin: () async {
-          final issued =
-              await widget.api.issueDuaPinAd(previous.id, widget.uid);
-          return issued['sid'] as String;
-        },
-      );
+      final raw = await (previous == null
+              ? widget.api.beginDuaPin(widget.postId, widget.uid)
+              : widget.api.duaPinStatus(previous.id, widget.uid))
+          .timeout(const Duration(seconds: 18));
       if (!_valid) return;
-      if (outcome.result == RewardedAdResult.earned) {
-        setState(() => _waiting = true);
-      }
-      final next = DuaPinState.parse(
-          await widget.api.duaPinStatus(previous.id, widget.uid));
-      if (!_valid) return;
-      if (next.id != previous.id || next.ads < previous.ads) {
-        throw const FormatException('Invalid reward progress');
+      final next = DuaPinState.parse(raw);
+      if (raw['post_id'] != widget.postId ||
+          (previous != null &&
+              (next.id != previous.id || next.ads < previous.ads))) {
+        throw const FormatException();
       }
       setState(() {
         _state = next;
-        _waiting = next.waiting;
-        if (!_waiting && next.ads == previous.ads) _error = t.pinUnavailable;
-        if (_waiting) _error = t.pinPending;
+        if (outcome != null && !next.waiting && next.ads == previous?.ads) {
+          _error = outcome.result == RewardedAdResult.disabled
+              ? t.pinOptedOut
+              : t.pinUnavailable;
+        }
       });
-    } catch (_) {
-      if (_valid) setState(() => _error = t.pinUnavailable);
+      if (next.waiting && _polls < 6) {
+        const delays = [2, 3, 5, 8, 12, 20];
+        _poll = Timer(Duration(seconds: delays[_polls++]), () {
+          if (_visible &&
+              WidgetsBinding.instance.lifecycleState ==
+                  AppLifecycleState.resumed) {
+            unawaited(_refresh(poll: true));
+          }
+        });
+      }
+      final end = next.pinnedUntil ?? next.expiresAt;
+      _deadline = Timer(Duration(milliseconds: end - next.serverMs), () {
+        if (_valid && !_busy) {
+          setState(() {
+            _state = null;
+            _error = t.pinIneligible;
+          });
+        }
+      });
+    } catch (e) {
+      if (_valid) {
+        setState(() {
+          _error = switch (e) {
+            HuzurApiException(statusCode: 409) => t.pinIneligible,
+            HuzurApiException(statusCode: 429) => t.pinQuota,
+            HuzurApiException(statusCode: 403) => t.accessRestricted,
+            _ => t.pinUnavailable,
+          };
+          if (e is HuzurApiException && e.statusCode == 409) _state = null;
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
+  Widget build(BuildContext context) => DuaPinSheet(
+        state: _valid ? _state : null,
+        busy: _busy,
+        error: _valid ? _error : context.l10n.pinUnavailable,
+        onRefresh: () => _refresh(),
+        onWatch: () => _refresh(watch: true),
+      );
+}
+
+/// Stateless so that the status, button availability and accessibility tree
+/// are always rendered from one validated server snapshot.
+class DuaPinSheet extends StatelessWidget {
+  const DuaPinSheet(
+      {super.key,
+      required this.state,
+      required this.busy,
+      required this.error,
+      required this.onRefresh,
+      required this.onWatch});
+  final DuaPinState? state;
+  final bool busy;
+  final String? error;
+  final VoidCallback onRefresh, onWatch;
+
+  static const _gold = Color(0xffebcb8f);
+  static const _ink = Color(0xff111620);
+  static const _body = Color(0xfff7f2ea);
+  static const _soft = Color(0xffc8ced9);
+
+  @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final state = _state;
-    final pinned = state?.pinnedUntil != null;
-    return AlertDialog(
-      backgroundColor: const Color(0xff20232c),
-      scrollable: true,
-      title: Row(children: [
-        const Icon(Icons.push_pin_outlined, color: Color(0xffd9bc84)),
-        const SizedBox(width: 10),
-        Expanded(child: Text(t.pinPrayer)),
-      ]),
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(t.pinRules),
-        if (state != null) Text("${t.pinSlots}  ${state.slots}/4"),
-        if (state != null) ...[
-          const SizedBox(height: 20),
-          LinearProgressIndicator(value: state.ads / 2),
-          const SizedBox(height: 10),
-          Text('${t.pinAds}: ${state.ads}/2'),
-          Text('${t.pinRemaining}: ${state.remaining}/2'),
-          Text(
-              '${t.pinReset}: ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(state.resetsAt).toLocal()))}'),
-        ],
-        if (pinned) ...[
-          const SizedBox(height: 12),
-          Text(t.pinSuccess, style: const TextStyle(color: Color(0xffd9bc84))),
-        ],
-        if (_error != null)
-          Padding(
-              padding: const EdgeInsets.only(top: 12), child: Text(_error!)),
-        if (_busy)
-          const Padding(
-              padding: EdgeInsets.all(12), child: CircularProgressIndicator()),
-      ]),
-      actions: [
-        TextButton(
-            onPressed: _busy ? null : () => Navigator.pop(context),
-            child: Text(t.closeLabel)),
-        if (!pinned && state == null)
-          FilledButton(
-              onPressed: _busy ? null : () => _refresh(begin: true),
-              child: Text(t.pinStart)),
-        if (!pinned && state != null) ...[
-          TextButton(
-              onPressed: _busy ? null : () => _refresh(), child: Text(t.retry)),
-          FilledButton(
-            onPressed: _busy ||
-                    _waiting ||
-                    state.ads >= 2 ||
-                    state.remaining == 0 ||
-                    state.slots == 0
-                ? null
-                : _watch,
-            child: Text('${t.watchAd} (${state.ads + 1}/2)'),
-          ),
-        ],
-      ],
+    final s = state;
+    final pinned = s?.pinnedUntil != null;
+    String local(int ms) => MaterialLocalizations.of(context).formatTimeOfDay(
+          TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(ms)),
+          alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+        );
+    Widget line(String label, String value) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(children: [
+            Expanded(child: Text(label, style: const TextStyle(color: _soft))),
+            const SizedBox(width: 12),
+            Flexible(
+                child: Text('\u2068$value\u2069',
+                    style: const TextStyle(
+                        color: _body, fontWeight: FontWeight.w600))),
+          ]),
+        );
+    final message = error ??
+        (s?.waiting == true
+            ? t.pinPending
+            : s != null && !pinned && !s.canStart
+                ? t.pinQuota
+                : null);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: _ink,
+        border: Border.all(color: const Color(0x40ebcb8f)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 12, 22, 20),
+            child: DefaultTextStyle(
+              style: const TextStyle(fontSize: 15, height: 1.4, color: _body),
+              child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                        child: Container(
+                            width: 34,
+                            height: 4,
+                            decoration: BoxDecoration(
+                                color: Colors.white24,
+                                borderRadius: BorderRadius.circular(3)))),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      const CircleAvatar(
+                          backgroundColor: Color(0x22ebcb8f),
+                          foregroundColor: _gold,
+                          child: Icon(Icons.push_pin_rounded, size: 21)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          child: Text(pinned ? t.pinSuccess : t.pinPrayer,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600, fontSize: 22))),
+                      IconButton(
+                          tooltip: t.closeLabel,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.close_rounded, color: _soft)),
+                    ]),
+                    const SizedBox(height: 12),
+                    Text(t.pinRules, style: const TextStyle(color: _soft)),
+                    const SizedBox(height: 18),
+                    if (s != null) ...[
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                            color: const Color(0x10ffffff),
+                            border: Border.all(color: Colors.white12),
+                            borderRadius: BorderRadius.circular(20)),
+                        child: Column(children: [
+                          line(t.pinAds, '${s.ads}/2'),
+                          const SizedBox(height: 6),
+                          Semantics(
+                              label: t.pinAds,
+                              value: '${s.ads}/2',
+                              child: Row(children: [
+                                for (var i = 0; i < 2; i++) ...[
+                                  if (i > 0) const SizedBox(width: 8),
+                                  Expanded(
+                                      child: AnimatedContainer(
+                                          duration:
+                                              MediaQuery.disableAnimationsOf(
+                                                      context)
+                                                  ? Duration.zero
+                                                  : const Duration(
+                                                      milliseconds: 230),
+                                          height: 6,
+                                          decoration: BoxDecoration(
+                                              color: i < s.ads
+                                                  ? _gold
+                                                  : Colors.white12,
+                                              borderRadius:
+                                                  BorderRadius.circular(4)))),
+                                ],
+                              ])),
+                          const SizedBox(height: 12),
+                          if (pinned) line(t.pinUntil, local(s.pinnedUntil!)),
+                          line(t.pinRemaining, '${s.remaining}/2'),
+                          line(t.pinSlots, '${s.slots}/4'),
+                          line(t.pinReset, local(s.resetsAt)),
+                        ]),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    if (message != null)
+                      Semantics(
+                          liveRegion: true,
+                          child: Text(message,
+                              style: const TextStyle(color: _gold))),
+                    if (busy)
+                      const Padding(
+                          padding: EdgeInsets.all(14),
+                          child: Center(
+                              child: SizedBox.square(
+                                  dimension: 22,
+                                  child: CircularProgressIndicator(
+                                      color: _gold, strokeWidth: 2)))),
+                    if (!pinned && !busy) ...[
+                      const SizedBox(height: 10),
+                      if (s != null && s.canStart && error == null)
+                        FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                                backgroundColor: _gold,
+                                foregroundColor: _ink,
+                                padding: const EdgeInsets.all(15)),
+                            icon: const Icon(Icons.play_circle_outline),
+                            onPressed: onWatch,
+                            label: Text(
+                                '${t.watchAd}  \u2066${s.ads + 1}/2\u2069')),
+                      if (message != null || s == null)
+                        TextButton.icon(
+                            style: TextButton.styleFrom(foregroundColor: _gold),
+                            onPressed: onRefresh,
+                            icon: const Icon(Icons.refresh),
+                            label: Text(t.retry)),
+                    ],
+                  ]),
+            ),
+          )),
     );
   }
 }
