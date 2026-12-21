@@ -114,10 +114,37 @@ def guard_order(page, key, release, build, uploads=False):
         raise SystemExit("Incomplete build history (additional pages); upload blocked")
 
 
+def history(key, collection, fields):
+    """Use only the opaque cursor. Rebuild the request from the original app scope."""
+    rows, included, seen = [], [], set()
+    params = dict(fields)
+    for _ in range(100):
+        page = document(key, collection, params)
+        rows.extend(page["data"])
+        included.extend(page.get("included", []))
+        link = (page.get("links") or {}).get("next")
+        if not link:
+            total = page.get("meta", {}).get("paging", {}).get("total")
+            ids = [row["id"] for row in rows if row.get("id")]
+            if (total is not None and total != len(rows)) or len(ids) != len(set(ids)):
+                raise SystemExit("Apple history changed or is incomplete; upload blocked")
+            print("Apple history", collection.split("/")[-1], len(rows), "rows,", len(seen)+1, "pages")
+            return {"data": rows, "included": included}
+        target = urllib.parse.urlsplit(link)
+        cursors = urllib.parse.parse_qs(target.query).get("cursor", [])
+        if (target.scheme != "https" or target.netloc != "api.appstoreconnect.apple.com"
+                or target.path != "/v1/" + collection or target.fragment
+                or len(cursors) != 1 or len(cursors[0]) > 4096 or cursors[0] in seen):
+            raise SystemExit("Invalid Apple pagination; upload blocked")
+        seen.add(cursors[0])
+        params = {**fields, "cursor": cursors[0]}
+    raise SystemExit("Incomplete Apple pagination; upload blocked")
+
+
 def recent(key, app, release, build, *, verify_order=False):
     # Apple may return no results for a compound preReleaseVersion filter.
     # Verify the exact release through the actual relationship instead.
-    data = document(key, "builds", {"filter[app]": app, "sort": "-uploadedDate",
+    data = history(key, "builds", {"filter[app]": app, "sort": "-uploadedDate",
                                      "include": "preReleaseVersion,buildBetaDetail", "limit": 100})
     if verify_order:
         guard_order(data, key, release, build)
@@ -136,11 +163,19 @@ def recent(key, app, release, build, *, verify_order=False):
             beta = (related(data, row, "buildBetaDetail") or {}).get("attributes", {})
             print("TestFlight internal", beta.get("internalBuildState"),
                   "external", beta.get("externalBuildState"), flush=True)
+            if not verify_order and row.get("id") and attrs.get("processingState") == "VALID":
+                try:
+                    groups = history(key, "builds/" + row["id"] + "/betaGroups",
+                                     {"fields[betaGroups]": "isInternalGroup", "limit": 100})["data"]
+                    print("TestFlight assigned groups", len(groups), "internal",
+                          sum(g["attributes"].get("isInternalGroup") is True for g in groups))
+                except SystemExit:
+                    print("TestFlight group membership could not be read")
             matches.append(row)
     if matches:
         return matches
     # A delivery can exist before Apple has indexed a build. Do not upload again.
-    delivery = document(key, "apps/" + app + "/buildUploads",
+    delivery = history(key, "apps/" + app + "/buildUploads",
                         {"sort": "-uploadedDate", "include": "build", "limit": 50})
     if verify_order:
         guard_order(delivery, key, release, build, True)

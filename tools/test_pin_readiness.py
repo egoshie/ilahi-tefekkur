@@ -11,6 +11,7 @@ class Readiness(unittest.TestCase):
                     GITHUB_REF="refs/heads/feature/crystal-99.99.99-adaptive",
                     GITHUB_SHA=sha)
         self.assertTrue(pilot_allowed(sha, meta))
+        self.assertFalse(pilot_allowed(sha, {**meta, "GITHUB_REF": "refs/heads/feature/crystal-200.0-final"}))
         for k in meta:
             self.assertFalse(pilot_allowed(sha, {**meta, k: "wrong"}))
         for wrong in ("", "a", sha + "1", "b" * 40):
@@ -24,7 +25,7 @@ class Readiness(unittest.TestCase):
         for key in verified:
             self.assertFalse(ready({**verified, key: None}))
         for delta in (dict(phase="pilot"), dict(verified_pair="true"),
-                      dict(placement="other"), dict(build="100.0.3")):
+                      dict(placement="other"), dict(build="100.0.3"), dict(build="200.0")):
             self.assertFalse(ready({**verified, **delta}))
 
     def test_release_gate_is_before_signing_and_not_in_read_only_job(self):

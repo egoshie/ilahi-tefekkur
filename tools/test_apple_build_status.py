@@ -135,3 +135,22 @@ class BuildTests(unittest.TestCase):
             apple.catalog(None, "app")
         self.assertEqual(output.getvalue().count("TUR unconfirmed"), 3)
         self.assertEqual(output.getvalue().count("TUR True"), 3)
+
+    def test_cursor_history_checks_later_builds_without_following_remote_url(self):
+        resource = "apps/1/buildUploads"
+        link = "https://api.appstoreconnect.apple.com/v1/" + resource + "?cursor=x%2By&limit=2"
+        first = {"data": [], "links": {"next": link}}
+        last = {"data": [{"attributes": {"platform": "IOS", "cfBundleShortVersionString": "1.0.0",
+                                         "cfBundleVersion": "200.0"}}]}
+        with patch.object(apple, "document", side_effect=[first, last]) as request:
+            data = apple.history(None, resource, {"limit": 50})
+            self.assertEqual(request.call_args.args, (None, resource, {"limit": 50, "cursor": "x+y"}))
+            with self.assertRaisesRegex(SystemExit, "duplicate"):
+                apple.guard_order(data, None, "1.0.0", "200.0", True)
+        for url in (link, link.replace("apple.com", "example.org"), link.replace("apps/1", "apps/2")):
+            page = {"data": [], "links": {"next": url}}
+            with patch.object(apple, "document", return_value=page), self.assertRaises(SystemExit):
+                apple.history(None, resource, {})
+        with patch.object(apple, "document", return_value={"data": [], "meta": {"paging": {"total": 1}}}):
+            with self.assertRaises(SystemExit):
+                apple.history(None, resource, {})
