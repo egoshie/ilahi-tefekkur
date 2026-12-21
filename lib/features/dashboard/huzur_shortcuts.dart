@@ -14,6 +14,7 @@ class HuzurShortcuts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
+    final light = Theme.of(context).brightness == Brightness.light;
     Widget link(
             String key, String name, IconData icon, WidgetBuilder destination,
             {bool featured = false}) =>
@@ -21,8 +22,9 @@ class HuzurShortcuts extends StatelessWidget {
             child: GlassContainer(
           key: ValueKey('quick-$key'),
           borderRadius: 22,
-          gradientColors:
-              featured ? const [Color(0x584e4437), Color(0x991e202b)] : null,
+          gradientColors: featured && !light
+              ? const [Color(0x584e4437), Color(0x991e202b)]
+              : null,
           goldAccentBorder: featured,
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
           onTap: () =>
@@ -33,7 +35,13 @@ class HuzurShortcuts extends StatelessWidget {
               children: [
                 Icon(icon,
                     size: 24,
-                    color: featured ? CrystalInk.highlight : CrystalInk.blue),
+                    color: light
+                        ? (featured
+                            ? const Color(0xff764618)
+                            : const Color(0xff30476a))
+                        : featured
+                            ? CrystalInk.highlight
+                            : CrystalInk.blue),
                 const SizedBox(height: 7),
                 Text(name,
                     textAlign: TextAlign.center,
@@ -41,9 +49,11 @@ class HuzurShortcuts extends StatelessWidget {
                         height: 1.24,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: featured
-                            ? CrystalInk.highlight
-                            : CrystalInk.ivory)),
+                        color: light
+                            ? const Color(0xff172334)
+                            : featured
+                                ? CrystalInk.highlight
+                                : CrystalInk.ivory)),
               ]),
         ));
     return IntrinsicHeight(

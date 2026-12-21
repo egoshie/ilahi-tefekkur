@@ -10,6 +10,7 @@ import 'package:ilahi_tefekkur/core/services/tasbih_session_service.dart';
 import 'package:ilahi_tefekkur/core/models/v42_models.dart';
 import 'package:ilahi_tefekkur/core/theme/liquid_glass_theme.dart';
 import 'package:ilahi_tefekkur/main.dart';
+import 'package:ilahi_tefekkur/features/world/dua_community_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Catalog extends DatabaseService {
@@ -78,6 +79,8 @@ void main() {
         addTearDown(notifier.dispose);
         await tester.pumpWidget(ProviderScope(
             overrides: [
+              communityUserProvider
+                  .overrideWith((_) => const Stream<String?>.empty()),
               databaseServiceProvider.overrideWithValue(_Catalog()),
               tasbihSessionProvider.overrideWith((ref) => _Counter())
             ],
@@ -92,6 +95,20 @@ void main() {
                         palette: LiquidGlassPalette.forPeriod(
                             PrayerPeriod.imsak))))));
         await tester.pump();
+        final shortcut = find.byKey(const ValueKey('quick-dua'));
+        if (size.height > 320) {
+          for (final id in ['world', 'dua', 'ai']) {
+            expect(find.byKey(ValueKey('quick-$id')).hitTestable(),
+                findsOneWidget);
+          }
+          await tester.tap(shortcut);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 450));
+          expect(find.byType(DuaCommunityScreen), findsOneWidget);
+          Navigator.of(tester.element(find.byType(DuaCommunityScreen))).pop();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 450));
+        }
         for (final tab in [
           text.quranTab,
           text.dhikr,

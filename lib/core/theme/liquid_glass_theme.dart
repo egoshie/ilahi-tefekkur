@@ -119,7 +119,7 @@ class LiquidGlassPalette {
   static ThemeData buildTheme(LiquidGlassPalette palette) {
     final isDark = palette.brightness == Brightness.dark;
     final foreground =
-        isDark ? const Color(0xfff7f3ea) : const Color(0xFF18372C);
+        isDark ? const Color(0xfff7f3ea) : const Color(0xff1d2739);
 
     return ThemeData(
       useMaterial3: true,
@@ -157,20 +157,20 @@ class LiquidGlassPalette {
           style: FilledButton.styleFrom(
               minimumSize: const Size(44, 48),
               backgroundColor: palette.crystalAccent,
-              foregroundColor: palette.deepCosmicStart,
-              textStyle:
-                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+              foregroundColor: palette.deepCosmicStart)),
       brightness: palette.brightness,
       scaffoldBackgroundColor: palette.deepCosmicStart,
       colorScheme: isDark
           ? ColorScheme.dark(
               primary: palette.crystalAccent,
-              secondary: palette.auroraPrimary,
+              secondary:
+                  isDark ? const Color(0xffb2cbe9) : palette.auroraPrimary,
               surface: palette.deepCosmicMid,
             )
           : ColorScheme.light(
               primary: palette.crystalAccent,
-              secondary: palette.auroraPrimary,
+              secondary:
+                  isDark ? const Color(0xffb2cbe9) : palette.auroraPrimary,
               surface: palette.deepCosmicMid,
             ),
       textTheme: ThemeData(brightness: palette.brightness).textTheme.apply(

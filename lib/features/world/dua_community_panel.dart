@@ -1049,6 +1049,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
             .select((s) => s.accountUid == widget.uid && s.isPremium));
     // A draft is local. A slow or unreachable moderation API must not lock it.
     final allowed = _communityRestriction == null;
+    final pinnedIds = {for (final pin in _pinned) pin['id']};
     return RefreshIndicator(
         onRefresh: _refreshCommunityData,
         child: ListView(
@@ -1138,7 +1139,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
               const Divider()
             ],
             ..._posts
-                .where((post) => !_pinned.any((pin) => pin['id'] == post['id']))
+                .where((post) => !pinnedIds.contains(post['id']))
                 .map(_buildPostCard),
           ],
         ));
@@ -1166,6 +1167,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
+        enableDrag:
+            false, // Route dismissal must respect the ticket handoff lock.
         backgroundColor: Colors.transparent,
         builder: (ctx) {
           _pinRoute = ModalRoute.of<void>(ctx);
@@ -1219,8 +1222,10 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
               minimumSize: const Size(44, 44),
               foregroundColor: const Color(0xFFDEC49C),
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              textStyle:
-                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              textStyle: Theme.of(context)
+                  .textTheme
+                  .labelLarge
+                  ?.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             onPressed: _busyPosts.contains(id) ? null : () => _pinPost(id),
             icon: const Icon(Icons.push_pin_outlined, size: 17),

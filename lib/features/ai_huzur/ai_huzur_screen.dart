@@ -1733,7 +1733,9 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                                 const Color(0xba0b0e16),
                                 CrystalInk.night
                               ])),
-                          child: Padding(
+                          child: SingleChildScrollView(
+                              reverse: true,
+                              primary: false,
                               padding: EdgeInsets.fromLTRB(
                                   12, mini ? 0 : 6, 12, mini ? 0 : 6),
                               child: Column(

@@ -2,7 +2,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilahi_tefekkur/core/theme/glass_container.dart';
 
+import 'package:ilahi_tefekkur/core/theme/glass_accessibility.dart';
+import 'package:ilahi_tefekkur/core/theme/liquid_glass_theme.dart';
+
 void main() {
+  testWidgets(
+      'Reduce transparency disables native and simulated glass even on a new device',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+        home: GlassSettings(
+            reduce: true,
+            native: true,
+            child: GlassContainer(
+                enableBlur: true, nativeDock: true, child: Text('Dock')))));
+    expect(find.byType(UiKitView), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.text('Dock'), findsOneWidget);
+  });
+  testWidgets('Inactive tabs start lazily and retain state on return',
+      (tester) async {
+    Widget root(int i) => MaterialApp(
+        home: Scaffold(
+            body: LiquidTabStack(
+                index: i, children: const [TextField(), Text('Next')])));
+    await tester.pumpWidget(root(0));
+    expect(find.text('Next', skipOffstage: false), findsNothing);
+    await tester.enterText(find.byType(TextField), 'retained');
+    await tester.pumpWidget(root(1));
+    await tester.pumpAndSettle();
+    expect(find.text('Next'), findsOneWidget);
+    await tester.pumpWidget(root(0));
+    await tester.pumpAndSettle();
+    expect(find.text('retained'), findsOneWidget);
+  });
   testWidgets('İçerik yüzeyi varsayılan olarak ekstra blur kullanmaz', (
     tester,
   ) async {

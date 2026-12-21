@@ -130,6 +130,45 @@ Future<void> _send(WidgetTester w, [String? question]) async {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  for (final code in ['tr', 'en', 'ar']) {
+    testWidgets(
+        'Floating composer stays visible and respects reading position · $code',
+        (w) async {
+      w.view.devicePixelRatio = 1;
+      w.view.physicalSize = const Size(375, 667);
+      addTearDown(w.view.resetPhysicalSize);
+      addTearDown(w.view.resetDevicePixelRatio);
+      addTearDown(w.view.resetViewInsets);
+      final memory = _Memory()
+        ..thread = ChatThread.start(ChatTurn('Yusuf 12:86', 'Metin. ' * 340));
+      final s = _Service();
+      await _open(w, s, memory, uid: 'owner', paid: true, code: code);
+      final thread = find.byKey(const ValueKey('intelligence-thread'));
+      final input = find.byType(TextField);
+      final label = find.text('1.1 Huzur AI');
+      final scroll = w.widget<ListView>(thread).controller!;
+      expect(w.getTopLeft(label).dy, greaterThan(w.getBottomLeft(input).dy));
+      final height = w.getSize(input).height;
+      w.view.viewInsets = const FakeViewPadding(bottom: 280);
+      await w.enterText(input, 'Bir\nİki\nÜç');
+      await w.pumpAndSettle();
+      expect(w.getSize(input).height, greaterThan(height));
+      expect(w.getBottomLeft(label).dy, lessThanOrEqualTo(387));
+      expect(scroll.position.extentAfter, lessThan(2));
+      expect(scroll.position.maxScrollExtent, greaterThan(600));
+      await w.timedDrag(
+          thread, const Offset(0, 540), const Duration(milliseconds: 780));
+      await w.pumpAndSettle();
+      expect(scroll.position.extentAfter, greaterThan(40));
+      final offset = scroll.offset;
+      w.view.resetViewInsets();
+      await w.pumpAndSettle();
+      expect(scroll.offset, closeTo(offset, 1));
+      expect(s.rewards, 0);
+      expect(w.takeException(), isNull);
+      await w.pumpWidget(const SizedBox());
+    });
+  }
   test('Earned rewards are isolated between accounts and consumed once',
       () async {
     expect(await AccountQuestionRewards.reserve('A', () async => true), isTrue);
