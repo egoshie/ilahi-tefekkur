@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/readings.dart';
 import '../../l10n/language.dart';
 import 'dart:math' as math;
@@ -121,7 +122,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFFFFE082),
+                            color: CrystalInk.highlight,
                           ),
                         ),
                       ),
@@ -177,7 +178,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
 
     if (session.isLoading) {
       return const Center(
-        child: CircularProgressIndicator(color: Color(0xFFFFC15A)),
+        child: CircularProgressIndicator(color: CrystalInk.champagne),
       );
     }
 
@@ -190,7 +191,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
             children: [
               const Icon(
                 Icons.self_improvement_rounded,
-                color: Color(0xFFFFC15A),
+                color: CrystalInk.champagne,
                 size: 42,
               ),
               const SizedBox(height: 14),
@@ -209,7 +210,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                 child: Text(
                   context.l10n.retry,
                   style: const TextStyle(
-                    color: Color(0xFFFFC15A),
+                    color: CrystalInk.champagne,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -265,7 +266,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                   padding: EdgeInsets.all(10),
                   child: Icon(
                     Icons.format_list_bulleted_rounded,
-                    color: Color(0xFFFFA21A),
+                    color: CrystalInk.champagne,
                     size: 21,
                   ),
                 ),
@@ -282,7 +283,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                       ? Icons.vibration_rounded
                       : Icons.phonelink_erase_rounded,
                   color: session.hapticEnabled
-                      ? const Color(0xFFFFA21A)
+                      ? CrystalInk.champagne
                       : Colors.white60,
                   size: 21,
                 ),
@@ -296,7 +297,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                 onTap: () => _handleAddCustomTasbih(context, premium.isPremium),
                 child: const Icon(
                   Icons.add_rounded,
-                  color: Color(0xFFFFA21A),
+                  color: CrystalInk.champagne,
                   size: 22,
                 ),
               ),
@@ -313,7 +314,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Color(0xFFFFA21A),
+                  color: CrystalInk.champagne,
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.5,
@@ -370,7 +371,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                       Text(
                         '$target',
                         style: const TextStyle(
-                          color: Color(0xFFFFA21A),
+                          color: CrystalInk.champagne,
                           fontSize: 28,
                           fontWeight: FontWeight.w900,
                         ),
@@ -516,7 +517,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                   borderRadius: 30,
                   goldAccentBorder: true,
                   gradientColors: const [
-                    Color(0xFFFFA21A),
+                    CrystalInk.champagne,
                     Color(0xFFFF8F00),
                   ],
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -530,14 +531,14 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                               child: Text(
                                 context.l10n.nextLabel,
                                 style: const TextStyle(
-                                  color: Color(0xFF21160A),
+                                  color: CrystalInk.slate,
                                   fontWeight: FontWeight.w900,
                                 ),
                               ))),
                       const SizedBox(width: 3),
                       const Icon(
                         Icons.chevron_right_rounded,
-                        color: Color(0xFF21160A),
+                        color: CrystalInk.slate,
                         size: 25,
                       ),
                     ],
@@ -565,7 +566,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                 child: Text(
                   context.l10n.namesOfAllahShort,
                   style: const TextStyle(
-                    color: Color(0xFFFFC15A),
+                    color: CrystalInk.champagne,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
                   ),
@@ -642,7 +643,7 @@ class _FluidTasbihScreenState extends ConsumerState<FluidTasbihScreen>
                     context.l10n.saveAndStart,
                     style: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFFFA21A)),
+                        color: CrystalInk.champagne),
                   ),
                 ),
               ),
@@ -672,7 +673,7 @@ class _TasbihRipplePainter extends CustomPainter {
       final paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.4 * (1.0 - t * 0.5)
-        ..color = const Color(0xFFFFA21A).withValues(alpha: opacity);
+        ..color = CrystalInk.champagne.withValues(alpha: opacity);
 
       canvas.drawCircle(r.center, radius, paint);
     }
@@ -713,7 +714,7 @@ class _DhikrBeadPainter extends CustomPainter {
 
       if (isActive) {
         final glow = Paint()
-          ..color = const Color(0xFFFFA21A).withValues(alpha: 0.35)
+          ..color = CrystalInk.champagne.withValues(alpha: 0.35)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, beadRadius * 1.4);
         canvas.drawCircle(point, beadRadius * 1.35, glow);
       }
@@ -722,7 +723,7 @@ class _DhikrBeadPainter extends CustomPainter {
         ..shader = RadialGradient(
           center: const Alignment(-0.35, -0.42),
           colors: isActive
-              ? const [Color(0xFFFFE0A3), Color(0xFFFFA21A), Color(0xFF9A4D08)]
+              ? const [Color(0xFFFFE0A3), CrystalInk.champagne, Color(0xFF9A4D08)]
               : const [Color(0xFF3D2A20), Color(0xFF160F0C), Color(0xFF080605)],
           stops: const [0.0, 0.48, 1.0],
         ).createShader(Rect.fromCircle(center: point, radius: beadRadius));

@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../rewards/rewarded_ad_preferences.dart';
+import '../../core/theme/glass_container.dart';
 import '../../core/services/app_startup_service.dart';
 import '../../core/services/huzur_api_service.dart';
 import '../../core/services/quran_rewarded_ad_service.dart';
@@ -65,7 +68,11 @@ class DuaPinState {
   }
 }
 
-class DuaPinPanel extends StatefulWidget {
+// Read the current identity at each async boundary, including native ad callbacks.
+final pinSessionProvider =
+    Provider<String? Function()>((ref) => () => AppStartupService.currentUid);
+
+class DuaPinPanel extends ConsumerStatefulWidget {
   final HuzurApiService api;
   final String uid, postId;
   const DuaPinPanel({
@@ -76,16 +83,64 @@ class DuaPinPanel extends StatefulWidget {
   });
 
   @override
-  State<DuaPinPanel> createState() => _DuaPinPanelState();
+  ConsumerState<DuaPinPanel> createState() => _DuaPinPanelState();
 }
 
-class _DuaPinPanelState extends State<DuaPinPanel> with WidgetsBindingObserver {
+class _DuaPinPanelState extends ConsumerState<DuaPinPanel>
+    with WidgetsBindingObserver {
   DuaPinState? _state;
   bool _busy = false;
   String? _error;
   Timer? _poll, _deadline;
   int _polls = 0;
-  bool get _valid => mounted && AppStartupService.currentUid == widget.uid;
+  bool? _allowed;
+  bool _editing = false;
+  bool _preferenceError = false;
+  bool _committing = false;
+  int _preferenceRead = 0;
+  bool get _valid => mounted && ref.read(pinSessionProvider)() == widget.uid;
+
+  Future<void> _readPreference() async {
+    final pass = ++_preferenceRead;
+    try {
+      final value = await QuranRewardedAdService.adsAllowed();
+      if (_valid && pass == _preferenceRead) {
+        setState(() {
+          _allowed = value;
+          _preferenceError = false;
+        });
+      }
+    } catch (_) {
+      if (_valid && pass == _preferenceRead) {
+        setState(() {
+          _allowed = null;
+          _preferenceError = true;
+        });
+      }
+    }
+  }
+
+  Future<void> _preferences() async {
+    if (_editing || _busy || !_visible) return;
+    _preferenceRead++;
+    setState(() => _editing = true);
+    try {
+      final enabled =
+          await showRewardedAdPreferences(context, stillCurrent: () => _valid);
+      if (!_valid || enabled == null) return;
+      setState(() {
+        _allowed = enabled;
+        _preferenceError = false;
+      });
+      // Changing a preference never issues a ticket or starts a video.
+      if (_error != null || _state == null) await _refresh();
+    } catch (_) {
+      if (_valid) setState(() => _preferenceError = true);
+    } finally {
+      if (mounted) setState(() => _editing = false);
+    }
+  }
+
   bool get _visible => _valid && ModalRoute.of(context)?.isCurrent == true;
 
   @override
@@ -93,7 +148,10 @@ class _DuaPinPanelState extends State<DuaPinPanel> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_visible) unawaited(_refresh());
+      if (_visible) {
+        unawaited(_readPreference());
+        unawaited(_refresh());
+      }
     });
   }
 
@@ -107,8 +165,9 @@ class _DuaPinPanelState extends State<DuaPinPanel> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _visible && !_busy) {
-      unawaited(_refresh());
+    if (state == AppLifecycleState.resumed && _visible && !_editing) {
+      unawaited(_readPreference());
+      if (!_busy) unawaited(_refresh());
     }
   }
 
@@ -118,7 +177,12 @@ class _DuaPinPanelState extends State<DuaPinPanel> with WidgetsBindingObserver {
     final previous = _state;
     if (!_visible ||
         _busy ||
-        (watch && (previous?.canStart != true || _error != null))) {
+        (watch &&
+            (_editing ||
+                _allowed != true ||
+                _preferenceError ||
+                previous?.canStart != true ||
+                _error != null))) {
       return;
     }
     final t = context.l10n;
@@ -134,7 +198,19 @@ class _DuaPinPanelState extends State<DuaPinPanel> with WidgetsBindingObserver {
       if (watch && previous != null) {
         outcome = await QuranRewardedAdService.showReward(
           stillEligible: () => _visible,
+          readyToPresent: () =>
+              _visible &&
+              WidgetsBinding.instance.lifecycleState ==
+                  AppLifecycleState.resumed,
           reservePin: () async {
+            if (!_visible ||
+                _allowed != true ||
+                _committing ||
+                WidgetsBinding.instance.lifecycleState !=
+                    AppLifecycleState.resumed) {
+              throw StateError('Inactive pin request');
+            }
+            setState(() => _committing = true);
             final issued = await widget.api
                 .issueDuaPinAd(previous.id, widget.uid, previous.ads + 1)
                 .timeout(const Duration(seconds: 18));
@@ -147,6 +223,9 @@ class _DuaPinPanelState extends State<DuaPinPanel> with WidgetsBindingObserver {
             return issued['sid'] as String;
           },
         );
+        if (!_valid) return;
+        setState(() => _committing = false);
+        await _readPreference();
         if (!_valid) return;
       }
       final raw = await (previous == null
@@ -162,10 +241,11 @@ class _DuaPinPanelState extends State<DuaPinPanel> with WidgetsBindingObserver {
       }
       setState(() {
         _state = next;
-        if (outcome != null && !next.waiting && next.ads == previous?.ads) {
-          _error = outcome.result == RewardedAdResult.disabled
-              ? t.pinOptedOut
-              : t.pinUnavailable;
+        if (outcome != null &&
+            outcome.result != RewardedAdResult.disabled &&
+            !next.waiting &&
+            next.ads == previous?.ads) {
+          _error = t.pinUnavailable;
         }
       });
       if (next.waiting && _polls < 6) {
@@ -200,18 +280,35 @@ class _DuaPinPanelState extends State<DuaPinPanel> with WidgetsBindingObserver {
         });
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _committing = false;
+        });
+      }
     }
   }
 
   @override
-  Widget build(BuildContext context) => DuaPinSheet(
+  Widget build(BuildContext context) => PopScope(
+      canPop: !_committing,
+      child: DuaPinSheet(
         state: _valid ? _state : null,
         busy: _busy,
-        error: _valid ? _error : context.l10n.pinUnavailable,
-        onRefresh: () => _refresh(),
+        committing: _committing,
+        allowed: _allowed == true,
+        onPreferences: _editing ? null : _preferences,
+        error: !_valid
+            ? context.l10n.pinUnavailable
+            : _preferenceError
+                ? context.l10n.couldNotSaveYourAdPreference
+                : _error,
+        onRefresh: () async {
+          await _readPreference();
+          if (_visible) await _refresh();
+        },
         onWatch: () => _refresh(watch: true),
-      );
+      ));
 }
 
 /// Stateless so that the status, button availability and accessibility tree
@@ -219,17 +316,22 @@ class _DuaPinPanelState extends State<DuaPinPanel> with WidgetsBindingObserver {
 class DuaPinSheet extends StatelessWidget {
   const DuaPinSheet(
       {super.key,
+      this.allowed = true,
+      this.committing = false,
+      this.onPreferences,
       required this.state,
       required this.busy,
       required this.error,
       required this.onRefresh,
       required this.onWatch});
   final DuaPinState? state;
+  final bool allowed, committing;
+  final VoidCallback? onPreferences;
   final bool busy;
   final String? error;
   final VoidCallback onRefresh, onWatch;
 
-  static const _gold = Color(0xffebcb8f);
+  static const _gold = Color(0xffe7ca94);
   static const _ink = Color(0xff111620);
   static const _body = Color(0xfff7f2ea);
   static const _soft = Color(0xffc8ced9);
@@ -254,24 +356,32 @@ class DuaPinSheet extends StatelessWidget {
                         color: _body, fontWeight: FontWeight.w600))),
           ]),
         );
+    final optedOut = !allowed && !pinned && s?.canStart == true;
     final message = error ??
+        (optedOut ? t.pinOptedOut : null) ??
         (s?.waiting == true
             ? t.pinPending
             : s != null && !pinned && !s.canStart
                 ? t.pinQuota
                 : null);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: _ink,
-        border: Border.all(color: const Color(0x40ebcb8f)),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-      ),
+    return GlassContainer(
+      borderRadius: 30,
+      enableBlur: true,
+      blurSigma: 15,
+      gradientColors: const [
+        Color(0xf02a303e),
+        Color(0xf0111520),
+        Color(0xfb0f1119)
+      ],
+      borderColor: const Color(0x40ebcb8f),
       child: SafeArea(
           top: false,
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 20),
             child: DefaultTextStyle(
-              style: const TextStyle(fontSize: 15, height: 1.4, color: _body),
+              style:
+                  (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+                      .copyWith(fontSize: 15, height: 1.4, color: _body),
               child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -296,7 +406,9 @@ class DuaPinSheet extends StatelessWidget {
                                   fontWeight: FontWeight.w600, fontSize: 22))),
                       IconButton(
                           tooltip: t.closeLabel,
-                          onPressed: () => Navigator.of(context).maybePop(),
+                          onPressed: committing
+                              ? null
+                              : () => Navigator.of(context).maybePop(),
                           icon: const Icon(Icons.close_rounded, color: _soft)),
                     ]),
                     const SizedBox(height: 12),
@@ -359,7 +471,14 @@ class DuaPinSheet extends StatelessWidget {
                                       color: _gold, strokeWidth: 2)))),
                     if (!pinned && !busy) ...[
                       const SizedBox(height: 10),
-                      if (s != null && s.canStart && error == null)
+                      if (optedOut && onPreferences != null)
+                        FilledButton.icon(
+                          key: const ValueKey('pin-enable'),
+                          icon: const Icon(Icons.tune_rounded),
+                          label: Text(t.enableAds),
+                          onPressed: onPreferences,
+                        ),
+                      if (allowed && s != null && s.canStart && error == null)
                         FilledButton.icon(
                             style: FilledButton.styleFrom(
                                 backgroundColor: _gold,
@@ -369,7 +488,9 @@ class DuaPinSheet extends StatelessWidget {
                             onPressed: onWatch,
                             label: Text(
                                 '${t.watchAd}  \u2066${s.ads + 1}/2\u2069')),
-                      if (message != null || s == null)
+                      if (error != null ||
+                          (!optedOut && message != null) ||
+                          s == null)
                         TextButton.icon(
                             style: TextButton.styleFrom(foregroundColor: _gold),
                             onPressed: onRefresh,

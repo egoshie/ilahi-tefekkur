@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -85,10 +86,10 @@ class _AiGeminiConsentDialogState extends State<_AiGeminiConsentDialog> {
 
   @override
   Widget build(BuildContext context) {
-    const amber = Color(0xFFFFA21A);
+    const amber = CrystalInk.champagne;
 
     return Dialog(
-      backgroundColor: const Color(0xFF211B14),
+      backgroundColor: CrystalInk.slate,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(26),

@@ -38,8 +38,8 @@ class QiblaAndToolsScreen extends ConsumerStatefulWidget {
       _QiblaAndToolsScreenState();
 }
 
-const _gold = Color(0xffffd58c);
-const _jade = Color(0xff72e5d2);
+const _gold = Color(0xffe7ca94);
+const _jade = Color(0xffafc8e6);
 
 double headingDelta(double to, double from) => (to - from + 180) % 360 - 180;
 
@@ -374,8 +374,8 @@ class _CompassPainter extends CustomPainter {
         r,
         Paint()
           ..shader = RadialGradient(colors: [
-            const Color(0xff153c3c),
-            const Color(0xff081720),
+            const Color(0xff28364b),
+            const Color(0xff0b111c),
             hue.withValues(alpha: .23)
           ], stops: const [
             0,

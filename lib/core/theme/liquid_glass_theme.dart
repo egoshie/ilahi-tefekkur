@@ -1,7 +1,7 @@
 import '../../l10n/language.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'glass_accessibility.dart';
 import 'huzur_vector_icons.dart';
 
 export 'huzur_vector_icons.dart';
@@ -34,80 +34,49 @@ class LiquidGlassPalette {
   });
 
   static LiquidGlassPalette _darkForPeriod(PrayerPeriod period) {
-    switch (period) {
-      case PrayerPeriod.imsak:
-        return LiquidGlassPalette(
-          deepCosmicStart: const Color(0xFF081C1A),
-          deepCosmicMid: const Color(0xFF12332C),
-          deepCosmicEnd: const Color(0xFF1A4034),
-          auroraPrimary: const Color(0xFFFFA21A),
-          auroraSecondary: const Color(0xFFFFC15A),
-          crystalAccent: const Color(0xFFFFC15A),
-          specularHighlight: const Color(0xFFE0F7FA),
-          periodTitle: appText.dawnTitle,
-          spiritualSubtitle: appText.theCoolStillnessBeforeDawn,
-        );
-      case PrayerPeriod.gunes:
-        return LiquidGlassPalette(
-          deepCosmicStart: const Color(0xFF10231B),
-          deepCosmicMid: const Color(0xFF263C2D),
-          deepCosmicEnd: const Color(0xFF3C4930),
-          auroraPrimary: const Color(0xFFFFD54F),
-          auroraSecondary: const Color(0xFFFFA21A),
-          crystalAccent: const Color(0xFFFFE082),
-          specularHighlight: const Color(0xFFFFF8E1),
-          periodTitle: appText.sunrise,
-          spiritualSubtitle: appText.morningLightAndFreshAir,
-        );
-      case PrayerPeriod.ogle:
-        return LiquidGlassPalette(
-          deepCosmicStart: const Color(0xFF0B211E),
-          deepCosmicMid: const Color(0xFF1A4034),
-          deepCosmicEnd: const Color(0xFF285044),
-          auroraPrimary: const Color(0xFFFFA21A),
-          auroraSecondary: const Color(0xFFFF8F00),
-          crystalAccent: const Color(0xFFFFA21A),
-          specularHighlight: const Color(0xFFE0F2F1),
-          periodTitle: appText.noonTitle,
-          spiritualSubtitle: appText.stillAsClearWater,
-        );
-      case PrayerPeriod.ikindi:
-        return LiquidGlassPalette(
-          deepCosmicStart: const Color(0xFF102521),
-          deepCosmicMid: const Color(0xFF233C2F),
-          deepCosmicEnd: const Color(0xFF3A4531),
-          auroraPrimary: const Color(0xFFFFD54F),
-          auroraSecondary: const Color(0xFFFFA21A),
-          crystalAccent: const Color(0xFFFFE082),
-          specularHighlight: const Color(0xFFFFECB3),
-          periodTitle: appText.afternoon,
-          spiritualSubtitle: appText.aQuietMomentForReflection,
-        );
-      case PrayerPeriod.aksam:
-        return LiquidGlassPalette(
-          deepCosmicStart: const Color(0xFF14241F),
-          deepCosmicMid: const Color(0xFF303A2B),
-          deepCosmicEnd: const Color(0xFF46382A),
-          auroraPrimary: const Color(0xFFFFAB40),
-          auroraSecondary: const Color(0xFFFFA21A),
-          crystalAccent: const Color(0xFFFFD180),
-          specularHighlight: const Color(0xFFFFE0B2),
-          periodTitle: appText.sunset,
-          spiritualSubtitle: appText.eveningCalmOnAGlowingHorizon,
-        );
-      case PrayerPeriod.yatsi:
-        return LiquidGlassPalette(
-          deepCosmicStart: const Color(0xFF091815),
-          deepCosmicMid: const Color(0xFF102B24),
-          deepCosmicEnd: const Color(0xFF18362D),
-          auroraPrimary: const Color(0xFFFFA21A),
-          auroraSecondary: const Color(0xFFFFB74D),
-          crystalAccent: const Color(0xFFFFA21A),
-          specularHighlight: const Color(0xFFB2DFDB),
-          periodTitle: appText.night,
-          spiritualSubtitle: appText.aTranquilHeartInTheStill,
-        );
-    }
+    final (title, subtitle, sky) = switch (period) {
+      PrayerPeriod.imsak => (
+          appText.dawnTitle,
+          appText.theCoolStillnessBeforeDawn,
+          const Color(0xff374a74)
+        ),
+      PrayerPeriod.gunes => (
+          appText.sunrise,
+          appText.morningLightAndFreshAir,
+          const Color(0xff785d49)
+        ),
+      PrayerPeriod.ogle => (
+          appText.noonTitle,
+          appText.stillAsClearWater,
+          const Color(0xff426285)
+        ),
+      PrayerPeriod.ikindi => (
+          appText.afternoon,
+          appText.aQuietMomentForReflection,
+          const Color(0xff635867)
+        ),
+      PrayerPeriod.aksam => (
+          appText.sunset,
+          appText.eveningCalmOnAGlowingHorizon,
+          const Color(0xff80594f)
+        ),
+      PrayerPeriod.yatsi => (
+          appText.night,
+          appText.aTranquilHeartInTheStill,
+          const Color(0xff37466f)
+        ),
+    };
+    return LiquidGlassPalette(
+      deepCosmicStart: const Color(0xff090c13),
+      deepCosmicMid: const Color(0xff141b2a),
+      deepCosmicEnd: const Color(0xff0b0e15),
+      auroraPrimary: sky,
+      auroraSecondary: const Color(0xff4b5f8b),
+      crystalAccent: const Color(0xffe7ca94),
+      specularHighlight: const Color(0xfffbf5e9),
+      periodTitle: title,
+      spiritualSubtitle: subtitle,
+    );
   }
 
   static LiquidGlassPalette forPeriod(
@@ -137,9 +106,9 @@ class LiquidGlassPalette {
       deepCosmicStart: const Color(0xFF171A1E),
       deepCosmicMid: const Color(0xFF252B32),
       deepCosmicEnd: const Color(0xFF111418),
-      auroraPrimary: const Color(0xFFFFB52E),
-      auroraSecondary: const Color(0xFFFFD27A),
-      crystalAccent: const Color(0xFFFFC15A),
+      auroraPrimary: const Color(0xFF595b6c),
+      auroraSecondary: const Color(0xFF454f60),
+      crystalAccent: const Color(0xFFE7CA94),
       specularHighlight: const Color(0xFFE7EDF2),
       periodTitle: dark.periodTitle,
       spiritualSubtitle: dark.spiritualSubtitle,
@@ -149,10 +118,48 @@ class LiquidGlassPalette {
 
   static ThemeData buildTheme(LiquidGlassPalette palette) {
     final isDark = palette.brightness == Brightness.dark;
-    final foreground = isDark ? Colors.white : const Color(0xFF18372C);
+    final foreground =
+        isDark ? const Color(0xfff7f3ea) : const Color(0xFF18372C);
 
     return ThemeData(
       useMaterial3: true,
+      dialogTheme: DialogThemeData(
+          backgroundColor: palette.deepCosmicMid,
+          shape: RoundedRectangleBorder(
+              side: const BorderSide(color: Colors.white12),
+              borderRadius: BorderRadius.circular(26))),
+      popupMenuTheme: PopupMenuThemeData(
+          color: palette.deepCosmicMid,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+      bottomSheetTheme: BottomSheetThemeData(
+          backgroundColor: palette.deepCosmicMid,
+          modalBarrierColor: const Color(0x80060810),
+          shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)))),
+      snackBarTheme: const SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Color(0xff2b3445),
+          contentTextStyle: TextStyle(color: Color(0xfffbf6ed)),
+          actionTextColor: Color(0xffefd29c)),
+      appBarTheme: AppBarTheme(
+          backgroundColor: palette.deepCosmicStart,
+          foregroundColor: foreground,
+          elevation: 0,
+          scrolledUnderElevation: 0),
+      dividerTheme:
+          const DividerThemeData(color: Color(0x22c5d4eb), thickness: .7),
+      progressIndicatorTheme:
+          ProgressIndicatorThemeData(color: palette.crystalAccent),
+      iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(minimumSize: const Size(44, 44))),
+      filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+              minimumSize: const Size(44, 48),
+              backgroundColor: palette.crystalAccent,
+              foregroundColor: palette.deepCosmicStart,
+              textStyle:
+                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
       brightness: palette.brightness,
       scaffoldBackgroundColor: palette.deepCosmicStart,
       colorScheme: isDark
@@ -167,7 +174,6 @@ class LiquidGlassPalette {
               surface: palette.deepCosmicMid,
             ),
       textTheme: ThemeData(brightness: palette.brightness).textTheme.apply(
-            fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
             bodyColor: foreground,
             displayColor: foreground,
           ),
@@ -200,6 +206,7 @@ class LiquidTabStack extends StatefulWidget {
 
 class _LiquidTabStackState extends State<LiquidTabStack>
     with SingleTickerProviderStateMixin {
+  final _visited = <int>{};
   late final _transition = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 280),
@@ -210,7 +217,11 @@ class _LiquidTabStackState extends State<LiquidTabStack>
   void didUpdateWidget(LiquidTabStack oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.index != widget.index) {
-      _transition.forward(from: 0);
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _transition.value = 1;
+      } else {
+        _transition.forward(from: 0);
+      }
     }
   }
 
@@ -223,9 +234,13 @@ class _LiquidTabStackState extends State<LiquidTabStack>
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
+    _visited.add(widget.index);
     return AnimatedBuilder(
       animation: _transition,
-      child: IndexedStack(index: widget.index, children: widget.children),
+      child: IndexedStack(index: widget.index, children: [
+        for (final item in widget.children.indexed)
+          if (_visited.contains(item.$1)) item.$2 else const SizedBox.shrink()
+      ]),
       builder: (context, child) {
         final t =
             reduced ? 1.0 : Curves.easeOutQuart.transform(_transition.value);
@@ -269,7 +284,8 @@ class _LiquidMeshBackgroundState extends State<LiquidMeshBackground>
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    final motionEnabled = TickerMode.valuesOf(context).enabled &&
+    final motionEnabled = !GlassSettings.opaque(context) &&
+        TickerMode.valuesOf(context).enabled &&
         !(MediaQuery.maybeOf(context)?.disableAnimations ?? false);
 
     if (motionEnabled) {
@@ -364,7 +380,7 @@ class _AuroraCosmicPainter extends CustomPainter {
       canvas,
       center3,
       size.width * 0.76,
-      const Color(0xFF6BCBAA).withValues(alpha: 0.18),
+      const Color(0xFF617399).withValues(alpha: 0.18),
     );
   }
 

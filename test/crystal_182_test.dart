@@ -143,13 +143,25 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byType(PopupMenuButton<String>).first);
       await t.pumpAndSettle();
-      expect(find.text('Duayı sabitle'), findsNothing);
+      expect(
+          find.descendant(
+              of: find.byType(PopupMenuItem<String>),
+              matching: find.text('Duayı sabitle')),
+          findsNothing);
+      expect(find.byKey(const ValueKey('pin-action-b')), findsNothing);
       Navigator.of(t.element(find.byType(DuaCommunityPanel))).pop();
       await t.pumpAndSettle();
       await t.ensureVisible(find.byType(PopupMenuButton<String>).last);
       await t.tap(find.byType(PopupMenuButton<String>).last);
       await t.pumpAndSettle();
-      expect(find.text('Duayı sabitle'), findsOneWidget);
+      expect(
+          find.descendant(
+              of: find.byType(PopupMenuItem<String>),
+              matching: find.text('Duayı sabitle')),
+          findsOneWidget);
+      final inline = find.byKey(const ValueKey('pin-action-a'));
+      expect(inline, findsOneWidget);
+      expect(t.getSize(inline).shortestSide, greaterThanOrEqualTo(44));
       Navigator.of(t.element(find.byType(DuaCommunityPanel))).pop();
       await t.pumpAndSettle();
       show = true;
@@ -158,6 +170,7 @@ void main() {
       await t.pump();
       expect(find.text('Kulun duası'), findsOneWidget);
       expect(find.text('Sabitlenen dualar'), findsOneWidget);
+      expect(inline, findsNothing);
       expect(find.textContaining('Sabitlendi'), findsOneWidget);
       api.pins = () async => throw TimeoutException('pins');
       await t.tap(find.byIcon(Icons.refresh_rounded));

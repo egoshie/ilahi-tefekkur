@@ -18,8 +18,8 @@ import '../../l10n/readings.dart';
 import 'ad_information.dart';
 import 'reward_experiences.dart';
 
-const _gold = Color(0xffffd991);
-const _mint = Color(0xff9aebd3);
+const _gold = Color(0xffe7ca94);
+const _mint = Color(0xffa9c5e9);
 const _experiences = [
   RewardFeature.hifz,
   RewardFeature.dhikr,
@@ -355,7 +355,7 @@ class _HuzurRewardsState extends ConsumerState<HuzurRewards> {
         key: ValueKey(feature),
         padding: const EdgeInsets.all(18),
         borderColor: color.withValues(alpha: .28),
-        gradientColors: [color.withValues(alpha: .11), const Color(0x60112425)],
+        gradientColors: [color.withValues(alpha: .11), const Color(0x60151a25)],
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
@@ -396,7 +396,7 @@ class _HuzurRewardsState extends ConsumerState<HuzurRewards> {
               style: FilledButton.styleFrom(
                   backgroundColor:
                       direct ? color : color.withValues(alpha: .13),
-                  foregroundColor: direct ? const Color(0xff162721) : color,
+                  foregroundColor: direct ? const Color(0xff11151c) : color,
                   minimumSize: const Size(0, 46),
                   padding:
                       const EdgeInsets.symmetric(vertical: 12, horizontal: 12)),
@@ -423,7 +423,7 @@ class _HuzurRewardsState extends ConsumerState<HuzurRewards> {
     final access = ref.watch(premiumServiceProvider);
     final t = context.l10n;
     return Scaffold(
-      backgroundColor: const Color(0xff061816),
+      backgroundColor: const Color(0xff0b0e16),
       appBar: AppBar(
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
@@ -433,7 +433,7 @@ class _HuzurRewardsState extends ConsumerState<HuzurRewards> {
             gradient: RadialGradient(
                 center: AlignmentDirectional.topStart,
                 radius: 1.05,
-                colors: [Color(0xff175044), Color(0xff071817)])),
+                colors: [Color(0xff2c364d), Color(0xff111622)])),
         child: SafeArea(
             child: Center(
                 child: ConstrainedBox(

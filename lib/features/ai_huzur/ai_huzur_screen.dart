@@ -1,3 +1,5 @@
+import '../../core/theme/crystal_ink.dart';
+import '../../core/theme/glass_accessibility.dart';
 import '../../core/services/adaptive_release_scope.dart';
 import '../../core/services/database_seeder.dart';
 import '../../core/services/scripture_library.dart';
@@ -99,7 +101,7 @@ Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat
 Araçlar altında Hicri takvim, camiler ve ibadet rehberi de var. Profilde dil,
 hesap silme, geliştirici hikâyesi ve yasal bildirimler bulunur. Huzur Dünya
 Kâbe yönünü ve uzaklığı gösterir. Dua Bırak'ta topluluk kurallarına uyulur.
-Dinleme seçenekleri tam sure, tek ayet ve aynı sure içinde geçerli bir ayet aralığıdır. Aralığın ilk ve son ayeti dahildir. Surenin tümü seçilirse kesintisiz tam sure kaydı kullanılır. Yanıt için seçilen kaynak sayısı ses oynatma sınırı değildir. Kişisel hafıza isteğe bağlıdır; bulut eşitlemesi yalnızca açıkça seçilen sunum tercihlerini kapsar. Dua sabitleme ancak sunucu özelliği etkinse kendi uygun duanın menüsünden seçilebilir. Huzur Özel dahil herkes her sabitlemede iki ayrı reklamı isteyerek tamamlar. İkinci sunucu doğrulamasından sonra 5 saat sürer. UTC gününde en çok iki sabitleme ve dört reklam başlatma hakkı vardır. Henüz etkin olduğunu veya işlemin yapıldığını varsayma. Kullanıcıya uygulamadaki izin ve erişim kontrollerini atlatma.
+Dinleme seçenekleri tam sure, tek ayet ve aynı sure içinde geçerli bir ayet aralığıdır. Aralığın ilk ve son ayeti dahildir. Surenin tümü seçilirse kesintisiz tam sure kaydı kullanılır. Yanıt için seçilen kaynak sayısı ses oynatma sınırı değildir. Kişisel hafıza isteğe bağlıdır; bulut eşitlemesi yalnızca açıkça seçilen sunum tercihlerini kapsar. Ana sayfada Dünya yanındaki Dua Bırak, topluluğu açar. Sabitleme kendi uygun duanın yanında veya menüsünde görünür. Tercih kapalıysa sabitleme panelinde Reklamları aç seçilir, ardından her video ayrı başlatılır. Huzur Özel dahil herkes her sabitlemede iki ayrı reklamı isteyerek tamamlar. İkinci sunucu doğrulamasından sonra 5 saat sürer. UTC gününde en çok iki sabitleme ve dört reklam başlatma hakkı vardır. Henüz etkin olduğunu veya işlemin yapıldığını varsayma. Kullanıcıya uygulamadaki izin ve erişim kontrollerini atlatma.
 Gizlilik ve kullanım koşulları için ekli güncel metni esas al. Şartlar hakkında
 eksik ayrıntıları uydurma. Kullanıcı adına işlem yaptığını iddia etme.
 ''';
@@ -227,6 +229,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
 
   void _open(ChatThread? thread) {
     _input.clear();
+    _setFollowing(true);
+    _releasePreview(_selectedImage);
     setState(() {
       _historyReady = true;
       _historyFailed = false;
@@ -378,7 +382,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
     final t = c.l10n;
     void close() => Navigator.of(c).pop();
     return Drawer(
-        backgroundColor: const Color(0xff1b1e27),
+        backgroundColor: CrystalInk.night,
         child: SafeArea(
             child: ListView(
                 padding:
@@ -424,11 +428,21 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
               if (_threads.isEmpty && !_historyFailed)
                 Padding(
                     padding: const EdgeInsets.all(12), child: Text(t.noChats)),
+              if (_threads.isNotEmpty)
+                Padding(
+                    padding:
+                        const EdgeInsetsDirectional.fromSTEB(14, 6, 14, 10),
+                    child: Text(t.aiPastThreads,
+                        style: const TextStyle(
+                            fontSize: 13, color: CrystalInk.muted))),
               for (final chat in _threads)
                 ListTile(
                     selected: chat.id == _current?.id,
                     selectedColor: const Color(0xffffdd94),
                     leading: const Icon(Icons.chat_bubble_outline_rounded),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
+                    selectedTileColor: CrystalInk.graphite,
                     title: Text(chat.title,
                         maxLines: 2, overflow: TextOverflow.ellipsis),
                     subtitle: Text(MaterialLocalizations.of(c)
@@ -578,28 +592,33 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
     return false;
   }
 
+  final _following = ValueNotifier(true);
   bool _scrollQueued = false;
+  bool _dragging = false;
 
-  void _scrollToBottom() {
-    if (_scrollQueued ||
-        (_scroll.hasClients && _scroll.position.extentAfter > 140)) {
-      return;
-    }
+  void _setFollowing(bool follow) {
+    if (mounted && _following.value != follow) _following.value = follow;
+  }
+
+  void _scrollToBottom({bool immediate = false}) {
+    if (_scrollQueued || !_following.value || _dragging) return;
     _scrollQueued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollQueued = false;
-      if (!mounted || !_scroll.hasClients) return;
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      if (!mounted || !_scroll.hasClients || !_following.value || _dragging) {
         return;
       }
-
-      _scroll.animateTo(
-        _scroll.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-      );
+      final position = _scroll.position;
+      if (!position.hasContentDimensions || position.extentAfter < .5) return;
+      if (immediate || MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(position.maxScrollExtent);
+      } else {
+        _scroll.animateTo(position.maxScrollExtent,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic);
+      }
     });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _showMessage(String message) {
@@ -620,8 +639,17 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
     } on FileSystemException {/* iOS may have already evicted its cache */}
   }
 
+  bool _picking = false;
+  void _releasePreview(XFile? file) {
+    if (file != null && _temporaryImages.remove(file.path)) {
+      unawaited(_cleanup(file.path));
+    }
+  }
+
   Future<void> _pickImage() async {
-    if (_sending || _consentPending) return;
+    if (_busy || _picking) return;
+    setState(() => _picking = true);
+    XFile? pending;
 
     try {
       final image = await _picker.pickImage(
@@ -634,20 +662,26 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
         unawaited(_cleanup(image.path));
         return;
       }
+      pending = image;
       _temporaryImages.add(image.path);
 
       final size =
           await File(image.path).length().timeout(const Duration(seconds: 10));
       if (!_valid || _sending || _consentPending) return;
 
-      if (size > 15 * 1024 * 1024) {
+      if (size == 0 || size > 15 * 1024 * 1024) {
         _showMessage(appText.imageTooLargeChooseASmaller);
         return;
       }
 
+      if (_selectedImage?.path != image.path) _releasePreview(_selectedImage);
+      pending = null;
       setState(() => _selectedImage = image);
     } catch (_) {
       _showMessage(appText.couldNotSelectTheImageTry);
+    } finally {
+      _releasePreview(pending);
+      if (mounted) setState(() => _picking = false);
     }
   }
 
@@ -1112,127 +1146,102 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
     required String prompt,
     required IconData icon,
   }) {
-    final width = MediaQuery.sizeOf(context).width;
-    final cardWidth =
-        width < 350 || MediaQuery.textScalerOf(context).scale(12.5) > 18
-            ? width - 38
-            : (width - 48) / 2;
-
-    return SizedBox(
-      width: cardWidth,
-      height: 56 + MediaQuery.textScalerOf(context).scale(12.5) * 2.5,
-      child: GlassContainer(
-        borderRadius: 23,
-        enableBlur: false,
-        gradientColors: const [
-          Color(0xff292e39),
-          Color(0xff222632),
-          Color(0xff1b1e27)
-        ],
-        borderColor: const Color(0xff414858),
-        goldAccentBorder: true,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        onTap: () => _sendSuggestedQuestion(prompt),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: const Color(0xFFD6B981),
-              size: 23,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12.5,
-                  height: 1.25,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return Material(
+        color: Colors.transparent,
+        child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: _busy || !_historyReady || !_usageReady
+                ? null
+                : () => _sendSuggestedQuestion(prompt),
+            child: Container(
+                constraints: const BoxConstraints(minHeight: 60),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                decoration: const BoxDecoration(
+                    border: Border(
+                        bottom:
+                            BorderSide(color: Color(0x26abbdd7), width: .6))),
+                child: Row(children: [
+                  Icon(icon, color: CrystalInk.champagne, size: 21),
+                  const SizedBox(width: 14),
+                  Expanded(
+                      child: Text(title,
+                          style: const TextStyle(
+                              fontSize: 15.5,
+                              height: 1.35,
+                              color: CrystalInk.ivory,
+                              fontWeight: FontWeight.w500))),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.arrow_forward_rounded,
+                      size: 17, color: CrystalInk.muted),
+                ]))));
   }
 
-  Widget _buildWelcomeScreen() {
+  Widget _buildWelcomeScreen(double top, double bottom) {
+    final t = context.l10n;
     return ListView(
+      key: const ValueKey('assistant-intro'),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+      padding: EdgeInsets.fromLTRB(22, top + 10, 22, bottom + 8),
       children: [
-        const SizedBox(height: 12),
-        Center(child: Illumination.rosette.art(64)),
-        const SizedBox(height: 16),
-        Text(
-          context.l10n.welcomeToHuzur,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.4,
-          ),
+        Center(child: Illumination.crescent.art(54)),
+        const SizedBox(height: 14),
+        Text(t.welcomeToHuzur,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontSize: 13,
+                letterSpacing: .4,
+                color: CrystalInk.champagne,
+                fontWeight: FontWeight.w500)),
+        const SizedBox(height: 8),
+        Text(t.aiWelcomePrompt,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontFamily: t.localeName == 'ar' ? 'Amiri' : 'Lora',
+                color: CrystalInk.ivory,
+                fontSize: 28,
+                height: 1.3,
+                fontWeight: FontWeight.w500,
+                letterSpacing: -.4)),
+        const SizedBox(height: 24),
+        _buildSuggestionCard(
+            title: '${surahName(12, context.l10n.localeName)} 12:86 · 92',
+            prompt: context.l10n.aiTryYusuf,
+            icon: Icons.auto_stories_outlined),
+        _buildSuggestionCard(
+            title: context.l10n.aiHistory,
+            prompt: context.l10n.aiTryHistory,
+            icon: Icons.account_balance_outlined),
+        _buildSuggestionCard(
+          title: context.l10n.howDoIPray,
+          prompt: context.l10n.howDoIPrayWalkMe,
+          icon: Icons.accessibility_new_rounded,
         ),
-        const SizedBox(height: 9),
-        Text(
-          context.l10n.aiResearch,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 14,
-            height: 1.45,
-            fontWeight: FontWeight.w500,
-          ),
+        _buildSuggestionCard(
+          title: context.l10n.howShouldIMakeDua,
+          prompt: context.l10n.whatAreTheMannersOfMaking,
+          icon: Icons.waving_hand_rounded,
         ),
-        const SizedBox(height: 27),
-        Wrap(
-          spacing: 10,
-          runSpacing: 12,
-          alignment: WrapAlignment.center,
-          children: [
-            _buildSuggestionCard(
-                title: '${surahName(12, context.l10n.localeName)} 12:86 · 92',
-                prompt: context.l10n.aiTryYusuf,
-                icon: Icons.auto_stories_outlined),
-            _buildSuggestionCard(
-                title: context.l10n.aiHistory,
-                prompt: context.l10n.aiTryHistory,
-                icon: Icons.account_balance_outlined),
-            _buildSuggestionCard(
-              title: context.l10n.howDoIPray,
-              prompt: context.l10n.howDoIPrayWalkMe,
-              icon: Icons.accessibility_new_rounded,
-            ),
-            _buildSuggestionCard(
-              title: context.l10n.howShouldIMakeDua,
-              prompt: context.l10n.whatAreTheMannersOfMaking,
-              icon: Icons.waving_hand_rounded,
-            ),
-            _buildSuggestionCard(
-              title: context.l10n.readingTheQuran,
-              prompt: context.l10n.howCanIStartReadingThe,
-              icon: Icons.menu_book_rounded,
-            ),
-            _buildSuggestionCard(
-              title: context.l10n.howDoIPracticeDhikr,
-              prompt: context.l10n.howDoIPracticeDhikrExplain,
-              icon: Icons.grain_rounded,
-            ),
-            _buildSuggestionCard(
-              title: context.l10n.patienceInIslam,
-              prompt: context.l10n.whatDoesPatienceMeanInIslam,
-              icon: Icons.hourglass_bottom_rounded,
-            ),
-            _buildSuggestionCard(
-              title: context.l10n.whyGratitudeMatters,
-              prompt: context.l10n.whyIsGratitudeImportantInIslam,
-              icon: Icons.favorite_rounded,
-            ),
-          ],
+        _buildSuggestionCard(
+          title: context.l10n.readingTheQuran,
+          prompt: context.l10n.howCanIStartReadingThe,
+          icon: Icons.menu_book_rounded,
+        ),
+        _buildSuggestionCard(
+          title: context.l10n.howDoIPracticeDhikr,
+          prompt: context.l10n.howDoIPracticeDhikrExplain,
+          icon: Icons.grain_rounded,
+        ),
+        _buildSuggestionCard(
+          title: context.l10n.patienceInIslam,
+          prompt: context.l10n.whatDoesPatienceMeanInIslam,
+          icon: Icons.hourglass_bottom_rounded,
+        ),
+        _buildSuggestionCard(
+          title: context.l10n.whyGratitudeMatters,
+          prompt: context.l10n.whyIsGratitudeImportantInIslam,
+          icon: Icons.favorite_rounded,
         ),
         const SizedBox(height: 24),
         Text(
@@ -1333,7 +1342,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
         case 'worship':
         case 'mosques':
           destination = Scaffold(
-            backgroundColor: const Color(0xff11131a),
+            backgroundColor: const Color(0xff0b0e16),
             appBar: AppBar(title: Text(action!.label(t))),
             body: SafeArea(
                 child: SingleChildScrollView(
@@ -1432,7 +1441,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
       if (!mounted || !_valid) return;
       final page = destination is SacredTextsScreen
           ? Scaffold(
-              backgroundColor: const Color(0xff11131a),
+              backgroundColor: const Color(0xff0b0e16),
               appBar: AppBar(title: Text(action?.label(t) ?? source!.title)),
               body: SafeArea(child: destination))
           : destination;
@@ -1452,6 +1461,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
     for (final path in _temporaryImages) {
       unawaited(_cleanup(path));
     }
+    _following.dispose();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -1462,7 +1472,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
     if (_guest) {
       final t = context.l10n;
       return Scaffold(
-        backgroundColor: const Color(0xff11131a),
+        backgroundColor: const Color(0xff0b0e16),
         appBar: AppBar(title: Text(t.adaptiveBrand)),
         body: SafeArea(
           child: Center(
@@ -1504,245 +1514,416 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                     ? t.aiRetryEarned
                     : t.aiRewardRequired;
 
-    return Scaffold(
-      backgroundColor: const Color(0xff11131a),
-      drawer: Builder(builder: _drawer),
-      body: SafeArea(
-        child: LayoutBuilder(builder: (context, bounds) {
-          final compact = bounds.maxHeight < 260;
-          return Column(
-            children: [
-              if (bounds.maxHeight >= 215 ||
-                  (_sendError == null && bounds.maxHeight >= 145))
-                Row(children: [
-                  Builder(
-                      builder: (c) => IconButton(
-                          tooltip: t.chatHistory,
-                          icon: const Icon(Icons.menu),
-                          onPressed: () => Scaffold.of(c).openDrawer())),
-                  Expanded(
-                      child: Text(t.adaptiveBrand,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xffffdfa0)))),
-                  IconButton(
-                      tooltip: t.closeLabel,
-                      onPressed: () => Navigator.maybePop(context),
-                      icon: const Icon(Icons.close_rounded))
-                ]),
-              if (!compact)
-                Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: Text(quotaLabel,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Color(0xffc1b8a8), fontSize: 12))),
-              if (_consentPending && !_sending && bounds.maxHeight > 40)
-                LinearProgressIndicator(
-                    semanticsLabel: t.aiUnderstanding,
-                    minHeight: 2,
-                    color: const Color(0xffbcc9e2),
-                    backgroundColor: Colors.white12),
-              Expanded(
-                child: _messages.length == 1
-                    ? _buildWelcomeScreen()
-                    : ListView.builder(
-                        controller: _scroll,
-                        padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-                        itemCount: _messages.length,
-                        itemBuilder: (context, index) {
-                          final message = _messages[index];
-                          return _MessageBubble(
-                              message: message,
-                              onAction: (action) => _route(action: action),
-                              onSource: (source) => _route(source: source),
-                              onFeedback: (verdict) =>
-                                  _feedback(message, verdict),
-                              onCorrection: () =>
-                                  _submitSourceCorrection(message),
-                              onRetry: () => _retryAnswer(message));
-                        },
-                      ),
-              ),
-              if (_sendError != null)
-                ConstrainedBox(
-                    constraints:
-                        BoxConstraints(maxHeight: bounds.maxHeight * .16),
-                    child: SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 5),
-                        child: Semantics(
-                            liveRegion: true,
-                            child: Text(_sendError!,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                    fontSize: 12, color: Color(0xffffc8ab)))))),
-              if (_blocked && !_sending)
-                Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: FilledButton.icon(
-                        onPressed: _busy ? null : _login,
-                        icon: const Icon(Icons.apple),
-                        label: Text(t.continueWithApple)))
-              else
-                ConstrainedBox(
-                    constraints: BoxConstraints(
-                        maxHeight: bounds.maxHeight * (compact ? .59 : .4)),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (_selectedImage != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    final keyboard = inset > 0;
+    final reduce = GlassSettings.opaque(context);
+    // Let the keyboard metrics drive layout. A second animation would trail
+    // the iOS interactive keyboard and leave a gap above the composer.
+    return ColoredBox(
+        color: CrystalInk.night,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: inset),
+          child: MediaQuery.removeViewInsets(
+              context: context,
+              removeBottom: true,
+              child: SafeArea(
+                  bottom: !keyboard,
+                  child: LayoutBuilder(builder: (context, bounds) {
+                    final compact = bounds.maxHeight < 315;
+                    final mini = bounds.maxHeight < 175;
+                    final canWrite = !_busy && _historyReady && _usageReady;
+                    final barHeight = mini
+                        ? 0.0
+                        : compact
+                            ? 48.0
+                            : 76.0;
+                    return Scaffold(
+                      resizeToAvoidBottomInset: false,
+                      backgroundColor: CrystalInk.night,
+                      drawer: Builder(builder: _drawer),
+                      extendBodyBehindAppBar: true,
+                      extendBody: true,
+                      appBar: mini
+                          ? null
+                          : PreferredSize(
+                              preferredSize: Size.fromHeight(barHeight),
                               child: GlassContainer(
-                                enableBlur: false,
-                                borderRadius: 18,
-                                gradientColors: const [
-                                  Color(0xff2b303d),
-                                  Color(0xff20242e),
-                                  Color(0xff191c24)
-                                ],
-                                borderColor: const Color(0xff414858),
-                                padding: const EdgeInsets.all(8),
-                                child: Row(
-                                  children: [
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(10),
-                                      child: Image.file(
-                                        File(_selectedImage!.path),
-                                        cacheWidth: 160,
-                                        errorBuilder: _brokenImage,
-                                        width: 54,
-                                        height: 54,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        context.l10n.imageReadyToReview,
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      tooltip: context.l10n.removeImage,
-                                      onPressed: _busy
-                                          ? null
-                                          : () => setState(
-                                                () => _selectedImage = null,
-                                              ),
-                                      icon: const Icon(
-                                        Icons.close_rounded,
-                                        color: Colors.white70,
-                                      ),
-                                    ),
+                                  enableBlur: true,
+                                  borderRadius: 0,
+                                  borderColor: Colors.transparent,
+                                  gradientColors: const [
+                                    Color(0xf1111520),
+                                    Color(0xd7131824)
                                   ],
-                                ),
-                              ),
-                            ),
-                          GlassContainer(
-                            borderRadius: 28,
-                            gradientColors: const [
-                              Color(0xff2b303d),
-                              Color(0xff20242e),
-                              Color(0xff191c24)
-                            ],
-                            borderColor: const Color(0xff414858),
-                            goldAccentBorder: _input.text.isNotEmpty,
-                            enableBlur: false,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 5,
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                if (!_guest)
-                                  IconButton(
-                                    tooltip:
-                                        context.l10n.addAPhotoFromYourLibrary,
-                                    onPressed: _sending || _consentPending
-                                        ? null
-                                        : _pickImage,
-                                    icon: const Icon(
-                                      Icons.add_rounded,
-                                      color: Color(0xFFD6B981),
-                                      size: 22,
-                                    ),
-                                  ),
-                                Expanded(
-                                  child: TextField(
-                                    controller: _input,
-                                    enabled:
-                                        !_busy && _historyReady && _usageReady,
-                                    minLines: 1,
-                                    maxLines: 4,
-                                    maxLength: _maxQuestionLength,
-                                    maxLengthEnforcement:
-                                        MaxLengthEnforcement.enforced,
-                                    textInputAction: TextInputAction.send,
-                                    onSubmitted: (_) => _send(),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                    ),
-                                    buildCounter: (
-                                      context, {
-                                      required currentLength,
-                                      required isFocused,
-                                      maxLength,
-                                    }) {
-                                      return Text(
-                                        '$currentLength/$_maxQuestionLength',
-                                        style: const TextStyle(
-                                          color: Colors.white38,
-                                          fontSize: 9,
-                                        ),
-                                      );
+                                  child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        SizedBox(
+                                            height: 48,
+                                            child: Row(children: [
+                                              Builder(
+                                                  builder: (c) => IconButton(
+                                                      tooltip: t.chatHistory,
+                                                      icon: const Icon(
+                                                          Icons.menu,
+                                                          size: 22),
+                                                      onPressed: () =>
+                                                          Scaffold.of(c)
+                                                              .openDrawer())),
+                                              Expanded(
+                                                  child: Semantics(
+                                                      header: true,
+                                                      child: Text(
+                                                          t.adaptiveBrand,
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: const TextStyle(
+                                                              fontSize: 17,
+                                                              letterSpacing:
+                                                                  -.35,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                              color: CrystalInk
+                                                                  .ivory)))),
+                                              IconButton(
+                                                  tooltip: t.newChat,
+                                                  icon: const Icon(
+                                                      Icons.edit_square,
+                                                      size: 21,
+                                                      color:
+                                                          CrystalInk.highlight),
+                                                  onPressed: !canWrite
+                                                      ? null
+                                                      : () => _open(null)),
+                                              IconButton(
+                                                  tooltip: t.closeLabel,
+                                                  icon: const Icon(
+                                                      Icons.close_rounded,
+                                                      size: 22),
+                                                  onPressed: () =>
+                                                      Navigator.maybePop(
+                                                          context))
+                                            ])),
+                                        if (!compact)
+                                          Expanded(
+                                              child: Padding(
+                                                  padding:
+                                                      const EdgeInsetsDirectional
+                                                          .fromSTEB(
+                                                          18, 0, 18, 4),
+                                                  child: Align(
+                                                      alignment:
+                                                          AlignmentDirectional
+                                                              .centerStart,
+                                                      child: Text(quotaLabel,
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: const TextStyle(
+                                                              color: CrystalInk
+                                                                  .muted,
+                                                              fontSize: 12))))),
+                                      ]))),
+                      body: Builder(builder: (c) {
+                        final insets = MediaQuery.paddingOf(c);
+                        final top = barHeight + 14;
+                        final bottom = insets.bottom + 16;
+                        return Stack(fit: StackFit.expand, children: [
+                          if (!reduce)
+                            const DecoratedBox(
+                                decoration: BoxDecoration(
+                                    gradient: RadialGradient(
+                                        center: Alignment(.15, -.7),
+                                        radius: 1.02,
+                                        colors: [
+                                  Color(0xff192234),
+                                  CrystalInk.night
+                                ]))),
+                          if (_messages.length == 1)
+                            _buildWelcomeScreen(top, bottom)
+                          else
+                            NotificationListener<ScrollNotification>(
+                                onNotification: (notice) {
+                                  if (notice.depth != 0) return false;
+                                  if (notice is ScrollStartNotification &&
+                                      notice.dragDetails != null) {
+                                    _dragging = true;
+                                  }
+                                  if (notice is ScrollUpdateNotification &&
+                                      _dragging) {
+                                    _setFollowing(
+                                        notice.metrics.extentAfter < 40);
+                                  }
+                                  if (notice is ScrollEndNotification) {
+                                    if (_dragging) {
+                                      _setFollowing(
+                                          notice.metrics.extentAfter < 40);
+                                    }
+                                    _dragging = false;
+                                  }
+                                  return false;
+                                },
+                                child: NotificationListener<
+                                        ScrollMetricsNotification>(
+                                    onNotification: (notice) {
+                                      if (notice.depth == 0 &&
+                                          _following.value &&
+                                          !_dragging) {
+                                        _scrollToBottom(immediate: true);
+                                      }
+                                      return false;
                                     },
-                                    decoration: InputDecoration(
-                                      hintText: context.l10n.askAQuestion,
-                                      hintStyle: const TextStyle(
-                                          color: Colors.white54),
-                                      border: InputBorder.none,
-                                      isDense: true,
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                              vertical: 12),
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  onPressed:
-                                      _busy || !_historyReady || !_usageReady
-                                          ? null
-                                          : _send,
-                                  icon: Icon(
-                                    Icons.arrow_upward_rounded,
-                                    color: _sending
-                                        ? Colors.white30
-                                        : const Color(0xFFFFE082),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    )),
-            ],
-          );
-        }),
-      ),
-    );
+                                    child: ListView.builder(
+                                        key: const ValueKey(
+                                            'intelligence-thread'),
+                                        controller: _scroll,
+                                        keyboardDismissBehavior:
+                                            ScrollViewKeyboardDismissBehavior
+                                                .onDrag,
+                                        padding: EdgeInsets.fromLTRB(
+                                            18, top, 18, bottom),
+                                        itemCount: _messages.length - 1,
+                                        itemBuilder: (context, index) {
+                                          final message = _messages[index + 1];
+                                          return _MessageBubble(
+                                              message: message,
+                                              onAction: (action) =>
+                                                  _route(action: action),
+                                              onSource: (source) =>
+                                                  _route(source: source),
+                                              onFeedback: (verdict) =>
+                                                  _feedback(message, verdict),
+                                              onCorrection: () =>
+                                                  _submitSourceCorrection(
+                                                      message),
+                                              onRetry: () =>
+                                                  _retryAnswer(message));
+                                        }))),
+                          if (_messages.length > 1 &&
+                              bounds.maxHeight > bottom + top + 60)
+                            Positioned(
+                                bottom: bottom,
+                                left: 0,
+                                right: 0,
+                                child: Center(
+                                    child: ValueListenableBuilder<bool>(
+                                        valueListenable: _following,
+                                        builder: (context, follow, _) => follow
+                                            ? const SizedBox.shrink()
+                                            : IconButton.filledTonal(
+                                                tooltip: t.aiGoToLatest,
+                                                onPressed: () {
+                                                  _setFollowing(true);
+                                                  _scrollToBottom();
+                                                },
+                                                icon: const Icon(Icons
+                                                    .arrow_downward_rounded))))),
+                        ]);
+                      }),
+                      bottomNavigationBar: DecoratedBox(
+                          decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                reduce ? CrystalInk.night : Colors.transparent,
+                                const Color(0xba0b0e16),
+                                CrystalInk.night
+                              ])),
+                          child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                  12, mini ? 0 : 6, 12, mini ? 0 : 6),
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (_consentPending && !_sending)
+                                      LinearProgressIndicator(
+                                          semanticsLabel: t.aiUnderstanding,
+                                          minHeight: 2,
+                                          color: CrystalInk.champagne,
+                                          backgroundColor: Colors.white12),
+                                    if (_sendError != null)
+                                      ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                              maxHeight:
+                                                  bounds.maxHeight * .14),
+                                          child: SingleChildScrollView(
+                                              child: Semantics(
+                                                  liveRegion: true,
+                                                  child: Text(_sendError!,
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      style: const TextStyle(
+                                                          fontSize: 13,
+                                                          color: Color(
+                                                              0xffffc8ab)))))),
+                                    if (_selectedImage != null)
+                                      _preview(t, compact),
+                                    GlassContainer(
+                                        borderRadius: 30,
+                                        enableBlur: true,
+                                        blurSigma: 14,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 5, vertical: 4),
+                                        borderColor: const Color(0x526f809a),
+                                        gradientColors: const [
+                                          Color(0xcf353e51),
+                                          Color(0xbc212737),
+                                          Color(0xe11e2431)
+                                        ],
+                                        child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.end,
+                                            children: [
+                                              IconButton(
+                                                  tooltip: t
+                                                      .addAPhotoFromYourLibrary,
+                                                  onPressed:
+                                                      canWrite && !_picking
+                                                          ? _pickImage
+                                                          : null,
+                                                  icon: const Icon(
+                                                      Icons.add_rounded,
+                                                      color: CrystalInk.ivory,
+                                                      size: 25)),
+                                              Expanded(
+                                                  child: TextField(
+                                                controller: _input,
+                                                enabled: canWrite,
+                                                minLines: 1,
+                                                maxLines: compact
+                                                    ? 1
+                                                    : bounds.maxHeight < 530
+                                                        ? 3
+                                                        : 5,
+                                                maxLength: _maxQuestionLength,
+                                                maxLengthEnforcement:
+                                                    MaxLengthEnforcement
+                                                        .enforced,
+                                                textInputAction:
+                                                    TextInputAction.newline,
+                                                textCapitalization:
+                                                    TextCapitalization
+                                                        .sentences,
+                                                style: const TextStyle(
+                                                    fontSize: 16,
+                                                    height: 1.32,
+                                                    color: CrystalInk.ivory),
+                                                cursorColor:
+                                                    CrystalInk.champagne,
+                                                buildCounter: (context,
+                                                        {required currentLength,
+                                                        required isFocused,
+                                                        maxLength}) =>
+                                                    currentLength < 3750
+                                                        ? null
+                                                        : Text(
+                                                            '$currentLength/$_maxQuestionLength',
+                                                            style: const TextStyle(
+                                                                fontSize: 11,
+                                                                color: CrystalInk
+                                                                    .muted)),
+                                                decoration: InputDecoration(
+                                                    hintText: t.aiWriteMessage,
+                                                    hintMaxLines: 1,
+                                                    hintStyle: const TextStyle(
+                                                        color: CrystalInk
+                                                            .muted),
+                                                    border: InputBorder.none,
+                                                    isDense: true,
+                                                    contentPadding:
+                                                        const EdgeInsets
+                                                            .symmetric(
+                                                            vertical: 13)),
+                                              )),
+                                              ValueListenableBuilder<
+                                                      TextEditingValue>(
+                                                  valueListenable: _input,
+                                                  builder: (context, value, _) {
+                                                    final active = canWrite &&
+                                                        (value.text
+                                                                .trim()
+                                                                .isNotEmpty ||
+                                                            _selectedImage !=
+                                                                null);
+                                                    return IconButton.filled(
+                                                        tooltip: t.aiSend,
+                                                        style: IconButton.styleFrom(
+                                                            minimumSize:
+                                                                const Size
+                                                                    .square(46),
+                                                            backgroundColor: active
+                                                                ? CrystalInk
+                                                                    .champagne
+                                                                : const Color(
+                                                                    0xff424c60),
+                                                            foregroundColor: active
+                                                                ? CrystalInk
+                                                                    .night
+                                                                : const Color(
+                                                                    0xffc7d1e1)),
+                                                        // Read the controller in _send, including edits arriving before this frame.
+                                                        onPressed: canWrite
+                                                            ? _send
+                                                            : null,
+                                                        icon: const Icon(
+                                                            Icons
+                                                                .arrow_upward_rounded,
+                                                            size: 23));
+                                                  }),
+                                            ])),
+                                    const SizedBox(height: 4),
+                                    const Text('1.1 Huzur AI',
+                                        key: ValueKey('assistant-version'),
+                                        textAlign: TextAlign.center,
+                                        textDirection: TextDirection.ltr,
+                                        style: TextStyle(
+                                            fontSize: 11.5,
+                                            letterSpacing: .3,
+                                            color: Color(0xffbcc5d5),
+                                            height: 1.24)),
+                                  ]))),
+                    );
+                  }))),
+        ));
+  }
+
+  Widget _preview(AppLocalizations t, bool compact) {
+    final image = _selectedImage!;
+    return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: GlassContainer(
+            borderRadius: 18,
+            padding: const EdgeInsetsDirectional.fromSTEB(6, 5, 3, 5),
+            child: Row(children: [
+              ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.file(File(image.path),
+                      cacheWidth: 180,
+                      errorBuilder: _brokenImage,
+                      height: compact ? 42 : 64,
+                      width: compact ? 42 : 64,
+                      fit: BoxFit.cover)),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text(t.imageReadyToReview,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 13, color: CrystalInk.ivory))),
+              IconButton(
+                  tooltip: t.removeImage,
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          setState(() => _selectedImage = null);
+                          _releasePreview(image);
+                        },
+                  icon: const Icon(Icons.close_rounded))
+            ])));
   }
 }
 
@@ -1811,6 +1992,21 @@ class _AnswerAction extends StatelessWidget {
                           data: IconThemeData(color: color), child: icon))))));
 }
 
+class _TurnSurface extends StatelessWidget {
+  final bool user;
+  final Widget child;
+  const _TurnSurface({required this.user, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    if (!user) return SizedBox(width: double.infinity, child: child);
+    return GlassContainer(
+        borderRadius: 22,
+        gradientColors: const [Color(0xff323d50), Color(0xff242c3a)],
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: child);
+  }
+}
+
 class _MessageBubble extends StatelessWidget {
   final _ChatMessage message;
   final ValueChanged<GuideAction> onAction;
@@ -1824,7 +2020,7 @@ class _MessageBubble extends StatelessWidget {
       required this.onFeedback,
       required this.onCorrection,
       required this.onRetry});
-  static const _gold = Color(0xffffd998);
+  static const _gold = Color(0xffe8cda3);
 
   @override
   Widget build(BuildContext context) {
@@ -1833,83 +2029,24 @@ class _MessageBubble extends StatelessWidget {
     final text = user ? message.text : _cleanMessageText(message.text);
     final cards = SourceCard.read(message.sources);
     final actions = GuideAction.fromMessage(message.text, message.question);
-    final style =
-        TextStyle(fontSize: user ? 15 : 16, height: 1.55, color: Colors.white);
+    const style = TextStyle(
+        fontSize: 16,
+        height: 1.58,
+        letterSpacing: .05,
+        color: CrystalInk.ivory);
     return Align(
         alignment: user
             ? AlignmentDirectional.centerEnd
             : AlignmentDirectional.centerStart,
         child: Padding(
             padding: EdgeInsetsDirectional.only(
-                bottom: 16, start: user ? 24 : 0, end: user ? 0 : 6),
-            child: GlassContainer(
-                enableBlur: false,
-                borderRadius: user ? 26 : 22,
-                gradientColors: user
-                    ? const [
-                        Color(0xff343a49),
-                        Color(0xff2a303e),
-                        Color(0xff222733)
-                      ]
-                    : const [
-                        Color(0xff222630),
-                        Color(0xff1b1f28),
-                        Color(0xff171a21)
-                      ],
-                borderColor: const Color(0xff414858),
-                goldAccentBorder: user,
-                padding: EdgeInsets.fromLTRB(16, user ? 12 : 6, 16, 14),
+                bottom: user ? 20 : 22, start: user ? 36 : 0),
+            child: _TurnSurface(
+                user: user,
                 child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (!user)
-                        Row(children: [
-                          const Icon(Icons.auto_awesome_outlined,
-                              size: 16, color: _gold),
-                          const SizedBox(width: 8),
-                          Expanded(
-                              child: Text(t.adaptiveBrand,
-                                  style: const TextStyle(
-                                      fontSize: 11,
-                                      letterSpacing: .6,
-                                      fontWeight: FontWeight.w700,
-                                      color: _gold))),
-                          if (!message.isTyping)
-                            _AnswerAction(
-                                tooltip: t.aiCopyAnswer,
-                                icon: const Icon(Icons.copy_rounded,
-                                    size: 18, color: Colors.white70),
-                                onPressed: () async {
-                                  final links = [
-                                    for (final c in cards)
-                                      if (c.online) c.permalink
-                                  ];
-                                  final copy = [
-                                    text,
-                                    if (links.isNotEmpty) t.aiWikiNote,
-                                    ...links
-                                  ].join('\n');
-                                  try {
-                                    await Clipboard.setData(
-                                        ClipboardData(text: copy));
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(SnackBar(
-                                              content: Text(t.aiCopied),
-                                              duration:
-                                                  const Duration(seconds: 1)));
-                                    }
-                                  } on PlatformException {
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(SnackBar(
-                                              content:
-                                                  Text(t.contentUnavailable)));
-                                    }
-                                  }
-                                })
-                        ]),
                       if (message.imagePath != null)
                         Padding(
                             padding: const EdgeInsets.only(bottom: 8),
@@ -1924,7 +2061,7 @@ class _MessageBubble extends StatelessWidget {
                       if (message.isTyping)
                         const Padding(
                             padding: EdgeInsets.only(top: 14),
-                            child: _TypingIndicator())
+                            child: RepaintBoundary(child: _TypingIndicator()))
                       else if (user || !text.contains('\n'))
                         SelectionArea(child: Text(text, style: style))
                       else
@@ -1952,7 +2089,7 @@ class _MessageBubble extends StatelessWidget {
                             Padding(
                                 padding: const EdgeInsets.only(top: 8),
                                 child: Material(
-                                    color: const Color(0xff222731),
+                                    color: const Color(0xff1e2636),
                                     borderRadius: BorderRadius.circular(14),
                                     child: InkWell(
                                         borderRadius: BorderRadius.circular(14),
@@ -2025,7 +2162,40 @@ class _MessageBubble extends StatelessWidget {
                         if (message.turnIndex != null)
                           Material(
                               type: MaterialType.transparency,
-                              child: Wrap(spacing: 2, children: [
+                              child: Wrap(spacing: 1, children: [
+                                _AnswerAction(
+                                    tooltip: t.aiCopyAnswer,
+                                    icon: const Icon(Icons.copy_rounded,
+                                        size: 18, color: Colors.white70),
+                                    onPressed: () async {
+                                      final links = [
+                                        for (final c in cards)
+                                          if (c.online) c.permalink
+                                      ];
+                                      final copy = [
+                                        text,
+                                        if (links.isNotEmpty) t.aiWikiNote,
+                                        ...links
+                                      ].join('\n');
+                                      try {
+                                        await Clipboard.setData(
+                                            ClipboardData(text: copy));
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(SnackBar(
+                                                  content: Text(t.aiCopied),
+                                                  duration: const Duration(
+                                                      seconds: 1)));
+                                        }
+                                      } on PlatformException {
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(SnackBar(
+                                                  content: Text(
+                                                      t.contentUnavailable)));
+                                        }
+                                      }
+                                    }),
                                 for (final item in [
                                   (
                                     'helpful',
@@ -2123,7 +2293,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
       _controller.stop();
       _controller.value = 1;
     } else if (!_controller.isAnimating) {
-      _controller.repeat();
+      _controller.repeat(reverse: true);
     }
   }
 
@@ -2138,6 +2308,9 @@ class _TypingIndicatorState extends State<_TypingIndicator>
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const Icon(Icons.auto_awesome_rounded,
+            size: 17, color: CrystalInk.champagne),
+        const SizedBox(width: 10),
         Flexible(
             child: Text(
           context.l10n.preparingAnAnswer,

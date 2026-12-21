@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
@@ -15,10 +16,10 @@ class DuaCommunityScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(communityUserProvider);
     return Scaffold(
-      backgroundColor: const Color(0xFF080F12),
+      backgroundColor: CrystalInk.night,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF080F12),
-        foregroundColor: const Color(0xFFFFCE78),
+        backgroundColor: CrystalInk.night,
+        foregroundColor: CrystalInk.champagne,
         elevation: 0,
         title: Text(
           context.l10n.shareAPrayerShort,

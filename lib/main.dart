@@ -9,6 +9,7 @@ import 'core/services/quran_rewarded_ad_service.dart';
 import 'core/services/app_theme_service.dart';
 import 'core/services/prayer_service.dart';
 import 'core/theme/glass_container.dart';
+import 'core/theme/glass_accessibility.dart';
 import 'core/theme/liquid_glass_theme.dart';
 import 'features/dashboard/main_dashboard_screen.dart';
 import 'features/hifz/hifz_academy_screen.dart';
@@ -52,6 +53,7 @@ class HuzurApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       debugShowCheckedModeBanner: false,
+      builder: (_, child) => GlassAccessibility(child: child!),
       theme: LiquidGlassPalette.buildTheme(coalPalette),
       darkTheme: LiquidGlassPalette.buildTheme(darkPalette),
       themeMode: mode,
@@ -117,29 +119,24 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
       const DailyPlannerScreen(),
     ];
 
-    return Scaffold(
-      extendBody: false,
-      body: LiquidMeshBackground(
-        palette: widget.palette,
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              // Sayfa içerikleri alt barın üstünde biter; asla alt barın altına girip ezilmez!
-              Expanded(
-                child: LiquidTabStack(
-                  index: _currentIndex,
-                  children: [
-                    for (var i = 0; i < pages.length; i++)
-                      TickerMode(enabled: i == _currentIndex, child: pages[i]),
-                  ],
-                ),
-              ),
-
-              if (!keyboardOpen) const QuranMiniPlayer(),
-
-              // Floating glass dock; content stays above it.
-              if (!keyboardOpen)
+    return LiquidMeshBackground(
+      palette: widget.palette,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBody: !keyboardOpen && _currentIndex == 0,
+        body: SafeArea(
+            bottom: false,
+            child: LiquidTabStack(
+              index: _currentIndex,
+              children: [
+                for (var i = 0; i < pages.length; i++)
+                  TickerMode(enabled: i == _currentIndex, child: pages[i]),
+              ],
+            )),
+        bottomNavigationBar: keyboardOpen
+            ? null
+            : Column(mainAxisSize: MainAxisSize.min, children: [
+                const QuranMiniPlayer(),
                 SafeArea(
                   top: false,
                   child: Padding(
@@ -147,7 +144,8 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                     child: GlassContainer(
                       borderRadius: 28,
                       enableBlur: true,
-                      blurSigma: 20,
+                      nativeDock: true,
+                      blurSigma: 15,
                       padding: const EdgeInsets.all(6),
                       child: Row(
                         children: [
@@ -184,9 +182,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                     ),
                   ),
                 ),
-            ],
-          ),
-        ),
+              ]),
       ),
     );
   }
@@ -196,51 +192,54 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
     final selected = _currentIndex == index;
     final color = selected ? widget.palette.crystalAccent : Colors.white70;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        if (selected) return;
-        HapticFeedback.selectionClick();
-        _selectTab(index);
-      },
-      child: AnimatedContainer(
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 240),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-        decoration: BoxDecoration(
-          color: widget.palette.crystalAccent
-              .withValues(alpha: selected ? 0.18 : 0),
-          border: Border.all(
-            color: widget.palette.specularHighlight
-                .withValues(alpha: selected ? 0.24 : 0),
-          ),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (materialIcon != null)
-              Icon(materialIcon, color: color, size: 20)
-            else
-              BespokeVectorIcon(type: iconType, color: color, size: 20),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-                  color: color,
-                ),
+    return Semantics(
+        selected: selected,
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            if (selected) return;
+            HapticFeedback.selectionClick();
+            _selectTab(index);
+          },
+          child: AnimatedContainer(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            decoration: BoxDecoration(
+              color: widget.palette.crystalAccent
+                  .withValues(alpha: selected ? 0.18 : 0),
+              border: Border.all(
+                color: widget.palette.specularHighlight
+                    .withValues(alpha: selected ? 0.24 : 0),
               ),
+              borderRadius: BorderRadius.circular(16),
             ),
-          ],
-        ),
-      ),
-    );
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (materialIcon != null)
+                  Icon(materialIcon, color: color, size: 20)
+                else
+                  BespokeVectorIcon(type: iconType, color: color, size: 20),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ));
   }
 }

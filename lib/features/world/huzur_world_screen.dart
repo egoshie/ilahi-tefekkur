@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/geography.dart';
 import '../../l10n/language.dart';
 import 'dart:async';
@@ -25,9 +26,9 @@ class HuzurWorldScreen extends ConsumerStatefulWidget {
 }
 
 class _HuzurWorldScreenState extends ConsumerState<HuzurWorldScreen> {
-  static const _gold = Color(0xFFFFCE78);
-  static const _turquoise = Color(0xFF75DCCF);
-  static const _background = Color(0xFF080F12);
+  static const _gold = CrystalInk.champagne;
+  static const _turquoise = CrystalInk.blue;
+  static const _background = CrystalInk.night;
 
   int _rankingRefreshToken = 0;
   Timer? _rankingRefreshTimer;

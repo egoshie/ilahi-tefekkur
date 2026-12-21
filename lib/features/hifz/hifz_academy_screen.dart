@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -219,15 +220,15 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFE082).withValues(alpha: 0.12),
+                      color: CrystalInk.highlight.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: const Color(0xFFFFE082).withValues(alpha: 0.3),
+                        color: CrystalInk.highlight.withValues(alpha: 0.3),
                       ),
                     ),
                     child: const Icon(
                       Icons.school_rounded,
-                      color: Color(0xFFFFE082),
+                      color: CrystalInk.highlight,
                       size: 25,
                     ),
                   ),
@@ -496,7 +497,7 @@ class _HifzAcademyScreenState extends ConsumerState<HifzAcademyScreen> {
                         _hideTranslation
                             ? Icons.visibility_off_rounded
                             : Icons.visibility_rounded,
-                        color: const Color(0xFFFFE082),
+                        color: CrystalInk.highlight,
                       ),
                     ),
                   ],

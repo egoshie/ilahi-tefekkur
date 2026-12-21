@@ -371,6 +371,55 @@ enum AssistantImage {
     }
 }
 
+// One non-interactive UIKit surface for the floating dock only. Flutter owns
+// all controls, accessibility labels and hit testing on top of the material.
+@available(iOS 26.0, *)
+private final class HuzurDockMaterial: NSObject, FlutterPlatformView {
+    private let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+    init(frame: CGRect) {
+        super.init()
+        glass.frame = frame
+        glass.overrideUserInterfaceStyle = .dark
+        glass.isUserInteractionEnabled = false
+        glass.accessibilityElementsHidden = true
+        glass.layer.cornerRadius = 28
+        glass.layer.cornerCurve = .continuous
+        glass.clipsToBounds = true
+    }
+    func view() -> UIView { glass }
+}
+
+@available(iOS 26.0, *)
+private final class HuzurDockFactory: NSObject, FlutterPlatformViewFactory {
+    func create(withFrame frame: CGRect, viewIdentifier viewId: Int64,
+                arguments args: Any?) -> FlutterPlatformView {
+        HuzurDockMaterial(frame: frame)
+    }
+}
+
+private final class GlassSettingsStream: NSObject, FlutterStreamHandler {
+    private var observer: NSObjectProtocol?
+    func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+        stop()
+        let publish = {
+            let native: Bool
+            if #available(iOS 26.0, *) { native = true } else { native = false }
+            events(["native": native, "reduce": UIAccessibility.isReduceTransparencyEnabled])
+        }
+        publish()
+        observer = NotificationCenter.default.addObserver(
+            forName: UIAccessibility.reduceTransparencyStatusDidChangeNotification,
+            object: nil, queue: .main) { _ in publish() }
+        return nil
+    }
+    private func stop() {
+        if let token = observer { NotificationCenter.default.removeObserver(token) }
+        observer = nil
+    }
+    func onCancel(withArguments arguments: Any?) -> FlutterError? { stop(); return nil }
+    deinit { stop() }
+}
+
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     private var activePhotoTarget: PhotoSaveCallbackTarget?
@@ -391,6 +440,11 @@ enum AssistantImage {
             with: engineBridge.pluginRegistry
         )
 
+        if #available(iOS 26.0, *) {
+            engineBridge.applicationRegistrar.register(HuzurDockFactory(), withId: "huzur/dock")
+        }
+        FlutterEventChannel(name: "huzur/glass", binaryMessenger: engineBridge.applicationRegistrar.messenger())
+            .setStreamHandler(GlassSettingsStream())
         FlutterEventChannel(name: "huzur/heading", binaryMessenger: engineBridge.applicationRegistrar.messenger())
             .setStreamHandler(HuzurHeadingStream())
         let bridgeChannel = FlutterMethodChannel(name: "com.ilahi.tefekkur/native_bridge", binaryMessenger: engineBridge.applicationRegistrar.messenger())

@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,13 +27,13 @@ class HifzProPanel extends ConsumerWidget {
           Row(
             children: [
               const Icon(Icons.auto_awesome_rounded,
-                  color: Color(0xFFFFD77A), size: 19),
+                  color: CrystalInk.champagne, size: 19),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   context.l10n.hifzProSmartReviewCalendar,
                   style: const TextStyle(
-                    color: Color(0xFFFFD77A),
+                    color: CrystalInk.champagne,
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
@@ -40,7 +41,7 @@ class HifzProPanel extends ConsumerWidget {
               ),
               if (premium.isPremium)
                 const Icon(Icons.verified_rounded,
-                    color: Color(0xFF63D6B4), size: 17),
+                    color: CrystalInk.blue, size: 17),
             ],
           ),
           const SizedBox(height: 6),
@@ -134,7 +135,7 @@ class _Metric extends StatelessWidget {
           children: [
             Text(value,
                 style: const TextStyle(
-                    color: Color(0xFFFFD77A),
+                    color: CrystalInk.champagne,
                     fontSize: 19,
                     fontWeight: FontWeight.w900)),
             Text(label,

@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../core/services/community_push_service.dart';
 import '../ai_huzur/adaptive_cloud.dart';
 import '../ai_huzur/adaptive_memory.dart';
@@ -161,7 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           scrollable: true,
-          backgroundColor: const Color(0xFF211B14),
+          backgroundColor: CrystalInk.slate,
           title: Text(
             dialogContext.l10n.deleteYourAccount,
             style: const TextStyle(color: Colors.white),
@@ -299,11 +300,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 height: 76,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFFFA21A).withValues(alpha: 0.12),
+                  color: CrystalInk.champagne.withValues(alpha: 0.12),
                 ),
                 child: const Icon(
                   Icons.person_outline_rounded,
-                  color: Color(0xFFFFC15A),
+                  color: CrystalInk.champagne,
                   size: 39,
                 ),
               ),
@@ -380,7 +381,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       gradient: LinearGradient(
                         colors: [
                           Color(0xFFFFD27A),
-                          Color(0xFFFFA21A),
+                          CrystalInk.champagne,
                         ],
                       ),
                     ),
@@ -407,7 +408,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Text(
                 context.l10n.emailAddress,
                 style: const TextStyle(
-                  color: Color(0xFFFFC15A),
+                  color: CrystalInk.champagne,
                   fontSize: 10,
                   letterSpacing: 1,
                   fontWeight: FontWeight.w800,
@@ -443,7 +444,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   const Icon(
                     Icons.shield_outlined,
-                    color: Color(0xFFFFC15A),
+                    color: CrystalInk.champagne,
                     size: 21,
                   ),
                   const SizedBox(width: 9),
@@ -480,7 +481,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onChanged: ready && !_busy
                         ? (value) => _changeConsent(user, value)
                         : null,
-                    activeThumbColor: const Color(0xFFFFA21A),
+                    activeThumbColor: CrystalInk.champagne,
                     title: Text(
                       snapshot.data == true
                           ? context.l10n.consentGranted
@@ -550,7 +551,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 18),
           const Center(
             child: CircularProgressIndicator(
-              color: Color(0xFFFFA21A),
+              color: CrystalInk.champagne,
               strokeWidth: 2,
             ),
           ),
@@ -568,7 +569,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF100D09),
+      backgroundColor: CrystalInk.night,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
@@ -584,9 +585,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF100D09),
+              CrystalInk.night,
               Color(0xFF21170C),
-              Color(0xFF100D09),
+              CrystalInk.night,
             ],
           ),
         ),
@@ -610,7 +611,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: const Icon(Icons.refresh),
                         label: Text(context.l10n.retry))
                   ] else
-                    const LinearProgressIndicator(color: Color(0xFFFFA21A)),
+                    const LinearProgressIndicator(color: CrystalInk.champagne),
                 ],
               );
             }

@@ -60,7 +60,7 @@ class _RewardSessionState extends ConsumerState<RewardSession> {
   }
 }
 
-const _gold = Color(0xffffd88e);
+const _gold = Color(0xffe7ca94);
 
 class _Reading extends StatelessWidget {
   final String title;
@@ -69,7 +69,7 @@ class _Reading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        color: const Color(0xff102826),
+        color: const Color(0xff1a202e),
         child: SafeArea(
             child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 14, 22, 28),
@@ -200,7 +200,7 @@ class DhikrPreview extends StatelessWidget {
                   flex: 4,
                   child: LinearProgressIndicator(
                       value: week[i] / max,
-                      color: const Color(0xff8edcca),
+                      color: const Color(0xffb4c8e5),
                       minHeight: 8,
                       borderRadius: BorderRadius.circular(8))),
               const SizedBox(width: 10),

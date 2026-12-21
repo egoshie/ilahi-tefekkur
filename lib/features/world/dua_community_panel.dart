@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../core/services/dua_submission.dart';
 import '../../core/services/adaptive_release_scope.dart';
 import '../../l10n/geography.dart';
@@ -24,8 +25,8 @@ class DuaCommunityPanel extends ConsumerStatefulWidget {
 
 class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     with WidgetsBindingObserver {
-  static const _gold = Color(0xFFFFCE78);
-  static const _turquoise = Color(0xFF75DCCF);
+  static const _gold = Color(0xFFE8CCA0);
+  static const _turquoise = Color(0xFFB8C7DE);
 
   late final HuzurApiService _api = widget.api ?? HuzurApiService();
   bool _uncertain = false;
@@ -49,6 +50,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   List<Map<String, dynamic>> _pinned = [];
   Timer? _pinTick;
   ModalRoute<void>? _pinRoute;
+  bool _presentingPin = false;
   final _tick = ValueNotifier<int>(0);
   int _pinGeneration = 0;
   bool _canPin = false;
@@ -88,8 +90,10 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
               (p['country_name'] == null || p['country_name'] is String) &&
               seen.add(p["id"]))
           .toList();
+      final previousById = {for (final p in _pinned) p["id"]: p};
       for (final pin in pins) {
-        for (final previous in _pinned) {
+        final previous = previousById[pin["id"]];
+        if (previous != null) {
           if (pin['id'] == previous['id'] &&
               _supported.contains(pin['id']) &&
               previous['amin_count'] > pin['amin_count']) {
@@ -210,8 +214,10 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       }
       if (!mounted || generation != _generation) return;
       // A poll that began before an Amen response cannot roll its count back.
+      final previousById = {for (final p in _posts) p["id"]: p};
       for (final post in posts) {
-        for (final previous in _posts) {
+        final previous = previousById[post["id"]];
+        if (previous != null) {
           if (previous['id'] == post['id'] &&
               _supported.contains(post['id']) &&
               previous['amin_count'] > post['amin_count']) {
@@ -359,7 +365,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
         decoration: BoxDecoration(
-          color: const Color(0xFF101A1D),
+          color: CrystalInk.slate,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
           border: Border.all(color: _gold.withValues(alpha: 0.28)),
           boxShadow: [
@@ -547,7 +553,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                         height: 17,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFF17120A),
+                          color: CrystalInk.night,
                         ),
                       )
                     : const Icon(Icons.send_rounded, size: 17),
@@ -558,7 +564,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                         : context.l10n.postPrayer),
                 style: FilledButton.styleFrom(
                   backgroundColor: _gold,
-                  foregroundColor: const Color(0xFF17120A),
+                  foregroundColor: CrystalInk.night,
                   minimumSize: const Size(double.infinity, 52),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
@@ -849,7 +855,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
-        backgroundColor: const Color(0xFF101A1D),
+        backgroundColor: CrystalInk.slate,
         builder: (sheetContext) => StatefulBuilder(
           builder: (context, setSheetState) => SizedBox(
             height: MediaQuery.sizeOf(context).height * 0.55,
@@ -1141,7 +1147,11 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   Future<void> _pinPost(String id) async {
     final uid = widget.uid;
     if (!_canPin ||
+        _presentingPin ||
         _pinRoute != null ||
+        !_posts.any((post) =>
+            post['id'] == id && post['is_mine'] == true && _enoughTime(post)) ||
+        _pinned.any((p) => p['id'] == id) ||
         uid == null ||
         _communityRestriction != null ||
         _restrictionLoading ||
@@ -1149,6 +1159,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         _busyPosts.contains(id)) {
       return;
     }
+    _presentingPin = true;
     setState(() => _busyPosts.add(id));
     try {
       await showModalBottomSheet<void>(
@@ -1164,6 +1175,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       if (mounted) await _loadPosts(background: true);
     } finally {
       _pinRoute = null;
+      _presentingPin = false;
       if (mounted) setState(() => _busyPosts.remove(id));
     }
   }
@@ -1175,13 +1187,55 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     final body = post['body']?.toString() ?? '';
     final count = (post['amin_count'] as num?)?.toInt() ?? 0;
     final time = _timeLabel(post['created_at']);
+    final own = _signedIn && post['is_mine'] == true;
+    final pinned = _pinEnabled && post['pinned_until'] is int;
+    final eligible = own &&
+        _canPin &&
+        !pinned &&
+        !_accessFailed &&
+        !_restrictionLoading &&
+        _communityRestriction == null &&
+        _enoughTime(post);
+    final pinLabel = context.l10n.pinPrayer;
+    final pin = pinned
+        ? ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.push_pin_rounded, color: _gold, size: 17),
+              const SizedBox(width: 6),
+              Flexible(
+                  child: ValueListenableBuilder<int>(
+                valueListenable: _tick,
+                builder: (context, _, child) => Text(
+                  '${context.l10n.pinSuccess}  \u2066${_countdown(post["pinned_until"])}\u2069',
+                  style: const TextStyle(
+                      color: _gold, fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              )),
+            ]))
+        : TextButton.icon(
+            key: ValueKey('pin-action-$id'),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(44, 44),
+              foregroundColor: const Color(0xFFDEC49C),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              textStyle:
+                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+            onPressed: _busyPosts.contains(id) ? null : () => _pinPost(id),
+            icon: const Icon(Icons.push_pin_outlined, size: 17),
+            label: Text(pinLabel),
+          );
 
     return GlassContainer(
       key: ValueKey(id),
       margin: const EdgeInsets.only(bottom: 11),
       padding: const EdgeInsets.all(14),
       borderRadius: 22,
-      gradientColors: const [Color(0xda173638), Color(0xca0e1a24)],
+      goldAccentBorder: pinned,
+      gradientColors: pinned
+          ? const [Color(0xda393440), Color(0xde1a202e)]
+          : const [Color(0xce272f40), Color(0xcc151920)],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1221,7 +1275,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                     Icons.more_horiz_rounded,
                     color: Colors.white54,
                   ),
-                  color: const Color(0xFF1B2B2C),
+                  color: const Color(0xFF202532),
                   onSelected: (action) {
                     if (action == 'block') {
                       final publicId = post['author_public_id']?.toString();
@@ -1266,13 +1320,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                         value: 'block',
                         child: Text(context.l10n.blockUser),
                       ),
-                    if (_canPin &&
-                        !_accessFailed &&
-                        !_restrictionLoading &&
-                        _communityRestriction == null &&
-                        _enoughTime(post) &&
-                        _signedIn &&
-                        post['is_mine'] == true)
+                    if (eligible)
                       PopupMenuItem(
                         value: 'pin',
                         child: Text(context.l10n.pinPrayer),
@@ -1286,32 +1334,31 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                 ),
             ],
           ),
-          if (_pinEnabled && post['pinned_until'] is int)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(children: [
-                const Icon(Icons.push_pin_rounded, color: _gold, size: 15),
-                const SizedBox(width: 6),
-                Expanded(
-                    child: ValueListenableBuilder<int>(
-                        valueListenable: _tick,
-                        builder: (context, _, child) => Text(
-                              '${context.l10n.pinSuccess}   \u2066${_countdown(post["pinned_until"])}\u2069',
-                              style:
-                                  const TextStyle(color: _gold, fontSize: 12),
-                            ))),
-              ]),
-            ),
+          const SizedBox(height: 6),
+          LayoutBuilder(builder: (context, bounds) {
+            final text = Text(body,
+                style: const TextStyle(
+                    color: Color(0xfff7f3eb), fontSize: 16, height: 1.55));
+            if (!pinned && !eligible) return text;
+            if (bounds.maxWidth < 340 ||
+                MediaQuery.textScalerOf(context).scale(14) > 17) {
+              return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    text,
+                    const SizedBox(height: 3),
+                    pin,
+                  ]);
+            }
+            return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: text),
+              const SizedBox(width: 10),
+              ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: bounds.maxWidth * .45),
+                  child: pin),
+            ]);
+          }),
           const SizedBox(height: 9),
-          Text(
-            body,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              height: 1.55,
-            ),
-          ),
-          const SizedBox(height: 12),
           if (post['is_mine'] == true)
             OutlinedButton.icon(
               onPressed: null,

@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/geography.dart';
 import '../../l10n/language.dart';
 import 'dart:async';
@@ -52,9 +53,9 @@ class WorldCountryPanel extends StatefulWidget {
 }
 
 class _WorldCountryPanelState extends State<WorldCountryPanel> {
-  static const _gold = Color(0xFFFFCE78);
-  static const _turquoise = Color(0xFF75DCCF);
-  static const _panel = Color(0xFF121F20);
+  static const _gold = CrystalInk.champagne;
+  static const _turquoise = CrystalInk.blue;
+  static const _panel = CrystalInk.slate;
   static const _countryKey = 'huzur_world_country_code';
 
   final HuzurApiService _api = HuzurApiService();
@@ -246,7 +247,7 @@ class _WorldCountryPanelState extends State<WorldCountryPanel> {
             initialValue:
                 validCodes.contains(_selectedCode) ? _selectedCode : null,
             isExpanded: true,
-            dropdownColor: const Color(0xFF1B2B2C),
+            dropdownColor: CrystalInk.slate,
             style: const TextStyle(color: Colors.white, fontSize: 14),
             decoration: InputDecoration(
               filled: true,

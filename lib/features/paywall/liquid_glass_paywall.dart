@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import 'dart:io';
 import '../../core/services/huzur_api_service.dart';
 import '../../core/services/app_startup_service.dart';
@@ -201,17 +202,17 @@ class _LiquidGlassPaywallSheetState
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Color(0xFF17453F),
+                        CrystalInk.graphite,
                         Color(0xFF101D32),
-                        Color(0xFF30221B),
+                        CrystalInk.night,
                       ],
                     ),
                     border: Border.all(
-                      color: const Color(0xFFFFD98A).withValues(alpha: 0.38),
+                      color: CrystalInk.highlight.withValues(alpha: 0.38),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF16A58B).withValues(alpha: 0.12),
+                        color: CrystalInk.blue.withValues(alpha: 0.12),
                         blurRadius: 28,
                         offset: const Offset(0, 12),
                       ),
@@ -226,17 +227,17 @@ class _LiquidGlassPaywallSheetState
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFE082)
+                              color: CrystalInk.highlight
                                   .withValues(alpha: 0.13),
                               borderRadius: BorderRadius.circular(15),
                               border: Border.all(
-                                color: const Color(0xFFFFE082)
+                                color: CrystalInk.highlight
                                     .withValues(alpha: 0.36),
                               ),
                             ),
                             child: const Icon(
                               Icons.auto_awesome_rounded,
-                              color: Color(0xFFFFE082),
+                              color: CrystalInk.highlight,
                               size: 25,
                             ),
                           ),
@@ -248,7 +249,7 @@ class _LiquidGlassPaywallSheetState
                                 Text(
                                   context.l10n.huzurPremium,
                                   style: const TextStyle(
-                                    color: Color(0xFFFFE082),
+                                    color: CrystalInk.highlight,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w900,
                                     letterSpacing: 2.0,
@@ -307,13 +308,13 @@ class _LiquidGlassPaywallSheetState
                     color: const Color(0xFF14283A).withValues(alpha: 0.82),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFFFFD98A).withValues(alpha: 0.22),
+                      color: CrystalInk.highlight.withValues(alpha: 0.22),
                     ),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.auto_awesome,
-                          color: Color(0xFFFFD77A), size: 25),
+                          color: CrystalInk.champagne, size: 25),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -341,7 +342,7 @@ class _LiquidGlassPaywallSheetState
                         ),
                       ),
                       const Icon(Icons.check_circle_rounded,
-                          color: Color(0xFF63D6B4), size: 20),
+                          color: CrystalInk.blue, size: 20),
                     ],
                   ),
                 ),
@@ -349,7 +350,7 @@ class _LiquidGlassPaywallSheetState
                 Text(
                   context.l10n.chooseYourPlan,
                   style: const TextStyle(
-                    color: Color(0xFFFFD77A),
+                    color: CrystalInk.champagne,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.45,
@@ -367,7 +368,7 @@ class _LiquidGlassPaywallSheetState
                             : context.l10n
                                 .catalogRegionUnavailable(offer.regionLabel),
                     style: const TextStyle(
-                        color: Color(0xFFFFD77A), fontSize: 12, height: 1.4),
+                        color: CrystalInk.champagne, fontSize: 12, height: 1.4),
                   ),
                   TextButton.icon(
                     key: const ValueKey('retry-store-prices'),
@@ -424,7 +425,7 @@ class _LiquidGlassPaywallSheetState
                       premium.statusMessage!(context.l10n),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Color(0xFFFFD77A),
+                        color: CrystalInk.champagne,
                         fontSize: 11.5,
                         height: 1.4,
                       ),
@@ -437,7 +438,7 @@ class _LiquidGlassPaywallSheetState
                       context.l10n.verifiedPlanOnThisAccount(activePlanName),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Color(0xFF70DDB9),
+                        color: CrystalInk.blue,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -491,7 +492,7 @@ class _LiquidGlassPaywallSheetState
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Color(0xFFFFE082),
+                              color: CrystalInk.highlight,
                             ),
                           )
                         : Text(
@@ -507,7 +508,7 @@ class _LiquidGlassPaywallSheetState
                                         : context.l10n.changePlan)
                                     : context.l10n.getHuzurPremium,
                             style: const TextStyle(
-                              color: Color(0xFFFFE082),
+                              color: CrystalInk.highlight,
                               fontSize: 15,
                               fontWeight: FontWeight.w900,
                             ),
@@ -556,7 +557,7 @@ class _LiquidGlassPaywallSheetState
                           child: Text(
                             context.l10n.privacyPolicy,
                             style: const TextStyle(
-                                color: Color(0xFFFFD77A),
+                                color: CrystalInk.champagne,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700),
                           ),
@@ -575,7 +576,7 @@ class _LiquidGlassPaywallSheetState
                           child: Text(
                             context.l10n.termsOfUse,
                             style: const TextStyle(
-                                color: Color(0xFFFFE082),
+                                color: CrystalInk.highlight,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700),
                           ),
@@ -588,7 +589,7 @@ class _LiquidGlassPaywallSheetState
                 Text(
                   context.l10n.includedWithHuzurPremium,
                   style: const TextStyle(
-                    color: Color(0xFFFFD77A),
+                    color: CrystalInk.champagne,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.45,
@@ -631,7 +632,7 @@ class _LiquidGlassPaywallSheetState
                 Text(
                   context.l10n.freeForEveryone,
                   style: const TextStyle(
-                    color: Color(0xFF8EDFCB),
+                    color: CrystalInk.blue,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.35,
@@ -679,7 +680,7 @@ class _LiquidGlassPaywallSheetState
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: const Color(0xFFFFE082), size: 13),
+          Icon(icon, color: CrystalInk.highlight, size: 13),
           const SizedBox(width: 5),
           Flexible(
               child: Text(label,
@@ -708,10 +709,10 @@ class _LiquidGlassPaywallSheetState
             width: 37,
             height: 37,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFD77A).withValues(alpha: 0.12),
+              color: CrystalInk.champagne.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: const Color(0xFFFFD77A), size: 19),
+            child: Icon(icon, color: CrystalInk.champagne, size: 19),
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -770,7 +771,7 @@ class _LiquidGlassPaywallSheetState
                 isSelected
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
-                color: isSelected ? const Color(0xFFFFE082) : Colors.white54,
+                color: isSelected ? CrystalInk.highlight : Colors.white54,
                 size: 20),
             const Spacer(),
             if (active)
@@ -778,7 +779,7 @@ class _LiquidGlassPaywallSheetState
                   child: Text(context.l10n.activeOnYourAccount,
                       textAlign: TextAlign.end,
                       style: const TextStyle(
-                          color: Color(0xFF70DDB9),
+                          color: CrystalInk.blue,
                           fontSize: 11,
                           fontWeight: FontWeight.w700))),
           ]),
@@ -790,10 +791,10 @@ class _LiquidGlassPaywallSheetState
                 vertical: 3,
               ),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFE082).withValues(alpha: 0.18),
+                color: CrystalInk.highlight.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: const Color(0xFFFFE082),
+                  color: CrystalInk.highlight,
                   width: 0.8,
                 ),
               ),
@@ -802,7 +803,7 @@ class _LiquidGlassPaywallSheetState
                 style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFFFFE082),
+                  color: CrystalInk.highlight,
                 ),
               ),
             ),
@@ -825,7 +826,7 @@ class _LiquidGlassPaywallSheetState
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFFFFA21A),
+                  color: CrystalInk.champagne,
                 ),
               ),
             ],
@@ -887,8 +888,8 @@ class _LiquidGlassPaywallSheetState
                           ? BespokeIconType.lockShield
                           : BespokeIconType.sacredScroll,
                       color: isPrivacy
-                          ? const Color(0xFFFFA21A)
-                          : const Color(0xFFFFE082),
+                          ? CrystalInk.champagne
+                          : CrystalInk.highlight,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -898,7 +899,7 @@ class _LiquidGlassPaywallSheetState
                         style: const TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFFFE082),
+                          color: CrystalInk.highlight,
                         ),
                       ),
                     ),
@@ -935,7 +936,7 @@ class _LiquidGlassPaywallSheetState
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 12.5,
-                        color: Color(0xFFFFA21A),
+                        color: CrystalInk.champagne,
                       ),
                     ),
                   ),

@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/language.dart';
 import 'dart:async';
 
@@ -78,7 +79,7 @@ class _GlobalSacredSearchViewState extends State<GlobalSacredSearchView> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
-            child: CircularProgressIndicator(color: Color(0xFFFFA21A)),
+            child: CircularProgressIndicator(color: CrystalInk.champagne),
           );
         }
         if (snapshot.hasError) {
@@ -123,7 +124,7 @@ class _GlobalSacredSearchViewState extends State<GlobalSacredSearchView> {
                           Text(
                             item.tradition,
                             style: const TextStyle(
-                              color: Color(0xFFFFA21A),
+                              color: CrystalInk.champagne,
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 1,
@@ -143,7 +144,7 @@ class _GlobalSacredSearchViewState extends State<GlobalSacredSearchView> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Color(0xFFFFE082),
+                          color: CrystalInk.highlight,
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                         ),

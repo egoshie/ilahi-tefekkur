@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,13 +26,13 @@ class ZikirProPanel extends ConsumerWidget {
           Row(
             children: [
               const Icon(Icons.insights_rounded,
-                  color: Color(0xFFFFD77A), size: 18),
+                  color: CrystalInk.champagne, size: 18),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
                   context.l10n.dhikrProStatistics,
                   style: const TextStyle(
-                    color: Color(0xFFFFD77A),
+                    color: CrystalInk.champagne,
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
@@ -96,7 +97,7 @@ class ZikirProPanel extends ConsumerWidget {
                                                     : value)) *
                                         18,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFA21A).withValues(
+                              color: CrystalInk.champagne.withValues(
                                 alpha: count == 0 ? 0.12 : 0.70,
                               ),
                               borderRadius: BorderRadius.circular(5),

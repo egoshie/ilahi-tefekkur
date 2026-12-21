@@ -13,7 +13,7 @@ class MushafReader extends StatefulWidget {
 
 enum _Paper {
   parchment(0xfff9efd8, 0xff312314, 0xff795222),
-  night(0xff111722, 0xffede8db, 0xffedc684),
+  night(0xff10141f, 0xfff5f1e7, 0xffe7ca94),
   emerald(0xff072c28, 0xffedf6ee, 0xffead1a0);
 
   final int bg, ink, detail;

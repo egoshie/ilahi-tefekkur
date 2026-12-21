@@ -50,18 +50,39 @@ class QuranRewardedAdService {
   static bool get _supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
+  static bool _saving = false;
+  static bool _uncertain = false;
+
   static Future<bool> adsAllowed() async {
+    if (_saving) return false;
     final prefs =
         await SharedPreferences.getInstance().timeout(_networkTimeout);
-    return prefs.getBool(_preferenceKey) ?? true;
+    if (_uncertain) {
+      // setBool updates the cache even when persistence failed.
+      await prefs.reload().timeout(_networkTimeout);
+      _uncertain = false;
+    }
+    return !_saving && (prefs.getBool(_preferenceKey) ?? true);
   }
 
   static Future<void> setAdsAllowed(bool value) async {
+    if (_saving) throw StateError('Preference change in progress');
+    _saving = true;
     if (!value) invalidateSession();
-    final prefs =
-        await SharedPreferences.getInstance().timeout(_networkTimeout);
-    if (!await prefs.setBool(_preferenceKey, value).timeout(_networkTimeout)) {
-      throw StateError('Could not persist ad preference');
+    try {
+      final prefs =
+          await SharedPreferences.getInstance().timeout(_networkTimeout);
+      if (!await prefs
+          .setBool(_preferenceKey, value)
+          .timeout(_networkTimeout)) {
+        throw StateError('Could not persist ad preference');
+      }
+      _uncertain = false;
+    } catch (_) {
+      _uncertain = true;
+      rethrow;
+    } finally {
+      _saving = false;
     }
   }
 

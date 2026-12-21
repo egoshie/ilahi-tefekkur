@@ -6,9 +6,9 @@ import '../../core/theme/glass_container.dart';
 import '../../l10n/language.dart';
 import '../../l10n/readings.dart';
 
-const _gold = Color(0xFFFFDC96);
-const _ink = Color(0xFF092620);
-const _edge = Color(0x40FFDC96);
+const _gold = Color(0xFFe7ca94);
+const _ink = Color(0xFF141927);
+const _edge = Color(0x40e7ca94);
 
 Future<void> showQuranAudioPlayerSheet(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -48,7 +48,7 @@ class QuranMiniPlayer extends ConsumerWidget {
       child: GlassContainer(
         borderRadius: 20,
         goldAccentBorder: true,
-        gradientColors: const [Color(0xF01B493F), Color(0xF009211F)],
+        gradientColors: const [Color(0xF0333c50), Color(0xF0141822)],
         padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 5),
         onTap: () => showQuranAudioPlayerSheet(context),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -107,7 +107,7 @@ class QuranAudioPlayerSheet extends ConsumerWidget {
           maxHeight: MediaQuery.sizeOf(context).height * .91, maxWidth: 590),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-            colors: [Color(0xFF16493E), Color(0xFF0B2924), Color(0xFF071916)],
+            colors: [Color(0xFF2b3446), Color(0xFF171d2a), Color(0xFF0b0e16)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight),
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
@@ -213,7 +213,7 @@ class QuranAudioPlayerSheet extends ConsumerWidget {
                             side: const BorderSide(color: _edge),
                             backgroundColor: view.repeat == QuranRepeatMode.off
                                 ? null
-                                : const Color(0x22FFDC96)),
+                                : const Color(0x22e7ca94)),
                         icon: const Icon(Icons.repeat_rounded, size: 18),
                         label: Text(switch (view.repeat) {
                           QuranRepeatMode.off => t.repeatOff,

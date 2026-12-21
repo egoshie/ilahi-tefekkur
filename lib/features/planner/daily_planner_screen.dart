@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,7 @@ import '../../core/theme/glass_container.dart';
 class DailyPlannerScreen extends ConsumerWidget {
   const DailyPlannerScreen({super.key});
 
-  static const Color _mint = Color(0xFFFFA21A);
+  static const Color _mint = CrystalInk.champagne;
 
   String _weekday(int weekday) {
     final days = [
@@ -52,7 +53,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: isDark ? Colors.white : const Color(0xFF18372C),
+                    color: isDark ? Colors.white : CrystalInk.slate,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -116,7 +117,7 @@ class DailyPlannerScreen extends ConsumerWidget {
     final plan = ref.watch(dailyPlanProvider);
     final notifier = ref.read(dailyPlanProvider.notifier);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final foreground = isDark ? Colors.white : const Color(0xFF18372C);
+    final foreground = isDark ? Colors.white : CrystalInk.slate;
     final muted = isDark ? Colors.white70 : const Color(0xFF587064);
     final today = DateTime.now();
 

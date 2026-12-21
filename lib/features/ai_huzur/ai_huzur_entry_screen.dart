@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../core/services/app_startup_service.dart';
 import '../../l10n/language.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -20,8 +21,8 @@ class _AiHuzurEntryScreenState extends State<AiHuzurEntryScreen> {
         if (snapshot.hasError ||
             snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
-              backgroundColor: const Color(0xff100d09),
-              appBar: AppBar(title: Text(context.l10n.huzurFaithAssistant)),
+              backgroundColor: CrystalInk.night,
+              appBar: AppBar(title: Text(context.l10n.adaptiveBrand)),
               body: Center(
                   child: snapshot.hasError
                       ? TextButton.icon(

@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../l10n/readings.dart';
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
@@ -118,7 +119,7 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFA21A)
+                                color: CrystalInk.champagne
                                     .withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -127,7 +128,7 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                                 style: const TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFFFFA21A),
+                                  color: CrystalInk.champagne,
                                 ),
                               ),
                             )),
@@ -142,7 +143,7 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                         children: [
                           const BespokeVectorIcon(
                             type: BespokeIconType.searchLens,
-                            color: Color(0xFFFFA21A),
+                            color: CrystalInk.champagne,
                             size: 18,
                           ),
                           const SizedBox(width: 10),
@@ -192,7 +193,7 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFFFFE082),
+                                  color: CrystalInk.highlight,
                                 ),
                               ),
                             ),
@@ -204,7 +205,7 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                               style: const TextStyle(
                                 fontSize: 25,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFFFFA21A),
+                                color: CrystalInk.champagne,
                               ),
                             )),
                           ],
@@ -253,7 +254,7 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                                   children: [
                                     const BespokeVectorIcon(
                                       type: BespokeIconType.tasbihRipple,
-                                      color: Color(0xFFFFA21A),
+                                      color: CrystalInk.champagne,
                                       size: 15,
                                     ),
                                     const SizedBox(width: 6),
@@ -264,7 +265,7 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFFFFA21A),
+                                        color: CrystalInk.champagne,
                                       ),
                                     )),
                                   ],
@@ -293,7 +294,7 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                                   children: [
                                     const BespokeVectorIcon(
                                       type: BespokeIconType.instagramStory,
-                                      color: Color(0xFFFFE082),
+                                      color: CrystalInk.highlight,
                                       size: 15,
                                     ),
                                     const SizedBox(width: 6),
@@ -304,7 +305,7 @@ class _EsmaulHusnaSheetState extends ConsumerState<EsmaulHusnaSheet> {
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFFFFE082),
+                                        color: CrystalInk.highlight,
                                       ),
                                     )),
                                   ],

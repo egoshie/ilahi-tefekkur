@@ -1,5 +1,7 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../core/services/reward_access.dart';
 import '../rewards/ad_information.dart';
+import '../rewards/rewarded_ad_preferences.dart';
 import 'mushaf_reader.dart';
 import 'quran_audio_player_sheet.dart';
 import 'bible_reader.dart';
@@ -25,8 +27,6 @@ import '../../core/theme/story_share_sheet.dart';
 import '../paywall/liquid_glass_paywall.dart';
 import '../profile/profile_screen.dart';
 import 'global_sacred_search_view.dart';
-
-enum _AdChoice { enable, disable }
 
 class SacredTextsScreen extends ConsumerStatefulWidget {
   const SacredTextsScreen(
@@ -261,7 +261,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
               children: [
                 const BespokeVectorIcon(
                   type: BespokeIconType.searchLens,
-                  color: Color(0xFFFFA21A),
+                  color: CrystalInk.champagne,
                   size: 18,
                 ),
                 const SizedBox(width: 10),
@@ -296,7 +296,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFFFFE082),
+                        color: CrystalInk.highlight,
                       ),
                     ),
                   ),
@@ -426,11 +426,11 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
         decoration: BoxDecoration(
           color: selected
-              ? const Color(0xFFFFA21A).withValues(alpha: 0.22)
+              ? CrystalInk.champagne.withValues(alpha: 0.22)
               : Colors.white.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? const Color(0xFFFFA21A) : Colors.white24,
+            color: selected ? CrystalInk.champagne : Colors.white24,
             width: 1.0,
           ),
         ),
@@ -442,14 +442,14 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: selected ? const Color(0xFFFFA21A) : Colors.white,
+                color: selected ? CrystalInk.champagne : Colors.white,
               ),
             ),
             if (showLock) ...[
               const SizedBox(width: 6),
               const BespokeVectorIcon(
                 type: BespokeIconType.lockShield,
-                color: Color(0xFFFFE082),
+                color: CrystalInk.highlight,
                 size: 13,
               ),
             ],
@@ -476,10 +476,10 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     final action = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF211B14),
+        backgroundColor: CrystalInk.slate,
         scrollable: true,
         title: Text(appText.keepListeningForFree,
-            style: const TextStyle(color: Color(0xFFFFE082))),
+            style: const TextStyle(color: CrystalInk.highlight)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           const AdInformationButton(),
           Text(appText.watchOneRewardedAdToThe,
@@ -570,37 +570,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
     if (_rewardAdLoading || _preferencesOpen) return;
     _preferencesOpen = true;
     try {
-      final allowed = await QuranRewardedAdService.adsAllowed();
-      if (!mounted) return;
-      final choice = await showDialog<_AdChoice>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          backgroundColor: const Color(0xFF211B14),
-          title: Text(appText.rewardedAdPreferences),
-          scrollable: true,
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(appText.adPreferencesBody(
-                allowed ? appText.enabledLabel : appText.disabledLabel)),
-            const AdInformationButton()
-          ]),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: Text(appText.cancel)),
-            TextButton(
-                onPressed: () =>
-                    Navigator.pop(dialogContext, _AdChoice.disable),
-                child: Text(appText.disableAds)),
-            TextButton(
-                onPressed: () => Navigator.pop(dialogContext, _AdChoice.enable),
-                child: Text(appText.enableAds)),
-          ],
-        ),
-      );
-      if (choice == null || !mounted) return;
-      final enabled = choice == _AdChoice.enable;
-      await QuranRewardedAdService.setAdsAllowed(enabled);
-      if (!mounted) return;
+      final enabled = await showRewardedAdPreferences(context);
+      if (enabled == null || !mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(
             enabled ? appText.rewardedAdsEnabled : appText.rewardedAdsDisabled),
@@ -665,7 +636,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                       ? Icons.verified_outlined
                       : Icons.headphones,
                   size: 17,
-                  color: const Color(0xFFFFE082),
+                  color: CrystalInk.highlight,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -684,7 +655,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                                         : context.l10n.freePlanWatchAnAdTo,
                     style: const TextStyle(
                       fontSize: 11.5,
-                      color: Color(0xFFFFE082),
+                      color: CrystalInk.highlight,
                     ),
                   ),
                 ),
@@ -695,20 +666,19 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 6),
               child: LinearProgressIndicator(
-                color: Color(0xFFFFA21A),
+                color: CrystalInk.champagne,
                 backgroundColor: Color(0x332B1C0C),
               ),
             ),
-          if (!premium.isPremium)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: _rewardAdLoading ? null : _showAdPreferences,
-                child: Text(context.l10n.rewardedAdPreferences,
-                    style: const TextStyle(
-                        fontSize: 11.5, color: Color(0xFFFFE082))),
-              ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: _rewardAdLoading ? null : _showAdPreferences,
+              child: Text(context.l10n.rewardedAdPreferences,
+                  style: const TextStyle(
+                      fontSize: 11.5, color: CrystalInk.highlight)),
             ),
+          ),
           const SizedBox(height: 8),
           if (matchedSurahs.isNotEmpty) ...[
             SizedBox(
@@ -735,10 +705,10 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFE082).withValues(alpha: 0.18),
+                        color: CrystalInk.highlight.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                            color: const Color(0xFFFFE082), width: 0.9),
+                            color: CrystalInk.highlight, width: 0.9),
                       ),
                       child: Center(
                         child: Text(
@@ -746,7 +716,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFFFE082),
+                            color: CrystalInk.highlight,
                           ),
                         ),
                       ),
@@ -769,7 +739,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                       children: [
                         const BespokeVectorIcon(
                           type: BespokeIconType.sacredScroll,
-                          color: Color(0xFFFFA21A),
+                          color: CrystalInk.champagne,
                           size: 18,
                         ),
                         const SizedBox(width: 8),
@@ -785,7 +755,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFFFFA21A),
+                              color: CrystalInk.champagne,
                             ),
                           ),
                         ),
@@ -810,16 +780,16 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                             decoration: BoxDecoration(
                               color:
                                   isCurrentSurahPlaying && audioState.isPlaying
-                                      ? const Color(0xFFFFE082)
+                                      ? CrystalInk.highlight
                                           .withValues(alpha: 0.24)
-                                      : const Color(0xFFFFA21A)
+                                      : CrystalInk.champagne
                                           .withValues(alpha: 0.20),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: isCurrentSurahPlaying &&
                                         audioState.isPlaying
-                                    ? const Color(0xFFFFE082)
-                                    : const Color(0xFFFFA21A),
+                                    ? CrystalInk.highlight
+                                    : CrystalInk.champagne,
                                 width: 0.9,
                               ),
                             ),
@@ -832,8 +802,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                                       : BespokeIconType.playTriangle,
                                   color: isCurrentSurahPlaying &&
                                           audioState.isPlaying
-                                      ? const Color(0xFFFFE082)
-                                      : const Color(0xFFFFA21A),
+                                      ? CrystalInk.highlight
+                                      : CrystalInk.champagne,
                                   size: 13,
                                 ),
                                 const SizedBox(width: 6),
@@ -863,7 +833,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
             const SizedBox(height: 6),
             Text(
               audioState.errorMessage!,
-              style: const TextStyle(fontSize: 11.5, color: Color(0xFFFFE082)),
+              style: const TextStyle(fontSize: 11.5, color: CrystalInk.highlight),
             ),
           ],
           const SizedBox(height: 10),
@@ -871,7 +841,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
         if (_loadingQuran)
           const SliverToBoxAdapter(
               child: Center(
-            child: CircularProgressIndicator(color: Color(0xFFFFA21A)),
+            child: CircularProgressIndicator(color: CrystalInk.champagne),
           ))
         else if (_quranLoadFailed)
           SliverToBoxAdapter(
@@ -920,8 +890,8 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: isPlaying
-                                ? const Color(0xFFFFA21A)
-                                : const Color(0xFFFFE082),
+                                ? CrystalInk.champagne
+                                : CrystalInk.highlight,
                           ),
                         ),
                         Wrap(
@@ -940,7 +910,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                                   ? BespokeIconType.pauseBars
                                   : BespokeIconType.playTriangle,
                               color: isPlaying
-                                  ? const Color(0xFFFFA21A)
+                                  ? CrystalInk.champagne
                                   : Colors.white70,
                               onTap: () {
                                 if (isPlaying) {
@@ -979,7 +949,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                             _buildActionButton(
                               icon: BespokeIconType.bookmarkStar,
                               color: isBm
-                                  ? const Color(0xFFFFE082)
+                                  ? CrystalInk.highlight
                                   : Colors.white54,
                               onTap: () {
                                 HapticFeedback.selectionClick();
@@ -1008,7 +978,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                             const SizedBox(width: 6),
                             _buildActionButton(
                               icon: BespokeIconType.widgetSpark,
-                              color: const Color(0xFFFFA21A),
+                              color: CrystalInk.champagne,
                               onTap: () async {
                                 HapticFeedback.mediumImpact();
                                 final ok = await NotificationAndWidgetService
@@ -1027,7 +997,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                             const SizedBox(width: 6),
                             _buildActionButton(
                               icon: BespokeIconType.instagramStory,
-                              color: const Color(0xFFFFE082),
+                              color: CrystalInk.highlight,
                               onTap: () => StoryShareSheet.show(
                                 context,
                                 arabic: a.arabicText,
@@ -1052,7 +1022,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                           height: 1.55,
                           fontWeight: FontWeight.w600,
                           color: isPlaying
-                              ? const Color(0xFFFFA21A)
+                              ? CrystalInk.champagne
                               : const Color(0xFFFFF8E1),
                         ),
                       ),
@@ -1126,12 +1096,12 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFFFFE082),
+                      color: CrystalInk.highlight,
                     ),
                   ),
                   const BespokeVectorIcon(
                     type: BespokeIconType.instagramStory,
-                    color: Color(0xFFFFA21A),
+                    color: CrystalInk.champagne,
                     size: 16,
                   ),
                 ],
@@ -1214,7 +1184,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFFFFE082),
+                  color: CrystalInk.highlight,
                 ),
               ),
               const SizedBox(height: 4),
@@ -1224,10 +1194,10 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
               ),
               const SizedBox(height: 12),
               _buildComparisonCard(context.l10n.quranShort(cr.quranKey),
-                  cr.quranText, const Color(0xFFFFA21A)),
+                  cr.quranText, CrystalInk.champagne),
               const SizedBox(height: 8),
               _buildComparisonCard(context.l10n.torah(cr.torahRef),
-                  cr.torahText, const Color(0xFFFFE082)),
+                  cr.torahText, CrystalInk.highlight),
               const SizedBox(height: 8),
               _buildComparisonCard(context.l10n.gospel(cr.gospelRef),
                   cr.gospelText, const Color(0xFF80D8FF)),
@@ -1335,7 +1305,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                                 s.nameArabic,
                                 style: const TextStyle(
                                   fontSize: 18,
-                                  color: Color(0xFFFFE082),
+                                  color: CrystalInk.highlight,
                                 ),
                               ),
                               onTap: () {
@@ -1377,7 +1347,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
               children: [
                 const BespokeVectorIcon(
                   type: BespokeIconType.lockShield,
-                  color: Color(0xFFFFE082),
+                  color: CrystalInk.highlight,
                   size: 34,
                 ),
                 const SizedBox(height: 12),
@@ -1387,7 +1357,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFFFE082),
+                    color: CrystalInk.highlight,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -1409,7 +1379,7 @@ class _SacredTextsScreenState extends ConsumerState<SacredTextsScreen> {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFFFFA21A),
+                      color: CrystalInk.champagne,
                     ),
                   ),
                 ),

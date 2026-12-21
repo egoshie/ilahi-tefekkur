@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'glass_accessibility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,6 +12,7 @@ class GlassContainer extends StatefulWidget {
   final double? height;
   final VoidCallback? onTap;
   final bool enableBlur;
+  final bool nativeDock;
   final double blurSigma;
   final Color? tintColor;
   final Color? borderColor;
@@ -28,6 +30,7 @@ class GlassContainer extends StatefulWidget {
     this.height,
     this.onTap,
     this.enableBlur = false,
+    this.nativeDock = false,
     this.blurSigma = 18.0,
     this.tintColor,
     this.borderColor,
@@ -92,31 +95,39 @@ class _GlassContainerState extends State<GlassContainer>
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(widget.borderRadius);
-    final reduceTransparency =
-        (MediaQuery.maybeHighContrastOf(context) ?? false) ||
-            (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
-            !TickerMode.valuesOf(context).enabled;
+    final reduceTransparency = GlassSettings.opaque(context) ||
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        !TickerMode.valuesOf(context).enabled;
 
-    final List<Color> effectiveGradient = widget.gradientColors ??
-        (widget.emeraldGlow
-            ? [
-                const Color(0xFF24483E)
-                    .withValues(alpha: _isPressed ? 0.62 : 0.50),
-                const Color(0xFF19332C).withValues(alpha: 0.68),
-                const Color(0xFF101F1B).withValues(alpha: 0.82),
-              ]
+    final native = widget.nativeDock &&
+        !reduceTransparency &&
+        GlassSettings.of(context)?.native == true;
+    final gradient = widget.gradientColors ??
+        (native
+            ? const [Color(0x30222d3e), Color(0x40141926)]
             : [
-                (widget.tintColor ?? const Color(0xFF294139))
-                    .withValues(alpha: _isPressed ? 0.54 : 0.42),
-                const Color(0xFF162B26).withValues(alpha: 0.66),
-                const Color(0xFF0D1916).withValues(alpha: 0.80),
+                (widget.tintColor ?? const Color(0xff48566c)).withValues(
+                    alpha: _isPressed
+                        ? .66
+                        : widget.emeraldGlow
+                            ? .52
+                            : .38),
+                const Color(0xff252c3c)
+                    .withValues(alpha: widget.enableBlur ? .46 : .68),
+                const Color(0xff10131e)
+                    .withValues(alpha: widget.enableBlur ? .58 : .80),
               ]);
-
+    final effectiveGradient = reduceTransparency
+        ? [
+            for (final color in gradient)
+              Color.alphaBlend(color, const Color(0xff10131c))
+          ]
+        : gradient;
     final Color outerBorderColor = widget.borderColor ??
         (widget.goldAccentBorder
-            ? const Color(0xFFFFE082)
+            ? const Color(0xFFE7CA94)
                 .withValues(alpha: _isPressed ? 0.62 : 0.42)
-            : const Color(0xFF9DE1C6)
+            : const Color(0xFFBDCCE6)
                 .withValues(alpha: _isPressed ? 0.36 : 0.22));
 
     final surfaceContent = CustomPaint(
@@ -148,36 +159,47 @@ class _GlassContainerState extends State<GlassContainer>
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.34),
-            blurRadius: 20,
-            spreadRadius: -3,
-            offset: const Offset(0, 8),
-          ),
-          if (widget.emeraldGlow)
+          if (!reduceTransparency &&
+              (widget.enableBlur || widget.emeraldGlow || widget.onTap != null))
             BoxShadow(
-              color: const Color(0xFF6AD8AD).withValues(alpha: 0.12),
+              color: Colors.black.withValues(alpha: .2),
+              blurRadius: 20,
+              spreadRadius: -3,
+              offset: const Offset(0, 8),
+            ),
+          if (!reduceTransparency && widget.emeraldGlow)
+            BoxShadow(
+              color: const Color(0xFF7387A8).withValues(alpha: 0.12),
               blurRadius: 20,
               offset: const Offset(0, 4),
             ),
-          if (widget.goldAccentBorder)
+          if (!reduceTransparency &&
+              widget.goldAccentBorder &&
+              widget.onTap != null)
             BoxShadow(
-              color: const Color(0xFFD4AF37).withValues(alpha: 0.09),
+              color: const Color(0xFFDCBF8D).withValues(alpha: 0.09),
               blurRadius: 14,
             ),
         ],
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: widget.enableBlur && widget.blurSigma > 0 && !reduceTransparency
-            ? BackdropFilter(
-                filter: ImageFilter.blur(
-                  sigmaX: widget.blurSigma.clamp(0.0, 18.0).toDouble(),
-                  sigmaY: widget.blurSigma.clamp(0.0, 18.0).toDouble(),
-                ),
-                child: surfaceContent,
-              )
-            : surfaceContent,
+        child: native
+            ? Stack(children: [
+                const Positioned.fill(
+                    child: IgnorePointer(
+                        child: UiKitView(viewType: 'huzur/dock'))),
+                surfaceContent,
+              ])
+            : widget.enableBlur && widget.blurSigma > 0 && !reduceTransparency
+                ? BackdropFilter(
+                    filter: ImageFilter.blur(
+                      sigmaX: widget.blurSigma.clamp(0.0, 18.0).toDouble(),
+                      sigmaY: widget.blurSigma.clamp(0.0, 18.0).toDouble(),
+                    ),
+                    child: surfaceContent,
+                  )
+                : surfaceContent,
       ),
     );
 
@@ -195,7 +217,7 @@ class _GlassContainerState extends State<GlassContainer>
         child: reduced
             ? surface
             : ScaleTransition(
-                scale: _press.drive(Tween(begin: 1.0, end: 0.966)),
+                scale: _press.drive(Tween(begin: 1.0, end: 0.977)),
                 child: surface,
               ),
       );
@@ -244,15 +266,15 @@ class _LiquidGlassRimPainter extends CustomPainter {
         stops: const [0.0, 0.35, 0.70, 1.0],
         colors: [
           goldAccent
-              ? const Color(0xFFFFF3C4)
+              ? const Color(0xFFFFEFCD)
                   .withValues(alpha: isPressed ? 0.85 : 0.68)
-              : const Color(0xFFE1FFF2)
+              : const Color(0xFFF1F4FF)
                   .withValues(alpha: isPressed ? 0.62 : 0.45),
           outerBorderColor,
-          const Color(0xFF18352C).withValues(alpha: 0.35),
+          const Color(0xFF222A3E).withValues(alpha: 0.35),
           goldAccent
-              ? const Color(0xFFD4AF37).withValues(alpha: 0.42)
-              : const Color(0xFF9DE1C6).withValues(alpha: 0.28),
+              ? const Color(0xFFDCBF8D).withValues(alpha: 0.42)
+              : const Color(0xFFBDCCE6).withValues(alpha: 0.28),
         ],
       ).createShader(rect);
 
@@ -272,7 +294,7 @@ class _LiquidGlassRimPainter extends CustomPainter {
           colors: [
             Colors.white.withValues(alpha: isPressed ? 0.22 : 0.14),
             Colors.transparent,
-            const Color(0xFF9DE1C6).withValues(alpha: 0.06),
+            const Color(0xFFBDCCE6).withValues(alpha: 0.06),
           ],
         ).createShader(rect);
       canvas.drawRRect(innerRRect, innerPaint);

@@ -1,3 +1,4 @@
+import '../../core/theme/crystal_ink.dart';
 import '../../core/services/pricing_and_premium_service.dart';
 import '../../core/data/hourly_verses.g.dart';
 import '../../core/services/verse_rotation.dart';
@@ -21,9 +22,9 @@ import '../../core/theme/liquid_glass_theme.dart';
 import '../../core/theme/crystal_responsive_grid.dart';
 import '../../core/theme/story_share_sheet.dart';
 import '../esma/esmaul_husna_sheet.dart';
-import '../ai_huzur/ai_huzur_entry_screen.dart';
+
 import '../profile/profile_screen.dart';
-import '../world/huzur_world_screen.dart';
+import 'huzur_shortcuts.dart';
 import '../paywall/liquid_glass_paywall.dart';
 
 class MainDashboardScreen extends ConsumerStatefulWidget {
@@ -467,7 +468,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
 
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 32),
+      padding: EdgeInsets.fromLTRB(
+          16, 13, 16, 30 + MediaQuery.paddingOf(context).bottom),
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -480,9 +482,10 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                   Text(
                     context.l10n.appName,
                     style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.4,
+                      fontSize: 30,
+                      fontFamily: "Lora",
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.7,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -501,12 +504,11 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
             ),
             GlassContainer(
               borderRadius: 16,
-              padding: const EdgeInsets.all(10),
-              goldAccentBorder: true,
+              padding: const EdgeInsets.all(12),
               onTap: () => _showThemePicker(context),
               child: const Icon(
                 Icons.palette_outlined,
-                color: Color(0xFFFFA21A),
+                color: CrystalInk.champagne,
                 size: 20,
               ),
             ),
@@ -522,7 +524,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                       child: premiumActive
                           ? const BespokeVectorIcon(
                               type: BespokeIconType.crownGem,
-                              color: Color(0xFFFFE082),
+                              color: CrystalInk.highlight,
                               size: 20,
                             )
                           : const Icon(Icons.layers_outlined,
@@ -534,7 +536,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         if (premiumActive)
                           const BespokeVectorIcon(
                             type: BespokeIconType.crownGem,
-                            color: Color(0xFFFFE082),
+                            color: CrystalInk.highlight,
                             size: 15,
                           ),
                         if (premiumActive) const SizedBox(width: 6),
@@ -543,7 +545,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFFFE082),
+                            color: CrystalInk.highlight,
                           ),
                         ),
                       ],
@@ -552,8 +554,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
             const SizedBox(width: 4),
             GlassContainer(
               borderRadius: 16,
-              padding: const EdgeInsets.all(10),
-              goldAccentBorder: true,
+              padding: const EdgeInsets.all(12),
               onTap: () => Navigator.of(context).push(
                 LiquidPageRoute(
                   builder: (_) => const ProfileScreen(),
@@ -561,15 +562,17 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
               ),
               child: const Icon(
                 Icons.person_outline_rounded,
-                color: Color(0xFFFFC15A),
+                color: CrystalInk.champagne,
                 size: 20,
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
+        HuzurShortcuts(onSwitchTab: widget.onSwitchTab),
+        const SizedBox(height: 16),
         GlassContainer(
-          borderRadius: 32,
+          borderRadius: 30,
           emeraldGlow: true,
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
           child: Column(
@@ -591,8 +594,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                 final prayerState = ref.watch(prayerEngineProvider);
                 return RepaintBoundary(
                   child: SizedBox(
-                    width: 184,
-                    height: 184,
+                    width: 174,
+                    height: 174,
                     child: CustomPaint(
                       painter: _CrystalOrbGaugePainter(
                         progress: prayerState.cycleProgress,
@@ -706,7 +709,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         children: [
                           const BespokeVectorIcon(
                             type: BespokeIconType.gpsTarget,
-                            color: Color(0xFFFFA21A),
+                            color: CrystalInk.champagne,
                             size: 16,
                           ),
                           const SizedBox(width: 6),
@@ -775,8 +778,8 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           BespokeVectorIcon(
                             type: BespokeIconType.checkBadge,
                             color: _alarmConfirmed
-                                ? const Color(0xFFFFA21A)
-                                : const Color(0xFFFFE082),
+                                ? CrystalInk.champagne
+                                : CrystalInk.highlight,
                             size: 16,
                           ),
                           const SizedBox(width: 6),
@@ -789,7 +792,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFFFFE082),
+                                color: CrystalInk.highlight,
                               ),
                             ),
                           ),
@@ -827,7 +830,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFFFE082),
+                      color: CrystalInk.highlight,
                     ),
                   ),
                   Text(
@@ -835,7 +838,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFFFA21A),
+                      color: CrystalInk.champagne,
                     ),
                   ),
                 ],
@@ -878,7 +881,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         children: [
                           const BespokeVectorIcon(
                             type: BespokeIconType.refreshSpark,
-                            color: Color(0xFFFFA21A),
+                            color: CrystalInk.champagne,
                             size: 15,
                           ),
                           const SizedBox(width: 6),
@@ -888,7 +891,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFFFFA21A),
+                              color: CrystalInk.champagne,
                             ),
                           )),
                         ],
@@ -917,7 +920,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                             type: _widgetPinnedFeedback
                                 ? BespokeIconType.checkBadge
                                 : BespokeIconType.widgetSpark,
-                            color: const Color(0xFFFFA21A),
+                            color: CrystalInk.champagne,
                             size: 14,
                           ),
                           const SizedBox(width: 6),
@@ -930,7 +933,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFFFFA21A),
+                                color: CrystalInk.champagne,
                               ),
                             ),
                           ),
@@ -956,7 +959,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         children: [
                           const BespokeVectorIcon(
                             type: BespokeIconType.instagramStory,
-                            color: Color(0xFFFFE082),
+                            color: CrystalInk.highlight,
                             size: 15,
                           ),
                           const SizedBox(width: 6),
@@ -967,7 +970,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFFFFE082),
+                                color: CrystalInk.highlight,
                               ),
                             ),
                           ),
@@ -1002,7 +1005,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                       children: [
                         const BespokeVectorIcon(
                           type: BespokeIconType.esmaGrid,
-                          color: Color(0xFFFFA21A),
+                          color: CrystalInk.champagne,
                           size: 20,
                         ),
                         Text(
@@ -1010,7 +1013,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFFFA21A),
+                            color: CrystalInk.champagne,
                           ),
                         ),
                       ],
@@ -1052,7 +1055,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                       children: [
                         const BespokeVectorIcon(
                           type: BespokeIconType.sacredScroll,
-                          color: Color(0xFFFFE082),
+                          color: CrystalInk.highlight,
                           size: 20,
                         ),
                         Text(
@@ -1063,7 +1066,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFFFE082),
+                            color: CrystalInk.highlight,
                           ),
                         ),
                       ],
@@ -1101,102 +1104,6 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
               ),
             ),
           ],
-        ),
-        GlassContainer(
-          borderRadius: 24,
-          emeraldGlow: true,
-          goldAccentBorder: true,
-          padding: const EdgeInsets.all(16),
-          onTap: () => Navigator.of(context).push(
-            LiquidPageRoute(
-              builder: (_) => HuzurWorldScreen(onSwitchTab: widget.onSwitchTab),
-            ),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.public_rounded,
-                color: Color(0xFFFFC66D),
-                size: 28,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.world,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.l10n.exploreTheGlobeDhikrAndPrayers,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: Color(0xFFFFE082),
-                size: 16,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        GlassContainer(
-          borderRadius: 24,
-          emeraldGlow: true,
-          goldAccentBorder: true,
-          padding: const EdgeInsets.all(16),
-          onTap: () => Navigator.of(context).push(
-            LiquidPageRoute(
-                builder: (_) =>
-                    AiHuzurEntryScreen(onNavigateToTab: widget.onSwitchTab)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(13),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFA21A).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(17),
-                  border: Border.all(
-                    color: const Color(0xFFFFA21A).withValues(alpha: 0.24),
-                  ),
-                ),
-                child: const Icon(
-                  Icons.auto_awesome_rounded,
-                  color: Color(0xFFFFA21A),
-                  size: 25,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(context.l10n.huzurFaithAssistant,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text(context.l10n.exploreQuestionsOfFaithWithAi,
-                        style: const TextStyle(
-                            fontSize: 11.5, color: Colors.white70)),
-                  ],
-                ),
-              ),
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  color: Color(0xFFFFE082), size: 16),
-            ],
-          ),
         ),
         const SizedBox(height: 16),
         GlassContainer(
@@ -1362,7 +1269,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                       children: [
                         const Icon(
                           Icons.location_on_rounded,
-                          color: Color(0xFFFFA21A),
+                          color: CrystalInk.champagne,
                           size: 21,
                         ),
                         const SizedBox(width: 8),
@@ -1399,7 +1306,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         hintStyle: const TextStyle(color: Colors.white54),
                         prefixIcon: const Icon(
                           Icons.search_rounded,
-                          color: Color(0xFFFFA21A),
+                          color: CrystalInk.champagne,
                         ),
                         suffixIcon: searchController.text.isEmpty
                             ? null
@@ -1434,7 +1341,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(
-                            color: Color(0xFFFFA21A),
+                            color: CrystalInk.champagne,
                           ),
                         ),
                       ),
@@ -1458,14 +1365,14 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                         children: [
                           const Icon(
                             Icons.my_location_rounded,
-                            color: Color(0xFFFFA21A),
+                            color: CrystalInk.champagne,
                             size: 17,
                           ),
                           const SizedBox(width: 8),
                           Text(
                             context.l10n.detectMyLocation,
                             style: const TextStyle(
-                              color: Color(0xFFFFA21A),
+                              color: CrystalInk.champagne,
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1519,7 +1426,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                                   padding: const EdgeInsets.only(bottom: 5),
                                   child: Material(
                                     color: selected
-                                        ? const Color(0xFFFFA21A)
+                                        ? CrystalInk.champagne
                                             .withValues(alpha: 0.13)
                                         : Colors.white.withValues(alpha: 0.045),
                                     borderRadius: BorderRadius.circular(13),
@@ -1540,7 +1447,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                                               Icons.location_city_rounded,
                                               size: 17,
                                               color: selected
-                                                  ? const Color(0xFFFFA21A)
+                                                  ? CrystalInk.champagne
                                                   : Colors.white60,
                                             ),
                                             const SizedBox(width: 10),
@@ -1575,7 +1482,7 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                                             if (selected)
                                               const Icon(
                                                 Icons.check_circle_rounded,
-                                                color: Color(0xFFFFA21A),
+                                                color: CrystalInk.champagne,
                                                 size: 19,
                                               ),
                                           ],
@@ -1619,11 +1526,11 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
                             ),
                           ),
                           selected: selected,
-                          selectedColor: const Color(0xFFFFA21A),
+                          selectedColor: CrystalInk.champagne,
                           backgroundColor: Colors.white.withValues(alpha: 0.08),
                           side: BorderSide(
                             color: selected
-                                ? const Color(0xFFFFA21A)
+                                ? CrystalInk.champagne
                                 : Colors.white24,
                           ),
                           onSelected: (_) {
@@ -1699,8 +1606,8 @@ class _CrystalOrbGaugePainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          accentColor.withValues(alpha: 0.38),
-          const Color(0xFFFFB74D).withValues(alpha: 0.14),
+          const Color(0xff90acd9).withValues(alpha: 0.29),
+          const Color(0xff758fc7).withValues(alpha: 0.10),
         ],
       ).createShader(Offset.zero & size);
 
@@ -1721,6 +1628,20 @@ class _CrystalOrbGaugePainter extends CustomPainter {
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius, rimPaint);
 
+    // Sixty restrained minute marks make the elapsed arc legible without
+    // forcing the labels to move along with the progress animation.
+    final ticks = Paint()..strokeCap = StrokeCap.round;
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    for (int i = 0; i < 60; i++) {
+      final major = i % 5 == 0;
+      ticks.color = major ? accentColor.withValues(alpha: .75) : Colors.white24;
+      ticks.strokeWidth = major ? 1.4 : .8;
+      canvas.drawLine(Offset(0, -radius + 11),
+          Offset(0, -radius + (major ? 16 : 13)), ticks);
+      canvas.rotate(math.pi / 30);
+    }
+    canvas.restore();
     final arc = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3
