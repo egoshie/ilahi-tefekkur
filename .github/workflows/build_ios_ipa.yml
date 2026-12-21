@@ -4,6 +4,11 @@ on:
   # Development builds must not publish automatically on push.
   workflow_dispatch:
     inputs:
+      testflight_pilot_sha:
+        description: 'Optional exact SHA for a TestFlight pin pilot. Server allowlist and sandbox receipt required.'
+        required: false
+        default: ''
+        type: string
       check_unused_build:
         description: 'Check candidate iOS build uniqueness and numeric order (no archive or upload)'
         required: false
@@ -128,12 +133,18 @@ jobs:
           grep -F '4dzt52r2t5.skadnetwork' ios/Runner/Info.plist
           grep -F '<key>NSUserTrackingUsageDescription</key>' ios/Runner/Info.plist
 
-      - name: Require verified Unity delivery before signing this release
-        if: github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive'
+      - name: Require live verification or explicit TestFlight pin pilot for this exact commit
+        if: github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || inputs.testflight_pilot_sha != ''
+        env:
+          PILOT_SHA: ${{ inputs.testflight_pilot_sha }}
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --proto '=https' --max-time 12 \
-            https://56.228.42.81.nip.io/v1/dua/pins/readiness | python3 -I tools/check_pin_readiness.py
+          if [[ -n "$PILOT_SHA" ]]; then
+            python3 -I tools/check_pin_readiness.py --pilot "$PILOT_SHA"
+          else
+            curl --fail --silent --show-error --proto '=https' --max-time 12 \
+              https://56.228.42.81.nip.io/v1/dua/pins/readiness | python3 -I tools/check_pin_readiness.py
+          fi
 
       - name: Check live Apple build order before signing Adaptive Intelligence
         if: github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive'

@@ -68,7 +68,10 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       final data =
           await _api.getDuaPins(widget.uid).timeout(const Duration(seconds: 5));
       if (!current()) return;
-      if (!AdaptiveReleaseScope.prayerPins(data)) throw const FormatException();
+      if (!await AdaptiveReleaseScope.canShowPins(data)) {
+        throw const FormatException();
+      }
+      if (!current()) return;
       final server = data['server_ms'] as int;
       final seen = <String>{};
       final pins = (data["posts"] as List)

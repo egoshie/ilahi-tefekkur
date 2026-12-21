@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilahi_tefekkur/core/services/adaptive_release_scope.dart';
 import 'package:ilahi_tefekkur/features/world/dua_pin_panel.dart';
@@ -14,6 +15,50 @@ void main() {
     'server_ms': 1000,
     'posts': [],
   };
+  testWidgets(
+      'Pilot needs a recognized app, owner permission and a sandbox receipt',
+      (tester) async {
+    const channel = MethodChannel('com.ilahi.tefekkur/native_bridge');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    var receipt = false;
+    var calls = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'isPinPilotReceipt');
+      calls++;
+      return receipt;
+    });
+    final pilot = {
+      ...feed,
+      'phase': 'pilot',
+      'can_pin': true,
+      'verified_pair': false
+    };
+    expect(await AdaptiveReleaseScope.canShowPins(pilot), isFalse);
+    receipt = true;
+    expect(await AdaptiveReleaseScope.canShowPins(pilot), isTrue);
+    for (final delta in [
+      {'can_pin': false},
+      {'placement': 'other'},
+      {'phase': 'live'},
+      {'game_id': 'other'}
+    ]) {
+      expect(await AdaptiveReleaseScope.canShowPins({...pilot, ...delta}),
+          isFalse);
+    }
+    expect(await AdaptiveReleaseScope.canShowPins(feed), isTrue);
+    expect(calls, 2);
+    messenger.setMockMethodCallHandler(
+        channel, (_) async => throw MissingPluginException());
+    expect(await AdaptiveReleaseScope.canShowPins(pilot), isFalse);
+    messenger.setMockMethodCallHandler(channel,
+        (_) => Future<bool>.delayed(const Duration(seconds: 6), () => true));
+    final slow = AdaptiveReleaseScope.canShowPins(pilot);
+    await tester.pump(const Duration(seconds: 4));
+    expect(await slow, isFalse);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   final data = <String, dynamic>{
     'id': 'a' * 48,
     'server_ms': 1000,

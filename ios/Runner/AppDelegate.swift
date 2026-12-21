@@ -465,6 +465,26 @@ WidgetCenter.shared.reloadAllTimelines()
                       url.scheme == "https", url.host == "maps.apple.com"
                 else { result(false); return }
                 UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
+            case "isPinPilotReceipt":
+                // Visibility only. No purchase or reward is granted here.
+                if Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" {
+                    result(true)
+                } else if #available(iOS 16.0, *) {
+                    Task { @MainActor in
+                        do {
+                            let receipt = try await AppTransaction.shared
+                            if case .verified(let app) = receipt {
+                                result(app.environment == .sandbox)
+                            } else {
+                                result(false)
+                            }
+                        } catch {
+                            result(false)
+                        }
+                    }
+                } else {
+                    result(false)
+                }
             case "loadRewarded", "showRewarded", "showRewardedPin":
                 guard let self = self, self.rewardRequest == nil else { result("busy"); return }
                 let loading = call.method == "loadRewarded"
