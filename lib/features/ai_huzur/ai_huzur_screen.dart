@@ -1177,84 +1177,136 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                 ]))));
   }
 
+  Widget _composerAction(
+      {required IconData icon,
+      required String label,
+      required VoidCallback? onTap,
+      bool active = false,
+      bool primary = false}) {
+    final gold = primary && active;
+    return Semantics(
+        label: label,
+        button: true,
+        enabled: onTap != null,
+        child: Tooltip(
+            message: label,
+            excludeFromSemantics: true,
+            child: GlassContainer(
+                width: 46,
+                height: 46,
+                lens: true,
+                borderRadius: 24,
+                goldAccentBorder: gold,
+                gradientColors: gold
+                    ? const [
+                        Color(0xffffedc7),
+                        Color(0xffe8c895),
+                        Color(0xffc5a163)
+                      ]
+                    : primary
+                        ? const [
+                            Color(0x993d526c),
+                            Color(0x63506381),
+                            Color(0x90a7bcd8)
+                          ]
+                        : const [
+                            Color(0x65a9c6e7),
+                            Color(0x3017253e),
+                            Color(0x69394a64)
+                          ],
+                onTap: onTap,
+                child: Icon(icon,
+                    size: primary ? 23 : 25,
+                    color: gold
+                        ? CrystalInk.night
+                        : primary
+                            ? const Color(0xffd1dbe6)
+                            : CrystalInk.ivory))));
+  }
+
   Widget _buildWelcomeScreen(double top, double bottom) {
     final t = context.l10n;
-    return ListView(
-      key: const ValueKey('assistant-intro'),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(22, top + 10, 22, bottom + 8),
-      children: [
-        Center(child: Illumination.crescent.art(54)),
-        const SizedBox(height: 14),
-        Text(t.welcomeToHuzur,
+    final note = Padding(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
+        child: Text(t.aiCanMakeMistakesCheckSources,
+            key: const ValueKey('welcome-disclaimer'),
             textAlign: TextAlign.center,
             style: const TextStyle(
-                fontSize: 13,
-                letterSpacing: .4,
-                color: CrystalInk.champagne,
-                fontWeight: FontWeight.w500)),
-        const SizedBox(height: 8),
-        Text(t.aiWelcomePrompt,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                fontFamily: t.localeName == 'ar' ? 'Amiri' : 'Lora',
-                color: CrystalInk.ivory,
-                fontSize: 28,
-                height: 1.3,
-                fontWeight: FontWeight.w500,
-                letterSpacing: -.4)),
-        const SizedBox(height: 24),
-        _buildSuggestionCard(
-            title: '${surahName(12, context.l10n.localeName)} 12:86 · 92',
-            prompt: context.l10n.aiTryYusuf,
-            icon: Icons.auto_stories_outlined),
-        _buildSuggestionCard(
-            title: context.l10n.aiHistory,
-            prompt: context.l10n.aiTryHistory,
-            icon: Icons.account_balance_outlined),
-        _buildSuggestionCard(
-          title: context.l10n.howDoIPray,
-          prompt: context.l10n.howDoIPrayWalkMe,
-          icon: Icons.accessibility_new_rounded,
-        ),
-        _buildSuggestionCard(
-          title: context.l10n.howShouldIMakeDua,
-          prompt: context.l10n.whatAreTheMannersOfMaking,
-          icon: Icons.waving_hand_rounded,
-        ),
-        _buildSuggestionCard(
-          title: context.l10n.readingTheQuran,
-          prompt: context.l10n.howCanIStartReadingThe,
-          icon: Icons.menu_book_rounded,
-        ),
-        _buildSuggestionCard(
-          title: context.l10n.howDoIPracticeDhikr,
-          prompt: context.l10n.howDoIPracticeDhikrExplain,
-          icon: Icons.grain_rounded,
-        ),
-        _buildSuggestionCard(
-          title: context.l10n.patienceInIslam,
-          prompt: context.l10n.whatDoesPatienceMeanInIslam,
-          icon: Icons.hourglass_bottom_rounded,
-        ),
-        _buildSuggestionCard(
-          title: context.l10n.whyGratitudeMatters,
-          prompt: context.l10n.whyIsGratitudeImportantInIslam,
-          icon: Icons.favorite_rounded,
-        ),
-        const SizedBox(height: 24),
-        Text(
-          context.l10n.aiCanMakeMistakesCheckSources,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white54,
-            fontSize: 10.5,
-            height: 1.4,
-          ),
-        ),
-      ],
-    );
+                color: Color(0xffbcc5d5), fontSize: 11.5, height: 1.4)));
+    return LayoutBuilder(builder: (context, constraints) {
+      // Keep the notice visible above the composer. In landscape or
+      // accessibility sizes, let it scroll so the list stays usable.
+      final inline = constraints.maxHeight - top < 155 ||
+          MediaQuery.textScalerOf(context).scale(12) > 22;
+      final suggestions = ListView(
+          key: const ValueKey('assistant-intro'),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(22, top + 10, 22, bottom + 8),
+          children: [
+            Center(child: Illumination.crescent.art(54)),
+            const SizedBox(height: 14),
+            Text(t.welcomeToHuzur,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 13,
+                    letterSpacing: .4,
+                    color: CrystalInk.champagne,
+                    fontWeight: FontWeight.w500)),
+            const SizedBox(height: 8),
+            Text(t.aiWelcomePrompt,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: t.localeName == 'ar' ? 'Amiri' : 'Lora',
+                    color: CrystalInk.ivory,
+                    fontSize: 28,
+                    height: 1.3,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -.4)),
+            const SizedBox(height: 24),
+            _buildSuggestionCard(
+                title: '${surahName(12, context.l10n.localeName)} 12:86 · 92',
+                prompt: context.l10n.aiTryYusuf,
+                icon: Icons.auto_stories_outlined),
+            _buildSuggestionCard(
+                title: context.l10n.aiHistory,
+                prompt: context.l10n.aiTryHistory,
+                icon: Icons.account_balance_outlined),
+            _buildSuggestionCard(
+              title: context.l10n.howDoIPray,
+              prompt: context.l10n.howDoIPrayWalkMe,
+              icon: Icons.accessibility_new_rounded,
+            ),
+            _buildSuggestionCard(
+              title: context.l10n.howShouldIMakeDua,
+              prompt: context.l10n.whatAreTheMannersOfMaking,
+              icon: Icons.waving_hand_rounded,
+            ),
+            _buildSuggestionCard(
+              title: context.l10n.readingTheQuran,
+              prompt: context.l10n.howCanIStartReadingThe,
+              icon: Icons.menu_book_rounded,
+            ),
+            _buildSuggestionCard(
+              title: context.l10n.howDoIPracticeDhikr,
+              prompt: context.l10n.howDoIPracticeDhikrExplain,
+              icon: Icons.grain_rounded,
+            ),
+            _buildSuggestionCard(
+              title: context.l10n.patienceInIslam,
+              prompt: context.l10n.whatDoesPatienceMeanInIslam,
+              icon: Icons.hourglass_bottom_rounded,
+            ),
+            _buildSuggestionCard(
+              title: context.l10n.whyGratitudeMatters,
+              prompt: context.l10n.whyIsGratitudeImportantInIslam,
+              icon: Icons.favorite_rounded,
+            ),
+            if (inline) note,
+          ]);
+      if (inline) return suggestions;
+      return Column(children: [Expanded(child: suggestions), note]);
+    });
   }
 
   bool _routing = false;
@@ -1542,7 +1594,10 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                       backgroundColor: CrystalInk.night,
                       drawer: Builder(builder: _drawer),
                       extendBodyBehindAppBar: true,
-                      extendBody: true,
+                      // Let Scaffold measure the whole composer, including
+                      // keyboard, preview and text scale, before laying out
+                      // the welcome list. Only the thread flows under glass.
+                      extendBody: _messages.length > 1,
                       appBar: mini
                           ? null
                           : PreferredSize(
@@ -1552,8 +1607,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                                   borderRadius: 0,
                                   borderColor: Colors.transparent,
                                   gradientColors: const [
-                                    Color(0xf1111520),
-                                    Color(0xd7131824)
+                                    Color(0xc11b2434),
+                                    Color(0xb3131824)
                                   ],
                                   child: Column(
                                       mainAxisAlignment:
@@ -1630,7 +1685,8 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                       body: Builder(builder: (c) {
                         final insets = MediaQuery.paddingOf(c);
                         final top = barHeight + 14;
-                        final bottom = insets.bottom + 16;
+                        final bottom =
+                            _messages.length == 1 ? 6.0 : insets.bottom + 16;
                         return Stack(fit: StackFit.expand, children: [
                           if (!reduce)
                             const DecoratedBox(
@@ -1639,7 +1695,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                                         center: Alignment(.15, -.7),
                                         radius: 1.02,
                                         colors: [
-                                  Color(0xff192234),
+                                  Color(0xff253247),
                                   CrystalInk.night
                                 ]))),
                           if (_messages.length == 1)
@@ -1765,32 +1821,29 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                                     if (_selectedImage != null)
                                       _preview(t, compact),
                                     GlassContainer(
-                                        borderRadius: 30,
+                                        key: const ValueKey('message-capsule'),
+                                        lens: true,
+                                        borderRadius: 32,
                                         enableBlur: true,
                                         blurSigma: 14,
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 5, vertical: 4),
-                                        borderColor: const Color(0x526f809a),
+                                        padding: const EdgeInsets.all(6),
                                         gradientColors: const [
-                                          Color(0xcf353e51),
-                                          Color(0xbc212737),
-                                          Color(0xe11e2431)
+                                          Color(0xa24e6482),
+                                          Color(0xaf202839),
+                                          Color(0xbf35435a)
                                         ],
                                         child: Row(
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.end,
                                             children: [
-                                              IconButton(
-                                                  tooltip: t
+                                              _composerAction(
+                                                  icon: Icons.add_rounded,
+                                                  label: t
                                                       .addAPhotoFromYourLibrary,
-                                                  onPressed:
-                                                      canWrite && !_picking
-                                                          ? _pickImage
-                                                          : null,
-                                                  icon: const Icon(
-                                                      Icons.add_rounded,
-                                                      color: CrystalInk.ivory,
-                                                      size: 25)),
+                                                  onTap: canWrite && !_picking
+                                                      ? _pickImage
+                                                      : null),
+                                              const SizedBox(width: 6),
                                               Expanded(
                                                   child: TextField(
                                                 controller: _input,
@@ -1851,30 +1904,15 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                                                                 .isNotEmpty ||
                                                             _selectedImage !=
                                                                 null);
-                                                    return IconButton.filled(
-                                                        tooltip: t.aiSend,
-                                                        style: IconButton.styleFrom(
-                                                            minimumSize:
-                                                                const Size
-                                                                    .square(46),
-                                                            backgroundColor: active
-                                                                ? CrystalInk
-                                                                    .champagne
-                                                                : const Color(
-                                                                    0xff424c60),
-                                                            foregroundColor: active
-                                                                ? CrystalInk
-                                                                    .night
-                                                                : const Color(
-                                                                    0xffc7d1e1)),
-                                                        // Read the controller in _send, including edits arriving before this frame.
-                                                        onPressed: canWrite
+                                                    return _composerAction(
+                                                        icon: Icons
+                                                            .arrow_upward_rounded,
+                                                        label: t.aiSend,
+                                                        primary: true,
+                                                        active: active,
+                                                        onTap: canWrite
                                                             ? _send
-                                                            : null,
-                                                        icon: const Icon(
-                                                            Icons
-                                                                .arrow_upward_rounded,
-                                                            size: 23));
+                                                            : null);
                                                   }),
                                             ])),
                                     const SizedBox(height: 4),

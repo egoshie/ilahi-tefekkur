@@ -131,6 +131,32 @@ Future<void> _send(WidgetTester w, [String? question]) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   for (final code in ['tr', 'en', 'ar']) {
+    testWidgets('Welcome notice clears measured composer and keyboard · $code',
+        (w) async {
+      w.view.devicePixelRatio = 1;
+      w.view.physicalSize = const Size(375, 667);
+      addTearDown(w.view.resetPhysicalSize);
+      addTearDown(w.view.resetDevicePixelRatio);
+      addTearDown(w.view.resetViewInsets);
+      await _open(w, _Service(), _Memory(),
+          uid: 'owner', paid: true, code: code);
+      final notice = find.byKey(const ValueKey('welcome-disclaimer'));
+      final capsule = find.byKey(const ValueKey('message-capsule'));
+      for (final keyboard in [false, true]) {
+        if (keyboard) {
+          w.view.viewInsets = const FakeViewPadding(bottom: 260);
+          await w.enterText(find.byType(TextField), '1\n2\n3');
+        }
+        await w.pumpAndSettle();
+        await w.drag(find.byKey(const ValueKey('assistant-intro')),
+            const Offset(0, -1000));
+        await w.pumpAndSettle();
+        expect(w.getBottomLeft(notice).dy, lessThan(w.getTopLeft(capsule).dy));
+        expect(w.getBottomLeft(find.text('1.1 Huzur AI')).dy,
+            lessThanOrEqualTo(keyboard ? 407 : 667));
+      }
+      await w.pumpWidget(const SizedBox());
+    });
     testWidgets(
         'Floating composer stays visible and respects reading position · $code',
         (w) async {
