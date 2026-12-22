@@ -887,5 +887,9 @@
   "aiGoToLatest": "Go to the latest message",
   "quickAssistant": "Huzur AI",
   "aiWelcomePrompt": "What would you like to explore?",
-  "aiSend": "Send"
+  "aiSend": "Send",
+  "prayerAuthorAnonymous": "Anonymous",
+  "prayerAuthorPreview": "Display name",
+  "prayerShareAnonymously": "Share anonymously",
+  "prayerAuthorUnavailable": "If no verified name is available, your prayer is shared anonymously."
 }

@@ -4,6 +4,7 @@ import 'package:ilahi_tefekkur/core/services/huzur_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Api extends HuzurApiService {
+  String? preview;
   bool refuse = false;
   final operations = <String?>[];
   bool fail = true, legacy = false, found = false;
@@ -16,7 +17,9 @@ class Api extends HuzurApiService {
       {required String body,
       required String countryCode,
       required String expectedUid,
+      String? authorPreview,
       String? operationId}) async {
+    preview = authorPreview;
     operations.add(operationId);
     if (refuse) throw const HuzurApiException('invalid', statusCode: 422);
     return fail ? {'created': true} : ack;
@@ -33,6 +36,25 @@ class Api extends HuzurApiService {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  for (final consent in [false, true]) {
+    test('Uncertain receipt preserves original author choice $consent',
+        () async {
+      final api = Api();
+      addTearDown(api.close);
+      final intent = DuaSubmission('owner');
+      final token = consent ? 'a' * 64 : null;
+      await expectLater(
+          intent.send(api, 'Test draft', 'TR',
+              current: () => true, authorPreview: token),
+          throwsA(isA<HuzurApiException>()));
+      expect(await DuaSubmission('other').read(), isNull);
+      api.fail = false;
+      await intent.send(api, 'Test draft', 'TR',
+          current: () => true, authorPreview: 'b' * 64);
+      expect(api.preview, token);
+      expect(api.operations.toSet(), hasLength(1));
+    });
+  }
   test(
       'A definite refusal keeps an editable draft without reusing the receipt key',
       () async {

@@ -64,7 +64,7 @@ class DuaSubmission {
       HuzurApiException('receipt', apiCode: 'result_unknown');
 
   Future<void> send(HuzurApiService api, String body, String country,
-      {required bool Function() current}) async {
+      {String? authorPreview, required bool Function() current}) async {
     if (!_sending.add(uid)) {
       throw const HuzurApiException('busy', apiCode: 'pending');
     }
@@ -80,6 +80,8 @@ class DuaSubmission {
       if (pending != null) {
         if (body != pending['body']) throw uncertain;
         country = pending['country'];
+        // Never upgrade a previous anonymous submission on recovery.
+        authorPreview = pending['authorPreview'] as String?;
         final Map<String, dynamic> prior;
         try {
           prior = await api.submissionStatus(uid, id);
@@ -98,7 +100,13 @@ class DuaSubmission {
       final prefs = await _prefs;
       check();
       if (!await prefs.setString(
-          _key, jsonEncode({'body': body, 'country': country, 'id': id}))) {
+          _key,
+          jsonEncode({
+            'body': body,
+            'country': country,
+            'id': id,
+            if (authorPreview != null) 'authorPreview': authorPreview
+          }))) {
         await prefs.reload();
         throw StateError('draft storage');
       }
@@ -108,6 +116,7 @@ class DuaSubmission {
             body: body,
             countryCode: country,
             expectedUid: uid,
+            authorPreview: authorPreview,
             operationId: id);
         if (!acknowledged(result)) throw uncertain;
         await clear();

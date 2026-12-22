@@ -887,5 +887,9 @@
   "aiGoToLatest": "انتقل إلى آخر رسالة",
   "quickAssistant": "حضور AI",
   "aiWelcomePrompt": "ما الذي تودّ استكشافه اليوم؟",
-  "aiSend": "إرسال"
+  "aiSend": "إرسال",
+  "prayerAuthorAnonymous": "مجهول",
+  "prayerAuthorPreview": "الاسم الظاهر",
+  "prayerShareAnonymously": "مشاركة دون اسم",
+  "prayerAuthorUnavailable": "إذا تعذّر التحقق من الاسم، سيُنشر دعاؤك دون اسم."
 }

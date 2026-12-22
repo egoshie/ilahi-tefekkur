@@ -221,8 +221,14 @@ class HuzurApiService {
     Map<String, dynamic>? body,
     String? expectedUid,
     String? operationId,
+    String? authorPreview,
   }) async {
     final headers = await _accountHeaders(expectedUid: expectedUid);
+    if (authorPreview != null &&
+        path == '/v1/dua/posts' &&
+        RegExp(r'^[0-9a-f]{64}$').hasMatch(authorPreview)) {
+      headers['X-Huzur-Author-Preview'] = authorPreview;
+    }
     if (operationId != null) headers['Idempotency-Key'] = operationId;
 
     if (body != null) {
@@ -302,7 +308,8 @@ class HuzurApiService {
         expectedUid: uid,
       );
 
-  Future<Map<String, dynamic>> issueDuaPinAd(String intent, String uid, int step) =>
+  Future<Map<String, dynamic>> issueDuaPinAd(
+          String intent, String uid, int step) =>
       _duaAuthenticatedPost(
         '/v1/dua/pins/${Uri.encodeComponent(intent)}/ad?step=$step',
         expectedUid: uid,
@@ -340,6 +347,19 @@ class HuzurApiService {
     return decoded;
   }
 
+  // Only the server can read the verified name. No client profile fallback.
+  Future<Map<String, dynamic>> duaAuthorPreview(String owner) async {
+    final headers = await _accountHeaders(expectedUid: owner);
+    final response = await _client
+        .get(_validatedBaseUri().resolve('/v1/dua/author-preview'),
+            headers: headers)
+        .timeout(const Duration(seconds: 4));
+    if (response.statusCode != 200 || AppStartupService.currentUid != owner) {
+      return const {};
+    }
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
+
   Future<Map<String, dynamic>> submissionStatus(
       String owner, String operation) async {
     final headers = await _accountHeaders(expectedUid: owner);
@@ -359,6 +379,7 @@ class HuzurApiService {
     required String countryCode,
     required String expectedUid,
     String? operationId,
+    String? authorPreview,
   }) async {
     // No Premium flag is sent. Only the server can authorize posting and it
     // must re-check ownership and expiry atomically on /v1/dua/posts.
@@ -378,6 +399,7 @@ class HuzurApiService {
         expectedUid: expectedUid,
         body: {"body": body, "country_code": countryCode},
         operationId: operationId,
+        authorPreview: authorPreview,
       ).onError<HuzurApiException>((error, stack) {
         if (error.statusCode == null) throw DuaSubmission.uncertain;
         Error.throwWithStackTrace(error, stack);

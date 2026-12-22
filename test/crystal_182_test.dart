@@ -27,16 +27,21 @@ class _Feed extends HuzurApiService {
   }
 
   int reactions = 0;
-  String? posted;
+  String? posted, sentPreview;
+  Map<String, dynamic> preview = {};
+  @override
+  Future<Map<String, dynamic>> duaAuthorPreview(String owner) async => preview;
   @override
   Future<Map<String, dynamic>> createDuaPost({
     required String body,
     required String countryCode,
     required String expectedUid,
+    String? authorPreview,
     String? operationId,
   }) async {
     if (offline) throw TimeoutException('offline');
     posted = body;
+    sentPreview = authorPreview;
     return {
       'created': true,
       'post': {'id': '5ad02d8b-e53f-4007-b749-a495a728f7ba'}
@@ -103,6 +108,84 @@ Widget _shell(Widget child,
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  test('Card mask grammar never falls back to a private identifier', () {
+    for (final good in [
+      'Ha****',
+      'H***İ***',
+      'H***i****C***',
+      'عَ***م***',
+      'İ****'
+    ]) {
+      expect(safePrayerMask(good), good);
+    }
+    for (final bad in [
+      null,
+      'Halil İbrahim Cebeci',
+      'hi@example.org',
+      '0501234567',
+      'abc***',
+      'X*****',
+      'A***\u202eC***'
+    ]) {
+      expect(safePrayerMask(bad), isNull);
+    }
+  });
+  for (final lang in ['tr', 'en', 'ar']) {
+    testWidgets('Anonymous legacy card and optional verified author $lang',
+        (t) async {
+      final api = _Feed(() async => {
+            'posts': [
+              {
+                'body': 'Test dua',
+                'id': 'a',
+                'amin_count': 0,
+                'author_mask': 'Halil İbrahim'
+              }
+            ]
+          })
+        ..preview = {'mask': 'H***i****C***', 'confirmation': 'a' * 64};
+      addTearDown(api.close);
+      await t.pumpWidget(_shell(
+          DuaCommunityPanel(key: const ValueKey('user'), api: api, uid: 'user'),
+          language: lang,
+          premium: true));
+      await t.pumpAndSettle();
+      final context = t.element(find.byType(DuaCommunityPanel));
+      expect(find.text('Halil İbrahim'), findsNothing);
+      expect(find.text(context.l10n.prayerAuthorAnonymous), findsOneWidget);
+      expect(Directionality.of(context),
+          lang == 'ar' ? TextDirection.rtl : TextDirection.ltr);
+      await t.tap(find.text(context.l10n.writeAPrayer));
+      await t.pumpAndSettle();
+      final choice = find.byKey(const ValueKey('prayer-anonymous'));
+      expect(t.widget<SwitchListTile>(choice).value, true);
+      expect(find.textContaining('H***i****C***'), findsNothing);
+      await t.ensureVisible(choice);
+      await t.tap(choice);
+      await t.pumpAndSettle();
+      expect(find.textContaining('H***i****C***'), findsOneWidget);
+      if (lang == 'ar') {
+        await t.pumpWidget(_shell(
+            DuaCommunityPanel(
+                key: const ValueKey('other'), uid: 'other', api: api),
+            language: lang));
+        await t.pumpAndSettle();
+        expect(find.textContaining('H***i****C***'), findsNothing);
+        expect(api.posted, isNull);
+        return;
+      }
+      if (lang == 'en') await t.tap(choice);
+      await t.enterText(find.byType(TextField), 'Test içerik');
+      await t.pumpAndSettle();
+      final send = find.text(context.l10n.postPrayer);
+      await t.ensureVisible(send);
+      await t.tap(send);
+      await t.pumpAndSettle();
+      expect(api.posted, 'Test içerik');
+      expect(api.sentPreview, lang == 'tr' ? 'a' * 64 : null);
+    });
+  }
+
   for (final premium in [false, true]) {
     testWidgets(
         'Own prayer menu and pinned feed tolerate an outage, Premium $premium',
@@ -110,6 +193,7 @@ void main() {
       final now = DateTime.utc(2026, 12, 18);
       final post = <String, dynamic>{
         'body': 'Kulun duası',
+        'author_mask': 'Ha****',
         'id': 'a',
         'is_mine': true,
         'amin_count': 1,
@@ -170,6 +254,11 @@ void main() {
       await t.pump();
       expect(find.text('Kulun duası'), findsOneWidget);
       expect(find.text('Sabitlenen dualar'), findsOneWidget);
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('a')),
+              matching: find.text('Ha****')),
+          findsOneWidget);
       expect(inline, findsNothing);
       expect(find.textContaining('Sabitlendi'), findsOneWidget);
       api.pins = () async => throw TimeoutException('pins');

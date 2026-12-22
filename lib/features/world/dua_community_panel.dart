@@ -14,6 +14,24 @@ import 'dua_pin_panel.dart';
 import '../../core/services/pricing_and_premium_service.dart';
 import '../paywall/liquid_glass_paywall.dart';
 
+// Display only the two server mask formats. Never derive initials from
+// the prayer, a public id, a device profile or a raw response field.
+const _initial = r'\p{L}\p{M}{0,5}';
+final _maskFormat = RegExp(
+    '^(?:(?:$_initial){1,2}'
+    r'\*{4}|'
+    '$_initial'
+    r'\*{3}'
+    '(?:$_initial'
+    r'\*{4}){0,6}'
+    '$_initial'
+    r'\*{3})$',
+    unicode: true);
+String? safePrayerMask(Object? value) =>
+    value is String && value.length <= 96 && _maskFormat.hasMatch(value)
+        ? value
+        : null;
+
 class DuaCommunityPanel extends ConsumerStatefulWidget {
   final String? uid;
   final HuzurApiService? api;
@@ -29,8 +47,26 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   static const _turquoise = Color(0xFFB8C7DE);
 
   late final HuzurApiService _api = widget.api ?? HuzurApiService();
+  bool _attached = true;
+
+  // The modal route lives above this panel. A keyed account switch can
+  // rebuild the route between deactivation and disposal of the old panel.
+  @override
+  void deactivate() {
+    _attached = false;
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _attached = true;
+  }
+
   bool _uncertain = false;
   String _draft = '';
+  String? _authorPreview;
+  Future<Map<String, dynamic>>? _authorRequest;
   String? _composerError;
   ModalRoute<void>? _composerRoute;
 
@@ -333,6 +369,11 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       if (pending != null && (_draft.isEmpty || _uncertain)) {
         _draft = pending['body'];
       }
+      _authorPreview =
+          _uncertain ? (pending?['authorPreview'] as String?) : null;
+      _authorRequest = _api
+          .duaAuthorPreview(widget.uid!)
+          .timeout(const Duration(seconds: 4));
       _composerError = _uncertain ? context.l10n.submissionUnknown : null;
       await showModalBottomSheet<void>(
         context: context,
@@ -343,7 +384,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         builder: (sheetContext) {
           _composerRoute = ModalRoute.of<void>(sheetContext);
           return StatefulBuilder(
-              builder: (context, refresh) => mounted
+              builder: (context, refresh) => mounted && _attached
                   ? _buildComposerSheet(context, refresh)
                   : const SizedBox.shrink());
         },
@@ -355,6 +396,51 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     } finally {
       if (mounted) setState(() => _checkingPremium = false);
     }
+  }
+
+  Widget _authorChoice(StateSetter refresh) {
+    final t = context.l10n;
+    return FutureBuilder<Map<String, dynamic>>(
+        future: _authorRequest,
+        builder: (context, snapshot) {
+          if (!mounted) return const SizedBox.shrink();
+          final mask = safePrayerMask(snapshot.data?['mask']);
+          final key = snapshot.data?['confirmation'];
+          final available = mask != null &&
+              key is String &&
+              RegExp(r'^[0-9a-f]{64}$').hasMatch(key);
+          final masked = available && _authorPreview == key;
+          final name = masked ? '\u2066$mask\u2069' : t.prayerAuthorAnonymous;
+          return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${t.prayerAuthorPreview}  ·  $name',
+                    style: const TextStyle(
+                        color: Color(0xffffeed5),
+                        fontWeight: FontWeight.w600,
+                        height: 1.45)),
+                if (available)
+                  Material(
+                      type: MaterialType.transparency,
+                      child: SwitchListTile.adaptive(
+                        key: const ValueKey('prayer-anonymous'),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(t.prayerShareAnonymously,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 15)),
+                        value: !masked,
+                        onChanged: _sending || _uncertain
+                            ? null
+                            : (anonymous) => refresh(
+                                () => _authorPreview = anonymous ? null : key),
+                      ))
+                else if (snapshot.connectionState == ConnectionState.done)
+                  Text(t.prayerAuthorUnavailable,
+                      style:
+                          const TextStyle(color: Colors.white70, fontSize: 13)),
+                const SizedBox(height: 10),
+              ]);
+        });
   }
 
   Widget _buildComposerSheet(BuildContext sheetContext, StateSetter refresh) {
@@ -456,6 +542,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                 ],
               ),
               const SizedBox(height: 20),
+              _authorChoice(refresh),
               TextFormField(
                 initialValue: _draft,
                 readOnly: _sending || _uncertain,
@@ -540,6 +627,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                               Navigator.pop(sheetContext);
                             }
                             _uncertain = false;
+                            _authorPreview = null;
                             _draft = '';
                           },
                     child: Text(context.l10n.submissionDiscard)),
@@ -619,6 +707,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
 
       final uid = widget.uid!;
       await DuaSubmission(uid).send(_api, body, countryCode,
+          authorPreview: _authorPreview,
           current: () =>
               mounted &&
               widget.uid == uid &&
@@ -1189,6 +1278,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     final code = post['country_code']?.toString() ?? '';
     final body = post['body']?.toString() ?? '';
     final count = (post['amin_count'] as num?)?.toInt() ?? 0;
+    final author = safePrayerMask(post['author_mask']);
     final time = _timeLabel(post['created_at']);
     final own = _signedIn && post['is_mine'] == true;
     final pinned = _pinEnabled && post['pinned_until'] is int;
@@ -1236,11 +1326,11 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       key: ValueKey(id),
       margin: const EdgeInsets.only(bottom: 11),
       padding: const EdgeInsets.all(14),
-      borderRadius: 22,
+      borderRadius: 28,
       goldAccentBorder: pinned,
       gradientColors: pinned
-          ? const [Color(0xda393440), Color(0xde1a202e)]
-          : const [Color(0xce272f40), Color(0xcc151920)],
+          ? const [Color(0xdb514435), Color(0xde2c2a31), Color(0xe6151c2a)]
+          : const [Color(0xdb36425a), Color(0xdd1b202c), Color(0xe312151d)],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1339,7 +1429,15 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                 ),
             ],
           ),
-          const SizedBox(height: 6),
+          Padding(
+              padding: const EdgeInsets.only(top: 2, bottom: 6),
+              child: Text(author ?? context.l10n.prayerAuthorAnonymous,
+                  textDirection: author == null ? null : TextDirection.ltr,
+                  style: const TextStyle(
+                      color: Color(0xffffedd4),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      height: 1.35))),
           LayoutBuilder(builder: (context, bounds) {
             final text = Text(body,
                 style: const TextStyle(

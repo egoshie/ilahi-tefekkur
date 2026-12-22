@@ -887,5 +887,9 @@
   "aiGoToLatest": "Son mesaja git",
   "quickAssistant": "Huzur AI",
   "aiWelcomePrompt": "Bugün neyi merak ediyorsun?",
-  "aiSend": "Gönder"
+  "aiSend": "Gönder",
+  "prayerAuthorAnonymous": "Anonim",
+  "prayerAuthorPreview": "Görünecek ad",
+  "prayerShareAnonymously": "Anonim paylaş",
+  "prayerAuthorUnavailable": "Doğrulanmış ad bulunamadığında duan anonim paylaşılır."
 }
