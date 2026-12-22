@@ -13,6 +13,7 @@ class GlassContainer extends StatefulWidget {
   final VoidCallback? onTap;
   final bool enableBlur;
   final bool nativeDock;
+  final bool lens;
   final double blurSigma;
   final Color? tintColor;
   final Color? borderColor;
@@ -31,6 +32,7 @@ class GlassContainer extends StatefulWidget {
     this.onTap,
     this.enableBlur = false,
     this.nativeDock = false,
+    this.lens = false,
     this.blurSigma = 18.0,
     this.tintColor,
     this.borderColor,
@@ -106,16 +108,16 @@ class _GlassContainerState extends State<GlassContainer>
         (native
             ? const [Color(0x30222d3e), Color(0x40141926)]
             : [
-                (widget.tintColor ?? const Color(0xff48566c)).withValues(
+                (widget.tintColor ?? const Color(0xff65748c)).withValues(
                     alpha: _isPressed
                         ? .66
                         : widget.emeraldGlow
-                            ? .52
-                            : .38),
+                            ? .46
+                            : .35),
                 const Color(0xff252c3c)
-                    .withValues(alpha: widget.enableBlur ? .46 : .68),
+                    .withValues(alpha: widget.enableBlur ? .38 : .59),
                 const Color(0xff10131e)
-                    .withValues(alpha: widget.enableBlur ? .58 : .80),
+                    .withValues(alpha: widget.enableBlur ? .54 : .78),
               ]);
     final effectiveGradient = reduceTransparency
         ? [
@@ -135,7 +137,14 @@ class _GlassContainerState extends State<GlassContainer>
         borderRadius: widget.borderRadius,
         outerBorderColor: outerBorderColor,
         goldAccent: widget.goldAccentBorder,
-        isPressed: _isPressed,
+        depth: reduceTransparency || widget.borderRadius == 0
+            ? 0
+            : widget.lens || widget.nativeDock
+                ? 1
+                : widget.enableBlur || widget.onTap != null
+                    ? .68
+                    : .29,
+        press: widget.onTap == null || reduceTransparency ? null : _press,
       ),
       child: Container(
         padding: widget.padding,
@@ -162,8 +171,9 @@ class _GlassContainerState extends State<GlassContainer>
           if (!reduceTransparency &&
               (widget.enableBlur || widget.emeraldGlow || widget.onTap != null))
             BoxShadow(
-              color: Colors.black.withValues(alpha: .2),
-              blurRadius: 20,
+              color: Colors.black.withValues(
+                  alpha: widget.lens || widget.nativeDock ? .44 : .29),
+              blurRadius: widget.lens ? 17 : 21,
               spreadRadius: -3,
               offset: const Offset(0, 8),
             ),
@@ -217,7 +227,7 @@ class _GlassContainerState extends State<GlassContainer>
         child: reduced
             ? surface
             : ScaleTransition(
-                scale: _press.drive(Tween(begin: 1.0, end: 0.977)),
+                scale: _press.drive(Tween(begin: 1.0, end: 0.953)),
                 child: surface,
               ),
       );
@@ -238,67 +248,110 @@ class _LiquidGlassRimPainter extends CustomPainter {
   final double borderRadius;
   final Color outerBorderColor;
   final bool goldAccent;
-  final bool isPressed;
+  final double depth;
+  final Animation<double>? press;
 
-  const _LiquidGlassRimPainter({
+  _LiquidGlassRimPainter({
     required this.borderRadius,
     required this.outerBorderColor,
     required this.goldAccent,
-    required this.isPressed,
-  });
+    required this.depth,
+    required this.press,
+  }) : super(repaint: press);
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    if (rect.isEmpty) return;
-
-    final outerRRect = RRect.fromRectAndRadius(
-      rect.deflate(0.5),
-      Radius.circular(borderRadius),
-    );
-
-    final outerPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = goldAccent ? 1.25 : 1.05
-      ..shader = LinearGradient(
-        begin: const Alignment(-1.0, -1.0),
-        end: const Alignment(1.0, 1.0),
-        stops: const [0.0, 0.35, 0.70, 1.0],
-        colors: [
-          goldAccent
-              ? const Color(0xFFFFEFCD)
-                  .withValues(alpha: isPressed ? 0.85 : 0.68)
-              : const Color(0xFFF1F4FF)
-                  .withValues(alpha: isPressed ? 0.62 : 0.45),
-          outerBorderColor,
-          const Color(0xFF222A3E).withValues(alpha: 0.35),
-          goldAccent
-              ? const Color(0xFFDCBF8D).withValues(alpha: 0.42)
-              : const Color(0xFFBDCCE6).withValues(alpha: 0.28),
-        ],
-      ).createShader(rect);
-
-    canvas.drawRRect(outerRRect, outerPaint);
-
-    if (size.width > 8 && size.height > 8) {
-      final innerRRect = RRect.fromRectAndRadius(
-        rect.deflate(1.75),
-        Radius.circular((borderRadius - 1.5).clamp(0.0, borderRadius)),
-      );
-      final innerPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.75
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: isPressed ? 0.22 : 0.14),
-            Colors.transparent,
-            const Color(0xFFBDCCE6).withValues(alpha: 0.06),
-          ],
-        ).createShader(rect);
-      canvas.drawRRect(innerRRect, innerPaint);
+    if (size.shortestSide < 3 || borderRadius == 0) return;
+    final flex = press?.value ?? 0.0;
+    final r = RRect.fromRectAndRadius(rect, Radius.circular(borderRadius))
+        .scaleRadii();
+    final light =
+        goldAccent ? const Color(0xffffecc8) : const Color(0xffe5f1ff);
+    final width = (1.2 + 4.1 * depth).clamp(1.0, size.shortestSide / 2);
+    final paint = Paint()..style = PaintingStyle.stroke;
+    void bevel(double inset, double thickness, Gradient lightBand) {
+      paint
+        ..strokeWidth = thickness
+        ..shader = lightBand.createShader(rect);
+      canvas.drawRRect(r.deflate(inset), paint);
     }
+
+    // The clear centre leaves long text untouched. The bevel is local to
+    // the clip, including during a press. No saveLayer or row backdrop blur.
+    if (depth > 0 && size.shortestSide > 15) {
+      bevel(
+          width / 2,
+          width,
+          LinearGradient(
+              begin: Alignment(-.22 + flex * .7, -1),
+              end: Alignment.bottomCenter,
+              colors: [
+                light.withValues(alpha: .055 + .14 * depth),
+                Colors.transparent,
+                const Color(0x19020814),
+                light.withValues(alpha: .085 * depth)
+              ],
+              stops: const [
+                0,
+                .36,
+                .82,
+                1
+              ]));
+      bevel(
+          width + .35,
+          .85,
+          LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                light.withValues(alpha: .19 * depth),
+                Colors.transparent,
+                Colors.transparent,
+                light.withValues(alpha: .23 * depth)
+              ]));
+      final edge = (size.height * .22).clamp(4.0, 26.0);
+      paint
+        ..style = PaintingStyle.fill
+        ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              light.withValues(alpha: .14 * depth),
+              Colors.transparent
+            ]).createShader(Rect.fromLTWH(0, 0, size.width, edge));
+      canvas.drawRRect(r, paint);
+      paint.style = PaintingStyle.stroke;
+    }
+    final glint = light.withValues(
+        alpha: (.46 + .4 * depth + flex * .13).clamp(0.0, 1.0));
+    bevel(
+        .66,
+        1 + depth * .42,
+        SweepGradient(
+            transform: GradientRotation(.16 + flex * 1.5),
+            stops: const [
+              0,
+              .10,
+              .21,
+              .38,
+              .55,
+              .63,
+              .76,
+              .87,
+              1
+            ],
+            colors: [
+              outerBorderColor,
+              glint.withValues(alpha: .26 + depth * .33),
+              outerBorderColor,
+              const Color(0x180a101e),
+              outerBorderColor,
+              glint,
+              light.withValues(alpha: .24 + depth * .16),
+              const Color(0x101a2231),
+              outerBorderColor
+            ]));
   }
 
   @override
@@ -306,5 +359,6 @@ class _LiquidGlassRimPainter extends CustomPainter {
       old.borderRadius != borderRadius ||
       old.outerBorderColor != outerBorderColor ||
       old.goldAccent != goldAccent ||
-      old.isPressed != isPressed;
+      old.depth != depth ||
+      old.press != press;
 }

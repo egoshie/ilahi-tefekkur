@@ -118,9 +118,19 @@ void main() {
           text.appName
         ]) {
           expect(tester.takeException(), isNull, reason: 'before $tab');
+          final lens = find.byKey(const ValueKey('tab-lens'));
+          final before = tester.getCenter(lens).dx;
           await tester.tap(find.text(tab).last);
           await tester.pump();
+          await tester.pump(const Duration(milliseconds: 58));
+          final moving = tester.getCenter(lens).dx;
           await tester.pump(const Duration(milliseconds: 350));
+          final target = tester.getCenter(find.text(tab).last).dx;
+          expect(tester.getCenter(lens).dx, closeTo(target, 1));
+          expect(
+              moving,
+              inExclusiveRange(before < target ? before : target,
+                  before < target ? target : before));
           expect(tester.takeException(), isNull, reason: tab);
           expect(
               tester

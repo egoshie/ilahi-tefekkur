@@ -21,9 +21,10 @@ class HuzurShortcuts extends StatelessWidget {
         Expanded(
             child: GlassContainer(
           key: ValueKey('quick-$key'),
-          borderRadius: 22,
+          borderRadius: 26,
+          lens: true,
           gradientColors: featured && !light
-              ? const [Color(0x584e4437), Color(0x991e202b)]
+              ? const [Color(0x93665038), Color(0x653c322a), Color(0xae211d22)]
               : null,
           goldAccentBorder: featured,
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),

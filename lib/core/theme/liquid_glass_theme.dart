@@ -351,25 +351,27 @@ class _AuroraCosmicPainter extends CustomPainter {
     final angle = progress.value * 2 * math.pi;
 
     final center1 = Offset(
-      size.width * (0.24 + 0.16 * math.sin(angle)),
+      size.width * (0.09 + 0.23 * math.sin(angle)),
       size.height * (0.18 + 0.09 * math.cos(angle)),
     );
     _drawSilkyAurora(
       canvas,
       center1,
       size.width * 0.78,
-      palette.auroraPrimary.withValues(alpha: 0.18),
+      Color.lerp(palette.auroraPrimary, const Color(0xff7297d0), .6)!
+          .withValues(alpha: .58),
     );
 
     final center2 = Offset(
-      size.width * (0.78 + 0.14 * math.cos(angle)),
-      size.height * (0.46 + 0.10 * math.sin(2 * angle)),
+      size.width * (0.86 + 0.13 * math.cos(angle)),
+      size.height * (0.32 + 0.13 * math.sin(2 * angle)),
     );
     _drawSilkyAurora(
       canvas,
       center2,
       size.width * 0.72,
-      palette.auroraSecondary.withValues(alpha: 0.15),
+      Color.lerp(palette.auroraSecondary, const Color(0xffbd8d61), .77)!
+          .withValues(alpha: .48),
     );
 
     final center3 = Offset(
@@ -380,7 +382,7 @@ class _AuroraCosmicPainter extends CustomPainter {
       canvas,
       center3,
       size.width * 0.76,
-      const Color(0xFF617399).withValues(alpha: 0.18),
+      const Color(0xFF617399).withValues(alpha: 0.42),
     );
   }
 
@@ -394,7 +396,7 @@ class _AuroraCosmicPainter extends CustomPainter {
       ..shader = RadialGradient(
         colors: [
           color,
-          color.withValues(alpha: 0.06),
+          color.withValues(alpha: color.a * .29),
           Colors.transparent,
         ],
         stops: const [0.0, 0.55, 1.0],

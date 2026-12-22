@@ -572,7 +572,14 @@ class _MainDashboardScreenState extends ConsumerState<MainDashboardScreen>
         HuzurShortcuts(onSwitchTab: widget.onSwitchTab),
         const SizedBox(height: 16),
         GlassContainer(
-          borderRadius: 30,
+          borderRadius: 36,
+          enableBlur: true,
+          blurSigma: 10,
+          gradientColors: const [
+            Color(0x635b7598),
+            Color(0x52162239),
+            Color(0x9c0e1524)
+          ],
           emeraldGlow: true,
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
           child: Column(
@@ -1612,11 +1619,50 @@ class _CrystalOrbGaugePainter extends CustomPainter {
       ).createShader(Offset.zero & size);
 
     canvas.drawPath(wavePath, waterPaint);
+    final bounds = Rect.fromCircle(center: center, radius: radius);
+    // A rounded edge and two opposing reflections follow the glass circumference.
+    // Both stay outside the reading area, with no extra blur or animation.
+    canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..shader = const RadialGradient(radius: .5, colors: [
+            Colors.transparent,
+            Color(0x3900091d),
+            Color(0x478eb9e2),
+            Color(0x356c8daf)
+          ], stops: [
+            .71,
+            .88,
+            .98,
+            1
+          ]).createShader(bounds));
+    canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..shader = const SweepGradient(colors: [
+            Colors.transparent,
+            Color(0x4effebc8),
+            Colors.transparent,
+            Colors.transparent,
+            Color(0x72e5f3ff),
+            Colors.transparent
+          ], stops: [
+            0,
+            .11,
+            .23,
+            .48,
+            .65,
+            .79
+          ]).createShader(bounds)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 9);
     canvas.restore();
 
     final rimPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
+      ..strokeWidth = 1.35
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,

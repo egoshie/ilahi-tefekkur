@@ -142,43 +142,79 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
                     child: GlassContainer(
-                      borderRadius: 28,
+                      borderRadius: 54,
                       enableBlur: true,
                       nativeDock: true,
-                      blurSigma: 15,
-                      padding: const EdgeInsets.all(6),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _buildNavItem(0, context.l10n.appName,
-                                BespokeIconType.crescentOrb),
-                          ),
-                          Expanded(
-                            child: _buildNavItem(1, context.l10n.quranTab,
-                                BespokeIconType.sacredScroll),
-                          ),
-                          Expanded(
-                            child: _buildNavItem(4, context.l10n.hifz,
-                                BespokeIconType.checkBadge),
-                          ),
-                          Expanded(
-                            child: _buildNavItem(
-                              5,
-                              context.l10n.plan,
-                              BespokeIconType.checkBadge,
-                              materialIcon: Icons.event_note_outlined,
+                      blurSigma: 8,
+                      gradientColors: const [
+                        Color(0x8d415270),
+                        Color(0x99131823),
+                        Color(0x9c121824)
+                      ],
+                      padding: const EdgeInsets.all(7),
+                      child: Stack(children: [
+                        Positioned.fill(
+                            child: IgnorePointer(
+                                child: AnimatedAlign(
+                                    alignment: AlignmentDirectional(
+                                        -1 +
+                                            2 *
+                                                const [0, 1, 4, 5, 2, 3]
+                                                    .indexOf(_currentIndex) /
+                                                5,
+                                        0),
+                                    duration:
+                                        MediaQuery.disableAnimationsOf(context)
+                                            ? Duration.zero
+                                            : const Duration(milliseconds: 370),
+                                    curve: const Cubic(.19, .84, .22, 1),
+                                    child: const FractionallySizedBox(
+                                        widthFactor: 1 / 6,
+                                        heightFactor: 1,
+                                        child: GlassContainer(
+                                            key: ValueKey('tab-lens'),
+                                            borderRadius: 40,
+                                            lens: true,
+                                            goldAccentBorder: true,
+                                            gradientColors: [
+                                              Color(0x9dba9866),
+                                              Color(0x585a4a39),
+                                              Color(0x938b7653)
+                                            ],
+                                            child: SizedBox.expand()))))),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildNavItem(0, context.l10n.appName,
+                                  BespokeIconType.crescentOrb),
                             ),
-                          ),
-                          Expanded(
-                            child: _buildNavItem(2, context.l10n.dhikr,
-                                BespokeIconType.tasbihRipple),
-                          ),
-                          Expanded(
-                            child: _buildNavItem(3, context.l10n.tools,
-                                BespokeIconType.qiblaStar),
-                          ),
-                        ],
-                      ),
+                            Expanded(
+                              child: _buildNavItem(1, context.l10n.quranTab,
+                                  BespokeIconType.sacredScroll),
+                            ),
+                            Expanded(
+                              child: _buildNavItem(4, context.l10n.hifz,
+                                  BespokeIconType.checkBadge),
+                            ),
+                            Expanded(
+                              child: _buildNavItem(
+                                5,
+                                context.l10n.plan,
+                                BespokeIconType.checkBadge,
+                                materialIcon: Icons.event_note_outlined,
+                              ),
+                            ),
+                            Expanded(
+                              child: _buildNavItem(2, context.l10n.dhikr,
+                                  BespokeIconType.tasbihRipple),
+                            ),
+                            Expanded(
+                              child: _buildNavItem(3, context.l10n.tools,
+                                  BespokeIconType.qiblaStar),
+                            ),
+                          ],
+                        )
+                      ]),
                     ),
                   ),
                 ),
@@ -190,7 +226,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
   Widget _buildNavItem(int index, String label, BespokeIconType iconType,
       {IconData? materialIcon}) {
     final selected = _currentIndex == index;
-    final color = selected ? widget.palette.crystalAccent : Colors.white70;
+    final color = selected ? const Color(0xffffe8b9) : const Color(0xffd5ddeb);
 
     return Semantics(
         selected: selected,
@@ -202,44 +238,34 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
             HapticFeedback.selectionClick();
             _selectTab(index);
           },
-          child: AnimatedContainer(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 240),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            decoration: BoxDecoration(
-              color: widget.palette.crystalAccent
-                  .withValues(alpha: selected ? 0.18 : 0),
-              border: Border.all(
-                color: widget.palette.specularHighlight
-                    .withValues(alpha: selected ? 0.24 : 0),
-              ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (materialIcon != null)
-                  Icon(materialIcon, color: color, size: 20)
-                else
-                  BespokeVectorIcon(type: iconType, color: color, size: 20),
-                const SizedBox(height: 4),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-                      color: color,
+          child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (materialIcon != null)
+                      Icon(materialIcon, color: color, size: 20)
+                    else
+                      BespokeVectorIcon(type: iconType, color: color, size: 20),
+                    const SizedBox(height: 4),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight:
+                              selected ? FontWeight.bold : FontWeight.w500,
+                          color: color,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          ),
+              )),
         ));
   }
 }

@@ -374,15 +374,22 @@ enum AssistantImage {
 // One non-interactive UIKit surface for the floating dock only. Flutter owns
 // all controls, accessibility labels and hit testing on top of the material.
 @available(iOS 26.0, *)
+private final class HuzurCapsuleView: UIVisualEffectView {
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.cornerRadius = min(bounds.height, bounds.width) / 2
+    }
+}
+
+@available(iOS 26.0, *)
 private final class HuzurDockMaterial: NSObject, FlutterPlatformView {
-    private let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+    private let glass = HuzurCapsuleView(effect: UIGlassEffect(style: .regular))
     init(frame: CGRect) {
         super.init()
         glass.frame = frame
         glass.overrideUserInterfaceStyle = .dark
         glass.isUserInteractionEnabled = false
         glass.accessibilityElementsHidden = true
-        glass.layer.cornerRadius = 28
         glass.layer.cornerCurve = .continuous
         glass.clipsToBounds = true
     }
