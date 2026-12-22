@@ -410,7 +410,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
               key is String &&
               RegExp(r'^[0-9a-f]{64}$').hasMatch(key);
           final masked = available && _authorPreview == key;
-          final name = masked ? '\u2066$mask\u2069' : t.prayerAuthorAnonymous;
+          final name = masked ? '\u2068$mask\u2069' : t.prayerAuthorAnonymous;
           return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1432,7 +1432,12 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
           Padding(
               padding: const EdgeInsets.only(top: 2, bottom: 6),
               child: Text(author ?? context.l10n.prayerAuthorAnonymous,
-                  textDirection: author == null ? null : TextDirection.ltr,
+                  textDirection: author == null
+                      ? null
+                      : (RegExp(r'^[\u0590-\u08ff\ufb1d-\ufefc]')
+                              .hasMatch(author)
+                          ? TextDirection.rtl
+                          : TextDirection.ltr),
                   style: const TextStyle(
                       color: Color(0xffffedd4),
                       fontSize: 14,
