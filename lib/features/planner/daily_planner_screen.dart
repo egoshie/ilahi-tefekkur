@@ -9,7 +9,7 @@ import '../../core/theme/glass_container.dart';
 class DailyPlannerScreen extends ConsumerWidget {
   const DailyPlannerScreen({super.key});
 
-  static const Color _mint = CrystalInk.champagne;
+  static const Color _accent = CrystalInk.champagne;
 
   String _weekday(int weekday) {
     final days = [
@@ -31,7 +31,7 @@ class DailyPlannerScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor:
-          isDark ? const Color(0xFF10251F) : const Color(0xFFF3F8F4),
+          isDark ? const Color(0xff171e2d) : const Color(0xfffffaf1),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -118,7 +118,7 @@ class DailyPlannerScreen extends ConsumerWidget {
     final notifier = ref.read(dailyPlanProvider.notifier);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final foreground = isDark ? Colors.white : CrystalInk.slate;
-    final muted = isDark ? Colors.white70 : const Color(0xFF587064);
+    final muted = isDark ? Colors.white70 : const Color(0xff495974);
     final today = DateTime.now();
 
     return ListView(
@@ -134,7 +134,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                   Text(
                     context.l10n.huzurDailyRoutine,
                     style: const TextStyle(
-                      color: _mint,
+                      color: _accent,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.7,
@@ -172,19 +172,20 @@ class DailyPlannerScreen extends ConsumerWidget {
           const Center(child: CircularProgressIndicator())
         else ...[
           GlassContainer(
-            borderRadius: 24,
+            borderRadius: 30,
+            lens: true,
             padding: const EdgeInsets.all(18),
             gradientColors: isDark
                 ? const [
-                    Color(0xE01B4438),
-                    Color(0xD00B211D),
+                    Color(0x98647999),
+                    Color(0xc4101626),
                   ]
                 : const [
-                    Color(0xFFF0F8F2),
-                    Color(0xFFDCEDE2),
+                    Color(0xfffffbf3),
+                    Color(0xffe1e8f5),
                   ],
             borderColor:
-                isDark ? const Color(0x5564FFDA) : const Color(0x5580A995),
+                isDark ? const Color(0x65d2dbee) : const Color(0x557b879d),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -203,7 +204,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                     Text(
                       '${(plan.progress * 100).round()}%',
                       style: const TextStyle(
-                        color: _mint,
+                        color: _accent,
                         fontWeight: FontWeight.w900,
                         fontSize: 21,
                       ),
@@ -218,8 +219,8 @@ class DailyPlannerScreen extends ConsumerWidget {
                     minHeight: 9,
                     backgroundColor: isDark
                         ? Colors.white.withValues(alpha: 0.12)
-                        : const Color(0xFFB9D4C5),
-                    valueColor: const AlwaysStoppedAnimation<Color>(_mint),
+                        : const Color(0xffbcc8d9),
+                    valueColor: const AlwaysStoppedAnimation<Color>(_accent),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -227,7 +228,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                   children: [
                     const Icon(
                       Icons.task_alt_rounded,
-                      color: _mint,
+                      color: _accent,
                       size: 17,
                     ),
                     const SizedBox(width: 7),
@@ -286,10 +287,10 @@ class DailyPlannerScreen extends ConsumerWidget {
                 ),
                 onTap: () => notifier.toggleTask(task.id),
                 tintColor:
-                    isDark ? const Color(0xFF102D25) : const Color(0xFFEAF3ED),
+                    isDark ? const Color(0xff354260) : const Color(0xffeaf0fc),
                 borderColor: isDark
                     ? Colors.white.withValues(alpha: 0.10)
-                    : const Color(0x3380A995),
+                    : const Color(0x337787a4),
                 child: Row(
                   children: [
                     AnimatedContainer(
@@ -298,12 +299,12 @@ class DailyPlannerScreen extends ConsumerWidget {
                       height: 29,
                       decoration: BoxDecoration(
                         color: task.completed
-                            ? _mint.withValues(alpha: 0.20)
+                            ? _accent.withValues(alpha: 0.20)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: task.completed
-                              ? _mint
+                              ? _accent
                               : muted.withValues(alpha: 0.55),
                           width: 1.4,
                         ),
@@ -311,7 +312,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                       child: task.completed
                           ? const Icon(
                               Icons.check_rounded,
-                              color: _mint,
+                              color: _accent,
                               size: 19,
                             )
                           : null,
@@ -319,7 +320,7 @@ class DailyPlannerScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Icon(
                       _categoryIcon(task.id),
-                      color: task.completed ? _mint : muted,
+                      color: task.completed ? _accent : muted,
                       size: 19,
                     ),
                     const SizedBox(width: 10),

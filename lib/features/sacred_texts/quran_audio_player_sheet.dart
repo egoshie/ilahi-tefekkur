@@ -46,9 +46,12 @@ class QuranMiniPlayer extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 3, 12, 5),
       child: GlassContainer(
-        borderRadius: 20,
+        borderRadius: 28,
+        lens: true,
+        enableBlur: true,
+        blurSigma: 10,
         goldAccentBorder: true,
-        gradientColors: const [Color(0xF0333c50), Color(0xF0141822)],
+        gradientColors: const [Color(0xbe334058), Color(0xc6141822)],
         padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 5),
         onTap: () => showQuranAudioPlayerSheet(context),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -102,166 +105,175 @@ class QuranAudioPlayerSheet extends ConsumerWidget {
     final view = ref.watch(_controls);
     final item = view.track;
     final audio = ref.read(quranAudioProvider.notifier);
-    return Container(
-      constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * .91, maxWidth: 590),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-            colors: [Color(0xFF2b3446), Color(0xFF171d2a), Color(0xFF0b0e16)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-        border: Border(top: BorderSide(color: _edge)),
-      ),
-      child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(
-                  width: 42,
-                  height: 4,
-                  decoration: BoxDecoration(
-                      color: Colors.white30,
-                      borderRadius: BorderRadius.circular(4))),
-              Row(children: [
-                Expanded(
-                    child: Text(t.huzurRecitationPlayer,
+    return ConstrainedBox(
+        constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * .91, maxWidth: 590),
+        child: GlassContainer(
+          borderRadius: 34,
+          lens: true,
+          enableBlur: true,
+          blurSigma: 14,
+          gradientColors: const [
+            Color(0xc33e4d65),
+            Color(0xce171d2a),
+            Color(0xe00b0e16)
+          ],
+          child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                      width: 42,
+                      height: 4,
+                      decoration: BoxDecoration(
+                          color: Colors.white30,
+                          borderRadius: BorderRadius.circular(4))),
+                  Row(children: [
+                    Expanded(
+                        child: Text(t.huzurRecitationPlayer,
+                            style: const TextStyle(
+                                color: _gold,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1))),
+                    IconButton(
+                        onPressed: () => Navigator.maybePop(context),
+                        tooltip: MaterialLocalizations.of(context)
+                            .closeButtonTooltip,
+                        icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                            color: Colors.white70)),
+                  ]),
+                  if (item != null) ...[
+                    RepaintBoundary(
+                        child: CustomPaint(
+                            painter: const _Rosette(),
+                            child: SizedBox.square(
+                                dimension: 112,
+                                child: Center(
+                                    child: FittedBox(
+                                        child: Text('${item.surahNumber}',
+                                            textScaler: TextScaler.noScaling,
+                                            style: const TextStyle(
+                                                fontFamily: 'Lora',
+                                                color: _gold,
+                                                fontSize: 29))))))),
+                    const SizedBox(height: 14),
+                    Text(surahTitle(item.surahNumber, item.surahName),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 23,
+                            fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 5),
+                    Text(
+                        view.full
+                            ? t.misharyRashidAlAfasy
+                            : t.verseMisharyRashidAlAfasy(
+                                '${item.numberInSurah}'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 14, color: Colors.white70)),
+                    const SizedBox(height: 10),
+                    Text(view.full ? t.fullSurahAudio : t.singleVerseAudio,
                         style: const TextStyle(
                             color: _gold,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1))),
-                IconButton(
-                    onPressed: () => Navigator.maybePop(context),
-                    tooltip:
-                        MaterialLocalizations.of(context).closeButtonTooltip,
-                    icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                        color: Colors.white70)),
-              ]),
-              if (item != null) ...[
-                RepaintBoundary(
-                    child: CustomPaint(
-                        painter: const _Rosette(),
-                        child: SizedBox.square(
-                            dimension: 112,
-                            child: Center(
-                                child: FittedBox(
-                                    child: Text('${item.surahNumber}',
-                                        textScaler: TextScaler.noScaling,
-                                        style: const TextStyle(
-                                            fontFamily: 'Lora',
-                                            color: _gold,
-                                            fontSize: 29))))))),
-                const SizedBox(height: 14),
-                Text(surahTitle(item.surahNumber, item.surahName),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 23,
-                        fontWeight: FontWeight.w700)),
-                const SizedBox(height: 5),
-                Text(
-                    view.full
-                        ? t.misharyRashidAlAfasy
-                        : t.verseMisharyRashidAlAfasy('${item.numberInSurah}'),
-                    textAlign: TextAlign.center,
-                    style:
-                        const TextStyle(fontSize: 14, color: Colors.white70)),
-                const SizedBox(height: 10),
-                Text(view.full ? t.fullSurahAudio : t.singleVerseAudio,
-                    style: const TextStyle(
-                        color: _gold,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600)),
-                if (!view.full && item.arabicText.isNotEmpty)
-                  Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Text(item.arabicText,
-                          maxLines: 4,
-                          overflow: TextOverflow.ellipsis,
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              color: Color(0xFFFFF1D4),
-                              fontFamily: 'Amiri',
-                              fontSize: 22,
-                              height: 1.65))),
-              ] else
-                Text(t.selectASurahToPlay,
-                    style: const TextStyle(color: Colors.white70)),
-              if (view.failed || view.loading)
-                Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(
-                        view.failed ? t.recitationFailed : t.recitationLoading,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: _gold))),
-              _Timeline(key: ObjectKey(item)),
-              const SizedBox(height: 14),
-              const _Transport(),
-              const SizedBox(height: 20),
-              Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    OutlinedButton.icon(
-                        onPressed: item == null ? null : audio.cycleRepeatMode,
-                        style: OutlinedButton.styleFrom(
-                            foregroundColor: _gold,
-                            side: const BorderSide(color: _edge),
-                            backgroundColor: view.repeat == QuranRepeatMode.off
-                                ? null
-                                : const Color(0x22e7ca94)),
-                        icon: const Icon(Icons.repeat_rounded, size: 18),
-                        label: Text(switch (view.repeat) {
-                          QuranRepeatMode.off => t.repeatOff,
-                          QuranRepeatMode.surah => t.repeatSurah,
-                          QuranRepeatMode.ayah => t.repeatVerse
-                        })),
-                    PopupMenuButton<double>(
-                        tooltip: t.recitationRate,
-                        initialValue: view.speed,
-                        onSelected: audio.setPlaybackSpeed,
-                        itemBuilder: (_) => [
-                              for (final speed in [0.75, 1.0, 1.25, 1.5])
-                                PopupMenuItem(
-                                    value: speed, child: Text('$speed×'))
-                            ],
-                        child: _Pill(Icons.speed_rounded, '${view.speed}×')),
-                    PopupMenuButton<int>(
-                        tooltip: t.sleepTimer,
-                        onSelected: audio.setSleepTimer,
-                        itemBuilder: (_) => [
-                              PopupMenuItem(value: 15, child: Text(t.minutes)),
-                              PopupMenuItem(
-                                  value: 30, child: Text(t.minutesShort)),
-                              PopupMenuItem(
-                                  value: 60, child: Text(t.minutesCaption)),
-                              if (view.sleep != null)
-                                PopupMenuItem(
-                                    value: 0, child: Text(t.cancelTimer)),
-                            ],
-                        child: _Pill(
-                            Icons.bedtime_outlined,
-                            view.sleep == null
-                                ? t.sleepTimer
-                                : t.min('${view.sleep}'))),
-                  ]),
-              if (item != null)
-                TextButton.icon(
-                    onPressed: () {
-                      audio.stop();
-                      Navigator.maybePop(context);
-                    },
-                    icon: const Icon(Icons.stop_rounded),
-                    label: Text(t.recitationStop),
-                    style:
-                        TextButton.styleFrom(foregroundColor: Colors.white70)),
-            ]),
-          )),
-    );
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600)),
+                    if (!view.full && item.arabicText.isNotEmpty)
+                      Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(item.arabicText,
+                              maxLines: 4,
+                              overflow: TextOverflow.ellipsis,
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  color: Color(0xFFFFF1D4),
+                                  fontFamily: 'Amiri',
+                                  fontSize: 22,
+                                  height: 1.65))),
+                  ] else
+                    Text(t.selectASurahToPlay,
+                        style: const TextStyle(color: Colors.white70)),
+                  if (view.failed || view.loading)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                            view.failed
+                                ? t.recitationFailed
+                                : t.recitationLoading,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: _gold))),
+                  _Timeline(key: ObjectKey(item)),
+                  const SizedBox(height: 14),
+                  const _Transport(),
+                  const SizedBox(height: 20),
+                  Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        OutlinedButton.icon(
+                            onPressed:
+                                item == null ? null : audio.cycleRepeatMode,
+                            style: OutlinedButton.styleFrom(
+                                foregroundColor: _gold,
+                                side: const BorderSide(color: _edge),
+                                backgroundColor:
+                                    view.repeat == QuranRepeatMode.off
+                                        ? null
+                                        : const Color(0x22e7ca94)),
+                            icon: const Icon(Icons.repeat_rounded, size: 18),
+                            label: Text(switch (view.repeat) {
+                              QuranRepeatMode.off => t.repeatOff,
+                              QuranRepeatMode.surah => t.repeatSurah,
+                              QuranRepeatMode.ayah => t.repeatVerse
+                            })),
+                        PopupMenuButton<double>(
+                            tooltip: t.recitationRate,
+                            initialValue: view.speed,
+                            onSelected: audio.setPlaybackSpeed,
+                            itemBuilder: (_) => [
+                                  for (final speed in [0.75, 1.0, 1.25, 1.5])
+                                    PopupMenuItem(
+                                        value: speed, child: Text('$speed×'))
+                                ],
+                            child:
+                                _Pill(Icons.speed_rounded, '${view.speed}×')),
+                        PopupMenuButton<int>(
+                            tooltip: t.sleepTimer,
+                            onSelected: audio.setSleepTimer,
+                            itemBuilder: (_) => [
+                                  PopupMenuItem(
+                                      value: 15, child: Text(t.minutes)),
+                                  PopupMenuItem(
+                                      value: 30, child: Text(t.minutesShort)),
+                                  PopupMenuItem(
+                                      value: 60, child: Text(t.minutesCaption)),
+                                  if (view.sleep != null)
+                                    PopupMenuItem(
+                                        value: 0, child: Text(t.cancelTimer)),
+                                ],
+                            child: _Pill(
+                                Icons.bedtime_outlined,
+                                view.sleep == null
+                                    ? t.sleepTimer
+                                    : t.min('${view.sleep}'))),
+                      ]),
+                  if (item != null)
+                    TextButton.icon(
+                        onPressed: () {
+                          audio.stop();
+                          Navigator.maybePop(context);
+                        },
+                        icon: const Icon(Icons.stop_rounded),
+                        label: Text(t.recitationStop),
+                        style: TextButton.styleFrom(
+                            foregroundColor: Colors.white70)),
+                ]),
+              )),
+        ));
   }
 }
 

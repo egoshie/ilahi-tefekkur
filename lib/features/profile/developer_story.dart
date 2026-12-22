@@ -1,3 +1,4 @@
+import '../../core/theme/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../l10n/language.dart';
@@ -12,47 +13,40 @@ class DeveloperStoryCard extends StatelessWidget {
     final t = context.l10n;
     return Padding(
         padding: const EdgeInsets.only(bottom: 14),
-        child: Material(
-            color: const Color(0xff113c34),
-            borderRadius: BorderRadius.circular(22),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-                onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                        builder: (_) => const DeveloperLetter())),
-                child: Ink(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                        border: Border.all(color: const Color(0x55f6cd8e)),
-                        borderRadius: BorderRadius.circular(22),
-                        gradient: const LinearGradient(
-                            colors: [Color(0xff184a41), Color(0xff112321)],
-                            begin: AlignmentDirectional.topStart,
-                            end: AlignmentDirectional.bottomEnd)),
-                    child: Row(children: [
-                      Illumination.rosette.art(46),
-                      const SizedBox(width: 14),
-                      Expanded(
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                            Text(t.developerStory,
-                                style: TextStyle(
-                                    fontFamily:
-                                        t.localeName == 'ar' ? 'Amiri' : 'Lora',
-                                    fontSize: 19,
-                                    color: _gold,
-                                    fontWeight: FontWeight.w700)),
-                            const SizedBox(height: 6),
-                            Text(t.letterInvitation,
-                                style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 13,
-                                    height: 1.5))
-                          ])),
-                      const Icon(Icons.chevron_right, color: _gold)
-                    ])))));
+        child: GlassContainer(
+            borderRadius: 28,
+            padding: const EdgeInsets.all(18),
+            lens: true,
+            goldAccentBorder: true,
+            gradientColors: const [
+              Color(0xa8605041),
+              Color(0xa5303442),
+              Color(0xbf161c2c)
+            ],
+            onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                    builder: (_) => const DeveloperLetter())),
+            child: Row(children: [
+              Illumination.rosette.art(46),
+              const SizedBox(width: 14),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text(t.developerStory,
+                        style: TextStyle(
+                            fontFamily: t.localeName == 'ar' ? 'Amiri' : 'Lora',
+                            fontSize: 19,
+                            color: _gold,
+                            fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 6),
+                    Text(t.letterInvitation,
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 13, height: 1.5))
+                  ])),
+              const Icon(Icons.chevron_right, color: _gold)
+            ])));
   }
 }
 

@@ -12,7 +12,7 @@ import 'mosque_finder.dart';
 import '../../core/services/tasbih_session_service.dart';
 
 const _gold = Color(0xffffd58c);
-const _mint = Color(0xff85e0cd);
+const _ice = Color(0xffb3cef5);
 DateTime _date(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 typedef HolyDay = ({String name, DateTime date, int remaining});
 
@@ -74,7 +74,7 @@ class DevotionalTools extends ConsumerWidget {
         useSafeArea: true,
         showDragHandle: true,
         isScrollControlled: true,
-        backgroundColor: const Color(0xff101e22),
+        backgroundColor: const Color(0xff101727),
         builder: (c) => SafeArea(
             child: ConstrainedBox(
                 constraints: BoxConstraints(
@@ -114,8 +114,8 @@ class DevotionalTools extends ConsumerWidget {
                 onTap: open,
                 child: Row(children: [
                   CircleAvatar(
-                      backgroundColor: _mint.withValues(alpha: .1),
-                      child: Icon(icon, color: _mint)),
+                      backgroundColor: _ice.withValues(alpha: .1),
+                      child: Icon(icon, color: _ice)),
                   const SizedBox(width: 12),
                   Expanded(
                       child: Column(
@@ -145,7 +145,7 @@ class DevotionalTools extends ConsumerWidget {
             Text(t.dailyName,
                 textAlign: TextAlign.center,
                 style:
-                    const TextStyle(color: _mint, fontWeight: FontWeight.w700)),
+                    const TextStyle(color: _ice, fontWeight: FontWeight.w700)),
             Text(today.arabic,
                 style:
                     const TextStyle(color: _gold, fontSize: 33, height: 1.8)),
@@ -282,7 +282,7 @@ class _HijriToolsState extends State<HijriTools> {
                       day.remaining == 0
                           ? t.todayLabel
                           : t.daysLeft(day.remaining),
-                      style: const TextStyle(color: _mint)))
+                      style: const TextStyle(color: _ice)))
             ])),
       const SizedBox(height: 8),
       Text(t.calendarHint,
@@ -379,7 +379,7 @@ class _WorshipGuideState extends ConsumerState<WorshipGuide> {
       ]),
       if (status != null) Text(status!),
       const Divider(height: 30),
-      LinearProgressIndicator(value: checked.length / 9, color: _mint),
+      LinearProgressIndicator(value: checked.length / 9, color: _ice),
       const SizedBox(height: 12),
       checklist(t.wudu,
           [t.cleanIntent, t.washFace, t.washArms, t.wipeHead, t.washFeet], 0),

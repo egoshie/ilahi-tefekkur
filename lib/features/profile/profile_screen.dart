@@ -1,3 +1,4 @@
+import '../../core/theme/glass_container.dart';
 import '../../core/theme/crystal_ink.dart';
 import '../../core/services/community_push_service.dart';
 import '../ai_huzur/adaptive_cloud.dart';
@@ -271,15 +272,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _card(Widget child) {
-    return Container(
+    return GlassContainer(
+      borderRadius: 28,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.055),
-        borderRadius: BorderRadius.circular(23),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.12),
-        ),
-      ),
       child: Material(type: MaterialType.transparency, child: child),
     );
   }
@@ -586,7 +581,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             end: Alignment.bottomCenter,
             colors: [
               CrystalInk.night,
-              Color(0xFF21170C),
+              Color(0xff212f46),
               CrystalInk.night,
             ],
           ),
