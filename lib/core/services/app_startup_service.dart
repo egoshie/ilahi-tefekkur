@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -12,12 +13,13 @@ import 'notification_service.dart';
 class AppStartupService {
   AppStartupService._();
 
-  // Only a registered Apple session owns Huzur account benefits.
-  static String? appleUid(User? user) {
+  // Only a registered Google or Apple session owns Huzur account benefits.
+  static String? accountUid(User? user) {
     if (user == null ||
         user.isAnonymous ||
         user.uid.trim().isEmpty ||
-        !user.providerData.any((p) => p.providerId == 'apple.com')) {
+        !user.providerData.any((p) =>
+            p.providerId == 'apple.com' || p.providerId == 'google.com')) {
       return null;
     }
     return user.uid;
@@ -25,7 +27,7 @@ class AppStartupService {
 
   static String? get currentUid => Firebase.apps.isEmpty
       ? null
-      : appleUid(FirebaseAuth.instance.currentUser);
+      : accountUid(FirebaseAuth.instance.currentUser);
 
   static Future<void>? _coreReady;
   static Future<void>? _firebaseReady;
@@ -34,6 +36,9 @@ class AppStartupService {
   // Account restoration and the login UI must not depend on successful
   // App Check attestation. Network features still await the full readiness.
   static Future<void> ensureFirebaseCoreReady() {
+    if (!kIsWeb && !Platform.isAndroid && !Platform.isIOS) {
+      return Future.error(UnsupportedError('Firebase requires iOS or Android'));
+    }
     return _coreReady ??= _initializeCore()
         .timeout(const Duration(seconds: 15))
         .catchError((Object error, StackTrace stack) {

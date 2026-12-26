@@ -32,7 +32,7 @@ class _AiHuzurEntryScreenState extends State<AiHuzurEntryScreen> {
                           label: Text(context.l10n.retry))
                       : const CircularProgressIndicator()));
         }
-        final uid = AppStartupService.appleUid(snapshot.data);
+        final uid = AppStartupService.accountUid(snapshot.data);
         // Recreate all ephemeral state on account changes, including guest access.
         return AiHuzurScreen(
             key: ValueKey(uid),

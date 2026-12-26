@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilahi_tefekkur/core/services/adaptive_release_scope.dart';
@@ -6,6 +7,9 @@ import 'package:ilahi_tefekkur/features/world/dua_pin_panel.dart';
 import 'package:ilahi_tefekkur/l10n/language.dart';
 
 void main() {
+  setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.iOS);
+  tearDown(() => debugDefaultTargetPlatformOverride = null);
+
   const feed = <String, dynamic>{
     'capability': 's2s-v2',
     'phase': 'live',

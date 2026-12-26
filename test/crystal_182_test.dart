@@ -214,8 +214,8 @@ void main() {
       };
       api.pins = () async => {
             'capability': 's2s-v2',
-            'game_id': '800527360',
-            'placement': 'BP_Rewarded_iOS',
+            'game_id': '800559416',
+            'placement': 'Rewarded_Android',
             'phase': 'live',
             'verified_pair': true,
             'can_pin': true,

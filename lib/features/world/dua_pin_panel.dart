@@ -217,7 +217,8 @@ class _DuaPinPanelState extends ConsumerState<DuaPinPanel>
             if (!_visible ||
                 issued['id'] != previous.id ||
                 issued['step'] != previous.ads + 1 ||
-                issued['placement'] != QuranRewardedAdService.placementId) {
+                issued['placement'] !=
+                    QuranRewardedAdService.activePlacementId) {
               throw const FormatException();
             }
             return issued['sid'] as String;

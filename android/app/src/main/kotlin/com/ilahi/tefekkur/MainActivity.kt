@@ -1,5 +1,11 @@
 package com.ilahi.tefekkur
 
+import androidx.credentials.CredentialManager
+import androidx.credentials.GetCredentialRequest
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -12,12 +18,81 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.ilahi.tefekkur/native_bridge"
 
+    private val reward by lazy { RewardBridge(this) }
+
+    override fun onDestroy() {
+        reward.dispose()
+        super.onDestroy()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "configureContextualAds" -> result.success(runCatching {
+                        com.unity3d.ads.UnityAds.userConsent = false
+                        com.unity3d.ads.UnityAds.userOptOut = true
+                        com.unity3d.ads.UnityAds.nonBehavioral = true
+                        true
+                    }.getOrDefault(false))
+                    "prepareRewardedAdAttribution" -> result.success(hasWindowFocus())
+                    "loadRewarded", "showRewarded", "showRewardedPin" -> reward.run(call,result)
+                    "reportRewarded" -> result.success(runCatching {
+                        startActivity(Intent(Intent.ACTION_SENDTO,
+                            android.net.Uri.parse("mailto:huzurapp@outlook.com?subject=Huzur%20Rewarded_Android")))
+                        true
+                    }.getOrDefault(false))
+                    "getLocalTimeZone" -> result.success(java.util.TimeZone.getDefault().id)
+                    "openExternalUrl", "openWikiRevision" -> result.success(runCatching {
+                        val url = if (call.method == "openWikiRevision") {
+                            val lang = call.argument<String>("lang")
+                            require(lang in listOf("tr","ar","en"))
+                            val page = call.argument<Number>("page")!!.toLong()
+                            val rev = call.argument<Number>("revision")!!.toLong()
+                            require(page > 0 && rev > 0)
+                            "https://$lang.wikipedia.org/w/index.php?curid=$page&oldid=$rev"
+                        } else {
+                            val raw = call.argument<String>("url")!!
+                            require(raw in listOf("https://egoshie.github.io/ilahi-tefekkur/privacy.html",
+                                "https://egoshie.github.io/ilahi-tefekkur/eula.html",
+                                "https://play.google.com/store/account/subscriptions"))
+                            raw
+                        }
+                        startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)))
+                        true
+                    }.getOrDefault(false))
+                    "prepareAssistantImage" -> {
+                        val bytes = call.arguments as? ByteArray
+                        Thread {
+                            val jpeg = runCatching { bytes?.let { Photo.jpeg(it) } }.getOrNull()
+                            runOnUiThread { result.success(jpeg) }
+                        }.start()
+                    }
+                    "googleIdToken" -> {
+                        val resource = resources.getIdentifier("default_web_client_id", "string", packageName)
+                        val client = call.argument<String>("client").orEmpty().ifBlank {
+                            if (resource == 0) "" else getString(resource)
+                        }
+                        if (!client.endsWith(".apps.googleusercontent.com")) {
+                            result.error("OAUTH_CONFIGURATION", "Missing web client", null)
+                            return@setMethodCallHandler
+                        }
+                        lifecycleScope.launch {
+                            try {
+                                val request = GetCredentialRequest.Builder()
+                                    .addCredentialOption(GetSignInWithGoogleOption.Builder(client).build()).build()
+                                val credential = CredentialManager.create(this@MainActivity)
+                                    .getCredential(this@MainActivity, request).credential
+                                if (credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                                    result.error("GOOGLE_TYPE", null, null)
+                                } else {
+                                    result.success(GoogleIdTokenCredential.createFrom(credential.data).idToken)
+                                }
+                            } catch (_: Exception) { result.error("GOOGLE_LOGIN", null, null) }
+                        }
+                    }
                     "openMaps" -> {
                         val url = call.argument<String>("url")
                         if (url == null || !url.startsWith("https://www.google.com/maps/")) {

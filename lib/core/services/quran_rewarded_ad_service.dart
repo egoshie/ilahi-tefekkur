@@ -27,6 +27,10 @@ class RewardedAdOutcome {
 class QuranRewardedAdService {
   static const gameId = '800527360';
   static const placementId = 'BP_Rewarded_iOS';
+  static bool get isAndroid => defaultTargetPlatform == TargetPlatform.android;
+  static String get activeGameId => isAndroid ? '800559416' : gameId;
+  static String get activePlacementId =>
+      isAndroid ? 'Rewarded_Android' : placementId;
   static const _bridge = MethodChannel('com.ilahi.tefekkur/native_bridge');
   // Keep the original key so an existing opt-out survives the SDK migration.
   static const _preferenceKey = 'huzur_test_ads_allowed_v1';
@@ -48,7 +52,7 @@ class QuranRewardedAdService {
 
   static Future<String?>? _initializing;
   static bool get _supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || isAndroid);
 
   static bool _saving = false;
   static bool _uncertain = false;
@@ -122,7 +126,7 @@ class QuranRewardedAdService {
       if (await UnityAds.isInitialized().timeout(_networkTimeout)) return null;
       if (!eligible()) return 'init.ineligible';
       return await _stage<String?>((finish) => UnityAds.init(
-            gameId: gameId,
+            gameId: activeGameId,
             testMode: false,
             onComplete: () => finish(null),
             onFailed: (error, _) => finish('init.${error.name}'),
@@ -190,7 +194,7 @@ class QuranRewardedAdService {
       if (!await readyForAd() || !eligible()) return unavailable;
       stage = 'load';
       final loaded = await _bridge
-          .invokeMethod<String>('loadRewarded', placementId)
+          .invokeMethod<String>('loadRewarded', activePlacementId)
           .timeout(_networkTimeout + const Duration(seconds: 2));
       if (!await adsAllowed()) return disabled;
       if (!eligible()) return unavailable;
@@ -210,9 +214,9 @@ class QuranRewardedAdService {
       }
       stage = 'show';
       final shown = await (pinRewardToken == null
-              ? _bridge.invokeMethod<String>('showRewarded', placementId)
+              ? _bridge.invokeMethod<String>('showRewarded', activePlacementId)
               : _bridge.invokeMethod<String>('showRewardedPin', {
-                  'placement': placementId,
+                  'placement': activePlacementId,
                   'token': pinRewardToken,
                 }))
           .timeout(const Duration(minutes: 3, seconds: 2));

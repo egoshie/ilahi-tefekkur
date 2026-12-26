@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/huzur_api_service.dart';
 import 'dua_pin_panel.dart';
+import '../profile/display_name.dart';
+import '../../core/services/app_startup_service.dart';
 import '../../core/services/pricing_and_premium_service.dart';
 import '../paywall/liquid_glass_paywall.dart';
 
@@ -419,6 +421,27 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                         color: Color(0xffffeed5),
                         fontWeight: FontWeight.w600,
                         height: 1.45)),
+                TextButton.icon(
+                    onPressed: _uncertain || _sending || widget.uid == null
+                        ? null
+                        : () async {
+                            final uid = widget.uid!;
+                            await DisplayName.edit(context, uid);
+                            if (!mounted ||
+                                !context.mounted ||
+                                uid != widget.uid ||
+                                uid != AppStartupService.currentUid) {
+                              return;
+                            }
+                            refresh(() {
+                              _authorPreview = null;
+                              _authorRequest = _api
+                                  .duaAuthorPreview(uid)
+                                  .timeout(const Duration(seconds: 8));
+                            });
+                          },
+                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    label: Text(t.displayLabel)),
                 if (available)
                   Material(
                       type: MaterialType.transparency,
@@ -741,7 +764,15 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
           ('submission_conflict', _) => appText.submissionConflict,
           (_, 401) => appText.aiSessionFailed,
           ('post_rejected', 403) => appText.accessRestricted,
-          (_, 403) || (_, 409) => appText.couldNotVerifyPremiumAccessFor,
+          (
+            'purchase_account_mismatch' ||
+                'purchase_already_bound' ||
+                'legacy_restore_required',
+            _
+          ) ||
+          (_, 409) =>
+            appText.ownershipHelp,
+          (_, 403) => appText.couldNotVerifyPremiumAccessFor,
           (_, 422) => appText.submissionRejected,
           (_, 429) => appText.hourlyPostingLimitReached,
           (_, int n) when n >= 500 => appText.submissionService,

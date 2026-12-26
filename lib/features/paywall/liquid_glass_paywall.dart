@@ -12,17 +12,13 @@ import '../../core/services/pricing_and_premium_service.dart';
 import '../../core/theme/glass_container.dart';
 import '../../core/theme/liquid_glass_theme.dart';
 
-// An optional ownership link for community posts, never a condition for buying.
+// Prefetch a verified ownership link. The purchase service retries on demand.
 // Cache a successful result in memory for this account only. Discard failures
 // when the sheet closes so the next visit can retry.
 final _purchaseLink =
     FutureProvider.autoDispose<({String uid, String token})?>((ref) async {
-  final (uid, lifetime) = ref.watch(premiumServiceProvider.select((s) =>
-      (s.accountUid, s.activePlanId == PremiumServiceNotifier.kLifetimeId)));
-  if (!Platform.isIOS ||
-      lifetime ||
-      uid == null ||
-      uid != AppStartupService.currentUid) {
+  final uid = ref.watch(premiumServiceProvider.select((s) => s.accountUid));
+  if (!Platform.isIOS || uid == null || uid != AppStartupService.currentUid) {
     return null;
   }
   final api = HuzurApiService();
@@ -39,7 +35,7 @@ final _purchaseLink =
         .getPremiumAccountToken(expectedUid: uid)
         .timeout(const Duration(seconds: 10));
     if (disposed || uid != AppStartupService.currentUid) return null;
-    ref.keepAlive();
+
     return (uid: uid, token: token);
   } catch (e) {
     debugPrint('Community ownership link: ${e.runtimeType}');
@@ -227,8 +223,8 @@ class _LiquidGlassPaywallSheetState
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                              color: CrystalInk.highlight
-                                  .withValues(alpha: 0.13),
+                              color:
+                                  CrystalInk.highlight.withValues(alpha: 0.13),
                               borderRadius: BorderRadius.circular(15),
                               border: Border.all(
                                 color: CrystalInk.highlight

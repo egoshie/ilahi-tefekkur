@@ -32,8 +32,9 @@ class RewardReleaseTests(unittest.TestCase):
         self.assertLess(request.index("self.reply = nil"), request.index("send(code, ad)"))
         self.assertIn("self.timeout?.cancel()", request)
         self.assertIn("self.rewardRequest == nil", swift)
+        self.assertIn("isAndroid ? 'Rewarded_Android' : placementId", service)
         for method in ("loadRewarded", "showRewarded"):
-            self.assertIn(f"invokeMethod<String>('{method}', placementId)", service)
+            self.assertIn(f"invokeMethod<String>('{method}', activePlacementId)", service)
         for forbidden in ("serverId", "setServerId", "currentUid", "coordinate"):
             self.assertNotIn(forbidden, service + request)
 

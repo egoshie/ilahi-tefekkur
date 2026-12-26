@@ -348,6 +348,47 @@ class HuzurApiService {
   }
 
   // Only the server can read the verified name. No client profile fallback.
+  Future<Map<String, dynamic>> displayProfile(String owner,
+      {int? revision, String? name}) async {
+    final uri = _validatedBaseUri().resolve('/v1/me/display-name');
+    final headers = await _accountHeaders(expectedUid: owner);
+    if (AppStartupService.currentUid != owner) {
+      throw const HuzurApiException('Session', statusCode: 401);
+    }
+    final response = await (revision == null
+            ? _client.get(uri, headers: headers)
+            : _client.put(uri,
+                headers: {...headers, 'Content-Type': 'application/json'},
+                body: jsonEncode({'display_name': name, 'revision': revision})))
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode != 200 || AppStartupService.currentUid != owner) {
+      throw HuzurApiException('Profile', statusCode: response.statusCode);
+    }
+    final value =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+    if (value['revision'] is! int ||
+        (revision != null && value['revision'] != revision + 1)) {
+      throw const FormatException('profile');
+    }
+    return value;
+  }
+
+  // Synchronize signed transactions only. This never publishes a prayer,
+  // grants device access or claims an unowned legacy transaction.
+  Future<void> syncPurchases(String uid) async {
+    final rows = await PremiumServiceNotifier.communityProof(uid)
+        .timeout(const Duration(seconds: 20));
+    await publishWithCommunityProof(
+        rows: rows,
+        expectedUid: uid,
+        currentUid: () => AppStartupService.currentUid,
+        verify: (proof) => verifyPremiumTransaction(
+            signedTransaction: proof,
+            expectedUid: uid,
+            allowLegacyClaim: false),
+        publish: () async => const <String, dynamic>{});
+  }
+
   Future<Map<String, dynamic>> duaAuthorPreview(String owner) async {
     final headers = await _accountHeaders(expectedUid: owner);
     final response = await _client

@@ -7,7 +7,9 @@ import '../../core/services/app_startup_service.dart';
 import 'dua_community_panel.dart';
 
 final communityUserProvider = StreamProvider.autoDispose<String?>((ref) =>
-    AppStartupService.authChanges().map(AppStartupService.appleUid).distinct());
+    AppStartupService.authChanges()
+        .map(AppStartupService.accountUid)
+        .distinct());
 
 class DuaCommunityScreen extends ConsumerWidget {
   const DuaCommunityScreen({super.key});

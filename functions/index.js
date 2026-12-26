@@ -1057,8 +1057,8 @@ exports.adaptivePreferences = onCall(
   async (request) => {
     const uid = requireUser(request);
     requireAppCheck(request);
-    if (request.auth.token.firebase?.sign_in_provider !== 'apple.com') {
-      throw new HttpsError('permission-denied', 'Apple sign-in required.');
+    if (!['apple.com', 'google.com'].includes(request.auth.token.firebase?.sign_in_provider)) {
+      throw new HttpsError('permission-denied', 'Apple or Google sign-in required.');
     }
     const {owner, ...payload} = request.data ?? {};
     if (owner !== uid) throw new HttpsError('permission-denied', 'Account changed.');
@@ -1077,8 +1077,8 @@ exports.adaptiveCorrections = onCall(
   async (request) => {
     const uid = requireUser(request);
     requireAppCheck(request);
-    if (request.auth.token.firebase?.sign_in_provider !== 'apple.com') {
-      throw new HttpsError('permission-denied', 'Apple sign-in required.');
+    if (!['apple.com', 'google.com'].includes(request.auth.token.firebase?.sign_in_provider)) {
+      throw new HttpsError('permission-denied', 'Apple or Google sign-in required.');
     }
     const {owner, ...payload} = request.data ?? {};
     if (owner !== uid) throw new HttpsError('permission-denied', 'Account changed.');

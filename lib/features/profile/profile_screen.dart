@@ -5,6 +5,9 @@ import '../ai_huzur/adaptive_cloud.dart';
 import '../ai_huzur/adaptive_memory.dart';
 import '../../core/services/dua_submission.dart';
 import '../rewards/huzur_rewards.dart';
+import 'dart:io';
+import 'package:flutter/services.dart';
+import 'display_name.dart';
 import 'developer_story.dart';
 import '../../core/services/dhikr_sync_service.dart';
 import '../ai_huzur/chat_memory.dart';
@@ -45,7 +48,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _displayName(User user) {
     final apple = _appleInfo(user);
     final value = (user.displayName ?? apple?.displayName ?? '').trim();
-    return value.isEmpty ? context.l10n.appleDidNotShareAName : value;
+    return value;
   }
 
   String _email(User user) {
@@ -67,6 +70,77 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(value)),
     );
+  }
+
+  Future<OAuthCredential> _googleCredential() async {
+    final id = await const MethodChannel('com.ilahi.tefekkur/native_bridge')
+        .invokeMethod<String>('googleIdToken', {
+      'client': const String.fromEnvironment('ANDROID_WEB_CLIENT_ID')
+    }).timeout(const Duration(minutes: 2));
+    if (id == null || id.isEmpty) throw StateError('Google login cancelled');
+    return GoogleAuthProvider.credential(idToken: id);
+  }
+
+  Future<void> _google({User? link}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final auth = FirebaseAuth.instance;
+      if (link == null) {
+        final credential = await _googleCredential();
+        if (!mounted || AppStartupService.currentUid != null) return;
+        await auth
+            .signInWithCredential(credential)
+            .timeout(const Duration(seconds: 30));
+      } else {
+        final t = context.l10n;
+        final agreed = await showDialog<bool>(
+            context: context,
+            builder: (c) => AlertDialog(
+                    title: Text(t.linkProvider),
+                    content: Text(t.linkWarning),
+                    actions: [
+                      TextButton(
+                          onPressed: () => Navigator.pop(c, false),
+                          child: Text(t.cancel)),
+                      FilledButton(
+                          onPressed: () => Navigator.pop(c, true),
+                          child: Text(t.linkProvider))
+                    ]));
+        if (agreed != true ||
+            !mounted ||
+            link.uid != AppStartupService.currentUid) {
+          return;
+        }
+        final apple = _appleInfo(link) != null;
+        final verified = await (apple
+                ? link.reauthenticateWithProvider(AppleAuthProvider())
+                : link.reauthenticateWithCredential(await _googleCredential()))
+            .timeout(const Duration(minutes: 2));
+        if (verified.user?.uid != link.uid ||
+            link.uid != AppStartupService.currentUid) {
+          return;
+        }
+        if (apple) {
+          final credential = await _googleCredential();
+          if (link.uid != AppStartupService.currentUid) return;
+          await link
+              .linkWithCredential(credential)
+              .timeout(const Duration(seconds: 30));
+        } else {
+          await link
+              .linkWithProvider(AppleAuthProvider()
+                ..addScope('name')
+                ..addScope('email'))
+              .timeout(const Duration(minutes: 2));
+        }
+        if (link.uid == AppStartupService.currentUid) await link.reload();
+      }
+    } catch (_) {
+      if (mounted) _message(context.l10n.providerError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _signInWithApple() async {
@@ -203,8 +277,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ..addScope('name');
 
       // Apple'dan yeni bir yetkilendirme kodu al.
-      final reauthenticated = await user
-          .reauthenticateWithProvider(provider)
+      final apple = _appleInfo(user) != null;
+      final reauthenticated = await (apple
+              ? user.reauthenticateWithProvider(provider)
+              : user.reauthenticateWithCredential(await _googleCredential()))
           .timeout(const Duration(minutes: 2));
       if (reauthenticated.user?.uid != user.uid ||
           AppStartupService.currentUid != user.uid) {
@@ -214,7 +290,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final authorizationCode =
           reauthenticated.additionalUserInfo?.authorizationCode?.trim();
 
-      if (authorizationCode == null || authorizationCode.isEmpty) {
+      if (apple && (authorizationCode == null || authorizationCode.isEmpty)) {
         throw StateError(
           appText.couldNotGetTheAppleAuthorization,
         );
@@ -229,12 +305,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
 
       // Sunucu temizliği tamamlandıktan sonra Sign in with Apple yetkisini iptal et.
-      await FirebaseAuth.instance
-          .revokeTokenWithAuthorizationCode(
-            authorizationCode,
-          )
-          .timeout(const Duration(seconds: 30));
-
+      if (apple) {
+        await FirebaseAuth.instance
+            .revokeTokenWithAuthorizationCode(
+              authorizationCode!,
+            )
+            .timeout(const Duration(seconds: 30));
+      }
       // Ardından Firebase Authentication hesabını sil.
       if (AppStartupService.currentUid != user.uid) {
         throw StateError('Account changed before deletion');
@@ -314,7 +391,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 9),
               Text(
-                context.l10n.signInWithAppleToSee,
+                Platform.isAndroid
+                    ? context.l10n.googleLogin
+                    : context.l10n.signInWithAppleToSee,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Colors.white70,
@@ -323,6 +402,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 22),
+              if (Platform.isAndroid)
+                OutlinedButton.icon(
+                    onPressed: _busy ? null : () => _google(),
+                    icon: const Icon(Icons.login),
+                    label: Text(context.l10n.googleLogin)),
               ConstrainedBox(
                 constraints: const BoxConstraints(
                     minHeight: 52, minWidth: double.infinity),
@@ -388,17 +472,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: Text(
-                      name,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 17,
-                      ),
-                    ),
+                    child: DisplayName(user.uid,
+                        key: ValueKey(user.uid), initial: name),
                   ),
                 ],
               ),
+              if (Platform.isAndroid &&
+                  user.providerData
+                          .where((p) => {'google.com', 'apple.com'}
+                              .contains(p.providerId))
+                          .length ==
+                      1)
+                TextButton(
+                    onPressed: _busy ? null : () => _google(link: user),
+                    child: Text(
+                        "${context.l10n.linkProvider} · ${_appleInfo(user) == null ? 'Apple' : 'Google'}")),
               const SizedBox(height: 22),
               Text(
                 context.l10n.emailAddress,
@@ -612,12 +700,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             }
 
             final user = snapshot.data;
-            final hasAppleSignIn = user?.providerData.any(
-                  (info) => info.providerId == 'apple.com',
-                ) ??
-                false;
-
-            if (user == null || !hasAppleSignIn) {
+            if (user == null || AppStartupService.accountUid(user) == null) {
               return _buildSignedOut();
             }
 

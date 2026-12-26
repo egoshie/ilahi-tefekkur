@@ -29,8 +29,8 @@ abstract final class AdaptiveReleaseScope {
   static bool _matches(Map<String, dynamic>? feed) {
     if (feed == null ||
         feed['capability'] != 's2s-v2' ||
-        feed['game_id'] != QuranRewardedAdService.gameId ||
-        feed['placement'] != QuranRewardedAdService.placementId ||
+        feed['game_id'] != QuranRewardedAdService.activeGameId ||
+        feed['placement'] != QuranRewardedAdService.activePlacementId ||
         feed['posts'] is! List ||
         feed['server_ms'] is! int ||
         (feed['server_ms'] as int) <= 0) {

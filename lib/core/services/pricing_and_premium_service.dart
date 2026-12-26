@@ -11,6 +11,7 @@ import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_startup_service.dart';
+import 'huzur_api_service.dart';
 
 // Resolve messages at display time so a locale change never requires
 // invalidating an account or querying StoreKit again.
@@ -416,7 +417,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _syncAccount(AppStartupService.currentUid);
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (!mounted) return;
-      final uid = AppStartupService.appleUid(user);
+      final uid = AppStartupService.accountUid(user);
       final changed = !_accountInitialized || _accountUid != uid;
       _syncAccount(uid);
       if (changed && uid != null) {
@@ -823,6 +824,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   }
 
   Future<void> _initStoreKit() async {
+    if (!Platform.isAndroid && !Platform.isIOS) return;
     if (Platform.isIOS) {
       _storeKitBridge.setMethodCallHandler((call) async {
         if (!mounted || call.method != 'premiumEntitlementsChanged') return;
@@ -887,6 +889,12 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
   }
 
+  static bool validToken(String? token) =>
+      token != null &&
+      RegExp(r'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$',
+              caseSensitive: false)
+          .hasMatch(token);
+
   Future<void> activatePlan(String planId,
       {String? accountToken, String? tokenOwner}) {
     final id = _mapPlanToStoreId(planId);
@@ -933,6 +941,23 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         _sameAccount(uid, generation) && _operationGeneration == generation;
     bool refreshed = false;
     try {
+      if (product != null && !validToken(token)) {
+        final api = HuzurApiService();
+        try {
+          token = await api
+              .getPremiumAccountToken(expectedUid: uid)
+              .timeout(const Duration(seconds: 12));
+          if (!current() || !validToken(token)) {
+            message = (t) => t.linkPending;
+            return;
+          }
+        } catch (_) {
+          message = (t) => t.linkPending;
+          return;
+        } finally {
+          api.close();
+        }
+      }
       final outcome = await _storeKitBridge.invokeMethod<Object>(method, {
         if (product != null) 'productId': product,
         if (token != null) 'accountToken': token,
@@ -952,6 +977,22 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           expectedUid: uid, expectedGeneration: generation);
       if (!current()) return;
       refreshed = true;
+      if ((restore || product != null) && state.isPremium) {
+        final api = HuzurApiService();
+        try {
+          await api.syncPurchases(uid).timeout(const Duration(seconds: 24));
+        } catch (error) {
+          message = error is HuzurApiException &&
+                  (error.statusCode == 409 ||
+                      error.apiCode == 'purchase_account_mismatch' ||
+                      error.apiCode == 'legacy_restore_required')
+              ? (t) => t.ownershipHelp
+              : (t) => t.communityLater;
+        } finally {
+          api.close();
+        }
+        if (!current()) return;
+      }
       if (product != null &&
           (!state.isPremium || state.activePlanId != product)) {
         message = (t) => t.planChangeCheckApple;

@@ -82,7 +82,8 @@ class ReleaseTests(unittest.TestCase):
                        "verifiedPremiumEntitlements", "syncPremiumPurchases"):
             self.assertIn(method, source)
             self.assertIn(method, native)
-        self.assertIn("product.purchase()", native)
+        self.assertIn("product.purchase(options: [.appAccountToken(token)])", native)
+        self.assertNotIn("product.purchase()", native)
         self.assertIn("AppStore.showManageSubscriptions", native)
         self.assertIn("StoreKit.Transaction.currentEntitlements", native)
         self.assertIn("case .verified", native)

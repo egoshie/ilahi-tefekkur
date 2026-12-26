@@ -18,6 +18,8 @@ class _Apple implements UserInfo {
 
 class _Account implements User {
   @override
+  bool get isAnonymous => false;
+  @override
   String get uid => 'apple-test';
   @override
   List<UserInfo> get providerData => [_Apple()];
