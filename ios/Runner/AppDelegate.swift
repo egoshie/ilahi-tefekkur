@@ -475,25 +475,27 @@ private final class GlassSettingsStream: NSObject, FlutterStreamHandler {
                     UserDefaults.standard.set(ar, forKey: "hourly_arabic")
                     UserDefaults.standard.set(tr, forKey: "hourly_translation")
                     UserDefaults.standard.set(rf, forKey: "hourly_reference")
-                    if let sh = UserDefaults(suiteName: "group.com.ilahi.tefekkur") {
-                        sh.set(source, forKey: "hourly_source")
-                        sh.set(ar, forKey: "hourly_arabic")
-                        sh.set(tr, forKey: "hourly_translation")
-                        sh.set(rf, forKey: "hourly_reference")
-                        if let order = args["order"] as? [Int] {
-                            sh.set(order, forKey: "hourly_order")
-                        }
-                        sh.set(offset, forKey: "hourly_manual_offset")
-                        sh.set(args["language"] as? String ?? "tr", forKey: "hourly_language")
-                        sh.synchronize()
+                    guard let sh = UserDefaults(suiteName: "group.com.ilahi.tefekkur") else {
+                        result(false)
+                        return
                     }
-                    if #available(iOS 14.0, *) {
+                    sh.set(source, forKey: "hourly_source")
+                    sh.set(ar, forKey: "hourly_arabic")
+                    sh.set(tr, forKey: "hourly_translation")
+                    sh.set(rf, forKey: "hourly_reference")
+                    if let order = args["order"] as? [Int] {
+                        sh.set(order, forKey: "hourly_order")
+                    }
+                    sh.set(offset, forKey: "hourly_manual_offset")
+                    sh.set(args["language"] as? String ?? "tr", forKey: "hourly_language")
+                    sh.synchronize()
 #if canImport(WidgetKit)
-WidgetCenter.shared.reloadAllTimelines()
+                    WidgetCenter.shared.reloadAllTimelines()
 #endif
-}
+                    result(true)
+                } else {
+                    result(false)
                 }
-                result(true)
             case "nearbyMosques":
                 guard let args = call.arguments as? [String: Any],
                       let lat = args["lat"] as? Double, let lon = args["lon"] as? Double,

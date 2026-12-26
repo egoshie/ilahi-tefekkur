@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+import xml.etree.ElementTree as ET
 
 from android_release import check_signers, check_config, digest, PACKAGE
 
@@ -29,3 +31,34 @@ class IdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_config(config, config, 'B'*40)
 
+
+    def test_release_compares_two_independent_builds(self):
+        root = Path(__file__).resolve().parents[1]
+        flow = (root / '.github/workflows/android_apk.yml').read_text()
+        builds = flow.split('flutter build apk --release')
+        self.assertEqual(len(builds), 3)
+        self.assertIn("flutter clean", builds[1])
+        self.assertIn('cmp "$RUNNER_TEMP/first-signers" "$RUNNER_TEMP/final-signers"', flow)
+        self.assertLess(flow.index('cmp "$RUNNER_TEMP/first-signers"'), flow.index('actions/upload-artifact'))
+
+    def test_widget_update_and_lock_screen_contract(self):
+        root = Path(__file__).resolve().parents[1]
+        android = root / 'android/app/src/main'
+        name = '{http://schemas.android.com/apk/res/android}name'
+        xml = ET.parse(android / 'AndroidManifest.xml')
+        hourly = next(r for r in xml.findall('application/receiver')
+                      if r.get(name) == '.HourlyVerseReceiver')
+        events = [item.get(name) for item in hourly.findall('intent-filter/action')]
+        for event in ('BOOT_COMPLETED', 'MY_PACKAGE_REPLACED'):
+            self.assertIn('android.intent.action.' + event, events)
+        receiver = (android / 'kotlin/com/ilahi/tefekkur/HourlyVerseReceiver.kt').read_text()
+        self.assertLess(receiver.index('prefs.getBoolean("pinned"'), receiver.index('schedule(context, true)'))
+        self.assertLess(receiver.index('pushUpdateAll'), receiver.index('POST_NOTIFICATIONS'))
+        swift = (root / 'ios/HuzurWidget/HuzurWidget.swift').read_text()
+        for family in ['.accessoryRectangular','.accessoryInline','.systemSmall','.systemMedium']:
+            self.assertIn(family, swift)
+        bridge = (root / 'ios/Runner/AppDelegate.swift').read_text()
+        for item in ['hourly_language', 'hourly_manual_offset', 'hourly_order', 'group.com.ilahi.tefekkur']:
+            self.assertIn(item, swift)
+            self.assertIn(item, bridge)
+        self.assertIn('WidgetCenter.shared.reloadAllTimelines()',bridge)

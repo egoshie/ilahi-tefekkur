@@ -142,9 +142,11 @@ class MainActivity : FlutterActivity() {
                         val badge = call.argument<String>("badge") ?: "SAATLİK KISA AYET"
 
                         val prefs = getSharedPreferences("ilahi_widget_prefs", Context.MODE_PRIVATE)
+                        val pinned = call.argument<String>("source") == "pinned"
                         prefs.edit()
+                            .putBoolean("enabled", true)
                             .putString("language", call.argument<String>("language") ?: "tr")
-                            .putBoolean("pinned", call.argument<String>("source") == "pinned")
+                            .putBoolean("pinned", pinned)
                             .putInt("offset", call.argument<Int>("offset") ?: 0)
                             .putString("order", call.argument<List<Int>>("order")?.joinToString(",") ?: prefs.getString("order", ""))
                             .putString("arabic", arabic)
@@ -155,32 +157,13 @@ class MainActivity : FlutterActivity() {
 
                         VerseWidgetProvider.pushUpdateAll(applicationContext)
 
-                        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                        val intent = Intent(this, HourlyVerseReceiver::class.java)
-                        val pendingIntent = PendingIntent.getBroadcast(
-                            this,
-                            777,
-                            intent,
-                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                        )
-                        alarmManager.setInexactRepeating(
-                            AlarmManager.RTC,
-                            (System.currentTimeMillis() / AlarmManager.INTERVAL_HOUR + 1) * AlarmManager.INTERVAL_HOUR,
-                            AlarmManager.INTERVAL_HOUR,
-                            pendingIntent
-                        )
+                        HourlyVerseReceiver.schedule(applicationContext, !pinned)
                         result.success(true)
                     }
                     "stopHourlyLockScreenVerse" -> {
-                        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                        val intent = Intent(this, HourlyVerseReceiver::class.java)
-                        val pendingIntent = PendingIntent.getBroadcast(
-                            this,
-                            777,
-                            intent,
-                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                        )
-                        alarmManager.cancel(pendingIntent)
+                        getSharedPreferences("ilahi_widget_prefs", Context.MODE_PRIVATE)
+                            .edit().putBoolean("enabled", false).apply()
+                        HourlyVerseReceiver.schedule(applicationContext, false)
                         result.success(true)
                     }
                     "scheduleExactAdhan" -> {

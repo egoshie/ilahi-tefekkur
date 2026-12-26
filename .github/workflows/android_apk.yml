@@ -59,6 +59,15 @@ jobs:
           LIFE: ${{ vars.PLAY_LIFETIME_ID }}
         run: |
           set -euo pipefail
+          if [[ "${{ steps.config.outputs.ready }}" == true ]]; then
+            # Independent Flutter/Gradle output trees, pinned to one certificate.
+            flutter build apk --release --build-number=203 --dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io \
+              --dart-define=PLAY_MONTHLY_ID="$MONTH" \
+              --dart-define=PLAY_ANNUAL_ID="$YEAR" --dart-define=PLAY_LIFETIME_ID="$LIFE"
+            cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/first.apk"
+            flutter clean
+            flutter pub get
+          fi
           flutter build apk --release --build-number=203 --dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io \
             --dart-define=PLAY_MONTHLY_ID="$MONTH" \
             --dart-define=PLAY_ANNUAL_ID="$YEAR" --dart-define=PLAY_LIFETIME_ID="$LIFE"
@@ -95,9 +104,17 @@ jobs:
           keytool -exportcert -keystore "$dir/key" -alias "$ALIAS" -storepass:env STORE_PASSWORD -file "$dir/cert"
           python3 -I tools/android_release.py cert "$dir/cert"
           apk=build/app/outputs/flutter-apk/app-release.apk
-          apksigner sign --ks "$dir/key" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out Huzur-v203.apk "$apk"
-          apksigner verify --verbose --print-certs Huzur-v203.apk > "$dir/report"
-          python3 -I tools/android_release.py apk "$dir/report" | tee -a "$GITHUB_STEP_SUMMARY"
+          sign_checked() {
+            local input="$1" output="$2"
+            apksigner sign --ks "$dir/key" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$output" "$input"
+            apksigner verify --verbose --print-certs "$output" > "$dir/report"
+            python3 -I tools/android_release.py apk "$dir/report"
+          }
+          sign_checked "$RUNNER_TEMP/first.apk" "$RUNNER_TEMP/first-signed.apk" > "$RUNNER_TEMP/first-signers"
+          sign_checked "$apk" Huzur-v203.apk > "$RUNNER_TEMP/final-signers"
+          cmp "$RUNNER_TEMP/first-signers" "$RUNNER_TEMP/final-signers"
+          echo 'Two clean outputs verified against the pinned Android release certificate' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/final-signers" >> "$GITHUB_STEP_SUMMARY"
           aapt dump badging Huzur-v203.apk > "$RUNNER_TEMP/signed"
           grep -F "package: name='com.ilahi.tefekkur' versionCode='203' versionName='1.0.0'" "$RUNNER_TEMP/signed"
       - uses: actions/upload-artifact@v4

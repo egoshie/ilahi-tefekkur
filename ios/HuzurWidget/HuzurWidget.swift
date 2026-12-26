@@ -116,7 +116,7 @@ struct HuzurTimelineProvider: TimelineProvider {
 
 extension View {
     @ViewBuilder
-    func applyGlassBackground() -> some View {
+    func applyGlassBackground(_ family: WidgetFamily) -> some View {
         if #available(iOS 17.0, *) {
             self.containerBackground(for: .widget) {
                 LinearGradient(
@@ -128,6 +128,9 @@ extension View {
                     endPoint: .bottomTrailing
                 )
             }
+        } else if family == .systemSmall || family == .systemMedium || family == .systemLarge {
+            self.frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 0.02, green: 0.07, blue: 0.12))
         } else {
             self
         }
@@ -190,7 +193,7 @@ struct HuzurKisaAyetWidgetView: View {
             }
         }
         .environment(\.layoutDirection, language == "ar" ? .rightToLeft : .leftToRight)
-        .applyGlassBackground()
+        .applyGlassBackground(family)
     }
 }
 
@@ -252,7 +255,7 @@ struct HuzurGenisAyetWidgetView: View {
             }
         }
         .environment(\.layoutDirection, language == "ar" ? .rightToLeft : .leftToRight)
-        .applyGlassBackground()
+        .applyGlassBackground(family)
     }
 }
 
