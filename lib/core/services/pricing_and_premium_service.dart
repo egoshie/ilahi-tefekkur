@@ -809,8 +809,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
             ttl > 0 &&
             ttl <= 600) {
           final end = DateTime.now().add(Duration(seconds: ttl.clamp(1, 120)));
-          await _grantVerifiedAccess((plan: plan, until: end),
-              (t) => t.premiumVerifiedForYourHuzurAccount, null);
+          await _grantVerifiedAccess(
+              (plan: plan, until: end), (t) => t.verifiedDevice, null);
           return true;
         }
         _clearAccess(clearLastVerifiedPremium: true);

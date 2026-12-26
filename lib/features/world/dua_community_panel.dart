@@ -5,6 +5,7 @@ import '../../l10n/geography.dart';
 import '../../l10n/language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
+import 'dart:io' show Platform;
 import '../../core/theme/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -761,7 +762,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
           FocusScope.of(sheetContext).unfocus();
         }
         _composerError = apiError?.isOwnershipIssue == true
-            ? appText.ownershipHelp
+            ? (Platform.isAndroid
+                ? appText.communityLater
+                : appText.ownershipHelp)
             : switch ((apiError?.apiCode, apiError?.statusCode)) {
                 ('result_unknown', _) => appText.submissionUnknown,
                 ('submission_conflict', _) => appText.submissionConflict,
