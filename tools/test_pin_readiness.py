@@ -25,7 +25,7 @@ class Readiness(unittest.TestCase):
         for key in verified:
             self.assertFalse(ready({**verified, key: None}))
         for delta in (dict(phase="pilot"), dict(verified_pair="true"),
-                      dict(placement="other"), dict(build="100.0.3"), dict(build="201"), dict(build="200.0")):
+                      dict(placement="other"), dict(build="100.0.3"), dict(build="201"), dict(build="202"), dict(build="200.0")):
             self.assertFalse(ready({**verified, **delta}))
 
     def test_release_gate_is_before_signing_and_not_in_read_only_job(self):

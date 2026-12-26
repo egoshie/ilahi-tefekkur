@@ -103,7 +103,7 @@
 	<string>Huzur</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
-	<!-- Release 1.0.0+201 follows pubspec via Flutter so Runner and WidgetKit stay in sync. -->
+	<!-- Release 1.0.0+202 follows pubspec via Flutter so Runner and WidgetKit stay in sync. -->
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>

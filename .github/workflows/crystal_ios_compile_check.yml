@@ -2,20 +2,7 @@ name: Crystal iOS compile check (no distribution)
 
 on:
   push:
-    branches: [feature/crystal-18.0-ads-prep, feature/crystal-99.99.99-adaptive, feature/crystal-200.0-final, feature/crystal-201-liquid-glass]
-    paths:
-      - '.github/workflows/crystal_ios_compile_check.yml'
-      - 'pubspec.yaml'
-      - 'ios/**'
-      - 'tools/ios_dependencies.py'
-      - 'tools/test_assistant_image.swift'
-      - 'tools/apple_build_status.py'
-      - 'lib/**'
-      - 'pubspec.lock'
-      - 'assets/**'
-      - 'docs/*.html'
-      - '.github/workflows/build_ios_ipa.yml'
-      - 'test/**'
+    branches: [feature/crystal-18.0-ads-prep, feature/crystal-99.99.99-adaptive, feature/crystal-200.0-final, feature/crystal-201-liquid-glass, feature/crystal-202-ios-android]
   workflow_dispatch:
 
 permissions:
@@ -27,7 +14,7 @@ concurrency:
 
 jobs:
   compile:
-    if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || github.ref == 'refs/heads/feature/crystal-201-liquid-glass'))
+    if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-202-ios-android')))
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -60,7 +47,7 @@ jobs:
       - name: Configure Flutter and widget
         run: |
           set -euo pipefail
-          python3 tools/ios_dependencies.py configure
+          python3 tools/ios_dependencies.py configure --dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io
           sudo gem install xcodeproj --no-document
           ruby ios/fix_and_add_widget.rb
           python3 tools/ios_dependencies.py spm
@@ -76,7 +63,7 @@ jobs:
           APP="$RUNNER_TEMP/CrystalCompile/Build/Products/Release-iphoneos/Runner.app"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           for file in "$APP/Info.plist" "$APP"/PlugIns/*.appex/Info.plist; do
-            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$file")" = "201"
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$file")" = "202"
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$file")" = "1.0.0"
           done
           echo "Unsigned compile only. No signed IPA, deployment, or App Store upload."

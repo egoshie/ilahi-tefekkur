@@ -71,6 +71,7 @@ class AppStartupService {
   static Future<void> _initializeFirebase() async {
     await ensureFirebaseCoreReady();
     await FirebaseAppCheck.instance.activate(
+      providerAndroid: const AndroidPlayIntegrityProvider(),
       providerApple: const AppleDeviceCheckProvider(),
     );
   }

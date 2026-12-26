@@ -101,7 +101,7 @@ enum StudioTheme {
 
 class _StoryShareSheetState extends State<StoryShareSheet> {
   static const channel = MethodChannel('com.ilahi.tefekkur/media');
-  static const link = 'https://56.228.42.81.nip.io/open';
+  static const link = 'https://185.246.113.16.nip.io/open';
   final boundary = GlobalKey();
   bool get special => widget.canExportGarden != null;
   late StudioTheme tone = special ? StudioTheme.garden : StudioTheme.emerald;

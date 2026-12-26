@@ -1,0 +1,27 @@
+import unittest, pathlib, json, re
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+def read(p):
+    return (ROOT / p).read_text()
+
+class Release202(unittest.TestCase):
+    def test_targets(self):
+        self.assertIn('version: 1.0.0+202', read('pubspec.yaml'))
+        for name in ['build_ios_ipa','crystal_ios_compile_check','huzur_validation','android_apk']:
+            self.assertIn('feature/crystal-202-ios-android', read('.github/workflows/'+name+'.yml'))
+        for name in ['build_ios_ipa','crystal_ios_compile_check','android_apk']:
+            self.assertIn('--dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io', read('.github/workflows/'+name+'.yml'))
+        self.assertIn("BACKEND_RELEASE = '199.99.99'", read('tools/check_pin_readiness.py'))
+        self.assertIn("IOS_BUILD = '202'", read('tools/check_pin_readiness.py'))
+    def test_android_release(self):
+        package = 'com.ilahi.tefekkur'
+        self.assertIn('applicationId "'+package+'"', read('android/app/build.gradle'))
+        self.assertNotIn('signingConfigs.debug',read('android/app/build.gradle'))
+        config=json.loads(read('android/app/google-services.json'))
+        self.assertIn(package,[c['client_info']['android_client_info']['package_name'] for c in config['client']])
+        self.assertIn(config['project_info']['project_id'], read('lib/firebase_options.dart'))
+        self.assertIn('com.google.gms.google-services',read('android/app/build.gradle'))
+        self.assertIn('AndroidPlayIntegrityProvider()',read('lib/core/services/app_startup_service.dart'))
+        self.assertIn('apksigner verify', read('.github/workflows/android_apk.yml'))
+        self.assertNotIn('usesCleartextTraffic="true"',read('android/app/src/main/AndroidManifest.xml'))
+

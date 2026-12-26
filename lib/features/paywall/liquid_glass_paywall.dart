@@ -112,7 +112,7 @@ class _LiquidGlassPaywallSheetState
       final page =
           await http.get(Uri.parse(url)).timeout(const Duration(seconds: 6));
       if (!sheet.mounted) return;
-      if (page.statusCode != 200 || !page.body.contains('1.0.0+201')) {
+      if (page.statusCode != 200 || !page.body.contains('1.0.0+202')) {
         throw StateError('Use release document');
       }
       final opened = await _nativeChannel.invokeMethod<bool>(
