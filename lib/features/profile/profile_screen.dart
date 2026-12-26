@@ -6,7 +6,6 @@ import '../ai_huzur/adaptive_memory.dart';
 import '../../core/services/dua_submission.dart';
 import '../rewards/huzur_rewards.dart';
 import 'dart:io';
-import 'package:flutter/services.dart';
 import 'display_name.dart';
 import 'developer_story.dart';
 import '../../core/services/dhikr_sync_service.dart';
@@ -72,26 +71,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<OAuthCredential> _googleCredential() async {
-    final id = await const MethodChannel('com.ilahi.tefekkur/native_bridge')
-        .invokeMethod<String>('googleIdToken', {
-      'client': const String.fromEnvironment('ANDROID_WEB_CLIENT_ID')
-    }).timeout(const Duration(minutes: 2));
-    if (id == null || id.isEmpty) throw StateError('Google login cancelled');
-    return GoogleAuthProvider.credential(idToken: id);
-  }
-
   Future<void> _google({User? link}) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
       final auth = FirebaseAuth.instance;
       if (link == null) {
-        final credential = await _googleCredential();
         if (!mounted || AppStartupService.currentUid != null) return;
         await auth
-            .signInWithCredential(credential)
-            .timeout(const Duration(seconds: 30));
+            .signInWithProvider(GoogleAuthProvider())
+            .timeout(const Duration(minutes: 2));
       } else {
         final t = context.l10n;
         final agreed = await showDialog<bool>(
@@ -115,18 +104,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final apple = _appleInfo(link) != null;
         final verified = await (apple
                 ? link.reauthenticateWithProvider(AppleAuthProvider())
-                : link.reauthenticateWithCredential(await _googleCredential()))
+                : link.reauthenticateWithProvider(GoogleAuthProvider()))
             .timeout(const Duration(minutes: 2));
         if (verified.user?.uid != link.uid ||
             link.uid != AppStartupService.currentUid) {
           return;
         }
         if (apple) {
-          final credential = await _googleCredential();
-          if (link.uid != AppStartupService.currentUid) return;
           await link
-              .linkWithCredential(credential)
-              .timeout(const Duration(seconds: 30));
+              .linkWithProvider(GoogleAuthProvider())
+              .timeout(const Duration(minutes: 2));
         } else {
           await link
               .linkWithProvider(AppleAuthProvider()
@@ -309,7 +296,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final apple = _appleInfo(user) != null;
       final reauthenticated = await (apple
               ? user.reauthenticateWithProvider(provider)
-              : user.reauthenticateWithCredential(await _googleCredential()))
+              : user.reauthenticateWithProvider(GoogleAuthProvider()))
           .timeout(const Duration(minutes: 2));
       if (reauthenticated.user?.uid != user.uid ||
           AppStartupService.currentUid != user.uid) {

@@ -129,6 +129,7 @@ class QuranBackgroundAudioNotifier
   final String? Function() _currentUid;
   final AudioPlayer Function() _newPlayer;
   final AudioPlayer? _injectedPlayer;
+  final bool _nativeAudioSession;
   final Duration _loadTimeout;
   final Duration _stallTimeout;
   static const _controlTimeout = Duration(seconds: 6);
@@ -158,6 +159,7 @@ class QuranBackgroundAudioNotifier
   })  : _uid = uid,
         _newPlayer = playerFactory ?? _streamingPlayer,
         _injectedPlayer = player,
+        _nativeAudioSession = player == null && playerFactory == null,
         _loadTimeout = loadTimeout,
         _stallTimeout = stallTimeout,
         _currentUid = currentUid ?? (() => AppStartupService.currentUid),
@@ -439,7 +441,7 @@ class QuranBackgroundAudioNotifier
     try {
       await _retiring;
       if (!_current(revision)) return false;
-      if (_injectedPlayer == null &&
+      if (_nativeAudioSession &&
           (defaultTargetPlatform == TargetPlatform.iOS ||
               defaultTargetPlatform == TargetPlatform.android)) {
         final session = await AudioSession.instance.timeout(_controlTimeout);

@@ -30,25 +30,22 @@ jobs:
           cache: true
       - name: Verify inputs
         env:
-          KEY_PRESENT: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_STORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
-          OAUTH_PRESENT: ${{ vars.ANDROID_WEB_CLIENT_ID != '' }}
           PLAY_PRESENT: ${{ vars.PLAY_MONTHLY_ID != '' && vars.PLAY_ANNUAL_ID != '' && vars.PLAY_LIFETIME_ID != '' }}
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           grep -Fx 'version: 1.0.0+202' pubspec.yaml
-          echo "Signing inputs supplied: $KEY_PRESENT / OAuth override: $OAUTH_PRESENT / Play products: $PLAY_PRESENT" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Temporary CI signature, installable test build. Play products configured: $PLAY_PRESENT" | tee -a "$GITHUB_STEP_SUMMARY"
           flutter pub get
       - name: Build universal release without a debug signing key
         env:
-          WEB: ${{ vars.ANDROID_WEB_CLIENT_ID }}
           MONTH: ${{ vars.PLAY_MONTHLY_ID }}
           YEAR: ${{ vars.PLAY_ANNUAL_ID }}
           LIFE: ${{ vars.PLAY_LIFETIME_ID }}
         run: |
           set -euo pipefail
           flutter build apk --release --build-number=202 --dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io \
-            --dart-define=ANDROID_WEB_CLIENT_ID="$WEB" --dart-define=PLAY_MONTHLY_ID="$MONTH" \
+            --dart-define=PLAY_MONTHLY_ID="$MONTH" \
             --dart-define=PLAY_ANNUAL_ID="$YEAR" --dart-define=PLAY_LIFETIME_ID="$LIFE"
           sdk=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           echo "$sdk" >> "$GITHUB_PATH"
@@ -60,29 +57,25 @@ jobs:
           done
           "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
           grep -F "package: name='com.ilahi.tefekkur' versionCode='202' versionName='1.0.0'" "$RUNNER_TEMP/badging"
-      - name: Sign and verify the release APK
-        env:
-          STORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          EXPECTED: ${{ vars.ANDROID_RELEASE_SHA256 }}
+      - name: Sign test APK with a disposable CI key and verify
         run: |
           set -euo pipefail
           umask 077
-          test -n "$STORE" && test -n "$ALIAS" && test -n "$STORE_PASSWORD" && test -n "$KEY_PASSWORD" || { echo "::error::Release keystore configuration incomplete. No APK will be published."; exit 1; }
-          ks=$(mktemp)
-          trap 'rm -f "$ks"' EXIT
-          printf '%s' "$STORE"|base64 -d >"$ks"
-          unset STORE
-          test "$ALIAS" != androiddebugkey
+          dir=$(mktemp -d)
+          ks="$dir/temporary.p12"
+          trap 'rm -f "$ks"; rmdir "$dir"' EXIT
+          export STORE_PASSWORD="$(openssl rand -hex 32)"
+          ALIAS=HuzurTest202
+          keytool -genkeypair -noprompt -keystore "$ks" -alias "$ALIAS" \
+            -storetype PKCS12 -storepass:env STORE_PASSWORD \
+            -dname "CN=Huzur 202 CI Test" -keyalg RSA -keysize 3072 -validity 3650
           apk=build/app/outputs/flutter-apk/app-release.apk
-          apksigner sign --ks "$ks" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out Huzur-v202.apk "$apk"
+          apksigner sign --ks "$ks" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD --out Huzur-v202.apk "$apk"
           apksigner verify --verbose --print-certs Huzur-v202.apk >"$RUNNER_TEMP/signers"
           if grep -qi 'Android Debug' "$RUNNER_TEMP/signers"; then exit 1; fi
           digest=$(awk '/certificate SHA-256 digest:/{print $NF}' "$RUNNER_TEMP/signers")
           test "${#digest}" = 64
-          if [[ -n "$EXPECTED" ]]; then test "$digest" = "$(echo "$EXPECTED"| tr -d :|tr 'A-F' 'a-f')"; fi
+          echo "Temporary signature for isolated installation. Cannot update Play or previously signed installs." >> "$GITHUB_STEP_SUMMARY"
           grep -E 'certificate SHA-(1|256) digest:' "$RUNNER_TEMP/signers" >> "$GITHUB_STEP_SUMMARY"
           aapt dump badging Huzur-v202.apk > "$RUNNER_TEMP/signed"
           grep -F "package: name='com.ilahi.tefekkur' versionCode='202' versionName='1.0.0'" "$RUNNER_TEMP/signed"
@@ -93,6 +86,7 @@ jobs:
           path: Huzur-v202.apk
           if-no-files-found: error
           retention-days: 14
+          compression-level: 0
       - run: |
           echo "[Huzur-v202.apk](${{ steps.upload.outputs.artifact-url }}) · $GITHUB_SHA · 14 days · $(stat -c %s Huzur-v202.apk) bytes" >> "$GITHUB_STEP_SUMMARY"
           sha256sum Huzur-v202.apk >> "$GITHUB_STEP_SUMMARY"

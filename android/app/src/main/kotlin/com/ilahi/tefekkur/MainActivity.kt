@@ -1,11 +1,5 @@
 package com.ilahi.tefekkur
 
-import androidx.credentials.CredentialManager
-import androidx.credentials.GetCredentialRequest
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -123,29 +117,6 @@ class MainActivity : FlutterActivity() {
                             val jpeg = runCatching { bytes?.let { Photo.jpeg(it) } }.getOrNull()
                             runOnUiThread { result.success(jpeg) }
                         }.start()
-                    }
-                    "googleIdToken" -> {
-                        val resource = resources.getIdentifier("default_web_client_id", "string", packageName)
-                        val client = call.argument<String>("client").orEmpty().ifBlank {
-                            if (resource == 0) "" else getString(resource)
-                        }
-                        if (!client.endsWith(".apps.googleusercontent.com")) {
-                            result.error("OAUTH_CONFIGURATION", "Missing web client", null)
-                            return@setMethodCallHandler
-                        }
-                        lifecycleScope.launch {
-                            try {
-                                val request = GetCredentialRequest.Builder()
-                                    .addCredentialOption(GetSignInWithGoogleOption.Builder(client).build()).build()
-                                val credential = CredentialManager.create(this@MainActivity)
-                                    .getCredential(this@MainActivity, request).credential
-                                if (credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                                    result.error("GOOGLE_TYPE", null, null)
-                                } else {
-                                    result.success(GoogleIdTokenCredential.createFrom(credential.data).idToken)
-                                }
-                            } catch (_: Exception) { result.error("GOOGLE_LOGIN", null, null) }
-                        }
                     }
                     "openMaps" -> {
                         val url = call.argument<String>("url")
