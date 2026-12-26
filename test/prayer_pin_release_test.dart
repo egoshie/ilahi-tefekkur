@@ -7,9 +7,6 @@ import 'package:ilahi_tefekkur/features/world/dua_pin_panel.dart';
 import 'package:ilahi_tefekkur/l10n/language.dart';
 
 void main() {
-  setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.iOS);
-  tearDown(() => debugDefaultTargetPlatformOverride = null);
-
   const feed = <String, dynamic>{
     'capability': 's2s-v2',
     'phase': 'live',
@@ -61,8 +58,23 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     expect(await slow, isFalse);
     await tester.pump(const Duration(seconds: 2));
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  test('Android requires independent paired delivery and exact product scope',
+      () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(AdaptiveReleaseScope.prayerPins(feed), isFalse);
+    final android = {
+      ...feed,
+      'game_id': '800559416',
+      'placement': 'Rewarded_Android'
+    };
+    expect(AdaptiveReleaseScope.prayerPins(android), isTrue);
+    expect(
+        AdaptiveReleaseScope.prayerPins({...android, 'verified_pair': false}),
+        isFalse);
+  });
   final data = <String, dynamic>{
     'id': 'a' * 48,
     'server_ms': 1000,
@@ -76,6 +88,8 @@ void main() {
   test(
       'Unverified backend, pilot, other game, old contract or mismatched placement stay closed',
       () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     expect(AdaptiveReleaseScope.prayerPins(feed), isTrue);
     for (final delta in [
       {'capability': 's2s-v1'},

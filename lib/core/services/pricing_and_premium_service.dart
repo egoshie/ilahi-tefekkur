@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_startup_service.dart';
 import 'huzur_api_service.dart';
+import 'play_entitlements.dart';
 
 // Resolve messages at display time so a locale change never requires
 // invalidating an account or querying StoreKit again.
@@ -313,6 +314,13 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   DateTime? _validUntil;
   DateTime? _verifiedAt;
   DateTime? _checkedFreeAt;
+  final _play = PlayEntitlements();
+  static const _localKeys = {
+    'monthly': kMonthlyId,
+    'annual': kAnnualId,
+    'lifetime': kLifetimeId
+  };
+  Timer? _playTimeout;
   bool get _busy => _operationGeneration != null;
   Future<bool>? _verificationInFlight;
 
@@ -382,6 +390,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     if (!mounted || (_accountInitialized && _accountUid == uid)) return;
     _accountInitialized = true;
     _accountUid = uid;
+    _playTimeout?.cancel();
     _accountGeneration++;
     _verificationRevision++;
     _verificationInFlight = null;
@@ -458,7 +467,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   }
 
   Future<bool> ensurePremiumAccess() async {
-    if (!Platform.isIOS) return false;
+    if (!Platform.isIOS && !Platform.isAndroid) return false;
     try {
       await _ensureAuthListener();
       if (!mounted) return false;
@@ -712,7 +721,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     String? expectedUid,
     int? expectedGeneration,
   }) async {
-    if (!Platform.isIOS) return false;
+    if (!Platform.isIOS && !Platform.isAndroid) return false;
     try {
       await _ensureAuthListener();
     } catch (_) {
@@ -772,6 +781,27 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           if (!current()) return false;
         }
       }
+      if (Platform.isAndroid) {
+        final response = await _play
+            .refresh(uid, current)
+            .timeout(const Duration(seconds: 35));
+        if (!current()) return false;
+        final plan = _localKeys[response['plan']];
+        final ttl = response['ttl'];
+        if (response['verified'] == true &&
+            plan != null &&
+            ttl is int &&
+            ttl > 0 &&
+            ttl <= 600) {
+          final end = DateTime.now().add(Duration(seconds: ttl.clamp(1, 120)));
+          await _grantVerifiedAccess((plan: plan, until: end),
+              (t) => t.premiumVerifiedForYourHuzurAccount, null);
+          return true;
+        }
+        _clearAccess(clearLastVerifiedPremium: true);
+        _checkedFreeAt = DateTime.now();
+        return false;
+      }
       final rows = await _nativeEntitlements();
       if (!current()) return false;
       final now = DateTime.now();
@@ -825,6 +855,17 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
   Future<void> _initStoreKit() async {
     if (!Platform.isAndroid && !Platform.isIOS) return;
+    if (Platform.isAndroid) {
+      _play.listen((items) {
+        if (!mounted) return;
+        _playTimeout?.cancel();
+        _operationGeneration = null;
+        _invalidateVerification();
+        state = state.copyWith(isLoading: false);
+        unawaited(verifyStoreKitPremium());
+      });
+      unawaited(reloadCatalog());
+    }
     if (Platform.isIOS) {
       _storeKitBridge.setMethodCallHandler((call) async {
         if (!mounted || call.method != 'premiumEntitlementsChanged') return;
@@ -844,11 +885,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     } catch (_) {
       if (mounted) _clearAccess(message: (t) => t.premiumConnectionNotReady);
     }
-    if (mounted && !Platform.isIOS) {
+    if (mounted && Platform.isAndroid && AppStartupService.currentUid == null) {
       state = state.copyWith(
           isLoading: false,
           isEntitlementPending: false,
-          statusMessage: (t) => t.premiumPurchasesAreCurrentlyAvailableOn);
+          statusMessage: (t) => t.signInToHuzurToAccess);
     }
   }
 
@@ -864,7 +905,21 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   }
 
   Future<void> reloadCatalog() async {
-    if (!mounted || !Platform.isIOS || state.catalogLoading) return;
+    if (!mounted || state.catalogLoading) return;
+    if (Platform.isAndroid) {
+      state = state.copyWith(catalogLoading: true);
+      var catalog = StoreKitCatalog.empty;
+      try {
+        catalog = StoreKitCatalog.decode(await _play.catalog(_localKeys));
+      } catch (_) {
+        if (mounted) {
+          state = state.copyWith(statusMessage: (t) => t.playUnavailable);
+        }
+      }
+      if (mounted) state = state.withCatalog(catalog);
+      return;
+    }
+    if (!Platform.isIOS) return;
     state = state.copyWith(
         catalogLoading: true, statusMessage: state.statusMessage);
     final catalog = await StoreKitCatalog.load(
@@ -912,14 +967,71 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       state = state.copyWith(statusMessage: (t) => t.activeOnYourAccount);
       return Future.value();
     }
+    if (Platform.isAndroid) return _playOperation(planId);
     return _perform('purchasePremiumProduct',
         product: id, token: tokenOwner == _accountUid ? accountToken : null);
   }
 
-  Future<void> restorePurchases() => _perform('syncPremiumPurchases');
+  Future<void> _playOperation(String? plan) async {
+    if (_busy || !mounted) return;
+    final uid = AppStartupService.currentUid;
+    if (uid == null || uid != _accountUid) {
+      state = state.copyWith(statusMessage: (t) => t.signInToHuzurToAccess);
+      return;
+    }
+    final generation = _accountGeneration;
+    _operationGeneration = generation;
+    bool current() =>
+        _sameAccount(uid, generation) && _operationGeneration == generation;
+    state = state.copyWith(isLoading: true);
+    void finish(PremiumMessage? message) {
+      if (!current()) return;
+      _operationGeneration = null;
+      state = state.copyWith(isLoading: false, statusMessage: message);
+    }
 
-  Future<void> manageAppleSubscriptions() =>
-      _perform('managePremiumSubscriptions');
+    try {
+      if (plan == null) {
+        _invalidateVerification();
+        final granted = await verifyStoreKitPremium(
+            expectedUid: uid, expectedGeneration: generation);
+        finish(granted
+            ? (t) => t.premiumVerifiedForYourHuzurAccount
+            : (t) => t.playPending);
+        return;
+      }
+      final active = _localKeys.entries
+          .where((e) => e.value == state.activePlanId)
+          .firstOrNull
+          ?.key;
+      await _play.buy(uid, plan, active, current);
+      if (current()) {
+        _playTimeout = Timer(
+            const Duration(minutes: 2), () => finish((t) => t.playPending));
+      }
+    } catch (_) {
+      finish((t) => t.playUnavailable);
+    }
+  }
+
+  Future<void> restorePurchases() => Platform.isAndroid
+      ? _playOperation(null)
+      : _perform('syncPremiumPurchases');
+
+  Future<void> manageAppleSubscriptions() async {
+    if (!Platform.isAndroid) return _perform('managePremiumSubscriptions');
+    try {
+      final ok = await const MethodChannel('com.ilahi.tefekkur/native_bridge')
+          .invokeMethod<bool>('openExternalUrl', {
+        'url': 'https://play.google.com/store/account/subscriptions'
+      }).timeout(const Duration(seconds: 10));
+      if (ok != true) throw StateError('Play');
+    } catch (_) {
+      if (mounted) {
+        state = state.copyWith(statusMessage: (t) => t.playUnavailable);
+      }
+    }
+  }
 
   Future<void> _perform(String method, {String? product, String? token}) async {
     if (!mounted || !Platform.isIOS || state.isLoading || _busy) return;
@@ -985,7 +1097,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
           message = error is HuzurApiException &&
                   (error.statusCode == 409 ||
                       error.apiCode == 'purchase_account_mismatch' ||
-                      error.apiCode == 'legacy_restore_required')
+                      error.apiCode == 'legacy_claim_requires_review')
               ? (t) => t.ownershipHelp
               : (t) => t.communityLater;
         } finally {
@@ -1041,6 +1153,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     _renew?.cancel();
     _authSub?.cancel();
     _updateDebounce?.cancel();
+    _playTimeout?.cancel();
+    _play.dispose();
     if (Platform.isIOS) _storeKitBridge.setMethodCallHandler(null);
     _verificationRevision++;
     super.dispose();

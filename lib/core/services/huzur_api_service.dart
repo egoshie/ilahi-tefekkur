@@ -1,5 +1,6 @@
 import "dart:async";
 import "dart:convert";
+import "dart:io";
 
 import "package:firebase_app_check/firebase_app_check.dart";
 import "package:firebase_auth/firebase_auth.dart";
@@ -62,7 +63,11 @@ class HuzurApiService {
 
     final response = await _client.get(
       requestUri,
-      headers: {"Accept": "application/json"},
+      headers: {
+        "Accept": "application/json",
+        if (Platform.isAndroid && path == '/v1/dua/pins')
+          'X-Huzur-Platform': 'android'
+      },
     ).timeout(const Duration(seconds: 15));
 
     if (response.statusCode != 200) {
@@ -213,6 +218,7 @@ class HuzurApiService {
       "Accept": "application/json",
       "Authorization": "Bearer $idToken",
       "X-Firebase-AppCheck": appCheckToken,
+      if (Platform.isAndroid) "X-Huzur-Platform": "android",
     };
   }
 
@@ -348,6 +354,39 @@ class HuzurApiService {
   }
 
   // Only the server can read the verified name. No client profile fallback.
+  Future<Map<String, dynamic>> _privatePurchase(String uid, String path,
+      {Map<String, String>? data}) async {
+    final headers = await _accountHeaders(expectedUid: uid);
+    final uri = _validatedBaseUri().resolve(path);
+    final response = await (data == null
+            ? _client.get(uri, headers: headers)
+            : _client.post(uri,
+                headers: {...headers, 'Content-Type': 'application/json'},
+                body: jsonEncode(data)))
+        .timeout(const Duration(seconds: 20));
+    if (AppStartupService.currentUid != uid) {
+      throw const HuzurApiException('Session', statusCode: 401);
+    }
+    if (response.statusCode != 200) {
+      throw HuzurApiException('Verification', statusCode: response.statusCode);
+    }
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> playStatus(String uid,
+          {String? product, String? token}) =>
+      _privatePurchase(uid, '/v1/premium/play',
+          data: product == null ? null : {'product': product, 'token': token!});
+  Future<String> supportReference(String uid) async {
+    final response =
+        await _privatePurchase(uid, '/v1/premium/support-reference', data: {});
+    final ref = response['reference'] as String;
+    if (!PremiumServiceNotifier.validToken(ref)) {
+      throw const FormatException('Reference');
+    }
+    return ref;
+  }
+
   Future<Map<String, dynamic>> displayProfile(String owner,
       {int? revision, String? name}) async {
     final uri = _validatedBaseUri().resolve('/v1/me/display-name');
@@ -422,9 +461,27 @@ class HuzurApiService {
     String? operationId,
     String? authorPreview,
   }) async {
+    Future<Map<String, dynamic>> sendPost() => _duaAuthenticatedPost(
+          "/v1/dua/posts",
+          expectedUid: expectedUid,
+          body: {"body": body, "country_code": countryCode},
+          operationId: operationId,
+          authorPreview: authorPreview,
+        ).onError<HuzurApiException>((error, stack) {
+          if (error.statusCode == null) throw DuaSubmission.uncertain;
+          Error.throwWithStackTrace(error, stack);
+        });
     // No Premium flag is sent. Only the server can authorize posting and it
     // must re-check ownership and expiry atomically on /v1/dua/posts.
     await AppStartupService.ensureFirebaseReady();
+    if (Platform.isAndroid) {
+      // A POST is still gated by the backend's current provider-specific entitlement.
+      final status = await playStatus(expectedUid);
+      if (status['verified'] != true) {
+        throw const HuzurApiException('Verification', statusCode: 403);
+      }
+      return sendPost();
+    }
     final rows = await PremiumServiceNotifier.communityProof(expectedUid)
         .timeout(const Duration(seconds: 30));
     return publishWithCommunityProof(
@@ -435,16 +492,7 @@ class HuzurApiService {
           signedTransaction: proof,
           expectedUid: expectedUid,
           allowLegacyClaim: false),
-      publish: () => _duaAuthenticatedPost(
-        "/v1/dua/posts",
-        expectedUid: expectedUid,
-        body: {"body": body, "country_code": countryCode},
-        operationId: operationId,
-        authorPreview: authorPreview,
-      ).onError<HuzurApiException>((error, stack) {
-        if (error.statusCode == null) throw DuaSubmission.uncertain;
-        Error.throwWithStackTrace(error, stack);
-      }),
+      publish: sendPost,
     );
   }
 

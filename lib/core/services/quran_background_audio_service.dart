@@ -440,7 +440,8 @@ class QuranBackgroundAudioNotifier
       await _retiring;
       if (!_current(revision)) return false;
       if (_injectedPlayer == null &&
-          defaultTargetPlatform == TargetPlatform.iOS) {
+          (defaultTargetPlatform == TargetPlatform.iOS ||
+              defaultTargetPlatform == TargetPlatform.android)) {
         final session = await AudioSession.instance.timeout(_controlTimeout);
         if (!_current(revision)) return false;
         await session

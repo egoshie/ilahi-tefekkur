@@ -767,11 +767,13 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
           (
             'purchase_account_mismatch' ||
                 'purchase_already_bound' ||
-                'legacy_restore_required',
+                'legacy_claim_requires_review',
             _
           ) ||
           (_, 409) =>
             appText.ownershipHelp,
+          ('apple_environment_mismatch', _) => appText.scopeHelp,
+          ('community_restricted', _) => appText.accessRestricted,
           (_, 403) => appText.couldNotVerifyPremiumAccessFor,
           (_, 422) => appText.submissionRejected,
           (_, 429) => appText.hourlyPostingLimitReached,

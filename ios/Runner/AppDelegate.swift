@@ -195,12 +195,10 @@ private final class PremiumStore {
                   product.id == id, matches(id, product.type) else { return failure("PRODUCT") }
             try Task.checkCancellation()
             guard UIApplication.shared.applicationState == .active else { return failure("INACTIVE") }
-            let purchase: StoreKit.Product.PurchaseResult
-            if let raw = args["accountToken"] as? String, let token = UUID(uuidString: raw) {
-                purchase = try await product.purchase(options: [.appAccountToken(token)])
-            } else {
-                purchase = try await product.purchase()
+            guard let raw = args["accountToken"] as? String, let token = UUID(uuidString: raw) else {
+                return failure("ACCOUNT_TOKEN_REQUIRED")
             }
+            let purchase = try await product.purchase(options: [.appAccountToken(token)])
             switch purchase {
             case .success(let verification):
                 guard case .verified(let tx) = verification, tx.productID == id,

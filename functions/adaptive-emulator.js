@@ -69,3 +69,13 @@ test('Anonymous reference requires explicit consent and verified admin review', 
   await op({action: 'reject', id: next.id}, true);
   await assert.rejects(op({...approve, id: next.id, expectedRevision: 3}, true));
 });
+
+test('Google identity is supported with attestation and strict owner binding', async () => {
+  const login = (provider, owner) => fn.adaptivePreferences.run({
+    auth: {uid: b, token: {firebase: {sign_in_provider: provider}}},
+    app: {}, data: {owner, ...read},
+  });
+  await login('google.com', b);
+  await assert.rejects(login('google.com', a));
+  await assert.rejects(login('anonymous', b));
+});

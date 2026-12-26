@@ -109,7 +109,10 @@ class ReleaseTests(unittest.TestCase):
         post = api.split("createDuaPost(", 1)[1].split("amenDuaPost(", 1)[0]
         self.assertLess(post.index("communityProof("), post.index("verifyPremiumTransaction("))
         self.assertIn("return publishWithCommunityProof(", post)
-        self.assertIn("publish: () => _duaAuthenticatedPost(", post)
+        self.assertIn("publish: sendPost,", post)
+        self.assertIn("return sendPost();", post)
+        self.assertLess(post.index("final status = await playStatus(expectedUid)"),post.index("return sendPost();"))
+        self.assertIn("status['verified'] != true",post)
         self.assertEqual(post.count("_duaAuthenticatedPost("), 1)
         self.assertLess(post.index("matchesCommunityEntitlement("), post.index("return publish()"))
         self.assertEqual(post.count("publish()"), 1)

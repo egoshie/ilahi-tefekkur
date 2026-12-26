@@ -143,6 +143,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _support(String uid) async {
+    if (_busy || AppStartupService.currentUid != uid) return;
+    setState(() => _busy = true);
+    final t = context.l10n;
+    try {
+      final id = await _api.supportReference(uid);
+      if (!mounted || AppStartupService.currentUid != uid) return;
+      await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+                  title: Text(t.purchaseSupport),
+                  content: SingleChildScrollView(
+                      child: SelectableText(
+                          '${t.caseNotice}\\n\\n$id\\n\\nhuzurapp@outlook.com')),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(c),
+                        child:
+                            Text(MaterialLocalizations.of(c).closeButtonLabel))
+                  ]));
+    } catch (_) {
+      if (mounted && AppStartupService.currentUid == uid) {
+        _message('${t.submissionService} · huzurapp@outlook.com');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _signInWithApple() async {
     if (_busy) return;
 
@@ -488,6 +517,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Text(
                         "${context.l10n.linkProvider} · ${_appleInfo(user) == null ? 'Apple' : 'Google'}")),
               const SizedBox(height: 22),
+              TextButton.icon(
+                  onPressed: _busy ? null : () => _support(user.uid),
+                  icon: const Icon(Icons.support_agent_outlined),
+                  label: Text(context.l10n.purchaseSupport)),
               Text(
                 context.l10n.emailAddress,
                 style: const TextStyle(

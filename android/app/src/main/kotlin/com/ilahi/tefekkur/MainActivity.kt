@@ -18,16 +18,70 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.ilahi.tefekkur/native_bridge"
 
+    private lateinit var media: MethodChannel
     private val reward by lazy { RewardBridge(this) }
 
     override fun onDestroy() {
         reward.dispose()
+        if(::media.isInitialized && RecitationService.bridge.get() === media) {
+            RecitationService.bridge.clear()
+            stopService(Intent(this,RecitationService::class.java))
+        }
         super.onDestroy()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
+        media=MethodChannel(flutterEngine.dartExecutor.binaryMessenger,"com.ilahi.tefekkur/media")
+        RecitationService.bridge=java.lang.ref.WeakReference(media)
+        media.setMethodCallHandler { call,result ->
+            when(call.method) {
+                "updateNowPlaying" -> result.success(runCatching {
+                    val playing=call.argument<Boolean>("isPlaying")==true
+                    val intent=Intent(this,RecitationService::class.java).apply {
+                        putExtra("title",call.argument<String>("title"))
+                        putExtra("artist",call.argument<String>("artist"))
+                        putExtra("playing",playing)
+                        putExtra("next",call.argument<Boolean>("hasNext")==true)
+                        putExtra("full",call.argument<Boolean>("fullSurah")==true)
+                        putExtra("rate",call.argument<Number>("rate")?.toFloat()?:1f)
+                        putExtra("duration",((call.argument<Number>("durationSeconds")?.toDouble()?:0.0)*1000).toLong())
+                        putExtra("position",((call.argument<Number>("elapsedSeconds")?.toDouble()?:0.0)*1000).toLong())
+                    }
+                    if(playing && Build.VERSION.SDK_INT>=26 && !RecitationService.active) {
+                        startForegroundService(intent)
+                    } else if(playing || RecitationService.active) startService(intent)
+                    true
+                }.getOrDefault(false))
+                "clearNowPlaying" -> result.success(stopService(Intent(this,RecitationService::class.java)))
+                "saveImageToGallery" -> {
+                    val bytes=call.argument<ByteArray>("bytes")
+                    if(Build.VERSION.SDK_INT<29 || bytes==null || bytes.size>32000000) {
+                        result.success(false)
+                    } else Thread {
+                        val ok=runCatching {
+                            val values=android.content.ContentValues().apply {
+                                put("_display_name","Huzur-${System.currentTimeMillis()}.png")
+                                put("mime_type","image/png")
+                                put("is_pending",1)
+                            }
+                            val uri=contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values)!!
+                            try {
+                                contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+                                values.clear()
+                                values.put("is_pending",0)
+                                check(contentResolver.update(uri,values,null,null)==1)
+                            } catch(e:Exception){contentResolver.delete(uri,null,null);throw e}
+                            true
+                        }.getOrDefault(false)
+                        runOnUiThread { result.success(ok) }
+                    }.start()
+                }
+                "shareToInstagramStory","shareToWhatsAppDirect" -> result.success(false) // system chooser fallback
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

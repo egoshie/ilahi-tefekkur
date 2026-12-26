@@ -85,7 +85,7 @@ class _LiquidGlassPaywallSheetState
   }
 
   void _refreshPrices() {
-    if (mounted && Platform.isIOS) {
+    if (mounted && (Platform.isIOS || Platform.isAndroid)) {
       ref.read(premiumServiceProvider.notifier).reloadCatalog();
     }
   }
@@ -136,7 +136,9 @@ class _LiquidGlassPaywallSheetState
     final offer = premium.regionalOffer;
     final missingPrice = premium.catalogLoading
         ? context.l10n.loadingPrice
-        : context.l10n.storePriceUnavailable;
+        : (Platform.isAndroid
+            ? context.l10n.playUnavailable
+            : context.l10n.storePriceUnavailable);
 
     final selectedStoreId = _selectedTier == 'monthly'
         ? PremiumServiceNotifier.kMonthlyId
@@ -290,8 +292,11 @@ class _LiquidGlassPaywallSheetState
                               Icons.block_rounded, context.l10n.adFree),
                           _buildHeroPill(Icons.all_inclusive_rounded,
                               context.l10n.unlimitedAccess),
-                          _buildHeroPill(Icons.lock_rounded,
-                              context.l10n.securePaymentViaApple),
+                          _buildHeroPill(
+                              Icons.lock_rounded,
+                              Platform.isAndroid
+                                  ? "Google Play"
+                                  : context.l10n.securePaymentViaApple),
                         ],
                       ),
                     ],
@@ -360,7 +365,9 @@ class _LiquidGlassPaywallSheetState
                     premium.storeProducts.length == 3
                         ? context.l10n.purchasesRestricted
                         : offer.regionLabel.isEmpty
-                            ? context.l10n.couldNotLoadAppStoreProducts
+                            ? (Platform.isAndroid
+                                ? context.l10n.playUnavailable
+                                : context.l10n.couldNotLoadAppStoreProducts)
                             : context.l10n
                                 .catalogRegionUnavailable(offer.regionLabel),
                     style: const TextStyle(
@@ -410,7 +417,10 @@ class _LiquidGlassPaywallSheetState
                           PremiumServiceNotifier.kLifetimeId,
                 ),
                 const SizedBox(height: 14),
-                Text(context.l10n.renewalNotice,
+                Text(
+                    (Platform.isAndroid
+                        ? context.l10n.playNotice
+                        : context.l10n.renewalNotice),
                     style: const TextStyle(
                         color: Colors.white70, fontSize: 12.5, height: 1.5)),
                 const SizedBox(height: 14),
@@ -496,7 +506,9 @@ class _LiquidGlassPaywallSheetState
                                 ? !premium.catalogLoading &&
                                         premium.storeProducts
                                             .containsKey(selectedStoreId)
-                                    ? context.l10n.appStoreUnavailable
+                                    ? (Platform.isAndroid
+                                        ? context.l10n.playUnavailable
+                                        : context.l10n.appStoreUnavailable)
                                     : missingPrice
                                 : premium.isPremium
                                     ? (selectedPlanAlreadyActive
@@ -518,7 +530,9 @@ class _LiquidGlassPaywallSheetState
                         ? null
                         : notifier.manageAppleSubscriptions,
                     icon: const Icon(Icons.settings_outlined),
-                    label: Text(context.l10n.manageApplePlans),
+                    label: Text(Platform.isAndroid
+                        ? "Google Play"
+                        : context.l10n.manageApplePlans),
                   ),
                   const SizedBox(height: 8),
                 ],
