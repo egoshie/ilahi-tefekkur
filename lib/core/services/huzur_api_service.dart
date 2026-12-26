@@ -4,6 +4,7 @@ import "dart:io";
 
 import "package:firebase_app_check/firebase_app_check.dart";
 import "package:firebase_auth/firebase_auth.dart";
+import 'package:flutter/foundation.dart' show protected;
 import "package:http/http.dart" as http;
 
 import 'app_startup_service.dart';
@@ -22,6 +23,14 @@ class HuzurApiException implements Exception {
   final int? statusCode;
   final String? apiCode;
   final String? serverDetail;
+
+  bool get isOwnershipIssue => const {
+        'purchase_account_mismatch',
+        'purchase_already_bound',
+        'legacy_claim_requires_review',
+        'purchase_account_or_environment_mismatch',
+        'community_link_required',
+      }.contains(apiCode);
 
   @override
   String toString() =>
@@ -229,7 +238,9 @@ class HuzurApiService {
     String? operationId,
     String? authorPreview,
   }) async {
-    final headers = await _accountHeaders(expectedUid: expectedUid);
+    final headers = path == '/v1/dua/posts'
+        ? await postingHeaders(expectedUid!)
+        : await _accountHeaders(expectedUid: expectedUid);
     if (authorPreview != null &&
         path == '/v1/dua/posts' &&
         RegExp(r'^[0-9a-f]{64}$').hasMatch(authorPreview)) {
@@ -266,10 +277,8 @@ class HuzurApiService {
         if (response.statusCode >= 500 || response.statusCode == 408) {
           throw DuaSubmission.uncertain;
         }
-        apiCode = apiCode ??
-            (serverDetail == 'submission_conflict'
-                ? 'submission_conflict'
-                : 'post_rejected');
+        final detail = errorCode(response);
+        apiCode = detail ?? 'post_rejected';
         serverDetail = null;
       }
       throw HuzurApiException(
@@ -282,6 +291,7 @@ class HuzurApiService {
 
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
+      if (path == '/v1/dua/posts') throw DuaSubmission.uncertain;
       throw const HuzurApiException("Sunucudan geçersiz yanıt alındı.");
     }
     return decoded;
@@ -454,6 +464,25 @@ class HuzurApiService {
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   }
 
+  // StoreKit authorizes device access. The server independently checks the
+  // previously verified UID, environment, owner and current validity on write.
+  @protected
+  Future<Map<String, String>> postingHeaders(String uid) async {
+    await AppStartupService.ensureFirebaseReady()
+        .timeout(const Duration(seconds: 12));
+    final active = Platform.isAndroid
+        ? (await playStatus(uid))['verified'] == true
+        : await PremiumServiceNotifier.localPostingAccess(uid);
+    if (AppStartupService.currentUid != uid) {
+      throw const HuzurApiException('Session', statusCode: 401);
+    }
+    if (!active) {
+      throw const HuzurApiException('Inactive',
+          statusCode: 403, apiCode: 'inactive_plan');
+    }
+    return _accountHeaders(expectedUid: uid);
+  }
+
   Future<Map<String, dynamic>> createDuaPost({
     required String body,
     required String countryCode,
@@ -461,38 +490,12 @@ class HuzurApiService {
     String? operationId,
     String? authorPreview,
   }) async {
-    Future<Map<String, dynamic>> sendPost() => _duaAuthenticatedPost(
-          "/v1/dua/posts",
-          expectedUid: expectedUid,
-          body: {"body": body, "country_code": countryCode},
-          operationId: operationId,
-          authorPreview: authorPreview,
-        ).onError<HuzurApiException>((error, stack) {
-          if (error.statusCode == null) throw DuaSubmission.uncertain;
-          Error.throwWithStackTrace(error, stack);
-        });
-    // No Premium flag is sent. Only the server can authorize posting and it
-    // must re-check ownership and expiry atomically on /v1/dua/posts.
-    await AppStartupService.ensureFirebaseReady();
-    if (Platform.isAndroid) {
-      // A POST is still gated by the backend's current provider-specific entitlement.
-      final status = await playStatus(expectedUid);
-      if (status['verified'] != true) {
-        throw const HuzurApiException('Verification', statusCode: 403);
-      }
-      return sendPost();
-    }
-    final rows = await PremiumServiceNotifier.communityProof(expectedUid)
-        .timeout(const Duration(seconds: 30));
-    return publishWithCommunityProof(
-      rows: rows,
+    return _duaAuthenticatedPost(
+      "/v1/dua/posts",
       expectedUid: expectedUid,
-      currentUid: () => AppStartupService.currentUid,
-      verify: (proof) => verifyPremiumTransaction(
-          signedTransaction: proof,
-          expectedUid: expectedUid,
-          allowLegacyClaim: false),
-      publish: sendPost,
+      body: {"body": body, "country_code": countryCode},
+      operationId: operationId,
+      authorPreview: authorPreview,
     );
   }
 
@@ -773,28 +776,37 @@ class HuzurApiService {
     return decodePremiumVerification(response);
   }
 
+  static String? errorCode(http.Response response) {
+    String? code;
+    try {
+      final error = jsonDecode(utf8.decode(response.bodyBytes));
+      if (error is Map) {
+        final detail = error['code'] ?? error['error'] ?? error['detail'];
+        final value = detail is Map ? detail['code'] : detail;
+        // The 30.0 endpoint has one older, human-readable token error.
+        if (response.statusCode == 403 &&
+            value ==
+                'Apple purchase account token does not match this Huzur account.') {
+          code = 'purchase_account_mismatch';
+        } else if (response.statusCode == 403 &&
+            value ==
+                'Dua paylaşımı için sunucuda doğrulanmış aktif Huzur Özel gerekir.') {
+          code = 'community_link_required';
+        } else if (value is String &&
+            RegExp(r'^[a-z_]{1,64}$').hasMatch(value)) {
+          code = value;
+        }
+      }
+    } on FormatException {
+      // Never retry or expose a proxy error page as an ownership response.
+    }
+    return code;
+  }
+
   static Map<String, dynamic> decodePremiumVerification(
       http.Response response) {
     if (response.statusCode != 200) {
-      String? code;
-      try {
-        final error = jsonDecode(utf8.decode(response.bodyBytes));
-        if (error is Map) {
-          final detail = error['code'] ?? error['error'] ?? error['detail'];
-          final value = detail is Map ? detail['code'] : detail;
-          // The 30.0 endpoint has one older, human-readable token error.
-          if (response.statusCode == 403 &&
-              value ==
-                  'Apple purchase account token does not match this Huzur account.') {
-            code = 'purchase_account_mismatch';
-          } else if (value is String &&
-              RegExp(r'^[a-z_]{1,64}$').hasMatch(value)) {
-            code = value;
-          }
-        }
-      } on FormatException {
-        // Never retry or expose a proxy error page as an ownership response.
-      }
+      final code = errorCode(response);
       throw HuzurApiException(
         "Apple satın alımı Huzur sunucusunda doğrulanamadı.",
         statusCode: response.statusCode,

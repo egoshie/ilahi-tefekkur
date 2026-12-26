@@ -268,7 +268,7 @@
   "onePaymentLifetimeAccess": "One payment • Lifetime access",
   "oneTime": "ONE TIME",
   "verifiedPlanOnThisAccount": "Active plan verified by Apple: {p1}",
-  "activeOnYourAccount": "Active on your account",
+  "activeOnYourAccount": "Verified on this device",
   "changePlan": "Change plan",
   "getHuzurPremium": "Get Huzur Premium",
   "restorePurchases": "Restore purchases",
@@ -901,7 +901,7 @@
   "invalidProfile": "Use letters and spaces. Contact details and official titles are not allowed.",
   "staleProfile": "Name changed on another device. Reopen to review.",
   "profileOffline": "Profile unavailable. You can still post anonymously.",
-  "ownershipHelp": "This purchase could not be matched. Try the original sign-in method. If the account was deleted, contact support before buying again.",
+  "ownershipHelp": "Apple verified your purchase. Its link to this Huzur account is not confirmed yet. Restore once. If this persists, get a reference in Profile → Purchase support. Do not buy again.",
   "communityLater": "Device access is unchanged. Community verification failed. Try restoring again later.",
   "linkPending": "Account check failed. No purchase was started. Check your connection and retry.",
   "googleLogin": "Sign in with Google",
@@ -913,5 +913,10 @@
   "purchaseSupport": "Purchase support",
   "caseNotice": "Send support only the reference. Never send a password, receipt or account ID.",
   "playNotice": "Monthly and annual plans renew at the displayed price unless canceled. Manage them under Payments & subscriptions in Google Play. Lifetime is a one-time purchase and does not cancel a subscription.",
-  "scopeHelp": "The store environment does not match your account. Contact support for TestFlight access."
+  "scopeHelp": "The store environment does not match your account. Contact support for TestFlight access.",
+  "finishEditing": "Done",
+  "caseCopy": "Copy reference number",
+  "caseHeading": "Reference number",
+  "caseConfirm": "Verify this account again and generate a support reference? Accounts will stay separate. No purchase will be transferred.",
+  "verifiedDevice": "Plan verified on this device"
 }

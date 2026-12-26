@@ -27,6 +27,7 @@ class _Feed extends HuzurApiService {
   }
 
   int reactions = 0;
+  HuzurApiException? refusal;
   String? posted, sentPreview;
   Map<String, dynamic> preview = {};
   @override
@@ -40,6 +41,7 @@ class _Feed extends HuzurApiService {
     String? operationId,
   }) async {
     if (offline) throw TimeoutException('offline');
+    if (refusal != null) throw refusal!;
     posted = body;
     sentPreview = authorPreview;
     return {
@@ -130,6 +132,67 @@ void main() {
       expect(safePrayerMask(bad), isNull);
     }
   });
+
+  for (final code in [403, 409]) {
+    testWidgets('Small composer keyboard, draft, dismiss and HTTP $code',
+        (t) async {
+      SharedPreferences.setMockInitialValues({});
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(340, 650);
+      addTearDown(t.view.reset);
+      final api = _Feed(() async => {'posts': []})
+        ..refusal = HuzurApiException('fixture',
+            statusCode: code,
+            apiCode: code == 403
+                ? 'community_link_required'
+                : 'submission_conflict');
+      addTearDown(api.close);
+      await t.pumpWidget(
+          _shell(DuaCommunityPanel(uid: 'user', api: api), premium: true));
+      await t.pumpAndSettle();
+      final t9 = t.element(find.byType(DuaCommunityPanel)).l10n;
+      final open = find.text(t9.writeAPrayer);
+      await t.tap(open);
+      await t.pumpAndSettle();
+      const draft = 'First line\nSecond line';
+      final field = find.byType(TextField);
+      await t.enterText(field, draft);
+      t.view.viewInsets = const FakeViewPadding(bottom: 290);
+      await t.pumpAndSettle();
+      expect(
+          t.widget<TextField>(field).textInputAction, TextInputAction.newline);
+      expect(t.testTextInput.isVisible, isTrue);
+      final done = find.byKey(const ValueKey('dua-done'));
+      await t.tap(done);
+      await t.pumpAndSettle();
+      expect(t.testTextInput.isVisible, isFalse);
+      await t.showKeyboard(field);
+      await t.pumpAndSettle();
+      final send = find.text(t9.postPrayer);
+      await t.ensureVisible(send);
+      await t.pumpAndSettle();
+      await t.tap(send);
+      await t.pumpAndSettle();
+      expect(t.testTextInput.isVisible, isFalse);
+      expect(find.text(code == 403 ? t9.ownershipHelp : t9.submissionConflict),
+          findsOneWidget);
+      expect(find.text(draft), findsOneWidget);
+      final close = find.byKey(const ValueKey('dua-close'));
+      t.view.physicalSize = const Size(650, 340);
+      t.view.viewInsets = const FakeViewPadding(bottom: 190);
+      await t.pumpAndSettle();
+      await t.tap(close);
+      await t.pumpAndSettle();
+      expect(field, findsNothing);
+      t.view.viewInsets = FakeViewPadding.zero;
+      t.view.physicalSize = const Size(340, 650);
+      await t.pumpAndSettle();
+      await t.tap(open);
+      await t.pumpAndSettle();
+      expect(find.text(draft), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  }
   for (final lang in ['tr', 'en', 'ar']) {
     testWidgets('Anonymous legacy card and optional verified author $lang',
         (t) async {

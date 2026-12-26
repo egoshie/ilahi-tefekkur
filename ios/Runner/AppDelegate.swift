@@ -112,7 +112,7 @@ private final class PremiumStore {
                 guard matches(tx.productID, tx.productType), tx.revocationDate == nil,
                       !tx.isUpgraded, tx.purchaseDate <= Date() else { continue }
                 var row: [String: Any] = [
-                    "productId": tx.productID, "transactionId": String(tx.id),
+                    "verified": true, "productId": tx.productID, "transactionId": String(tx.id),
                     "originalId": String(tx.originalID),
                     "purchasedAt": Int64(tx.purchaseDate.timeIntervalSince1970 * 1000)
                 ]

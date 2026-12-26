@@ -325,6 +325,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   }
 
   Future<void> _openDuaComposer() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     if (_checkingPremium || _sending) {
       return;
     }
@@ -426,6 +427,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                         ? null
                         : () async {
                             final uid = widget.uid!;
+                            FocusManager.instance.primaryFocus?.unfocus();
                             await DisplayName.edit(context, uid);
                             if (!mounted ||
                                 !context.mounted ||
@@ -466,224 +468,213 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         });
   }
 
+  void _dismissComposer(BuildContext sheet) {
+    if (!sheet.mounted ||
+        _composerRoute?.isCurrent != true ||
+        ModalRoute.of(sheet) != _composerRoute) {
+      return;
+    }
+    FocusScope.of(sheet).unfocus();
+    Navigator.of(sheet).pop();
+  }
+
   Widget _buildComposerSheet(BuildContext sheetContext, StateSetter refresh) {
+    final t = sheetContext.l10n;
+    void done() => FocusScope.of(sheetContext).unfocus();
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
-      ),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
-        decoration: BoxDecoration(
-          color: CrystalInk.slate,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-          border: Border.all(color: _gold.withValues(alpha: 0.28)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.32),
-              blurRadius: 30,
-              offset: const Offset(0, -8),
-            ),
-          ],
-        ),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
+      child: Material(
+        color: CrystalInk.slate,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        clipBehavior: Clip.antiAlias,
         child: SafeArea(
           top: false,
-          child: SingleChildScrollView(
-              child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.24),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: _gold.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: const Icon(
-                      Icons.volunteer_activism_rounded,
-                      color: _gold,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.shareAPrayer,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          context.l10n.shareAPrayerFromYourHeart,
-                          style: const TextStyle(
-                            color: Colors.white60,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _gold.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: _gold.withValues(alpha: 0.25)),
-                    ),
-                    child: Text(
-                      context.l10n.huzurPremium,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              IconButton(
+                  key: const ValueKey('dua-close'),
+                  tooltip:
+                      MaterialLocalizations.of(sheetContext).closeButtonLabel,
+                  onPressed: () => _dismissComposer(sheetContext),
+                  icon: const Icon(Icons.close_rounded, color: Colors.white)),
+              Expanded(
+                  child: Text(t.shareAPrayer,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: _gold,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              _authorChoice(refresh),
-              TextFormField(
-                initialValue: _draft,
-                readOnly: _sending || _uncertain,
-                onChanged: (text) {
-                  _draft = text;
-                  if (_composerError != null) {
-                    refresh(() => _composerError = null);
-                  }
-                },
-                autofocus: true,
-                minLines: 5,
-                maxLines: 8,
-                maxLength: 500,
-                textCapitalization: TextCapitalization.sentences,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
-                decoration: InputDecoration(
-                  errorText: _composerError,
-                  errorMaxLines: 4,
-                  hintText: context.l10n.writeYourPrayerHere,
-                  hintStyle: const TextStyle(color: Colors.white38),
-                  counterStyle: const TextStyle(color: Colors.white38),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.045),
-                  contentPadding: const EdgeInsets.all(16),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: Colors.white12),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: Colors.white12),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: _gold),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 7),
-              Text(
-                context.l10n.beforeSharingRemovePersonalDetailsAnd,
-                style: const TextStyle(
-                    color: Colors.white38, fontSize: 10, height: 1.45),
-              ),
-              if (_uncertain)
-                TextButton(
-                    onPressed: _sending
-                        ? null
-                        : () async {
-                            final yes = await showDialog<bool>(
-                                context: context,
-                                builder: (dialog) => AlertDialog(
-                                        scrollable: true,
-                                        content: Text(context
-                                            .l10n.submissionDiscardWarning),
-                                        actions: [
-                                          TextButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(dialog, false),
-                                              child: Text(context.l10n.cancel)),
-                                          TextButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(dialog, true),
-                                              child: Text(context
-                                                  .l10n.submissionDiscard))
-                                        ]));
-                            if (yes != true ||
-                                !mounted ||
-                                _sending ||
-                                !sheetContext.mounted) {
-                              return;
-                            }
-                            try {
-                              await DuaSubmission(widget.uid!).clear();
-                            } catch (_) {
-                              if (mounted) {
-                                _message(appText.couldNotCompleteThisActionTry);
-                              }
-                              return;
-                            }
-                            if (mounted && sheetContext.mounted) {
-                              Navigator.pop(sheetContext);
-                            }
-                            _uncertain = false;
-                            _authorPreview = null;
-                            _draft = '';
-                          },
-                    child: Text(context.l10n.submissionDiscard)),
-              const SizedBox(height: 17),
-              FilledButton.icon(
-                onPressed:
-                    _sending ? null : () => _createPost(sheetContext, refresh),
-                icon: _sending
-                    ? const SizedBox(
-                        width: 17,
-                        height: 17,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: CrystalInk.night,
-                        ),
-                      )
-                    : const Icon(Icons.send_rounded, size: 17),
-                label: Text(_sending
-                    ? context.l10n.sharing
-                    : _uncertain
-                        ? context.l10n.submissionCheck
-                        : context.l10n.postPrayer),
-                style: FilledButton.styleFrom(
-                  backgroundColor: _gold,
-                  foregroundColor: CrystalInk.night,
-                  minimumSize: const Size(double.infinity, 52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                ),
-              ),
-            ],
-          )),
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700))),
+              TextButton(
+                  key: const ValueKey('dua-done'),
+                  onPressed: done,
+                  child: Text(t.finishEditing,
+                      style: const TextStyle(color: _gold))),
+            ]),
+            Flexible(
+                child: GestureDetector(
+                    onTap: done,
+                    behavior: HitTestBehavior.translucent,
+                    child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(t.shareAPrayerFromYourHeart,
+                                style: const TextStyle(color: Colors.white70)),
+                            const SizedBox(height: 12),
+                            _authorChoice(refresh),
+                            TextFormField(
+                              initialValue: _draft,
+                              readOnly: _sending || _uncertain,
+                              onChanged: (text) {
+                                _draft = text;
+                                if (_composerError != null) {
+                                  refresh(() => _composerError = null);
+                                }
+                              },
+                              onTapOutside: (_) => done(),
+                              keyboardType: TextInputType.multiline,
+                              textInputAction: TextInputAction.newline,
+                              minLines: 3,
+                              maxLines: 8,
+                              maxLength: 500,
+                              textCapitalization: TextCapitalization.sentences,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 15),
+                              decoration: InputDecoration(
+                                hintText: context.l10n.writeYourPrayerHere,
+                                hintStyle:
+                                    const TextStyle(color: Colors.white38),
+                                counterStyle:
+                                    const TextStyle(color: Colors.white38),
+                                filled: true,
+                                fillColor:
+                                    Colors.white.withValues(alpha: 0.045),
+                                contentPadding: const EdgeInsets.all(16),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(18),
+                                  borderSide:
+                                      const BorderSide(color: Colors.white12),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(18),
+                                  borderSide:
+                                      const BorderSide(color: Colors.white12),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(18),
+                                  borderSide: const BorderSide(color: _gold),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 7),
+                            Text(
+                              context
+                                  .l10n.beforeSharingRemovePersonalDetailsAnd,
+                              style: const TextStyle(
+                                  color: Colors.white38,
+                                  fontSize: 10,
+                                  height: 1.45),
+                            ),
+                            if (_uncertain)
+                              TextButton(
+                                  onPressed: _sending
+                                      ? null
+                                      : () async {
+                                          done();
+                                          final yes = await showDialog<bool>(
+                                              context: context,
+                                              builder: (dialog) => AlertDialog(
+                                                      scrollable: true,
+                                                      content: Text(context.l10n
+                                                          .submissionDiscardWarning),
+                                                      actions: [
+                                                        TextButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                    dialog,
+                                                                    false),
+                                                            child: Text(context
+                                                                .l10n.cancel)),
+                                                        TextButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                    dialog,
+                                                                    true),
+                                                            child: Text(context
+                                                                .l10n
+                                                                .submissionDiscard))
+                                                      ]));
+                                          if (yes != true ||
+                                              !mounted ||
+                                              _sending ||
+                                              !sheetContext.mounted) {
+                                            return;
+                                          }
+                                          try {
+                                            await DuaSubmission(widget.uid!)
+                                                .clear();
+                                          } catch (_) {
+                                            if (mounted) {
+                                              _message(appText
+                                                  .couldNotCompleteThisActionTry);
+                                            }
+                                            return;
+                                          }
+                                          if (mounted && sheetContext.mounted) {
+                                            _dismissComposer(sheetContext);
+                                          }
+                                          _uncertain = false;
+                                          _authorPreview = null;
+                                          _draft = '';
+                                        },
+                                  child: Text(context.l10n.submissionDiscard)),
+                            if (_composerError != null)
+                              Semantics(
+                                  liveRegion: true,
+                                  child: Text(_composerError!,
+                                      key: const ValueKey('dua-error'),
+                                      style: const TextStyle(
+                                          color: Color(0xffffc4b8),
+                                          height: 1.45))),
+                            const SizedBox(height: 17),
+                            FilledButton.icon(
+                              onPressed: _sending
+                                  ? null
+                                  : () => _createPost(sheetContext, refresh),
+                              icon: _sending
+                                  ? const SizedBox(
+                                      width: 17,
+                                      height: 17,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: CrystalInk.night,
+                                      ),
+                                    )
+                                  : const Icon(Icons.send_rounded, size: 17),
+                              label: Text(_sending
+                                  ? context.l10n.sharing
+                                  : _uncertain
+                                      ? context.l10n.submissionCheck
+                                      : context.l10n.postPrayer),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _gold,
+                                foregroundColor: CrystalInk.night,
+                                minimumSize: const Size(double.infinity, 52),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )))),
+          ]),
         ),
       ),
     );
@@ -692,7 +683,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   Future<void> _createPost(
       BuildContext sheetContext, StateSetter refresh) async {
     if (_sending || !mounted) return;
+    FocusScope.of(sheetContext).unfocus();
     final body = _draft.trim();
+    final owner = widget.uid;
 
     if (!_signedIn) {
       _message(appText.signInWithAppleToShare);
@@ -715,7 +708,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     });
 
     try {
-      // createDuaPost reads a fresh signed StoreKit transaction at submission.
+      // The API reads local entitlements without requesting a signed proof.
       // A late moderation decision still takes precedence over publishing.
       if (_communityRestriction != null) {
         throw const HuzurApiException('Restricted',
@@ -725,7 +718,12 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         throw const HuzurApiException('Session', statusCode: 401);
       }
       final prefs = await SharedPreferences.getInstance().timeout(_limit);
-      if (!mounted || !sheetContext.mounted) return;
+      if (!mounted ||
+          !sheetContext.mounted ||
+          widget.uid != owner ||
+          _composerRoute?.isCurrent != true) {
+        return;
+      }
       final countryCode = prefs.getString('huzur_world_country_code') ?? 'TR';
 
       final uid = widget.uid!;
@@ -743,43 +741,41 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       _uncertain = false;
       if (!mounted) return;
       _draft = '';
-      if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+      if (sheetContext.mounted) _dismissComposer(sheetContext);
       _message(appText.prayerShared);
       unawaited(_loadPosts());
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || widget.uid != owner) return;
       if (error is HuzurApiException &&
           error.apiCode == 'community_restricted') {
         await _loadCommunityRestriction();
-        if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+        if (sheetContext.mounted) _dismissComposer(sheetContext);
         _message(appText.yourCommunityAccessHasBeenRestricted);
       } else {
         final apiError = error is HuzurApiException ? error : null;
         _uncertain = await DuaSubmission(widget.uid!).read().then(
             (v) => v != null && v['rejected'] != true,
             onError: (_) => true);
-        if (!mounted) return;
-        _composerError = switch ((apiError?.apiCode, apiError?.statusCode)) {
-          ('result_unknown', _) => appText.submissionUnknown,
-          ('submission_conflict', _) => appText.submissionConflict,
-          (_, 401) => appText.aiSessionFailed,
-          ('post_rejected', 403) => appText.accessRestricted,
-          (
-            'purchase_account_mismatch' ||
-                'purchase_already_bound' ||
-                'legacy_claim_requires_review',
-            _
-          ) ||
-          (_, 409) =>
-            appText.ownershipHelp,
-          ('apple_environment_mismatch', _) => appText.scopeHelp,
-          ('community_restricted', _) => appText.accessRestricted,
-          (_, 403) => appText.couldNotVerifyPremiumAccessFor,
-          (_, 422) => appText.submissionRejected,
-          (_, 429) => appText.hourlyPostingLimitReached,
-          (_, int n) when n >= 500 => appText.submissionService,
-          _ => appText.couldNotShareYourPrayerTry,
-        };
+        if (!mounted || widget.uid != owner) return;
+        if (sheetContext.mounted && _composerRoute?.isCurrent == true) {
+          FocusScope.of(sheetContext).unfocus();
+        }
+        _composerError = apiError?.isOwnershipIssue == true
+            ? appText.ownershipHelp
+            : switch ((apiError?.apiCode, apiError?.statusCode)) {
+                ('result_unknown', _) => appText.submissionUnknown,
+                ('submission_conflict', _) => appText.submissionConflict,
+                (_, 401) => appText.aiSessionFailed,
+                ('post_rejected', 403) => appText.accessRestricted,
+                (_, 409) => appText.submissionService,
+                ('apple_environment_mismatch', _) => appText.scopeHelp,
+                ('community_restricted', _) => appText.accessRestricted,
+                (_, 403) => appText.couldNotVerifyPremiumAccessFor,
+                (_, 422) => appText.submissionRejected,
+                (_, 429) => appText.hourlyPostingLimitReached,
+                (_, int n) when n >= 500 => appText.submissionService,
+                _ => appText.couldNotShareYourPrayerTry,
+              };
         if (!sheetContext.mounted) _message(_composerError!);
       }
       debugPrint('Huzur dua paylaşımı: ${error.runtimeType}');

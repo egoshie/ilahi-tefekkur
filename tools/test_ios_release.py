@@ -106,17 +106,27 @@ class ReleaseTests(unittest.TestCase):
         for identifier in ("monthly", "annual", "lifetime_access"):
             self.assertIn("com.ilahi.tefekkur." + identifier, swift)
             self.assertIn("com.ilahi.tefekkur." + identifier, service)
-        post = api.split("createDuaPost(", 1)[1].split("amenDuaPost(", 1)[0]
-        self.assertLess(post.index("communityProof("), post.index("verifyPremiumTransaction("))
-        self.assertIn("return publishWithCommunityProof(", post)
-        self.assertIn("publish: sendPost,", post)
-        self.assertIn("return sendPost();", post)
-        self.assertLess(post.index("final status = await playStatus(expectedUid)"),post.index("return sendPost();"))
-        self.assertIn("status['verified'] != true",post)
+        sync = api.split("syncPurchases(", 1)[1].split("duaAuthorPreview(", 1)[0]
+        self.assertLess(sync.index("communityProof("), sync.index("verifyPremiumTransaction("))
+        self.assertIn("await publishWithCommunityProof(", sync)
+        self.assertIn("allowLegacyClaim: false", sync)
+        self.assertNotIn("/v1/dua/posts",sync)
+        proof = api.split("static Future<Map<String, dynamic>> publishWithCommunityProof(",1)[1]
+        self.assertLess(proof.index("matchesCommunityEntitlement("), proof.index("return publish()"))
+        self.assertEqual(proof.count("publish()"), 1)
+        post = api.split("postingHeaders(String uid)", 1)[1].split("// Only a refusal",1)[0]
+        self.assertIn("playStatus(uid)", post)
+        self.assertIn("['verified'] == true",post)
+        self.assertIn("await PremiumServiceNotifier.localPostingAccess(uid)",post)
+        self.assertIn("if (!active)",post)
+        self.assertIn("await postingHeaders(expectedUid!)",api)
         self.assertEqual(post.count("_duaAuthenticatedPost("), 1)
-        self.assertLess(post.index("matchesCommunityEntitlement("), post.index("return publish()"))
-        self.assertEqual(post.count("publish()"), 1)
-        self.assertIn("allowLegacyClaim: false", post)
+        self.assertEqual(post.count('"/v1/dua/posts"'), 1)
+        for call in ["syncPurchases(", "communityProof(", "verifyPremiumTransaction(", "publishWithCommunityProof("]:
+            self.assertNotIn(call,post)
+        self.assertEqual(swift.count("try await AppStore.sync()"), 1)
+        self.assertIn('row[\'verified\'] != true',service)
+        self.assertIn('"verified": true',swift)
         self.assertNotIn('"is_premium":', post)
 
     def test_current_release_legal_and_validation_gates(self):

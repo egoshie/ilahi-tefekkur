@@ -13,10 +13,12 @@ class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.ilahi.tefekkur/native_bridge"
 
     private lateinit var media: MethodChannel
+    private val google = GoogleCredentialBridge(this)
     private val reward by lazy { RewardBridge(this) }
 
     override fun onDestroy() {
         reward.dispose()
+        google.dispose()
         if(::media.isInitialized && RecitationService.bridge.get() === media) {
             RecitationService.bridge.clear()
             stopService(Intent(this,RecitationService::class.java))
@@ -26,6 +28,10 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.ilahi.tefekkur/google")
+            .setMethodCallHandler { call, reply ->
+                if (call.method == "credential") google.request(reply) else reply.notImplemented()
+            }
 
         media=MethodChannel(flutterEngine.dartExecutor.binaryMessenger,"com.ilahi.tefekkur/media")
         RecitationService.bridge=java.lang.ref.WeakReference(media)

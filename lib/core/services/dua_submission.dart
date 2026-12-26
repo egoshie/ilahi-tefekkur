@@ -121,6 +121,7 @@ class DuaSubmission {
         if (!acknowledged(result)) throw uncertain;
         await clear();
       } on HuzurApiException catch (e) {
+        if (e.statusCode == 408 || (e.statusCode ?? 0) >= 500) throw uncertain;
         if (e.apiCode == 'result_unknown' ||
             e.apiCode == 'submission_conflict') {
           rethrow;

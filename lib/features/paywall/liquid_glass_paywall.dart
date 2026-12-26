@@ -108,7 +108,7 @@ class _LiquidGlassPaywallSheetState
       final page =
           await http.get(Uri.parse(url)).timeout(const Duration(seconds: 6));
       if (!sheet.mounted) return;
-      if (page.statusCode != 200 || !page.body.contains('1.0.0+202')) {
+      if (page.statusCode != 200 || !page.body.contains('1.0.0+203')) {
         throw StateError('Use release document');
       }
       final opened = await _nativeChannel.invokeMethod<bool>(
@@ -441,7 +441,10 @@ class _LiquidGlassPaywallSheetState
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Text(
-                      context.l10n.verifiedPlanOnThisAccount(activePlanName),
+                      Platform.isAndroid
+                          ? '${context.l10n.verifiedDevice} · $activePlanName'
+                          : context.l10n
+                              .verifiedPlanOnThisAccount(activePlanName),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: CrystalInk.blue,

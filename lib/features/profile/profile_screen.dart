@@ -6,6 +6,8 @@ import '../ai_huzur/adaptive_memory.dart';
 import '../../core/services/dua_submission.dart';
 import '../rewards/huzur_rewards.dart';
 import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart';
 import 'display_name.dart';
 import 'developer_story.dart';
 import '../../core/services/dhikr_sync_service.dart';
@@ -71,6 +73,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Future<OAuthCredential> _googleCredential(String? expectedUid) async {
+    if (!Platform.isAndroid || AppStartupService.currentUid != expectedUid) {
+      throw StateError('Session changed');
+    }
+    const channel = MethodChannel('com.ilahi.tefekkur/google');
+    final id = await channel
+        .invokeMethod<String>('credential')
+        .timeout(const Duration(minutes: 2));
+    if (!mounted ||
+        id == null ||
+        id.isEmpty ||
+        AppStartupService.currentUid != expectedUid) {
+      throw StateError('Credential unavailable');
+    }
+    return GoogleAuthProvider.credential(idToken: id);
+  }
+
   Future<void> _google({User? link}) async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -79,7 +98,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (link == null) {
         if (!mounted || AppStartupService.currentUid != null) return;
         await auth
-            .signInWithProvider(GoogleAuthProvider())
+            .signInWithCredential(await _googleCredential(null))
             .timeout(const Duration(minutes: 2));
       } else {
         final t = context.l10n;
@@ -104,7 +123,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final apple = _appleInfo(link) != null;
         final verified = await (apple
                 ? link.reauthenticateWithProvider(AppleAuthProvider())
-                : link.reauthenticateWithProvider(GoogleAuthProvider()))
+                : link.reauthenticateWithCredential(
+                    await _googleCredential(link.uid)))
             .timeout(const Duration(minutes: 2));
         if (verified.user?.uid != link.uid ||
             link.uid != AppStartupService.currentUid) {
@@ -112,7 +132,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         }
         if (apple) {
           await link
-              .linkWithProvider(GoogleAuthProvider())
+              .linkWithCredential(await _googleCredential(link.uid))
               .timeout(const Duration(minutes: 2));
         } else {
           await link
@@ -135,21 +155,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _busy = true);
     final t = context.l10n;
     try {
+      FocusManager.instance.primaryFocus?.unfocus();
+      final agreed = await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+                  scrollable: true,
+                  title: Text(t.purchaseSupport),
+                  content: Text(t.caseConfirm),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(c, false),
+                        child: Text(t.cancel)),
+                    FilledButton(
+                        onPressed: () => Navigator.pop(c, true),
+                        child: Text(
+                            MaterialLocalizations.of(c).continueButtonLabel))
+                  ]));
+      if (!mounted || agreed != true || AppStartupService.currentUid != uid) {
+        return;
+      }
+      final user = FirebaseAuth.instance.currentUser!;
+      final checked = await (_appleInfo(user) != null
+              ? user.reauthenticateWithProvider(AppleAuthProvider())
+              : user.reauthenticateWithCredential(await _googleCredential(uid)))
+          .timeout(const Duration(minutes: 2));
+      if (!mounted ||
+          checked.user?.uid != uid ||
+          AppStartupService.currentUid != uid) {
+        return;
+      }
+      await user.getIdToken(true).timeout(const Duration(seconds: 10));
+      if (!mounted || AppStartupService.currentUid != uid) return;
       final id = await _api.supportReference(uid);
       if (!mounted || AppStartupService.currentUid != uid) return;
       await showDialog<void>(
           context: context,
-          builder: (c) => AlertDialog(
-                  title: Text(t.purchaseSupport),
-                  content: SingleChildScrollView(
-                      child: SelectableText(
-                          '${t.caseNotice}\\n\\n$id\\n\\nhuzurapp@outlook.com')),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(c),
-                        child:
-                            Text(MaterialLocalizations.of(c).closeButtonLabel))
-                  ]));
+          builder: (c) => PurchaseSupportDialog(reference: id));
+    } on FirebaseAuthException {
+      if (mounted && AppStartupService.currentUid == uid) {
+        _message(t.providerError);
+      }
     } catch (_) {
       if (mounted && AppStartupService.currentUid == uid) {
         _message('${t.submissionService} · huzurapp@outlook.com');
@@ -296,7 +341,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final apple = _appleInfo(user) != null;
       final reauthenticated = await (apple
               ? user.reauthenticateWithProvider(provider)
-              : user.reauthenticateWithProvider(GoogleAuthProvider()))
+              : user.reauthenticateWithCredential(
+                  await _googleCredential(user.uid)))
           .timeout(const Duration(minutes: 2));
       if (reauthenticated.user?.uid != user.uid ||
           AppStartupService.currentUid != user.uid) {
@@ -729,5 +775,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
     );
+  }
+}
+
+class PurchaseSupportDialog extends StatelessWidget {
+  const PurchaseSupportDialog({super.key, required this.reference});
+  final String reference;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    return AlertDialog(
+        scrollable: true,
+        title: Text(t.purchaseSupport),
+        content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.caseNotice),
+              const SizedBox(height: 16),
+              Text(t.caseHeading,
+                  style: Theme.of(context).textTheme.labelLarge),
+              Text(reference, textDirection: TextDirection.ltr),
+              TextButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: reference));
+                    if (context.mounted) {
+                      SemanticsService.sendAnnouncement(
+                          View.of(context),
+                          MaterialLocalizations.of(context).copyButtonLabel,
+                          Directionality.of(context));
+                    }
+                  },
+                  icon: const Icon(Icons.copy_rounded),
+                  label: Text(t.caseCopy)),
+              const Text('huzurapp@outlook.com',
+                  textDirection: TextDirection.ltr),
+            ]),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(MaterialLocalizations.of(context).closeButtonLabel))
+        ]);
   }
 }

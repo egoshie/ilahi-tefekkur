@@ -502,7 +502,9 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   }
 
   // Preserve existing callers; only native StoreKit verified transactions grant access.
-  Future<bool> ensureStoreKitPremiumAccess() => ensurePremiumAccess();
+  Future<bool> ensureStoreKitPremiumAccess() => Platform.isIOS
+      ? verifyStoreKitPremium(expectedUid: AppStartupService.currentUid)
+      : ensurePremiumAccess();
 
   static DateTime? _date(Object? raw) {
     final n = int.tryParse(raw.toString());
@@ -622,11 +624,24 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         'verifiedPremiumEntitlements',
         {'includeProof': proof}).timeout(const Duration(seconds: 15));
     if (rows == null) throw StateError('Missing StoreKit response');
-    return rows.map((row) => Map<Object?, Object?>.from(row as Map)).toList();
+    return rows.map((row) {
+      if (row is! Map || row['verified'] != true) {
+        throw PlatformException(code: 'STOREKIT_UNVERIFIED');
+      }
+      return Map<Object?, Object?>.from(row);
+    }).toList();
+  }
+
+  // The composer must never sync, export a receipt or ask Apple for a restore.
+  static Future<bool> localPostingAccess(String uid) async {
+    if (!Platform.isIOS || AppStartupService.currentUid != uid) return false;
+    final rows = await _nativeEntitlements();
+    return AppStartupService.currentUid == uid &&
+        activeRow(rows, DateTime.now()) != null;
   }
 
   // A plan chosen for the UI is not necessarily bound to the Firebase
-  // account posting a prayer. Request all verified proofs just for this post.
+  // account posting a prayer. Export proofs only on purchase or explicit restore.
   static Future<List<Map<Object?, Object?>>> communityProof(
       String expectedUid) async {
     if (!Platform.isIOS || AppStartupService.currentUid != expectedUid) {
@@ -1094,12 +1109,15 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         try {
           await api.syncPurchases(uid).timeout(const Duration(seconds: 24));
         } catch (error) {
-          message = error is HuzurApiException &&
-                  (error.statusCode == 409 ||
-                      error.apiCode == 'purchase_account_mismatch' ||
-                      error.apiCode == 'legacy_claim_requires_review')
-              ? (t) => t.ownershipHelp
-              : (t) => t.communityLater;
+          message = (t) {
+            if (error is! HuzurApiException) return t.communityLater;
+            if (error.isOwnershipIssue) return t.ownershipHelp;
+            if (error.apiCode == 'apple_environment_mismatch') {
+              return t.scopeHelp;
+            }
+            if (error.statusCode == 401) return t.aiSessionFailed;
+            return t.communityLater;
+          };
         } finally {
           api.close();
         }

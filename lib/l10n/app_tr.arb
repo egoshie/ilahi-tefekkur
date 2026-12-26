@@ -268,7 +268,7 @@
   "onePaymentLifetimeAccess": "Tek seferlik ödeme • Süresiz erişim",
   "oneTime": "TEK SEFERLİK",
   "verifiedPlanOnThisAccount": "Apple tarafından doğrulanan aktif plan: {p1}",
-  "activeOnYourAccount": "Bu plan hesabında etkin",
+  "activeOnYourAccount": "Bu cihazda doğrulandı",
   "changePlan": "Planı değiştir",
   "getHuzurPremium": "Huzur Özel’e Geç",
   "restorePurchases": "Satın Alımları Geri Yükle",
@@ -901,7 +901,7 @@
   "invalidProfile": "Yalnızca harf ve boşluk kullan. İletişim bilgileri ve resmî unvanlar kabul edilmez.",
   "staleProfile": "Ad başka cihazda değişti. Yeniden açıp kontrol et.",
   "profileOffline": "Profil hizmetine ulaşılamadı. Anonim paylaşabilirsin.",
-  "ownershipHelp": "Satın alma bu hesapla eşleşmedi. Önceki giriş yöntemini dene. Hesabın silindiyse yeniden satın almadan destekle iletişime geç.",
+  "ownershipHelp": "Apple satın almanı doğruladı. Bu Huzur hesabıyla bağlantısı henüz doğrulanamadı. Bir kez geri yükle. Sorun sürerse yeniden satın almadan Profil → Satın alma desteği bölümünden başvuru numarası al.",
   "communityLater": "Cihazdaki üyelik korunuyor. Topluluk doğrulaması tamamlanamadı. Daha sonra geri yüklemeyi tekrar dene.",
   "linkPending": "Hesap doğrulanamadı. Satın alma başlatılmadı. Bağlantını kontrol et ve yeniden dene.",
   "googleLogin": "Google ile giriş yap",
@@ -913,5 +913,10 @@
   "purchaseSupport": "Satın alma desteği",
   "caseNotice": "Yalnızca başvuru numaranı desteğe ilet. Şifre, satın alma belgesi veya hesap kimliği gönderme.",
   "playNotice": "Aylık ve yıllık abonelikler iptal edilmediğinde gösterilen fiyatla yenilenir. Google Play › Ödemeler ve abonelikler bölümünden yönetebilirsin. Ömür boyu erişim tek seferliktir ve mevcut aboneliği iptal etmez.",
-  "scopeHelp": "Mağaza ortamı bu hesapla eşleşmiyor. TestFlight hesabın için destek al."
+  "scopeHelp": "Mağaza ortamı bu hesapla eşleşmiyor. TestFlight hesabın için destek al.",
+  "finishEditing": "Bitti",
+  "caseCopy": "Başvuru numarasını kopyala",
+  "caseHeading": "Başvuru numarası",
+  "caseConfirm": "Mevcut hesabını yeniden doğrulayıp destek için bir başvuru numarası oluşturmak istiyor musun? Hesaplar birleştirilmez. Satın alma aktarılmaz.",
+  "verifiedDevice": "Bu cihazda doğrulanan plan"
 }
