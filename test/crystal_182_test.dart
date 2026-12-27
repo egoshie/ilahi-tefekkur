@@ -1,3 +1,4 @@
+import 'package:ilahi_tefekkur/features/world/dua_pin_panel.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -26,6 +27,8 @@ class _Feed extends HuzurApiService {
     return pins!();
   }
 
+  @override
+  Future<Map<String,dynamic>> shareStatus(String uid) async => {'state':'ready','credit':'6674cf39-b386-4efd-abaf-0095a15b150f','purpose':'share-v1'};
   int reactions = 0;
   HuzurApiException? refusal;
   String? posted, sentPreview;
@@ -37,7 +40,7 @@ class _Feed extends HuzurApiService {
     required String body,
     required String countryCode,
     required String expectedUid,
-    String? authorPreview,
+    String? creditId, String? authorPreview,
     String? operationId,
   }) async {
     if (offline) throw TimeoutException('offline');
@@ -98,6 +101,7 @@ Widget _shell(Widget child,
     Stream<CompassEvent>? compass}) {
   return ProviderScope(
       overrides: [
+        pinSessionProvider.overrideWithValue(()=> "user"),
         premiumServiceProvider.overrideWith((ref) => _Access(premium)),
         compassStreamProvider.overrideWithValue(compass),
       ],
@@ -174,7 +178,7 @@ void main() {
       await t.tap(send);
       await t.pumpAndSettle();
       expect(t.testTextInput.isVisible, isFalse);
-      expect(find.text(code == 403 ? t9.ownershipHelp : t9.submissionConflict),
+      expect(find.text(code == 403 ? t9.accessRestricted : t9.submissionConflict),
           findsOneWidget);
       expect(find.text(draft), findsOneWidget);
       final close = find.byKey(const ValueKey('dua-close'));
@@ -522,7 +526,7 @@ void main() {
     await t.pumpAndSettle();
     const draft = 'Kabul olmasını dilerim';
     await t.enterText(find.byType(TextField), draft);
-    final send = find.text('Duanı paylaş');
+    final send = find.text('Duayı paylaş');
     await t.ensureVisible(send);
     await t.tap(send);
     await t.pumpAndSettle();
@@ -564,7 +568,7 @@ void main() {
       expect(find.text('Test dua'), findsOneWidget);
       expect(find.text('2 saat önce'), findsOneWidget);
       expect(find.text('Dua yaz'),
-          role == 'premium' ? findsOneWidget : findsNothing);
+          role == 'guest' ? findsNothing : findsOneWidget);
       await t.ensureVisible(find.text('Âmin  ·  2'));
       await t.tap(find.text('Âmin  ·  2'));
       await t.pump();
@@ -572,12 +576,12 @@ void main() {
       final allowed = role == 'free' || role == 'premium';
       expect(api.reactions, allowed ? 1 : 0);
       if (allowed) expect(find.text('Âmin  ·  3'), findsOneWidget);
-      if (role == 'premium') {
+      if (allowed) {
         await t.ensureVisible(find.text('Dua yaz'));
         await t.tap(find.text('Dua yaz'));
         await t.pumpAndSettle();
         expect(find.byType(TextField), findsOneWidget);
-        final send = find.text('Duanı paylaş');
+        final send = find.text('Duayı paylaş');
         await t.ensureVisible(send);
         await t.tap(send);
         await t.pumpAndSettle();

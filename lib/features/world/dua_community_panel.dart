@@ -5,7 +5,7 @@ import '../../l10n/geography.dart';
 import '../../l10n/language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'dua_share_actions.dart';
 import '../../core/theme/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,8 +14,6 @@ import '../../core/services/huzur_api_service.dart';
 import 'dua_pin_panel.dart';
 import '../profile/display_name.dart';
 import '../../core/services/app_startup_service.dart';
-import '../../core/services/pricing_and_premium_service.dart';
-import '../paywall/liquid_glass_paywall.dart';
 
 // Display only the two server mask formats. Never derive initials from
 // the prayer, a public id, a device profile or a raw response field.
@@ -78,7 +76,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
 
   bool _loading = true;
   bool _sending = false;
-  bool _checkingPremium = false;
+  bool _openingComposer = false;
   bool _restrictionLoading = true;
   Map<String, dynamic>? _communityRestriction;
   bool _loadFailed = false, _accessFailed = false;
@@ -327,7 +325,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
 
   Future<void> _openDuaComposer() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    if (_checkingPremium || _sending) {
+    if (_openingComposer || _sending) {
       return;
     }
 
@@ -341,32 +339,13 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       return;
     }
 
-    setState(() => _checkingPremium = true);
+    setState(() => _openingComposer = true);
 
     try {
-      final premium = ref.read(premiumServiceProvider.notifier);
-
-      // First check the locally verified StoreKit 2 entitlement.
-      final hasAppleEntitlement =
-          await premium.ensureStoreKitPremiumAccess().timeout(_limit);
-      if (!mounted) return;
-
-      if (_communityRestriction != null) {
-        _message(appText.accessRestricted);
-        return;
-      }
-      if (!hasAppleEntitlement ||
-          ref.read(premiumServiceProvider).accountUid != widget.uid) {
-        await LiquidGlassPaywallSheet.show(context);
-        return;
-      }
-
-      // Premium yetkisi Apple StoreKit 2 tarafından cihazda
-      // doğrulandı. Burada ikinci bir Firebase Premium kontrolü yok.
-      // Dua API'si Firebase Auth ve App Check ile korunmaya devam eder.
+      final owner = widget.uid!;
+      if (ref.read(pinSessionProvider)() != owner) return;
       final pending = await DuaSubmission(widget.uid!).read();
-      if (!mounted ||
-          ref.read(premiumServiceProvider).accountUid != widget.uid) {
+      if (!mounted || ref.read(pinSessionProvider)() != widget.uid) {
         return;
       }
       _uncertain = pending != null && pending['rejected'] != true;
@@ -394,11 +373,18 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         },
       );
       _composerRoute = null;
+      if (mounted &&
+          !_sending &&
+          !_uncertain &&
+          widget.uid == owner &&
+          ref.read(pinSessionProvider)() == owner) {
+        await DuaSubmission(owner).saveDraft(_draft, 'TR');
+      }
     } catch (error) {
-      _message(appText.couldNotVerifyPremiumTryAgain);
-      debugPrint('Huzur Dua Premium kontrolü: ${error.runtimeType}');
+      _message(appText.submissionService);
+      debugPrint('Huzur Dua: ${error.runtimeType}');
     } finally {
-      if (mounted) setState(() => _checkingPremium = false);
+      if (mounted) setState(() => _openingComposer = false);
     }
   }
 
@@ -645,34 +631,52 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                                           color: Color(0xffffc4b8),
                                           height: 1.45))),
                             const SizedBox(height: 17),
-                            FilledButton.icon(
-                              onPressed: _sending
-                                  ? null
-                                  : () => _createPost(sheetContext, refresh),
-                              icon: _sending
-                                  ? const SizedBox(
-                                      width: 17,
-                                      height: 17,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: CrystalInk.night,
-                                      ),
-                                    )
-                                  : const Icon(Icons.send_rounded, size: 17),
-                              label: Text(_sending
-                                  ? context.l10n.sharing
-                                  : _uncertain
-                                      ? context.l10n.submissionCheck
-                                      : context.l10n.postPrayer),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: _gold,
-                                foregroundColor: CrystalInk.night,
-                                minimumSize: const Size(double.infinity, 52),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(15),
+                            if (!_uncertain)
+                              DuaShareActions(
+                                  uid: widget.uid!,
+                                  api: _api,
+                                  draft: () => _draft,
+                                  current: () =>
+                                      mounted &&
+                                      _attached &&
+                                      _composerRoute?.isCurrent == true &&
+                                      _communityRestriction == null &&
+                                      ref.read(pinSessionProvider)() ==
+                                          widget.uid,
+                                  confirm: (id) => _createPost(
+                                      sheetContext, refresh,
+                                      credit: id),
+                                  cancel: () => _dismissComposer(sheetContext),
+                                  sending: _sending)
+                            else
+                              FilledButton.icon(
+                                onPressed: _sending
+                                    ? null
+                                    : () => _createPost(sheetContext, refresh),
+                                icon: _sending
+                                    ? const SizedBox(
+                                        width: 17,
+                                        height: 17,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: CrystalInk.night,
+                                        ),
+                                      )
+                                    : const Icon(Icons.send_rounded, size: 17),
+                                label: Text(_sending
+                                    ? context.l10n.sharing
+                                    : _uncertain
+                                        ? context.l10n.submissionCheck
+                                        : context.l10n.postPrayer),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: _gold,
+                                  foregroundColor: CrystalInk.night,
+                                  minimumSize: const Size(double.infinity, 52),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
                                 ),
                               ),
-                            ),
                           ],
                         )))),
           ]),
@@ -681,8 +685,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     );
   }
 
-  Future<void> _createPost(
-      BuildContext sheetContext, StateSetter refresh) async {
+  Future<void> _createPost(BuildContext sheetContext, StateSetter refresh,
+      {String? credit}) async {
     if (_sending || !mounted) return;
     FocusScope.of(sheetContext).unfocus();
     final body = _draft.trim();
@@ -709,13 +713,12 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     });
 
     try {
-      // The API reads local entitlements without requesting a signed proof.
       // A late moderation decision still takes precedence over publishing.
       if (_communityRestriction != null) {
         throw const HuzurApiException('Restricted',
             apiCode: 'community_restricted');
       }
-      if (ref.read(premiumServiceProvider).accountUid != widget.uid) {
+      if (ref.read(pinSessionProvider)() != widget.uid) {
         throw const HuzurApiException('Session', statusCode: 401);
       }
       final prefs = await SharedPreferences.getInstance().timeout(_limit);
@@ -729,14 +732,15 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
 
       final uid = widget.uid!;
       await DuaSubmission(uid).send(_api, body, countryCode,
+          creditId: credit,
           authorPreview: _authorPreview,
           current: () =>
               mounted &&
               widget.uid == uid &&
-              ref.read(premiumServiceProvider).accountUid == uid);
+              ref.read(pinSessionProvider)() == uid);
       if (!mounted ||
           widget.uid != uid ||
-          ref.read(premiumServiceProvider).accountUid != uid) {
+          ref.read(pinSessionProvider)() != uid) {
         return;
       }
       _uncertain = false;
@@ -761,24 +765,21 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         if (sheetContext.mounted && _composerRoute?.isCurrent == true) {
           FocusScope.of(sheetContext).unfocus();
         }
-        _composerError = apiError?.isOwnershipIssue == true
-            ? (Platform.isAndroid
-                ? appText.communityLater
-                : appText.ownershipHelp)
-            : switch ((apiError?.apiCode, apiError?.statusCode)) {
-                ('result_unknown', _) => appText.submissionUnknown,
-                ('submission_conflict', _) => appText.submissionConflict,
-                (_, 401) => appText.aiSessionFailed,
-                ('post_rejected', 403) => appText.accessRestricted,
-                (_, 409) => appText.submissionService,
-                ('apple_environment_mismatch', _) => appText.scopeHelp,
-                ('community_restricted', _) => appText.accessRestricted,
-                (_, 403) => appText.couldNotVerifyPremiumAccessFor,
-                (_, 422) => appText.submissionRejected,
-                (_, 429) => appText.hourlyPostingLimitReached,
-                (_, int n) when n >= 500 => appText.submissionService,
-                _ => appText.couldNotShareYourPrayerTry,
-              };
+        _composerError = switch ((apiError?.apiCode, apiError?.statusCode)) {
+          ('credit_required', _) => appText.shareRefresh,
+          (_, 404) => appText.shareUnavailable,
+          ('result_unknown', _) => appText.submissionUnknown,
+          ('submission_conflict', _) => appText.submissionConflict,
+          (_, 401) => appText.aiSessionFailed,
+          ('post_rejected', 403) => appText.accessRestricted,
+          (_, 409) => appText.submissionService,
+          ('community_restricted', _) => appText.accessRestricted,
+          (_, 403) => appText.accessRestricted,
+          (_, 422) => appText.submissionRejected,
+          (_, 429) => appText.hourlyPostingLimitReached,
+          (_, int n) when n >= 500 => appText.submissionService,
+          _ => appText.couldNotShareYourPrayerTry,
+        };
         if (!sheetContext.mounted) _message(_composerError!);
       }
       debugPrint('Huzur dua paylaşımı: ${error.runtimeType}');
@@ -1165,9 +1166,6 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
 
   @override
   Widget build(BuildContext context) {
-    final premium = _signedIn &&
-        ref.watch(premiumServiceProvider
-            .select((s) => s.accountUid == widget.uid && s.isPremium));
     // A draft is local. A slow or unreachable moderation API must not lock it.
     final allowed = _communityRestriction == null;
     final pinnedIds = {for (final pin in _pinned) pin['id']};
@@ -1192,13 +1190,12 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                           style: const TextStyle(
                               fontSize: 18, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 10),
-                      if (!premium)
-                        Text(
-                            _signedIn
-                                ? context.l10n.ameenIsFreePostingRequiresHuzur
-                                : context.l10n.readFreelySignInForAmeen,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white70)),
+                      Text(
+                          _signedIn
+                              ? context.l10n.ameenIsFreePostingRequiresHuzur
+                              : context.l10n.readFreelySignInForAmeen,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white70)),
                       if (_communityRestriction != null)
                         _buildCommunityRestrictionNotice(),
                       if (_accessFailed)
@@ -1211,17 +1208,15 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                           style: FilledButton.styleFrom(
                               backgroundColor: _gold,
                               foregroundColor: const Color(0xff142220)),
-                          onPressed: allowed && !_checkingPremium && !_sending
+                          onPressed: allowed && !_openingComposer && !_sending
                               ? _openDuaComposer
                               : null,
-                          icon: Icon(premium
-                              ? Icons.edit_outlined
-                              : Icons.lock_outline),
-                          label: Text(_checkingPremium
+                          icon: const Icon(Icons.edit_outlined),
+                          label: Text(_openingComposer
                               ? context.l10n.checkingShort
-                              : premium
+                              : _signedIn
                                   ? context.l10n.writeAPrayer
-                                  : context.l10n.shareAPrayerPremium)),
+                                  : context.l10n.signInWithAppleToPost)),
                     ])),
             const SizedBox(height: 18),
             Row(children: [

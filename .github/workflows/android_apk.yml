@@ -1,7 +1,7 @@
-name: Huzur Android 203
+name: Huzur Android 204
 on:
   push:
-    branches: [feature/crystal-203-dua-android]
+    branches: [feature/crystal-204-dua-rewarded]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   apk:
-    if: github.ref == 'refs/heads/feature/crystal-203-dua-android'
+    if: github.ref == 'refs/heads/feature/crystal-204-dua-rewarded'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -34,7 +34,7 @@ jobs:
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          grep -Fx 'version: 1.0.0+203' pubspec.yaml
+          grep -Fx 'version: 1.0.0+204' pubspec.yaml
           echo "Pinned release certificate required. Play products configured: $PLAY_PRESENT" | tee -a "$GITHUB_STEP_SUMMARY"
           flutter pub get
       - name: Validate Firebase Android and Web OAuth configuration
@@ -45,13 +45,9 @@ jobs:
           CONFIG_B64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           set -euo pipefail
-          if [[ -z "$SHA1" || -z "$SHA256" ]]; then
-            echo "Compile only. Certificate pins missing. Signing will stop." >> "$GITHUB_STEP_SUMMARY"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            python3 -I tools/android_release.py config
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
+          : "${SHA1:?ANDROID_CERT_SHA1}" "${SHA256:?ANDROID_CERT_SHA256}" "${CONFIG_B64:?ANDROID_GOOGLE_SERVICES_JSON_BASE64}"
+          python3 -I tools/android_release.py config
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Build universal release without a debug signing key
         env:
           MONTH: ${{ vars.PLAY_MONTHLY_ID }}
@@ -61,14 +57,14 @@ jobs:
           set -euo pipefail
           if [[ "${{ steps.config.outputs.ready }}" == true ]]; then
             # Independent Flutter/Gradle output trees, pinned to one certificate.
-            flutter build apk --release --build-number=203 --dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io \
+            flutter build apk --release --build-number=204 --dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io \
               --dart-define=PLAY_MONTHLY_ID="$MONTH" \
               --dart-define=PLAY_ANNUAL_ID="$YEAR" --dart-define=PLAY_LIFETIME_ID="$LIFE"
             cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/first.apk"
             flutter clean
             flutter pub get
           fi
-          flutter build apk --release --build-number=203 --dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io \
+          flutter build apk --release --build-number=204 --dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io \
             --dart-define=PLAY_MONTHLY_ID="$MONTH" \
             --dart-define=PLAY_ANNUAL_ID="$YEAR" --dart-define=PLAY_LIFETIME_ID="$LIFE"
           sdk=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
@@ -80,7 +76,7 @@ jobs:
             grep -aFq 'https://185.246.113.16.nip.io' "$RUNNER_TEMP/$abi.so"
           done
           "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
-          grep -F "package: name='com.ilahi.tefekkur' versionCode='203' versionName='1.0.0'" "$RUNNER_TEMP/badging"
+          grep -F "package: name='com.ilahi.tefekkur' versionCode='204' versionName='1.0.0'" "$RUNNER_TEMP/badging"
       - name: Require persistent Android signing identity and verify signed APK
         env:
           READY: ${{ steps.config.outputs.ready }}
@@ -93,10 +89,9 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          if [[ "$READY" != true || -z "$KS_B64" || -z "$STORE_PASSWORD" || -z "$ALIAS" || -z "$KEY_PASSWORD" ]]; then
-            echo "::error::Persistent Android release keystore, certificate pins and Firebase OAuth configuration required. No APK published."
-            exit 1
-          fi
+          test "$READY" = true
+          : "${KS_B64:?ANDROID_KEYSTORE_BASE64}" "${STORE_PASSWORD:?ANDROID_STORE_PASSWORD}"
+          : "${KEY_PASSWORD:?ANDROID_KEY_PASSWORD}" "${ALIAS:?ANDROID_KEY_ALIAS}"
           dir=$(mktemp -d "$RUNNER_TEMP/huzur.XXXXXXXX")
           trap 'rm -f "$dir/key" "$dir/cert" "$dir/report"; rmdir "$dir"' EXIT
           printf '%s' "$KS_B64" | base64 --decode > "$dir/key"
@@ -111,20 +106,21 @@ jobs:
             python3 -I tools/android_release.py apk "$dir/report"
           }
           sign_checked "$RUNNER_TEMP/first.apk" "$RUNNER_TEMP/first-signed.apk" > "$RUNNER_TEMP/first-signers"
-          sign_checked "$apk" Huzur-v203.apk > "$RUNNER_TEMP/final-signers"
+          sign_checked "$apk" Huzur-v204.apk > "$RUNNER_TEMP/final-signers"
           cmp "$RUNNER_TEMP/first-signers" "$RUNNER_TEMP/final-signers"
-          echo 'Two clean outputs verified against the pinned Android release certificate' >> "$GITHUB_STEP_SUMMARY"
+          echo 'com.ilahi.tefekkur · 1.0.0 (204) · Two clean outputs verified against the pinned Android release certificate' >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/final-signers" >> "$GITHUB_STEP_SUMMARY"
-          aapt dump badging Huzur-v203.apk > "$RUNNER_TEMP/signed"
-          grep -F "package: name='com.ilahi.tefekkur' versionCode='203' versionName='1.0.0'" "$RUNNER_TEMP/signed"
+          aapt dump badging Huzur-v204.apk > "$RUNNER_TEMP/signed"
+          grep -F "package: name='com.ilahi.tefekkur' versionCode='204' versionName='1.0.0'" "$RUNNER_TEMP/signed"
       - uses: actions/upload-artifact@v4
         id: upload
         with:
-          name: Huzur-v203
-          path: Huzur-v203.apk
+          name: Huzur-v204
+          path: Huzur-v204.apk
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
       - run: |
-          echo "[Huzur-v203.apk](${{ steps.upload.outputs.artifact-url }}) · $GITHUB_SHA · 14 days · $(stat -c %s Huzur-v203.apk) bytes" >> "$GITHUB_STEP_SUMMARY"
-          sha256sum Huzur-v203.apk >> "$GITHUB_STEP_SUMMARY"
+          echo "[Huzur-v204.apk](${{ steps.upload.outputs.artifact-url }}) · $GITHUB_SHA · 14 days · $(stat -c %s Huzur-v204.apk) bytes" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK SHA-256" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum Huzur-v204.apk >> "$GITHUB_STEP_SUMMARY"

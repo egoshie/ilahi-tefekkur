@@ -315,6 +315,7 @@ class NotificationAndWidgetService {
       return await _nativeChannel.invokeMethod<bool>(
             'enableHourlyLockScreenVerse',
             {
+              'ayahKey':verse?.ayahKey??key,
               'arabic': verse?.arabicShort ?? pinned!.text,
               'translation':
                   verse?.meaning(language) ?? pinned!.meaning(language),

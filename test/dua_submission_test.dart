@@ -17,7 +17,7 @@ class Api extends HuzurApiService {
       {required String body,
       required String countryCode,
       required String expectedUid,
-      String? authorPreview,
+      String? creditId, String? authorPreview,
       String? operationId}) async {
     preview = authorPreview;
     operations.add(operationId);

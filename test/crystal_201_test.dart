@@ -126,7 +126,7 @@ void main() {
         (text.privacyPolicy, text.privacySummary),
         (text.termsOfUse, text.termsSummary)
       ]) {
-        await t.ensureVisible(find.text(label));
+        await _reveal(t, label);
         await t.pumpAndSettle();
         await t.tap(find.text(label));
         await t.pumpAndSettle();
@@ -144,7 +144,7 @@ void main() {
         (t) async {
       await t.pumpWidget(_app('ar', LegalDocument(privacy: privacy)));
       await t.pumpAndSettle();
-      expect(find.textContaining('1.0.0+203'), findsOneWidget);
+      expect(find.textContaining('1.0.0+204'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(t.takeException(), isNull);
     });

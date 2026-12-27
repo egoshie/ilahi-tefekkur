@@ -4,15 +4,15 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 def read(p):
     return (ROOT / p).read_text()
 
-class Release203(unittest.TestCase):
+class Release204(unittest.TestCase):
     def test_targets(self):
-        self.assertIn('version: 1.0.0+203', read('pubspec.yaml'))
+        self.assertIn('version: 1.0.0+204', read('pubspec.yaml'))
         for name in ['build_ios_ipa','crystal_ios_compile_check','huzur_validation','android_apk']:
-            self.assertIn('feature/crystal-203-dua-android', read('.github/workflows/'+name+'.yml'))
+            self.assertIn('feature/crystal-204-dua-rewarded', read('.github/workflows/'+name+'.yml'))
         for name in ['build_ios_ipa','crystal_ios_compile_check','android_apk']:
             self.assertIn('--dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io', read('.github/workflows/'+name+'.yml'))
         self.assertIn("BACKEND_RELEASE = '199.99.99'", read('tools/check_pin_readiness.py'))
-        self.assertIn("IOS_BUILD = '203'", read('tools/check_pin_readiness.py'))
+        self.assertIn("IOS_BUILD = '204'", read('tools/check_pin_readiness.py'))
     def test_android_release(self):
         package = 'com.ilahi.tefekkur'
         self.assertIn('applicationId "'+package+'"', read('android/app/build.gradle'))
@@ -26,7 +26,7 @@ class Release203(unittest.TestCase):
         self.assertIn('apksigner verify',workflow)
         self.assertNotIn('keytool -genkeypair',workflow)
         self.assertIn('ANDROID_KEYSTORE_BASE64',workflow)
-        self.assertIn('Huzur-v203.apk',workflow)
+        self.assertIn('Huzur-v204.apk',workflow)
         self.assertIn('steps.upload.outputs.artifact-url',workflow)
         profile=read('lib/features/profile/profile_screen.dart')
         self.assertNotIn('signInWithProvider(GoogleAuthProvider())',profile)

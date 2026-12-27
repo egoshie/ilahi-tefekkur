@@ -632,16 +632,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }).toList();
   }
 
-  // The composer must never sync, export a receipt or ask Apple for a restore.
-  static Future<bool> localPostingAccess(String uid) async {
-    if (!Platform.isIOS || AppStartupService.currentUid != uid) return false;
-    final rows = await _nativeEntitlements();
-    return AppStartupService.currentUid == uid &&
-        activeRow(rows, DateTime.now()) != null;
-  }
-
-  // A plan chosen for the UI is not necessarily bound to the Firebase
-  // account posting a prayer. Export proofs only on purchase or explicit restore.
+  // Export signed proof only on purchase or explicit restoration.
   static Future<List<Map<Object?, Object?>>> communityProof(
       String expectedUid) async {
     if (!Platform.isIOS || AppStartupService.currentUid != expectedUid) {

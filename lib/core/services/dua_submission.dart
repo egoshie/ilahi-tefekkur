@@ -60,11 +60,37 @@ class DuaSubmission {
     }
   }
 
+  // The same per-user record doubles as an editable draft, but a pending
+  // receipt always wins over text edits, including late sheet disposal.
+  Future<void> saveDraft(String body, String country) async {
+    final prefs = await _prefs;
+    final prior = await read();
+    if (_sending.contains(uid) || (prior != null && prior['rejected'] != true)) {
+      return;
+    }
+    if (body.trim().isEmpty) {
+      await clear();
+      return;
+    }
+    if (!await prefs.setString(
+        _key,
+        jsonEncode({
+          'body': body,
+          'country': country,
+          'id': _id(),
+          'rejected': true
+        }))) {
+      throw StateError('draft storage');
+    }
+  }
+
   static const uncertain =
       HuzurApiException('receipt', apiCode: 'result_unknown');
 
   Future<void> send(HuzurApiService api, String body, String country,
-      {String? authorPreview, required bool Function() current}) async {
+      {String? authorPreview,
+      String? creditId,
+      required bool Function() current}) async {
     if (!_sending.add(uid)) {
       throw const HuzurApiException('busy', apiCode: 'pending');
     }
@@ -80,6 +106,7 @@ class DuaSubmission {
       if (pending != null) {
         if (body != pending['body']) throw uncertain;
         country = pending['country'];
+        creditId = pending['credit'] as String?;
         // Never upgrade a previous anonymous submission on recovery.
         authorPreview = pending['authorPreview'] as String?;
         final Map<String, dynamic> prior;
@@ -105,6 +132,7 @@ class DuaSubmission {
             'body': body,
             'country': country,
             'id': id,
+            if (creditId != null) 'credit': creditId,
             if (authorPreview != null) 'authorPreview': authorPreview
           }))) {
         await prefs.reload();
@@ -117,6 +145,7 @@ class DuaSubmission {
             countryCode: country,
             expectedUid: uid,
             authorPreview: authorPreview,
+            creditId: creditId,
             operationId: id);
         if (!acknowledged(result)) throw uncertain;
         await clear();
@@ -129,7 +158,7 @@ class DuaSubmission {
         // A refusal before publication or a definite validation rejection.
         // A refused request may be edited even after a route change.
         // Keep the text, but never reuse the ID for an edited submission.
-        if (pending == null && current()) {
+        if (current()) {
           if (!await prefs.setString(
               _key,
               jsonEncode({

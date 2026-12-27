@@ -5,19 +5,29 @@
     android:layout_height="wrap_content"
     android:background="@drawable/glass_widget_bg"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="10dp">
+
+    <TextView
+        android:id="@+id/widget_reference"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:gravity="end"
+        android:text="— Duhâ, 3"
+        android:textColor="#F2DEB2"
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/widget_badge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="İLAHİ TEFEKKÜR • SAATLİK KISA AYET"
-        android:textColor="#00FF87"
+        android:textColor="#EAD2A3"
         android:textSize="10sp"
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/widget_arabic"
+        android:id="@+id/widget_arabic" android:ellipsize="end" android:maxLines="1" android:textDirection="rtl"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
@@ -28,7 +38,7 @@
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/widget_translation"
+        android:id="@+id/widget_translation" android:ellipsize="end" android:maxLines="1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
@@ -37,13 +47,4 @@
         android:textSize="14sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/widget_reference"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:gravity="end"
-        android:text="— Duhâ, 3"
-        android:textColor="#00E5FF"
-        android:textSize="11sp" />
 </LinearLayout>

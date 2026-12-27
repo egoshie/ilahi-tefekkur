@@ -115,13 +115,14 @@ class ReleaseTests(unittest.TestCase):
         self.assertLess(proof.index("matchesCommunityEntitlement("), proof.index("return publish()"))
         self.assertEqual(proof.count("publish()"), 1)
         post = api.split("postingHeaders(String uid)", 1)[1].split("// Only a refusal",1)[0]
-        self.assertIn("playStatus(uid)", post)
-        self.assertIn("['verified'] == true",post)
-        self.assertIn("await PremiumServiceNotifier.localPostingAccess(uid)",post)
-        self.assertIn("if (!active)",post)
+        self.assertIn("_accountHeaders(expectedUid: uid)",post)
+        for forbidden in ("playStatus(", "localPostingAccess", "PremiumService", "isPremium"):
+            self.assertNotIn(forbidden,post)
+        self.assertIn("creditId: creditId",post)
+        self.assertIn("X-Huzur-Share-Credit",api)
         self.assertIn("await postingHeaders(expectedUid!)",api)
-        self.assertEqual(post.count("_duaAuthenticatedPost("), 1)
-        self.assertEqual(post.count('"/v1/dua/posts"'), 1)
+        self.assertEqual(post.count("_duaAuthenticatedPost("), 3)
+        self.assertEqual(post.count("$_share/posts"), 1)
         for call in ["syncPurchases(", "communityProof(", "verifyPremiumTransaction(", "publishWithCommunityProof("]:
             self.assertNotIn(call,post)
         self.assertEqual(swift.count("try await AppStore.sync()"), 1)

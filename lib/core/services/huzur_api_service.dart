@@ -237,15 +237,17 @@ class HuzurApiService {
     String? expectedUid,
     String? operationId,
     String? authorPreview,
+    String? creditId,
   }) async {
-    final headers = path == '/v1/dua/posts'
+    final headers = path.startsWith('$_share/')
         ? await postingHeaders(expectedUid!)
         : await _accountHeaders(expectedUid: expectedUid);
     if (authorPreview != null &&
-        path == '/v1/dua/posts' &&
+        path == '$_share/posts' &&
         RegExp(r'^[0-9a-f]{64}$').hasMatch(authorPreview)) {
       headers['X-Huzur-Author-Preview'] = authorPreview;
     }
+    if (creditId != null) headers["X-Huzur-Share-Credit"] = creditId;
     if (operationId != null) headers['Idempotency-Key'] = operationId;
 
     if (body != null) {
@@ -291,7 +293,7 @@ class HuzurApiService {
 
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
-      if (path == '/v1/dua/posts') throw DuaSubmission.uncertain;
+      if (path == '$_share/posts') throw DuaSubmission.uncertain;
       throw const HuzurApiException("Sunucudan geçersiz yanıt alındı.");
     }
     return decoded;
@@ -464,24 +466,17 @@ class HuzurApiService {
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   }
 
-  // StoreKit authorizes device access. The server independently checks the
-  // previously verified UID, environment, owner and current validity on write.
+  static const _share = '/v1/dua/sharing';
   @protected
-  Future<Map<String, String>> postingHeaders(String uid) async {
-    await AppStartupService.ensureFirebaseReady()
-        .timeout(const Duration(seconds: 12));
-    final active = Platform.isAndroid
-        ? (await playStatus(uid))['verified'] == true
-        : await PremiumServiceNotifier.localPostingAccess(uid);
-    if (AppStartupService.currentUid != uid) {
-      throw const HuzurApiException('Session', statusCode: 401);
-    }
-    if (!active) {
-      throw const HuzurApiException('Inactive',
-          statusCode: 403, apiCode: 'inactive_plan');
-    }
-    return _accountHeaders(expectedUid: uid);
-  }
+  Future<Map<String, String>> postingHeaders(String uid) =>
+      _accountHeaders(expectedUid: uid);
+
+  Future<Map<String, dynamic>> shareStatus(String uid) =>
+      _duaAuthenticatedPost('$_share/status', expectedUid: uid);
+  Future<Map<String, dynamic>> checkShare(
+          String uid, String body, String country, {bool reserve = false}) =>
+      _duaAuthenticatedPost(reserve ? '$_share/ad' : '$_share/check',
+          expectedUid: uid, body: {'body': body, 'country_code': country});
 
   Future<Map<String, dynamic>> createDuaPost({
     required String body,
@@ -489,9 +484,11 @@ class HuzurApiService {
     required String expectedUid,
     String? operationId,
     String? authorPreview,
+    String? creditId,
   }) async {
     return _duaAuthenticatedPost(
-      "/v1/dua/posts",
+      '$_share/posts',
+      creditId: creditId,
       expectedUid: expectedUid,
       body: {"body": body, "country_code": countryCode},
       operationId: operationId,

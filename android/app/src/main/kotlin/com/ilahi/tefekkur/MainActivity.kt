@@ -23,11 +23,37 @@ class MainActivity : FlutterActivity() {
             RecitationService.bridge.clear()
             stopService(Intent(this,RecitationService::class.java))
         }
+        verseBridge?.setMethodCallHandler(null)
+        verseBridge=null
         super.onDestroy()
+    }
+
+    private var verseBridge: MethodChannel? = null
+    private fun selected(intent: Intent?): String? =
+        intent?.takeIf { it.action == VerseWidgetProvider.OPEN }
+            ?.getStringExtra("ayahKey")?.takeIf { it.matches(Regex("[0-9]{1,3}:[0-9]{1,3}")) }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        selected(intent)?.let {
+            setIntent(intent)
+            verseBridge?.invokeMethod("verseChanged", null)
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        HourlyVerseReceiver.cleanLegacy(applicationContext)
+        verseBridge = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.ilahi.tefekkur/verse").also { bridge ->
+            bridge.setMethodCallHandler { call, response ->
+                if(call.method!="take") response.notImplemented()
+                else {
+                    val key = selected(intent)
+                    intent?.removeExtra("ayahKey")
+                    response.success(key)
+                }
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.ilahi.tefekkur/google")
             .setMethodCallHandler { call, reply ->
                 if (call.method == "credential") google.request(reply) else reply.notImplemented()
@@ -143,7 +169,9 @@ class MainActivity : FlutterActivity() {
 
                         val prefs = getSharedPreferences("ilahi_widget_prefs", Context.MODE_PRIVATE)
                         val pinned = call.argument<String>("source") == "pinned"
+                        synchronized(VerseWidgetProvider::class.java) {
                         prefs.edit()
+                            .putString("ayahKey",call.argument<String>("ayahKey"))
                             .putBoolean("enabled", true)
                             .putString("language", call.argument<String>("language") ?: "tr")
                             .putBoolean("pinned", pinned)
@@ -158,6 +186,7 @@ class MainActivity : FlutterActivity() {
                         VerseWidgetProvider.pushUpdateAll(applicationContext)
 
                         HourlyVerseReceiver.schedule(applicationContext, !pinned)
+                        }
                         result.success(true)
                     }
                     "stopHourlyLockScreenVerse" -> {

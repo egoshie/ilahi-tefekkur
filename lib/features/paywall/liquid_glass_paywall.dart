@@ -1,3 +1,5 @@
+import '../world/dua_community_screen.dart';
+import '../profile/profile_screen.dart';
 import '../../core/theme/crystal_ink.dart';
 import 'dart:io';
 import '../../core/services/huzur_api_service.dart';
@@ -108,7 +110,7 @@ class _LiquidGlassPaywallSheetState
       final page =
           await http.get(Uri.parse(url)).timeout(const Duration(seconds: 6));
       if (!sheet.mounted) return;
-      if (page.statusCode != 200 || !page.body.contains('1.0.0+203')) {
+      if (page.statusCode != 200 || !page.body.contains('1.0.0+204')) {
         throw StateError('Use release document');
       }
       final opened = await _nativeChannel.invokeMethod<bool>(
@@ -162,705 +164,458 @@ class _LiquidGlassPaywallSheetState
                     ? context.l10n.lifetimeAccess
                     : context.l10n.premiumName;
 
+    final t = context.l10n;
+    final lifetime = premium.isPremium &&
+        premium.activePlanId == PremiumServiceNotifier.kLifetimeId;
+    final message = premium.statusMessage?.call(t);
+    final plans = <Widget>[
+      if (!premium.catalogLoading &&
+          (!premium.storeAvailable || premium.storeProducts.length < 3)) ...[
+        Text(
+          premium.storeProducts.length == 3
+              ? context.l10n.purchasesRestricted
+              : offer.regionLabel.isEmpty
+                  ? (Platform.isAndroid
+                      ? context.l10n.playUnavailable
+                      : context.l10n.couldNotLoadAppStoreProducts)
+                  : context.l10n.catalogRegionUnavailable(offer.regionLabel),
+          style: const TextStyle(
+              color: CrystalInk.champagne, fontSize: 12, height: 1.4),
+        ),
+        TextButton.icon(
+          key: const ValueKey('retry-store-prices'),
+          onPressed: notifier.reloadCatalog,
+          icon: const Icon(Icons.refresh),
+          label: Text(context.l10n.retry),
+        ),
+      ],
+      _buildPlanCard(
+        id: 'monthly',
+        product: premium.storeProducts[PremiumServiceNotifier.kMonthlyId],
+        title: context.l10n.monthlyHuzurPremium,
+        price: offer.monthlyPrice ?? missingPrice,
+        subtitle: context.l10n.renewsMonthlyManageAnytime,
+        badge: null,
+        active: premium.isPremium &&
+            premium.activePlanId == PremiumServiceNotifier.kMonthlyId,
+      ),
+      const SizedBox(height: 9),
+      _buildPlanCard(
+        id: 'annual',
+        product: premium.storeProducts[PremiumServiceNotifier.kAnnualId],
+        title: context.l10n.annualHuzurPremium,
+        price: offer.annualPrice ?? missingPrice,
+        subtitle: context.l10n.annualSubscriptionManagedInTheApp,
+        badge: context.l10n.recommended,
+        active: premium.isPremium &&
+            premium.activePlanId == PremiumServiceNotifier.kAnnualId,
+      ),
+      const SizedBox(height: 9),
+      _buildPlanCard(
+        id: 'lifetime',
+        product: premium.storeProducts[PremiumServiceNotifier.kLifetimeId],
+        title: context.l10n.lifetimeAccess,
+        price: offer.lifetimePrice ?? missingPrice,
+        subtitle: context.l10n.onePaymentLifetimeAccess,
+        badge: context.l10n.oneTime,
+        active: premium.isPremium &&
+            premium.activePlanId == PremiumServiceNotifier.kLifetimeId,
+      ),
+      const SizedBox(height: 14),
+      Text(
+          (Platform.isAndroid
+              ? context.l10n.playNotice
+              : context.l10n.renewalNotice),
+          style: const TextStyle(
+              color: Colors.white70, fontSize: 12.5, height: 1.5)),
+      const SizedBox(height: 14),
+    ];
+    Widget heading(String label) => Padding(
+        padding: const EdgeInsets.only(top: 24, bottom: 10),
+        child: Text(label,
+            style: const TextStyle(
+                color: CrystalInk.champagne,
+                fontWeight: FontWeight.w700,
+                fontSize: 16)));
     return DraggableScrollableSheet(
-      initialChildSize: 0.92,
-      minChildSize: 0.68,
-      maxChildSize: 0.97,
-      builder: (context, scrollController) {
-        return GlassContainer(
-          borderRadius: 32,
-          enableBlur: true,
-          blurSigma: 24,
-          goldAccentBorder: true,
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
-          child: SafeArea(
-            top: false,
-            child: ListView(
-              controller: scrollController,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 22),
-              children: [
-                Center(
-                  child: Container(
-                    width: 46,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.34),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(26),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        CrystalInk.graphite,
-                        Color(0xFF101D32),
-                        CrystalInk.night,
-                      ],
-                    ),
-                    border: Border.all(
-                      color: CrystalInk.highlight.withValues(alpha: 0.38),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: CrystalInk.blue.withValues(alpha: 0.12),
-                        blurRadius: 28,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
-                  ),
-                  child: Column(
+        initialChildSize: .94,
+        minChildSize: .66,
+        maxChildSize: .99,
+        builder: (context, scrollController) => DecoratedBox(
+            decoration: const BoxDecoration(
+                color: Color(0xea0b101b),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(34))),
+            child: GlassContainer(
+                borderRadius: 32,
+                enableBlur: true,
+                blurSigma: 16,
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+                child: SafeArea(
+                    top: false,
+                    child: Column(children: [
+                      Container(
+                          width: 34,
+                          height: 4,
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(9),
+                              color: Colors.white30)),
+                      Row(children: [
+                        const Icon(Icons.auto_awesome_outlined,
+                            color: CrystalInk.champagne, size: 21),
+                        const SizedBox(width: 10),
+                        Expanded(
+                            child: Text(t.premiumName,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 22,
+                                    color: Color(0xfffaf3e9)))),
+                        CloseButton(
+                            onPressed: () => Navigator.of(context).maybePop())
+                      ]),
+                      Expanded(
+                          child: ListView(
+                              controller: scrollController,
+                              padding: const EdgeInsets.only(bottom: 28),
+                              children: [
+                            if (premium.isPremium) ...[
+                              const SizedBox(height: 12),
+                              Semantics(
+                                  header: true,
+                                  child: Text(activePlanName,
+                                      style: const TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1.2,
+                                          color: CrystalInk.champagne))),
+                              const SizedBox(height: 5),
+                              Text(
+                                  Platform.isAndroid
+                                      ? t.verifiedPlanOnThisAccount(
+                                          activePlanName)
+                                      : t.verifiedDevice,
+                                  style: const TextStyle(
+                                      color: Colors.white70, height: 1.45)),
+                            ] else
+                              Text(t.paywallIntro,
+                                  style: const TextStyle(
+                                      color: Colors.white70, height: 1.5)),
+                            if (message != null)
+                              Padding(
+                                  padding: const EdgeInsets.only(top: 14),
+                                  child: Semantics(
+                                      liveRegion: true,
+                                      child: Text(message,
+                                          style: const TextStyle(
+                                              height: 1.5,
+                                              color: CrystalInk.champagne)))),
+                            if (!lifetime) ...[
+                              heading(t.chooseYourPlan),
+                              ...plans,
+                              FilledButton(
+                                  style: FilledButton.styleFrom(
+                                      minimumSize: const Size(44, 52),
+                                      backgroundColor: CrystalInk.champagne,
+                                      foregroundColor: CrystalInk.night),
+                                  onPressed: premium.isLoading ||
+                                          selectedPlanAlreadyActive ||
+                                          !canBuy
+                                      ? null
+                                      : () async {
+                                          final tier = _selectedTier;
+                                          if (tier == 'lifetime') {
+                                            final accepted = await showDialog<
+                                                    bool>(
+                                                context: context,
+                                                builder: (ctx) => AlertDialog(
+                                                      scrollable: true,
+                                                      title: Text(ctx
+                                                          .l10n.lifetimeAccess),
+                                                      content: Text(ctx.l10n
+                                                          .lifetimeRenewalWarning),
+                                                      actions: [
+                                                        TextButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                    ctx, false),
+                                                            child: Text(ctx
+                                                                .l10n.cancel)),
+                                                        FilledButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                    ctx, true),
+                                                            child: Text(ctx.l10n
+                                                                .getHuzurPremium)),
+                                                      ],
+                                                    ));
+                                            if (accepted != true || !mounted) {
+                                              return;
+                                            }
+                                          }
+                                          if (premium.accountUid !=
+                                              ref
+                                                  .read(premiumServiceProvider)
+                                                  .accountUid) {
+                                            return;
+                                          }
+                                          final link = ref
+                                              .read(_purchaseLink)
+                                              .asData
+                                              ?.value;
+                                          await notifier.activatePlan(tier,
+                                              accountToken: link?.token,
+                                              tokenOwner: link?.uid);
+                                        },
+                                  child: Text(
+                                      premium.isLoading
+                                          ? t.checkingShort
+                                          : selectedPlanAlreadyActive
+                                              ? activePlanName
+                                              : !canBuy
+                                                  ? missingPrice
+                                                  : premium.isPremium
+                                                      ? t.changePlan
+                                                      : t.getHuzurPremium,
+                                      textAlign: TextAlign.center))
+                            ],
+                            const SizedBox(height: 12),
+                            Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  TextButton(
+                                      onPressed: premium.isLoading
+                                          ? null
+                                          : () => notifier.restorePurchases(),
+                                      child: Text(t.restorePurchases)),
+                                  if (premium.accountUid != null)
+                                    TextButton(
+                                        onPressed: premium.isLoading
+                                            ? null
+                                            : () => Navigator.of(context).push(
+                                                MaterialPageRoute<void>(
+                                                    builder: (_) => Scaffold(
+                                                        backgroundColor:
+                                                            CrystalInk.night,
+                                                        appBar: AppBar(
+                                                            title: Text(t
+                                                                .purchaseSupport)),
+                                                        body: ProfileScreen(
+                                                            supportFor: premium
+                                                                .accountUid)))),
+                                        child: Text(t.purchaseSupport)),
+                                  if (premium.isPremium)
+                                    TextButton(
+                                        onPressed: premium.isLoading
+                                            ? null
+                                            : notifier.manageAppleSubscriptions,
+                                        child: Text(Platform.isAndroid
+                                            ? 'Google Play'
+                                            : t.manageApplePlans))
+                                ]),
+                            heading(t.freeForEveryone),
+                            GlassContainer(
+                                borderRadius: 23,
+                                goldAccentBorder: true,
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(children: [
+                                        const Icon(
+                                            Icons.volunteer_activism_outlined,
+                                            color: CrystalInk.champagne),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                            child: Text(t.shareAPrayerShort,
+                                                style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 18,
+                                                    fontWeight:
+                                                        FontWeight.bold)))
+                                      ]),
+                                      const SizedBox(height: 10),
+                                      Text(t.ameenIsFreePostingRequiresHuzur,
+                                          style: const TextStyle(
+                                              color: Colors.white,
+                                              height: 1.45)),
+                                      const SizedBox(height: 6),
+                                      Text(t.shareSeparate,
+                                          style: const TextStyle(
+                                              color: Colors.white70,
+                                              height: 1.4)),
+                                      const SizedBox(height: 12),
+                                      OutlinedButton.icon(
+                                          onPressed: () => Navigator.of(context)
+                                              .push(MaterialPageRoute<void>(
+                                                  builder: (_) =>
+                                                      const DuaCommunityScreen())),
+                                          icon: const Icon(Icons.arrow_forward),
+                                          label: Text(t.shareAPrayerShort))
+                                    ])),
+                            _buildBenefitCard(
+                              Icons.auto_stories_rounded,
+                              context.l10n.huzurStoryStudio,
+                              context.l10n.createSaveAndShareVersesAnd,
+                            ),
+                            _buildBenefitCard(
+                              Icons.widgets_rounded,
+                              context.l10n.lockScreenVerseWidget,
+                              context.l10n.seeTheHourlyVerseOrA,
+                            ),
+                            _buildBenefitCard(
+                              Icons.spa_rounded,
+                              context.l10n.guideToTheNamesOfAllah,
+                              context.l10n.exploreTheNamesOfAllahIn,
+                            ),
+                            heading(t.includedWithHuzurPremium),
+                            _buildBenefitCard(
+                              Icons.menu_book_rounded,
+                              context.l10n.scripturesAndComparativeStudy,
+                              context.l10n.exploreOldTestamentBooksNewTestament,
+                            ),
+                            _buildBenefitCard(
+                              Icons.headphones_rounded,
+                              context.l10n.unlimitedRecitation,
+                              context.l10n.theFirstThreeListensAreFree,
+                            ),
+                            _buildBenefitCard(
+                              Icons.repeat_rounded,
+                              context.l10n.personalDhikrCounters,
+                              context.l10n.createThreeCustomCountersForFree,
+                            ),
+                            _buildBenefitCard(
+                              Icons.school_rounded,
+                              context.l10n.hifzProSmartCalendar,
+                              context.l10n.scheduledReviewsBasedOnYourProgress,
+                            ),
+                            _buildBenefitCard(
+                              Icons.insights_rounded,
+                              context.l10n.dhikrProAdvancedStatistics,
+                              context.l10n.reportsForAndDaysAndHistory,
+                            ),
+                            _buildBenefitCard(
+                                Icons.filter_vintage_outlined,
+                                context.l10n.rewardTitle,
+                                context.l10n.rewardBenefit),
+                            if (lifetime) ...[heading(t.catalogOnly), ...plans],
+                            const Divider(),
+                            Wrap(alignment: WrapAlignment.center, children: [
+                              TextButton(
+                                  onPressed: () =>
+                                      _showLegalModal(context, isPrivacy: true),
+                                  child: Text(t.privacyPolicy)),
+                              TextButton(
+                                  onPressed: () => _showLegalModal(context,
+                                      isPrivacy: false),
+                                  child: Text(t.termsOfUse)),
+                            ])
+                          ]))
+                    ])))));
+  }
+
+  Widget _buildBenefitCard(IconData icon, String title, String description) =>
+      Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon, size: 20, color: CrystalInk.champagne),
+            const SizedBox(width: 12),
+            Expanded(
+                child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 46,
-                            height: 46,
-                            decoration: BoxDecoration(
-                              color:
-                                  CrystalInk.highlight.withValues(alpha: 0.13),
-                              borderRadius: BorderRadius.circular(15),
-                              border: Border.all(
-                                color: CrystalInk.highlight
-                                    .withValues(alpha: 0.36),
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.auto_awesome_rounded,
-                              color: CrystalInk.highlight,
-                              size: 25,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  context.l10n.huzurPremium,
-                                  style: const TextStyle(
-                                    color: CrystalInk.highlight,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 2.0,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  context.l10n.everythingInHuzur,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.35,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: context.l10n.closeLabel,
-                            onPressed: () => Navigator.of(context).maybePop(),
-                            icon: const Icon(Icons.close_rounded,
-                                color: Colors.white70),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 17),
-                      Text(
-                        context.l10n.exploreAndListenWithoutLimitsGet,
-                        style: const TextStyle(
-                          color: Color(0xDDEEEEEE),
-                          fontSize: 13,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 15),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          _buildHeroPill(
-                              Icons.block_rounded, context.l10n.adFree),
-                          _buildHeroPill(Icons.all_inclusive_rounded,
-                              context.l10n.unlimitedAccess),
-                          _buildHeroPill(
-                              Icons.lock_rounded,
-                              Platform.isAndroid
-                                  ? "Google Play"
-                                  : context.l10n.securePaymentViaApple),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Container(
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF14283A).withValues(alpha: 0.82),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: CrystalInk.highlight.withValues(alpha: 0.22),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.auto_awesome,
-                          color: CrystalInk.champagne, size: 25),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.huzurFaithAssistantCaption,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              context.l10n
-                                  .threeFreeQuestionsPremiumIncludesUnlimited,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 11.5,
-                                height: 1.4,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.check_circle_rounded,
-                          color: CrystalInk.blue, size: 20),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  context.l10n.chooseYourPlan,
-                  style: const TextStyle(
-                    color: CrystalInk.champagne,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                if (!premium.catalogLoading &&
-                    (!premium.storeAvailable ||
-                        premium.storeProducts.length < 3)) ...[
-                  Text(
-                    premium.storeProducts.length == 3
-                        ? context.l10n.purchasesRestricted
-                        : offer.regionLabel.isEmpty
-                            ? (Platform.isAndroid
-                                ? context.l10n.playUnavailable
-                                : context.l10n.couldNotLoadAppStoreProducts)
-                            : context.l10n
-                                .catalogRegionUnavailable(offer.regionLabel),
-                    style: const TextStyle(
-                        color: CrystalInk.champagne, fontSize: 12, height: 1.4),
-                  ),
-                  TextButton.icon(
-                    key: const ValueKey('retry-store-prices'),
-                    onPressed: notifier.reloadCatalog,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(context.l10n.retry),
-                  ),
-                ],
-                _buildPlanCard(
-                  id: 'monthly',
-                  product:
-                      premium.storeProducts[PremiumServiceNotifier.kMonthlyId],
-                  title: context.l10n.monthlyHuzurPremium,
-                  price: offer.monthlyPrice ?? missingPrice,
-                  subtitle: context.l10n.renewsMonthlyManageAnytime,
-                  badge: null,
-                  active: premium.isPremium &&
-                      premium.activePlanId == PremiumServiceNotifier.kMonthlyId,
-                ),
-                const SizedBox(height: 9),
-                _buildPlanCard(
-                  id: 'annual',
-                  product:
-                      premium.storeProducts[PremiumServiceNotifier.kAnnualId],
-                  title: context.l10n.annualHuzurPremium,
-                  price: offer.annualPrice ?? missingPrice,
-                  subtitle: context.l10n.annualSubscriptionManagedInTheApp,
-                  badge: context.l10n.recommended,
-                  active: premium.isPremium &&
-                      premium.activePlanId == PremiumServiceNotifier.kAnnualId,
-                ),
-                const SizedBox(height: 9),
-                _buildPlanCard(
-                  id: 'lifetime',
-                  product:
-                      premium.storeProducts[PremiumServiceNotifier.kLifetimeId],
-                  title: context.l10n.lifetimeAccess,
-                  price: offer.lifetimePrice ?? missingPrice,
-                  subtitle: context.l10n.onePaymentLifetimeAccess,
-                  badge: context.l10n.oneTime,
-                  active: premium.isPremium &&
-                      premium.activePlanId ==
-                          PremiumServiceNotifier.kLifetimeId,
-                ),
-                const SizedBox(height: 14),
-                Text(
-                    (Platform.isAndroid
-                        ? context.l10n.playNotice
-                        : context.l10n.renewalNotice),
-                    style: const TextStyle(
-                        color: Colors.white70, fontSize: 12.5, height: 1.5)),
-                const SizedBox(height: 14),
-                if (premium.statusMessage != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      premium.statusMessage!(context.l10n),
-                      textAlign: TextAlign.center,
+                  Text(title,
                       style: const TextStyle(
-                        color: CrystalInk.champagne,
-                        fontSize: 11.5,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                if (premium.isPremium)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      Platform.isAndroid
-                          ? '${context.l10n.verifiedDevice} · $activePlanName'
-                          : context.l10n
-                              .verifiedPlanOnThisAccount(activePlanName),
-                      textAlign: TextAlign.center,
+                          color: Colors.white, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 3),
+                  Text(description,
                       style: const TextStyle(
-                        color: CrystalInk.blue,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                GlassContainer(
-                  goldAccentBorder: true,
-                  emeraldGlow: true,
-                  borderRadius: 20,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  onTap: premium.isLoading ||
-                          selectedPlanAlreadyActive ||
-                          !canBuy
-                      ? null
-                      : () async {
-                          final tier = _selectedTier;
-                          if (tier == 'lifetime') {
-                            final accepted = await showDialog<bool>(
-                                context: context,
-                                builder: (ctx) => AlertDialog(
-                                      scrollable: true,
-                                      title: Text(ctx.l10n.lifetimeAccess),
-                                      content:
-                                          Text(ctx.l10n.lifetimeRenewalWarning),
-                                      actions: [
-                                        TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(ctx, false),
-                                            child: Text(ctx.l10n.cancel)),
-                                        FilledButton(
-                                            onPressed: () =>
-                                                Navigator.pop(ctx, true),
-                                            child:
-                                                Text(ctx.l10n.getHuzurPremium)),
-                                      ],
-                                    ));
-                            if (accepted != true || !mounted) return;
-                          }
-                          if (premium.accountUid !=
-                              ref.read(premiumServiceProvider).accountUid) {
-                            return;
-                          }
-                          final link = ref.read(_purchaseLink).asData?.value;
-                          await notifier.activatePlan(tier,
-                              accountToken: link?.token, tokenOwner: link?.uid);
-                        },
-                  child: Center(
-                    child: premium.isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: CrystalInk.highlight,
-                            ),
-                          )
-                        : Text(
-                            !canBuy && !selectedPlanAlreadyActive
-                                ? !premium.catalogLoading &&
-                                        premium.storeProducts
-                                            .containsKey(selectedStoreId)
-                                    ? (Platform.isAndroid
-                                        ? context.l10n.playUnavailable
-                                        : context.l10n.appStoreUnavailable)
-                                    : missingPrice
-                                : premium.isPremium
-                                    ? (selectedPlanAlreadyActive
-                                        ? context.l10n.activeOnYourAccount
-                                        : context.l10n.changePlan)
-                                    : context.l10n.getHuzurPremium,
-                            style: const TextStyle(
-                              color: CrystalInk.highlight,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                  ),
-                ),
-                const SizedBox(height: 9),
-                if (premium.isPremium) ...[
-                  OutlinedButton.icon(
-                    onPressed: premium.isLoading
-                        ? null
-                        : notifier.manageAppleSubscriptions,
-                    icon: const Icon(Icons.settings_outlined),
-                    label: Text(Platform.isAndroid
-                        ? "Google Play"
-                        : context.l10n.manageApplePlans),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                GlassContainer(
-                  borderRadius: 16,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  onTap: premium.isLoading
-                      ? null
-                      : () => notifier.restorePurchases(),
-                  child: Center(
-                    child: Text(
-                      context.l10n.restorePurchases,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GlassContainer(
-                        borderRadius: 14,
-                        emeraldGlow: true,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 11, horizontal: 8),
-                        onTap: () => _showLegalModal(context, isPrivacy: true),
-                        child: Center(
-                          child: Text(
-                            context.l10n.privacyPolicy,
-                            style: const TextStyle(
-                                color: CrystalInk.champagne,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: GlassContainer(
-                        borderRadius: 14,
-                        goldAccentBorder: true,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 11, horizontal: 8),
-                        onTap: () => _showLegalModal(context, isPrivacy: false),
-                        child: Center(
-                          child: Text(
-                            context.l10n.termsOfUse,
-                            style: const TextStyle(
-                                color: CrystalInk.highlight,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 22),
-                Text(
-                  context.l10n.includedWithHuzurPremium,
-                  style: const TextStyle(
-                    color: CrystalInk.champagne,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _buildBenefitCard(
-                  Icons.menu_book_rounded,
-                  context.l10n.scripturesAndComparativeStudy,
-                  context.l10n.exploreOldTestamentBooksNewTestament,
-                ),
-                _buildBenefitCard(
-                  Icons.headphones_rounded,
-                  context.l10n.unlimitedRecitation,
-                  context.l10n.theFirstThreeListensAreFree,
-                ),
-                _buildBenefitCard(
-                  Icons.public_rounded,
-                  context.l10n.shareAPrayerShort,
-                  context.l10n.premiumPrayerBenefit,
-                ),
-                _buildBenefitCard(
-                  Icons.repeat_rounded,
-                  context.l10n.personalDhikrCounters,
-                  context.l10n.createThreeCustomCountersForFree,
-                ),
-                _buildBenefitCard(
-                  Icons.school_rounded,
-                  context.l10n.hifzProSmartCalendar,
-                  context.l10n.scheduledReviewsBasedOnYourProgress,
-                ),
-                _buildBenefitCard(
-                  Icons.insights_rounded,
-                  context.l10n.dhikrProAdvancedStatistics,
-                  context.l10n.reportsForAndDaysAndHistory,
-                ),
-                _buildBenefitCard(Icons.filter_vintage_outlined,
-                    context.l10n.rewardTitle, context.l10n.rewardBenefit),
-                const SizedBox(height: 18),
-                Text(
-                  context.l10n.freeForEveryone,
-                  style: const TextStyle(
-                    color: CrystalInk.blue,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _buildBenefitCard(
-                  Icons.auto_stories_rounded,
-                  context.l10n.huzurStoryStudio,
-                  context.l10n.createSaveAndShareVersesAnd,
-                ),
-                _buildBenefitCard(
-                  Icons.widgets_rounded,
-                  context.l10n.lockScreenVerseWidget,
-                  context.l10n.seeTheHourlyVerseOrA,
-                ),
-                _buildBenefitCard(
-                  Icons.spa_rounded,
-                  context.l10n.guideToTheNamesOfAllah,
-                  context.l10n.exploreTheNamesOfAllahIn,
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  context.l10n.readingAllSurahsPrayerTimesAnd,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: Colors.white54, fontSize: 10.5, height: 1.5),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
+                          color: Colors.white70, height: 1.45, fontSize: 13))
+                ]))
+          ]));
 
-  Widget _buildHeroPill(IconData icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: CrystalInk.highlight, size: 13),
-          const SizedBox(width: 5),
-          Flexible(
-              child: Text(label,
-                  style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700))),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBenefitCard(IconData icon, String title, String description) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0B1A29).withValues(alpha: 0.78),
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 37,
-            height: 37,
-            decoration: BoxDecoration(
-              color: CrystalInk.champagne.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: CrystalInk.champagne, size: 19),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 3),
-                Text(description,
-                    style: const TextStyle(
-                        color: Colors.white60, fontSize: 10.8, height: 1.4)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 7),
-          const Icon(Icons.check_circle_rounded,
-              color: Color(0xFF64D6B3), size: 17),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPlanCard({
-    required String id,
-    required StoreKitPrice? product,
-    required String title,
-    required String price,
-    required String subtitle,
-    required String? badge,
-    required bool active,
-  }) {
-    final isSelected = _selectedTier == id;
-    final appleName = product?.displayName.trim() ?? '';
+  Widget _buildPlanCard(
+      {required String id,
+      required StoreKitPrice? product,
+      required String title,
+      required String price,
+      required String subtitle,
+      required String? badge,
+      required bool active}) {
+    final store = ref.watch(premiumServiceProvider);
+    final readOnly = store.isPremium &&
+        store.activePlanId == PremiumServiceNotifier.kLifetimeId;
+    final selected = readOnly ? active : _selectedTier == id;
+    final name = product?.displayName.trim() ?? '';
     final detail = product?.description.trim() ?? '';
-
-    return GlassContainer(
-      goldAccentBorder: isSelected,
-      emeraldGlow: isSelected,
-      borderRadius: 20,
-      padding: const EdgeInsets.all(14),
-      onTap: ref.read(premiumServiceProvider).isLoading
-          ? null
-          : () {
-              HapticFeedback.selectionClick();
-              setState(() => _selectedTier = id);
-            },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Icon(
-                isSelected
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-                color: isSelected ? CrystalInk.highlight : Colors.white54,
-                size: 20),
-            const Spacer(),
-            if (active)
-              Flexible(
-                  child: Text(context.l10n.activeOnYourAccount,
-                      textAlign: TextAlign.end,
-                      style: const TextStyle(
-                          color: CrystalInk.blue,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700))),
-          ]),
-          const SizedBox(height: 8),
-          if (badge != null) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 3,
-              ),
-              decoration: BoxDecoration(
-                color: CrystalInk.highlight.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(8),
+    return Semantics(
+        selected: selected,
+        button: !readOnly,
+        child: AnimatedContainer(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 180),
+            decoration: BoxDecoration(
+                color: selected
+                    ? const Color(0x25f2dabc)
+                    : const Color(0x0affffff),
+                borderRadius: BorderRadius.circular(19),
                 border: Border.all(
-                  color: CrystalInk.highlight,
-                  width: 0.8,
-                ),
-              ),
-              child: Text(
-                badge,
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: CrystalInk.highlight,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              Text(
-                appleName.isEmpty ? title : appleName,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                price,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: CrystalInk.champagne,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          if (detail.isNotEmpty && detail != subtitle && detail != appleName)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(detail,
-                  style: const TextStyle(fontSize: 12, color: Colors.white70)),
-            ),
-          Text(
-            subtitle,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.white70,
-            ),
-          ),
-        ],
-      ),
-    );
+                    color: selected ? CrystalInk.champagne : Colors.white10)),
+            child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                    borderRadius: BorderRadius.circular(19),
+                    onTap: readOnly || store.isLoading
+                        ? null
+                        : () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _selectedTier = id);
+                          },
+                    child: Padding(
+                        padding: const EdgeInsets.all(13),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(children: [
+                                if (!readOnly) ...[
+                                  Icon(
+                                      selected
+                                          ? Icons.radio_button_checked
+                                          : Icons.radio_button_off,
+                                      size: 19,
+                                      color: selected
+                                          ? CrystalInk.champagne
+                                          : Colors.white54),
+                                  const SizedBox(width: 10)
+                                ],
+                                Expanded(
+                                    child: Text(name.isEmpty ? title : name,
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 15)))
+                              ]),
+                              const SizedBox(height: 6),
+                              Text(price,
+                                  style: const TextStyle(
+                                      color: CrystalInk.champagne,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18)),
+                              if (active)
+                                Text(context.l10n.verifiedDevice,
+                                    style: const TextStyle(
+                                        color: CrystalInk.champagne)),
+                              Text(detail.isEmpty ? subtitle : detail,
+                                  style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12.5,
+                                      height: 1.35)),
+                              if (detail.isNotEmpty && detail != subtitle)
+                                Text(subtitle,
+                                    style: const TextStyle(
+                                        color: Colors.white70, fontSize: 12.5))
+                            ]))))));
   }
 
   void _showLegalModal(

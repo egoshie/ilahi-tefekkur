@@ -1,4 +1,7 @@
 import 'l10n/language.dart';
+import 'dart:io' show Platform;
+import 'core/services/scripture_library.dart';
+import 'features/sacred_texts/mushaf_reader.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -88,10 +91,36 @@ class LiquidRootShell extends ConsumerStatefulWidget {
 
 class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
   int _currentIndex = 0;
+  static const _verse=MethodChannel('com.ilahi.tefekkur/verse');
+  int _tap=0;
+  Future<void> _takeVerse() async {
+    if(!mounted)return;
+    try{
+      final address=await _verse.invokeMethod<String>('take').timeout(const Duration(seconds:3));
+      if(!mounted||address==null)return;
+      final tap=++_tap;
+      final all=await ScriptureLibrary.quran().timeout(const Duration(seconds:12));
+      final verse=all.where((v)=>'${v.surah}:${v.number}'==address).firstOrNull;
+      if(!mounted||tap!=_tap||verse==null)return;
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>MushafReader(surah:verse.surah,verse:verse.number)));
+    }on MissingPluginException {return;}catch(_){
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.l10n.connectionFailedTryAgain)));
+    }
+  }
+  @override
+  void dispose(){
+    if(Platform.isAndroid) _verse.setMethodCallHandler(null);
+    super.dispose();
+  }
+
 
   @override
   void initState() {
     super.initState();
+    if(Platform.isAndroid){
+      _verse.setMethodCallHandler((c)async{if(c.method=='verseChanged')unawaited(_takeVerse());});
+      WidgetsBinding.instance.addPostFrameCallback((_)=>unawaited(_takeVerse()));
+    }
     // Do not initialize Unity on launch. Invalidate even an A → B → A
     // transition that happens entirely while the native overlay is up.
     ref.listenManual(premiumServiceProvider.select((p) => p.accountUid),

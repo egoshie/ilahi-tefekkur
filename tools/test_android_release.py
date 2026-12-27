@@ -53,7 +53,10 @@ class IdentityTests(unittest.TestCase):
             self.assertIn('android.intent.action.' + event, events)
         receiver = (android / 'kotlin/com/ilahi/tefekkur/HourlyVerseReceiver.kt').read_text()
         self.assertLess(receiver.index('prefs.getBoolean("pinned"'), receiver.index('schedule(context, true)'))
-        self.assertLess(receiver.index('pushUpdateAll'), receiver.index('POST_NOTIFICATIONS'))
+        self.assertIn("pushUpdateAll",receiver)
+        self.assertIn("cancel(777)",receiver)
+        for old in ("POST_NOTIFICATIONS", ".notify(", "cancelAll", "NotificationCompat"):
+            self.assertNotIn(old,receiver)
         swift = (root / 'ios/HuzurWidget/HuzurWidget.swift').read_text()
         for family in ['.accessoryRectangular','.accessoryInline','.systemSmall','.systemMedium']:
             self.assertIn(family, swift)

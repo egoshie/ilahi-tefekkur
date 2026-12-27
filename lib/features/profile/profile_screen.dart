@@ -24,7 +24,8 @@ import '../../core/services/huzur_api_service.dart';
 import '../ai_huzur/ai_privacy_consent.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, this.session});
+  const ProfileScreen({super.key, this.session, this.supportFor});
+  final String? supportFor;
   final Stream<User?>? session;
 
   @override
@@ -38,6 +39,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _busy = false;
   String? _consentUid;
   Future<bool>? _consentFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    final uid = widget.supportFor;
+    if (uid != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) _support(uid);
+      });
+    }
+  }
 
   UserInfo? _appleInfo(User user) {
     for (final info in user.providerData) {

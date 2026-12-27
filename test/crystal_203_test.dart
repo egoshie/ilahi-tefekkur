@@ -48,9 +48,10 @@ void main() {
       addTearDown(api.close);
       final proof = masked ? 'f' * 64 : null;
       await DuaSubmission('first').send(api, 'Test message', 'TR',
-          current: () => true, authorPreview: proof);
+          current: () => true,creditId: '6674cf39-b386-4efd-abaf-0095a15b150f', authorPreview: proof);
       expect(calls.single.method, 'POST');
-      expect(calls.single.url.path, '/v1/dua/posts');
+      expect(calls.single.headers['X-Huzur-Share-Credit'],'6674cf39-b386-4efd-abaf-0095a15b150f');
+      expect(calls.single.url.path, '/v1/dua/sharing/posts');
       expect(calls.single.headers['X-Huzur-Author-Preview'], proof);
       expect(calls.single.headers['Idempotency-Key'], isNotEmpty);
       expect(jsonDecode(calls.single.body),

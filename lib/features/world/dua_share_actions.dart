@@ -1,0 +1,235 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/services/dua_submission.dart';
+import '../../core/services/huzur_api_service.dart';
+import '../../core/services/quran_rewarded_ad_service.dart';
+import '../../l10n/language.dart';
+import '../rewards/rewarded_ad_preferences.dart';
+
+typedef ShareVideo = Future<RewardedAdOutcome> Function(
+    bool Function() valid, Future<String> Function() reserve);
+final shareVideoProvider = Provider<ShareVideo>((_) => (valid, reserve) =>
+    QuranRewardedAdService.showReward(
+        stillEligible: valid,
+        readyToPresent: () =>
+            valid() &&
+            WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+        // Native bridge sets customRewardString once. Purpose lives at the server.
+        reservePin: reserve));
+
+class DuaShareActions extends ConsumerStatefulWidget {
+  const DuaShareActions(
+      {super.key,
+      required this.uid,
+      required this.api,
+      required this.current,
+      required this.draft,
+      required this.confirm,
+      required this.cancel,
+      required this.sending});
+  final String uid;
+  final HuzurApiService api;
+  final bool Function() current;
+  final String Function() draft;
+  final Future<void> Function(String) confirm;
+  final VoidCallback cancel;
+  final bool sending;
+  @override
+  ConsumerState<DuaShareActions> createState() => _DuaShareActionsState();
+}
+
+class _DuaShareActionsState extends ConsumerState<DuaShareActions>
+    with WidgetsBindingObserver {
+  bool _busy = false, _enabled = false;
+  String? _state, _credit, _message;
+  int _tries = 0;
+  Timer? _poll;
+  bool get valid => mounted && widget.current();
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (valid) unawaited(_load());
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        valid &&
+        !_busy &&
+        !widget.sending) {
+      unawaited(_load());
+    }
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void _apply(Map<String, dynamic> data) {
+    if (data['purpose'] != 'share-v1' ||
+        !const ['ready', 'pending', 'available'].contains(data['state'])) {
+      throw const FormatException();
+    }
+    final credit = data['credit'];
+    if (data['state'] == 'ready' &&
+        (credit is! String ||
+            !RegExp(r'^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$')
+                .hasMatch(credit))) {
+      throw const FormatException();
+    }
+    _state = data['state'];
+    _credit = _state == 'ready' ? credit as String : null;
+  }
+
+  Future<void> _load(
+      {bool watch = false, bool preference = false, bool poll = false}) async {
+    if (_busy || widget.sending || !valid) return;
+    final t = context.l10n;
+    if (watch && (_state != 'available' || !_enabled)) return;
+    if (!poll) _tries = 0;
+    _poll?.cancel();
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      if (preference) {
+        await showRewardedAdPreferences(context, stillCurrent: () => mounted);
+        if (!valid) return;
+      }
+      final api = widget.api, uid = widget.uid;
+      if (watch) {
+        if (!mounted) return;
+        FocusScope.of(context).unfocus();
+        final body = widget.draft().trim();
+        if (body.length < 8 || body.length > 500) {
+          _message = body.length < 8
+              ? t.enterAtLeastCharacters
+              : t.yourPrayerCanContainUpTo;
+          return;
+        }
+        final prefs = await SharedPreferences.getInstance()
+            .timeout(const Duration(seconds: 5));
+        final country = prefs.getString('huzur_world_country_code') ?? 'TR';
+        if (!valid) return;
+        await DuaSubmission(uid).saveDraft(body, country);
+        if (!valid) return;
+        _apply(await api.checkShare(uid, body, country));
+        bool eligible() => valid && widget.draft().trim() == body;
+        if (!eligible() || _state != 'available') return;
+        final shown = await ref.read(shareVideoProvider)(eligible, () async {
+          if (!eligible()) throw StateError('session');
+          final resp = await api.checkShare(uid, body, country, reserve: true);
+          if (!eligible() ||
+              resp['purpose'] != 'share-v1' ||
+              resp['placement'] != QuranRewardedAdService.activePlacementId ||
+              resp['state'] != 'reserved' ||
+              resp['sid'] is! String ||
+              !RegExp(r'^[0-9a-f]{48}$').hasMatch(resp['sid'])) {
+            throw StateError('reservation');
+          }
+          return resp['sid'] as String;
+        });
+        if (!valid) return;
+        if (shown.result != RewardedAdResult.earned) {
+          _message = shown.result == RewardedAdResult.dismissed
+              ? t.shareSkipped
+              : t.shareNoAd;
+        }
+      }
+      // Even an earned SDK event never grants credit or publishes content.
+      final data = await api.shareStatus(uid);
+      if (!valid) return;
+      _apply(data);
+      if (_credit != null) {
+        _message = null;
+        return;
+      }
+      _enabled = await QuranRewardedAdService.adsAllowed()
+          .timeout(const Duration(seconds: 4));
+    } catch (e) {
+      _state = null;
+      _credit = null;
+      _message = switch (e is HuzurApiException ? e.statusCode : 0) {
+        401 => t.aiSessionFailed,
+        403 => t.accessRestricted,
+        422 => t.submissionRejected,
+        429 => t.hourlyPostingLimitReached,
+        _ => t.shareUnavailable
+      };
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      if (valid && _state == 'pending' && _tries++ < 6) {
+        _poll = Timer(Duration(seconds: _tries * 2), () {
+          if (valid) unawaited(_load(poll: true));
+        });
+      }
+    }
+  }
+
+  Future<void> _confirm() async {
+    final credit = _credit;
+    if (!valid || credit == null || _busy || widget.sending) return;
+    setState(() => _busy = true);
+    try {
+      await widget.confirm(credit);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      if (valid && !widget.sending) await _load();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final ready = _state == 'ready',
+        can = _state == 'available',
+        busy = _busy || widget.sending;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Semantics(
+          liveRegion: true,
+          child: Text(
+              ready
+                  ? t.shareReady
+                  : _state == 'pending'
+                      ? t.sharePending
+                      : t.shareRule,
+              style: const TextStyle(height: 1.45, color: Colors.white))),
+      if (_message != null)
+        Text(_message!, style: const TextStyle(color: Color(0xffffddaa))),
+      if (can && !_enabled) Text(t.adPreferencesBody(t.disabledLabel)),
+      const SizedBox(height: 10),
+      FilledButton(
+          onPressed: busy
+              ? null
+              : ready
+                  ? _confirm
+                  : () => _load(
+                      watch: can && _enabled, preference: can && !_enabled),
+          style: FilledButton.styleFrom(
+              minimumSize: const Size(44, 50),
+              backgroundColor: const Color(0xffe8cca0),
+              foregroundColor: const Color(0xff101823)),
+          child: Text(widget.sending
+              ? t.sharing
+              : busy
+                  ? t.checkingShort
+                  : ready
+                      ? t.postPrayer
+                      : can
+                          ? (_enabled ? t.shareOne : t.enableAds)
+                          : t.retry)),
+      TextButton(
+          onPressed: widget.sending ? null : widget.cancel,
+          child: Text(t.cancel))
+    ]);
+  }
+}
