@@ -123,7 +123,11 @@ class BuildTests(unittest.TestCase):
                          "state": "READY_TO_SUBMIT", "inAppPurchaseType": "NON_CONSUMABLE"}}]
             return [{"attributes": {}, "relationships": {"territory": {"data": {"id": "TUR"}}}}]
 
-        def record(key, path, params, version, single):
+        def record(key, path, params, version, single=False):
+            if path.endswith("Localizations"):
+                self.assertFalse(single)
+                self.assertEqual(version, "v1" if path.startswith("subscriptions/") else "v2")
+                return {"data":[{"attributes":{"locale":"tr","description":"Reklamsız Dua Bırak"}}]}
             self.assertTrue(single)
             if path.endswith("iapPriceSchedule"):
                 return {"data": {"id": "prices"}}
@@ -135,6 +139,8 @@ class BuildTests(unittest.TestCase):
             apple.catalog(None, "app")
         self.assertEqual(output.getvalue().count("TUR unconfirmed"), 3)
         self.assertEqual(output.getvalue().count("TUR True"), 3)
+        self.assertEqual(output.getvalue().count("prayer mention True ad-free mention True"), 3)
+        self.assertNotIn("Reklamsız Dua Bırak",output.getvalue())
 
     def test_cursor_history_checks_later_builds_without_following_remote_url(self):
         resource = "apps/1/buildUploads"

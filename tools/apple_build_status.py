@@ -255,6 +255,25 @@ def catalog(key, bundle):
         sub = group is not None
         route = ("subscriptions/" if sub else "inAppPurchases/") + row["id"]
         api = "v1" if sub else "v2"
+        # Audit current public copy without logging descriptions, receipts or customer data.
+        # The current text cannot establish historical entitlements.
+        relation = "subscriptionLocalizations" if sub else "inAppPurchaseLocalizations"
+        try:
+            texts = document(key, route + "/" + relation, {"limit": 100}, version=api)
+            if texts.get("links", {}).get("next"):
+                raise SystemExit("Product metadata has additional pages")
+            for localized in texts["data"]:
+                info = localized["attributes"]
+                language = info.get("locale", "")
+                if not re.fullmatch(r"[A-Za-z-]{2,16}", language):
+                    raise SystemExit("Unexpected product locale")
+                body = " ".join(str(info.get(k, "")) for k in ("description", "name")).casefold()
+                print("Product wording", pid, language, "prayer mention",
+                      any(term in body for term in ("dua", "prayer", "دعاء", "أدعية")),
+                      "ad-free mention", any(term in body for term in
+                      ("reklamsız", "ad-free", "ad free", "without ads", "بدون إعلانات")))
+        except SystemExit as exc:
+            errors.append(str(exc))
         availability = "subscriptionAvailability" if sub else "inAppPurchaseAvailability"
         try:
             avail = document(key, route + "/" + availability,

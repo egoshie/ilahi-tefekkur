@@ -41,6 +41,19 @@ class IdentityTests(unittest.TestCase):
         self.assertIn('cmp "$RUNNER_TEMP/first-signers" "$RUNNER_TEMP/final-signers"', flow)
         self.assertLess(flow.index('cmp "$RUNNER_TEMP/first-signers"'), flow.index('actions/upload-artifact'))
 
+    def test_verified_certificate_comes_from_each_signed_apk(self):
+        root = Path(__file__).resolve().parents[1]
+        flow = (root / '.github/workflows/android_apk.yml').read_text()
+        check = (root / 'tools/VerifiedApkSigner.java').read_text()
+        self.assertIn('tools/VerifiedApkSigner.java "$output" "$dir/cert"', flow)
+        self.assertIn('apksigner verify --verbose --print-certs "$output"',flow)
+        self.assertIn('new ApkVerifier.Builder(new File(args[0])).build().verify()',check)
+        self.assertIn('MessageDigest.isEqual(der, Files.readAllBytes(Path.of(args[1])))',check)
+        self.assertIn('getSignerCertificates().size() != 1',check)
+        self.assertIn('isVerifiedUsingV3Scheme()',check)
+        self.assertIn('isVerifiedUsingV2Scheme()',check)
+        self.assertIn('android debug',check)
+
     def test_widget_update_and_lock_screen_contract(self):
         root = Path(__file__).resolve().parents[1]
         android = root / 'android/app/src/main'

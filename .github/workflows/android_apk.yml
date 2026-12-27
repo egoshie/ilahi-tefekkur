@@ -99,10 +99,13 @@ jobs:
           keytool -exportcert -keystore "$dir/key" -alias "$ALIAS" -storepass:env STORE_PASSWORD -file "$dir/cert"
           python3 -I tools/android_release.py cert "$dir/cert"
           apk=build/app/outputs/flutter-apk/app-release.apk
+          sdk_jar="$(dirname "$(command -v apksigner)")/lib/apksigner.jar"
+          test -s "$sdk_jar"
           sign_checked() {
             local input="$1" output="$2"
-            apksigner sign --ks "$dir/key" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$output" "$input"
-            apksigner verify --verbose --print-certs "$output" > "$dir/report"
+            apksigner sign --v2-signing-enabled true --v3-signing-enabled true --ks "$dir/key" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$output" "$input"
+            apksigner verify --verbose --print-certs "$output" > /dev/null
+            java -cp "$sdk_jar" tools/VerifiedApkSigner.java "$output" "$dir/cert" > "$dir/report"
             python3 -I tools/android_release.py apk "$dir/report"
           }
           sign_checked "$RUNNER_TEMP/first.apk" "$RUNNER_TEMP/first-signed.apk" > "$RUNNER_TEMP/first-signers"
