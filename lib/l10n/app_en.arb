@@ -925,6 +925,8 @@
   "shareSkipped": "The ad was not completed. Nothing was posted.",
   "shareNoAd": "No ad available. Please try later.",
   "shareRefresh": "Check your credit again. Your draft is saved.",
+  "duaAdsPaused": "Ads for sharing and pinning prayers are temporarily paused on iOS. You can still write a prayer, save a draft and say Ameen.",
+  "duaAdsCheckFailed": "We couldn’t check the ad service. Check your connection and try again.",
   "shareUnavailable": "Posting is unavailable on this device. Retry later or get help in Profile.",
   "sharePrivacy": "Huzur checks the draft and country code before an ad. A random session code links the Unity reward. No prayer, name or account ID is sent to Unity. Your verified credit stays on your account. Only your final confirmation publishes the post.",
   "paywallIntro": "Uninterrupted recitation, advanced study and expanded access to Huzur Intelligence.",

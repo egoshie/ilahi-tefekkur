@@ -633,6 +633,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                             const SizedBox(height: 17),
                             if (!_uncertain)
                               DuaShareActions(
+                                  key: ValueKey(widget.uid),
                                   uid: widget.uid!,
                                   api: _api,
                                   draft: () => _draft,
@@ -1288,7 +1289,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         backgroundColor: Colors.transparent,
         builder: (ctx) {
           _pinRoute = ModalRoute.of<void>(ctx);
-          return DuaPinPanel(api: _api, uid: uid, postId: id);
+          return DuaPinPanel(
+              key: ValueKey(uid), api: _api, uid: uid, postId: id);
         },
       );
       if (mounted) await _loadPosts(background: true);

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/dua_submission.dart';
@@ -45,6 +46,8 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
   bool _busy = false, _enabled = false;
   String? _state, _credit, _message;
   int _tries = 0;
+  bool _refreshOnResume = false;
+  int _foreground = 0;
   Timer? _poll;
   bool get valid => mounted && widget.current();
   @override
@@ -58,11 +61,14 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed &&
-        valid &&
-        !_busy &&
-        !widget.sending) {
-      unawaited(_load());
+    if (state != AppLifecycleState.resumed) {
+      _foreground++;
+    } else if (valid && !widget.sending) {
+      if (_busy) {
+        _refreshOnResume = true;
+      } else {
+        unawaited(_load());
+      }
     }
   }
 
@@ -89,11 +95,20 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
     _credit = _state == 'ready' ? credit as String : null;
   }
 
+  Future<void> _check(String uid) async {
+    final generation = _foreground;
+    await widget.api.requireDuaAds(uid, pin: false);
+    if (!valid || widget.uid != uid || generation != _foreground) {
+      throw DuaAdsBlocked.unavailable;
+    }
+  }
+
   Future<void> _load(
       {bool watch = false, bool preference = false, bool poll = false}) async {
     if (_busy || widget.sending || !valid) return;
     final t = context.l10n;
     if (watch && (_state != 'available' || !_enabled)) return;
+    _refreshOnResume = false;
     if (!poll) _tries = 0;
     _poll?.cancel();
     setState(() {
@@ -106,6 +121,8 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
         if (!valid) return;
       }
       final api = widget.api, uid = widget.uid;
+      await _check(uid);
+      if (!valid || widget.uid != uid) return;
       if (watch) {
         if (!mounted) return;
         FocusScope.of(context).unfocus();
@@ -123,10 +140,18 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
         await DuaSubmission(uid).saveDraft(body, country);
         if (!valid) return;
         _apply(await api.checkShare(uid, body, country));
-        bool eligible() => valid && widget.draft().trim() == body;
+        bool eligible() =>
+            valid && widget.uid == uid && widget.draft().trim() == body;
         if (!eligible() || _state != 'available') return;
         final shown = await ref.read(shareVideoProvider)(eligible, () async {
           if (!eligible()) throw StateError('session');
+          await _check(uid);
+          if (!eligible() ||
+              (defaultTargetPlatform == TargetPlatform.iOS &&
+                  WidgetsBinding.instance.lifecycleState !=
+                      AppLifecycleState.resumed)) {
+            throw StateError('Inactive share request');
+          }
           final resp = await api.checkShare(uid, body, country, reserve: true);
           if (!eligible() ||
               resp['purpose'] != 'share-v1' ||
@@ -139,6 +164,8 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
           return resp['sid'] as String;
         });
         if (!valid) return;
+        await _check(uid);
+        if (!valid || widget.uid != uid) return;
         if (shown.result != RewardedAdResult.earned) {
           _message = shown.result == RewardedAdResult.dismissed
               ? t.shareSkipped
@@ -158,16 +185,26 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
     } catch (e) {
       _state = null;
       _credit = null;
-      _message = switch (e is HuzurApiException ? e.statusCode : 0) {
-        401 => t.aiSessionFailed,
-        403 => t.accessRestricted,
-        422 => t.submissionRejected,
-        429 => t.hourlyPostingLimitReached,
-        _ => t.shareUnavailable
+      _message = switch (e) {
+        DuaAdsBlocked.paused => t.duaAdsPaused,
+        DuaAdsBlocked.unavailable => t.duaAdsCheckFailed,
+        HuzurApiException(statusCode: 503, serverDetail: 'share_unavailable') =>
+          t.duaAdsPaused,
+        _ => switch (e is HuzurApiException ? e.statusCode : 0) {
+            401 => t.aiSessionFailed,
+            403 => t.accessRestricted,
+            422 => t.submissionRejected,
+            429 => t.hourlyPostingLimitReached,
+            _ => t.shareUnavailable
+          }
       };
     } finally {
       if (mounted) setState(() => _busy = false);
-      if (valid && _state == 'pending' && _tries++ < 6) {
+      if (valid &&
+          _refreshOnResume &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        unawaited(_load());
+      } else if (valid && _state == 'pending' && _tries++ < 6) {
         _poll = Timer(Duration(seconds: _tries * 2), () {
           if (valid) unawaited(_load(poll: true));
         });
@@ -180,7 +217,10 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
     if (!valid || credit == null || _busy || widget.sending) return;
     setState(() => _busy = true);
     try {
-      await widget.confirm(credit);
+      await _check(widget.uid);
+      if (valid && _credit == credit) await widget.confirm(credit);
+    } on DuaAdsBlocked {
+      // Refresh below; a ready credit stays on the server.
     } finally {
       if (mounted) setState(() => _busy = false);
       if (valid && !widget.sending) await _load();

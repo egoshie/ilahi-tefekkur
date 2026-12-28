@@ -1,7 +1,6 @@
 name: Huzur Android 204
 on:
-  push:
-    branches: [feature/crystal-204-dua-rewarded]
+  # Android releases remain manual while iOS 204 is being tested.
   workflow_dispatch:
 permissions:
   contents: read

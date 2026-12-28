@@ -4,7 +4,8 @@ import "dart:io";
 
 import "package:firebase_app_check/firebase_app_check.dart";
 import "package:firebase_auth/firebase_auth.dart";
-import 'package:flutter/foundation.dart' show protected;
+import 'package:flutter/foundation.dart'
+    show protected, defaultTargetPlatform, TargetPlatform;
 import "package:http/http.dart" as http;
 
 import 'app_startup_service.dart';
@@ -36,6 +37,8 @@ class HuzurApiException implements Exception {
   String toString() =>
       "HuzurApiException: $message (HTTP $statusCode, $apiCode)";
 }
+
+enum DuaAdsBlocked { paused, unavailable }
 
 class HuzurApiService {
   HuzurApiService({
@@ -467,6 +470,83 @@ class HuzurApiService {
   }
 
   static const _share = '/v1/dua/sharing';
+  // Read every time, independently of feed visibility and of normal ads.
+  // The public phase is never sufficient to identify an iOS pilot.
+  Future<void> requireDuaAds(String uid, {required bool pin}) async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    try {
+      final phase =
+          await _iosSharingPhase().timeout(const Duration(seconds: 6));
+      if (phase == 'off') throw DuaAdsBlocked.paused;
+      // Sharing uses its own authenticated status/check and atomic /ad. Pins
+      // normally have a separate live policy, so consult the account-scoped
+      // sharing endpoint only during the shared pilot, without reserving.
+      if (!pin || phase != 'pilot') return;
+      try {
+        final account =
+            await shareStatus(uid).timeout(const Duration(seconds: 12));
+        if (account['purpose'] != 'share-v1' ||
+            !const ['available', 'pending', 'ready']
+                .contains(account['state'])) {
+          throw DuaAdsBlocked.unavailable;
+        }
+      } on HuzurApiException catch (e) {
+        // Backend 204 checks the pilot allowlist before this precise refusal.
+        // The posting quota must not become a pin quota. A generic 429 is
+        // inconclusive and must still fail closed.
+        if (e.statusCode == 429 && e.serverDetail == 'hourly_limit') return;
+        if (e.statusCode == 503 && e.serverDetail == 'share_unavailable') {
+          throw DuaAdsBlocked.paused;
+        }
+        rethrow;
+      }
+    } on DuaAdsBlocked {
+      rethrow;
+    } catch (_) {
+      throw DuaAdsBlocked.unavailable;
+    }
+  }
+
+  Future<String> _iosSharingPhase() async {
+    final request =
+        http.Request('GET', _validatedBaseUri().resolve('$_share/readiness'))
+          ..followRedirects = false
+          ..headers.addAll(const {
+            'Accept': 'application/json',
+            'Cache-Control': 'no-cache, no-store',
+            'X-Huzur-Platform': 'ios',
+          });
+    final response = await _client.send(request);
+    final bytes = <int>[];
+    await for (final chunk in response.stream) {
+      if (bytes.length + chunk.length > 2048) throw const FormatException();
+      bytes.addAll(chunk);
+    }
+    if (response.statusCode != 200 ||
+        response.headers['content-type']
+                ?.split(';')
+                .first
+                .trim()
+                .toLowerCase() !=
+            'application/json' ||
+        (response.headers['age'] ?? '0') != '0') {
+      throw const FormatException();
+    }
+    final data = jsonDecode(utf8.decode(bytes));
+    if (data is! Map<String, dynamic> ||
+        data['platform'] != 'ios' ||
+        data['purpose'] != 'share-v1' ||
+        data['ready'] is! bool) {
+      throw const FormatException();
+    }
+    return switch ((data['phase'], data['ready'])) {
+      ('off', false) => 'off',
+      ('pilot', true) => 'pilot',
+      ('live', true) => 'live',
+      _ => throw const FormatException(),
+    };
+  }
+
   @protected
   Future<Map<String, String>> postingHeaders(String uid) =>
       _accountHeaders(expectedUid: uid);

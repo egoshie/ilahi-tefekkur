@@ -1,0 +1,94 @@
+"""No Apple or VDS writes. All HTTP results below are local fixtures."""
+import subprocess
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import check_ios204_release as gate
+from check_pin_readiness import ready
+
+ROOT = Path(__file__).resolve().parents[1]
+SHA = "a" * 40
+VERSION = "version: 1.0.0+204\n"
+META = dict(GITHUB_REPOSITORY="egoshie/ilahi-tefekkur", GITHUB_EVENT_NAME="workflow_dispatch",
+            GITHUB_REF="refs/heads/feature/crystal-204-dua-rewarded", GITHUB_SHA=SHA,
+            IOS204_DEFERRED_S2S_SHA=SHA)
+PINS = dict(phase="live", build="199.99.99", verified_pair=True, game_id="800527360",
+            capability="s2s-v2", placement="BP_Rewarded_iOS")
+OFF = dict(purpose="share-v1", platform="ios", phase="off", ready=False)
+OK = dict(status="ok", database="ok")
+
+
+class Ios204(unittest.TestCase):
+    def test_manual_exact_commit_only(self):
+        self.assertTrue(gate.deferred(META, VERSION))
+        self.assertFalse(gate.deferred({}, VERSION))
+        for change in ({k: "wrong"} for k in [*META, "PILOT_SHA"]):
+            with self.assertRaises(ValueError):
+                gate.deferred({**META, **change}, VERSION)
+        for sha in ["a"*39, "A"*40, SHA+" ", SHA+"0", "x"*40]:
+            with self.assertRaises(ValueError):
+                gate.deferred(dict(META, GITHUB_SHA=sha, IOS204_DEFERRED_S2S_SHA=sha), VERSION)
+        for v in ("version: 1.0.0+205", VERSION+VERSION):
+            with self.assertRaises(ValueError):
+                gate.deferred(META, v)
+
+    def passes(self, deferred, share, health=OK, pins=PINS):
+        responses = {"/health": health, "/v1/dua/pins/readiness": pins, "/v1/dua/sharing/readiness": share}
+        try:
+            return ready(gate.check(deferred, responses.__getitem__))
+        except ValueError:
+            return False
+
+    def test_mode_truth_table(self):
+        self.assertTrue(self.passes(True, OFF))
+        self.assertFalse(self.passes(False, OFF))
+        for phase in ("live", "pilot"):
+            on = dict(OFF, phase=phase, ready=True)
+            self.assertTrue(self.passes(False, on))
+            self.assertFalse(self.passes(True, on))
+        for mode in [True, False]:
+            for k in OFF:
+                self.assertFalse(self.passes(mode, {n: v for n, v in OFF.items() if n != k}))
+            for v in ("false", "true", 0, 1, None, [], {}):
+                for phase in ("off", "live", "pilot"):
+                    self.assertFalse(self.passes(mode, dict(OFF, phase=phase, ready=v)))
+            for change in (dict(phase="live"), dict(phase="pending"), dict(ready=True),
+                           dict(platform="unknown"), dict(purpose="other")):
+                self.assertFalse(self.passes(mode, dict(OFF, **change)))
+            target = OFF if mode else dict(OFF, phase="live", ready=True)
+            for k in OK:
+                self.assertFalse(self.passes(mode, target, dict(OK, **{k: "unhealthy"})))
+            for k in PINS:
+                self.assertFalse(self.passes(mode, target, pins=dict(PINS, **{k: None})))
+
+    def test_http_is_strict(self):
+        self.assertEqual(gate.parse(b'{}', "200", "application/json; charset=utf-8"), {})
+        for status in ("201", "301", "302", "307", "404", "500"):
+            with self.assertRaises(ValueError):
+                gate.parse(b'{}', status, "application/json")
+        for malformed in (b'[]', b'{', b'<html>', b'\xff', b'{"x":1,"x":2}', b'{"x":NaN}', b' '*2049+b'{}'):
+            with self.assertRaises(ValueError):
+                gate.parse(malformed, "200", "application/json")
+        with self.assertRaises(ValueError):
+            gate.parse(b'{}', "200", "text/plain")
+        with patch.object(gate.subprocess, 'run', side_effect=subprocess.TimeoutExpired("curl",12)) as call:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                gate.check(True)
+            cmd = call.call_args.args[0]
+            for flag in ["--insecure", "-k", "-L", "--location"]:
+                self.assertNotIn(flag, cmd)
+            self.assertEqual(cmd[cmd.index("--proto")+1], "=https")
+
+    def test_workflow_boundaries(self):
+        base = ROOT / ".github/workflows"
+        self.assertNotIn("\n  push:", (base/"android_apk.yml").read_text())
+        wf = (base/"build_ios_ipa.yml").read_text()
+        self.assertIn("default: ''", wf.split("ios204_deferred_s2s_sha:")[1].split("testflight_pilot_sha:")[0])
+        self.assertIn("IOS204_DEFERRED_S2S_SHA: ${{ inputs.ios204_deferred_s2s_sha }}", wf)
+        check = "python3 -I tools/check_ios204_release.py | python3 -I tools/check_pin_readiness.py --ios-build 204"
+        self.assertEqual(wf.count(check),2)
+        self.assertLess(wf.index(check), wf.index("security create-keychain"))
+        self.assertLess(wf.rindex(check), wf.index("xcrun altool"))
+        self.assertEqual(wf.count("--upload-app"), 1)
+        self.assertIn("<string>app-store-connect</string>", wf)
+        self.assertNotIn("testFlightInternalTestingOnly", wf)

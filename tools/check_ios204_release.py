@@ -1,0 +1,90 @@
+"""Validate live HTTPS responses. Pipe the pin JSON into check_pin_readiness."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+BASE = "https://185.246.113.16.nip.io"
+REF = "refs/heads/feature/crystal-204-dua-rewarded"
+REPO = "egoshie/ilahi-tefekkur"
+
+
+def deferred(env, source):
+    wanted = env.get("IOS204_DEFERRED_S2S_SHA", "")
+    if env.get("PILOT_SHA"):
+        raise ValueError("The historical pin pilot cannot authorize iOS 204.")
+    if not wanted:
+        return False
+    if (not re.fullmatch("[0-9a-f]{40}", wanted)
+            or env.get("GITHUB_SHA") != wanted
+            or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+            or env.get("GITHUB_REPOSITORY") != REPO
+            or env.get("GITHUB_REF") != REF
+            or re.findall(r"^version:.*$", source, re.M) != ["version: 1.0.0+204"]):
+        raise ValueError("Deferred S2S does not match this release.")
+    return True
+
+
+def unique(pairs):
+    data = {}
+    for k, v in pairs:
+        if k in data:
+            raise ValueError("Duplicate JSON field")
+        data[k] = v
+    return data
+
+
+def parse(body, status, media):
+    if status != "200" or media.split(";")[0].lower().strip() != "application/json":
+        raise ValueError("Unexpected HTTP response")
+    if len(body) > 2048:
+        raise ValueError("Oversize response")
+    data = json.loads(body.decode("utf-8"), object_pairs_hook=unique,
+                      parse_constant=reject_constant)
+    if not isinstance(data, dict):
+        raise ValueError("Expected an object")
+    return data
+
+
+def reject_constant(_):
+    raise ValueError("Invalid JSON number")
+
+
+def fetch(path):
+    # -q first ignores user curlrc. Do not follow redirects or retry on error.
+    result = subprocess.run([
+        "curl", "-q", "--proto", "=https", "--silent", "--show-error",
+        "--max-time", "12", "--max-filesize", "2048", "--max-redirs", "0",
+        "--header", "X-Huzur-Platform: ios", "--header", "Cache-Control: no-cache, no-store",
+        "--write-out", "\n%{http_code}\n%{content_type}", BASE + path,
+    ], stdout=subprocess.PIPE, check=True, timeout=16)
+    body, status, media = result.stdout.rsplit(b"\n", 2)
+    return parse(body, status.decode("ascii"), media.decode("ascii"))
+
+
+def check(waiting, read=fetch):
+    health = read("/health")
+    if health.get("status") != "ok" or health.get("database") != "ok":
+        raise ValueError("Service or database not healthy")
+    pin = read("/v1/dua/pins/readiness")
+    share = read("/v1/dua/sharing/readiness")
+    if share.get("purpose") != "share-v1" or share.get("platform") != "ios":
+        raise ValueError("Unexpected iOS sharing contract")
+    if waiting:
+        if share.get("phase") != "off" or share.get("ready") is not False:
+            raise ValueError("Deferred test requires explicit off and ready=false")
+    elif share.get("phase") not in ("pilot", "live") or share.get("ready") is not True:
+        raise ValueError("Normal signing requires an active iOS sharing pilot or release")
+    return pin
+
+
+if __name__ == "__main__":
+    try:
+        mode = deferred(os.environ, Path("pubspec.yaml").read_text())
+        pin = check(mode)
+    except (ValueError, subprocess.SubprocessError, OSError) as exc:
+        raise SystemExit("iOS 204 readiness failed: " + type(exc).__name__) from None
+    print("iOS 204 deferred S2S test" if mode else "iOS sharing enabled", file=sys.stderr)
+    print(json.dumps(pin, allow_nan=False))

@@ -161,6 +161,9 @@ def recent(key, app, release, build, *, verify_order=False):
             raise SystemExit("Missing Apple release relationship")
         if pre["platform"] == "IOS" and pre["version"] == release:
             beta = (related(data, row, "buildBetaDetail") or {}).get("attributes", {})
+            encryption = attrs.get("usesNonExemptEncryption")
+            print("Apple usesNonExemptEncryption", encryption if type(encryption) is bool else "not reported",
+                  "expired", attrs.get("expired"), flush=True)
             print("TestFlight internal", beta.get("internalBuildState"),
                   "external", beta.get("externalBuildState"), flush=True)
             if not verify_order and row.get("id") and attrs.get("processingState") == "VALID":

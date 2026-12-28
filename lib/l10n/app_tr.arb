@@ -925,6 +925,8 @@
   "shareSkipped": "Reklam tamamlanmadı. Duan paylaşılmadı.",
   "shareNoAd": "Reklam gösterilemedi. Daha sonra tekrar dene.",
   "shareRefresh": "Hakkını yeniden kontrol et. Taslağın saklandı.",
+  "duaAdsPaused": "Dua paylaşma ve yeni sabitleme reklamları iOS’ta geçici olarak duraklatıldı. Dua yazabilir, taslağını saklayabilir ve Âmin diyebilirsin.",
+  "duaAdsCheckFailed": "Reklam hizmetinin durumu doğrulanamadı. Bağlantını kontrol edip yeniden dene.",
   "shareUnavailable": "Bu cihazda paylaşım şu an hazır değil. Daha sonra tekrar dene veya Profil’den destek al.",
   "sharePrivacy": "Reklam öncesi uygunluk için taslak ve ülke kodu Huzur sunucusunda denetlenir. Unity ile yalnızca ödülü eşlemek için rastgele bir oturum kodu paylaşılır. Dua, ad ve hesap kimliği gönderilmez. Doğrulanmış hak hesabında saklanır. Yalnız son onayından sonra yayımlanır.",
   "paywallIntro": "Kesintisiz tilavet, kişisel çalışmalar ve Huzur Intelligence için genişletilmiş erişim.",

@@ -268,7 +268,8 @@ private final class RewardRequest: NSObject, UADSRewardedShowDelegate {
 
     func run(_ argument: Any?, pinRequest: Bool) {
         let pin = argument as? [String: String]
-        let token = pin?["token"]
+        // A normal show always gets a fresh configuration without a server ID.
+        let token = pinRequest ? pin?["token"] : nil
         let validPin = !loading && pin?["placement"] == placement &&
             pin?.count == 2 &&
             token?.range(of: "^[a-f0-9]{48}$", options: .regularExpression) != nil

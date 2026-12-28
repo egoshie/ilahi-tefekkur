@@ -4,6 +4,11 @@ on:
   # Development builds must not publish automatically on push.
   workflow_dispatch:
     inputs:
+      ios204_deferred_s2s_sha:
+        description: 'iOS 204 manual test only. Full commit SHA, requires sharing explicitly off and verified live pins.'
+        required: false
+        default: ''
+        type: string
       testflight_pilot_sha:
         description: 'Optional exact SHA for a TestFlight pin pilot. Server allowlist and sandbox receipt required.'
         required: false
@@ -78,6 +83,8 @@ jobs:
     timeout-minutes: 60
 
     env:
+      IOS204_DEFERRED_S2S_SHA: ${{ inputs.ios204_deferred_s2s_sha }}
+      PILOT_SHA: ${{ inputs.testflight_pilot_sha }}
       TEAM_ID: 9JL6TJ7722
       AUDIO_SESSION_MICROPHONE: '0'
       APP_BUNDLE_ID: com.ilahi.tefekkur.ilahiTefekkur
@@ -133,25 +140,11 @@ jobs:
           grep -F '4dzt52r2t5.skadnetwork' ios/Runner/Info.plist
           grep -F '<key>NSUserTrackingUsageDescription</key>' ios/Runner/Info.plist
 
-      - name: Require live verification or explicit TestFlight pin pilot for this exact commit
-        if: (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-204-dua-rewarded'))) || inputs.testflight_pilot_sha != ''
-        env:
-          PILOT_SHA: ${{ inputs.testflight_pilot_sha }}
+      - name: Require healthy service, live pin verification and the exact iOS 204 sharing phase
         run: |
           set -euo pipefail
-          if [[ -n "$PILOT_SHA" ]]; then
-            test "$GITHUB_REF_NAME" = feature/crystal-99.99.99-adaptive
-            python3 -I tools/check_pin_readiness.py --pilot "$PILOT_SHA"
-          else
-            curl --fail --silent --show-error --proto '=https' --max-time 12 \
-              https://185.246.113.16.nip.io/v1/dua/pins/readiness | python3 -I tools/check_pin_readiness.py --ios-build 204
-          fi
-
-      - name: Require separately configured iOS posting pilot or verified launch
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --proto '=https' --max-time 12 https://185.246.113.16.nip.io/v1/dua/sharing/readiness |
-            python3 -I -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("purpose")=="share-v1" and d.get("platform")=="ios" and d.get("phase") in ("pilot","live") and d.get("ready") is True else "iOS sharing pilot is not configured")'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -I tools/check_ios204_release.py | python3 -I tools/check_pin_readiness.py --ios-build 204
 
       - name: Check live Apple build order before signing Adaptive Intelligence
         if: (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-204-dua-rewarded')))
@@ -541,6 +534,16 @@ jobs:
           path: ${{ runner.temp }}/Huzur-204-Dart-Symbols.tar.gz.enc
           if-no-files-found: error
           retention-days: 90
+
+      - name: Confirm the same branch head and S2S state immediately before delivery
+        if: inputs.upload_to_app_store
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')" = "$GITHUB_SHA"
+          python3 -I tools/check_ios204_release.py | python3 -I tools/check_pin_readiness.py --ios-build 204
 
       - name: Upload IPA to App Store Connect
         if: github.event_name == 'workflow_dispatch' && inputs.upload_to_app_store && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/huzur-14.5' || github.ref == 'refs/heads/feature/ai-huzur' || github.ref == 'refs/heads/feature/huzur-16.2' || github.ref == 'refs/heads/testflight/crystal-17.9-premium-fix' || (github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-204-dua-rewarded')))))

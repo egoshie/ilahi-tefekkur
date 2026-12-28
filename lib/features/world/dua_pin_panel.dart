@@ -98,6 +98,8 @@ class _DuaPinPanelState extends ConsumerState<DuaPinPanel>
   bool _preferenceError = false;
   bool _committing = false;
   int _preferenceRead = 0;
+  int _foreground = 0;
+  bool _refreshOnResume = false;
   bool get _valid => mounted && ref.read(pinSessionProvider)() == widget.uid;
 
   Future<void> _readPreference() async {
@@ -165,9 +167,23 @@ class _DuaPinPanelState extends ConsumerState<DuaPinPanel>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _visible && !_editing) {
+    if (state != AppLifecycleState.resumed) {
+      _foreground++;
+    } else if (_visible && !_editing) {
       unawaited(_readPreference());
-      if (!_busy) unawaited(_refresh());
+      if (_busy) {
+        _refreshOnResume = true;
+      } else {
+        unawaited(_refresh());
+      }
+    }
+  }
+
+  Future<void> _check(String uid) async {
+    final generation = _foreground;
+    await widget.api.requireDuaAds(uid, pin: true);
+    if (!_visible || uid != widget.uid || generation != _foreground) {
+      throw DuaAdsBlocked.unavailable;
     }
   }
 
@@ -188,22 +204,28 @@ class _DuaPinPanelState extends ConsumerState<DuaPinPanel>
     final t = context.l10n;
     _poll?.cancel();
     _deadline?.cancel();
+    _refreshOnResume = false;
+    final uid = widget.uid;
     if (!poll) _polls = 0;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
+      await _check(uid);
+      if (!_visible || widget.uid != uid) return;
       RewardedAdOutcome? outcome;
       if (watch && previous != null) {
         outcome = await QuranRewardedAdService.showReward(
-          stillEligible: () => _visible,
+          stillEligible: () => _visible && widget.uid == uid,
           readyToPresent: () =>
               _visible &&
               WidgetsBinding.instance.lifecycleState ==
                   AppLifecycleState.resumed,
           reservePin: () async {
+            await _check(uid);
             if (!_visible ||
+                widget.uid != uid ||
                 _allowed != true ||
                 _committing ||
                 WidgetsBinding.instance.lifecycleState !=
@@ -228,6 +250,8 @@ class _DuaPinPanelState extends ConsumerState<DuaPinPanel>
         setState(() => _committing = false);
         await _readPreference();
         if (!_valid) return;
+        await _check(uid);
+        if (!_visible || widget.uid != uid) return;
       }
       final raw = await (previous == null
               ? widget.api.beginDuaPin(widget.postId, widget.uid)
@@ -271,7 +295,10 @@ class _DuaPinPanelState extends ConsumerState<DuaPinPanel>
     } catch (e) {
       if (_valid) {
         setState(() {
+          if (e is DuaAdsBlocked) _state = null;
           _error = switch (e) {
+            DuaAdsBlocked.paused => t.duaAdsPaused,
+            DuaAdsBlocked.unavailable => t.duaAdsCheckFailed,
             HuzurApiException(statusCode: 409) => t.pinIneligible,
             HuzurApiException(statusCode: 429) => t.pinQuota,
             HuzurApiException(statusCode: 403) => t.accessRestricted,
@@ -286,6 +313,12 @@ class _DuaPinPanelState extends ConsumerState<DuaPinPanel>
           _busy = false;
           _committing = false;
         });
+        if (_refreshOnResume &&
+            _visible &&
+            WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.resumed) {
+          unawaited(_refresh());
+        }
       }
     }
   }

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +76,18 @@ class _Feed extends HuzurApiService {
   }
 }
 
+class _WaitingFeed extends _Feed {
+  _WaitingFeed() : super(() async => {'posts': []});
+
+  @override
+  Future<void> requireDuaAds(String uid, {required bool pin}) async =>
+      throw DuaAdsBlocked.paused;
+
+  @override
+  Future<Map<String, dynamic>> shareStatus(String uid) =>
+      fail('No account probe while the service is off');
+}
+
 class _Access extends StateNotifier<PremiumState>
     implements PremiumServiceNotifier {
   _Access(bool premium)
@@ -136,6 +149,43 @@ void main() {
       expect(safePrayerMask(bad), isNull);
     }
   });
+
+  for (final lang in ['tr', 'en', 'ar']) {
+    testWidgets('iOS sharing off preserves the editor and draft $lang', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(340, 650);
+      addTearDown(t.view.reset);
+      final api = _WaitingFeed();
+      addTearDown(api.close);
+      await t.pumpWidget(_shell(DuaCommunityPanel(uid: 'user', api: api),
+          premium: lang == 'tr', language: lang));
+      await t.pumpAndSettle();
+      final labels = lookupAppLocalizations(Locale(lang));
+      final open = find.text(labels.writeAPrayer);
+      await t.tap(open);
+      await t.pumpAndSettle();
+      expect(find.text(labels.duaAdsPaused), findsOneWidget);
+      expect(find.text(labels.shareOne), findsNothing);
+      expect(find.text(labels.postPrayer), findsNothing);
+      const draft = 'Dualarımız kabul olsun';
+      await t.enterText(find.byType(TextField), draft);
+      t.view.viewInsets = const FakeViewPadding(bottom: 290);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('dua-done')));
+      await t.pumpAndSettle();
+      expect(t.testTextInput.isVisible, isFalse);
+      t.view.viewInsets = const FakeViewPadding();
+      await t.tap(find.byKey(const ValueKey('dua-close')));
+      await t.pumpAndSettle();
+      await t.tap(open);
+      await t.pumpAndSettle();
+      expect(find.text(draft), findsOneWidget);
+      expect(api.posted, isNull);
+      await t.pumpWidget(const SizedBox());
+      await t.pumpAndSettle();
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }
 
   for (final code in [403, 409]) {
     testWidgets('Small composer keyboard, draft, dismiss and HTTP $code',
@@ -281,8 +331,10 @@ void main() {
       };
       api.pins = () async => {
             'capability': 's2s-v2',
-            'game_id': '800559416',
-            'placement': 'Rewarded_Android',
+            'game_id': defaultTargetPlatform == TargetPlatform.iOS
+                ? '800527360' : '800559416',
+            'placement': defaultTargetPlatform == TargetPlatform.iOS
+                ? 'BP_Rewarded_iOS' : 'Rewarded_Android',
             'phase': 'live',
             'verified_pair': true,
             'can_pin': true,
@@ -339,7 +391,8 @@ void main() {
       await t.pump();
       expect(api.reactions, 1);
       await t.pumpWidget(const SizedBox());
-    });
+    }, variant: const TargetPlatformVariant(
+          {TargetPlatform.iOS, TargetPlatform.android}));
   }
 
   test('The three ARB files contain identical keys and placeholders', () {
