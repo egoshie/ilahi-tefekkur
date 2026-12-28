@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../../core/services/app_startup_service.dart';
 import '../../core/services/community_push_service.dart';
 import '../../core/services/huzur_api_service.dart';
+import '../../core/services/ios_account_service.dart';
 import '../../core/theme/crystal_ink.dart';
 import '../../l10n/language.dart';
 import '../ai_huzur/adaptive_cloud.dart';
@@ -54,7 +56,8 @@ Future<UserCredential?> confirmPassword(BuildContext context, User user) async {
 enum _Step { login, register, reset, verify, handle }
 
 class AccountAccess extends StatelessWidget {
-  const AccountAccess({super.key, required this.enabled, this.pending = false});
+  const AccountAccess({super.key, required this.enabled, this.pending = false, this.createService});
+  final IosAccountService Function()? createService;
   final bool enabled;
   final bool pending;
 
@@ -63,6 +66,7 @@ class AccountAccess extends StatelessWidget {
     onPressed: !enabled ? null : () => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => _AccountPage(
         initial: pending ? _Step.verify : _Step.login,
+        createService: createService,
       )),
     ),
     icon: const Icon(Icons.alternate_email_rounded),
@@ -72,7 +76,8 @@ class AccountAccess extends StatelessWidget {
 }
 
 class _AccountPage extends StatefulWidget {
-  const _AccountPage({required this.initial});
+  const _AccountPage({required this.initial, this.createService});
+  final IosAccountService Function()? createService;
   final _Step initial;
   @override
   State<_AccountPage> createState() => _AccountPageState();
@@ -82,29 +87,34 @@ class _AccountPageState extends State<_AccountPage> {
   final _id = TextEditingController();
   final _name = TextEditingController();
   final _password = TextEditingController();
-  final _api = HuzurApiService();
+  final _code = TextEditingController();
+  late final _service = widget.createService?.call() ?? IosAccountService();
   late _Step _step = widget.initial;
-  late final _epoch = AppStartupService.epoch;
-  late final _auth = AppStartupService.auth;
-  late final String? _existing = _auth.currentUser?.uid;
   bool _busy = false;
   bool _obscure = true;
   String? _message;
+  Timer? _resendTimer;
+  int _remaining = 0;
 
-  bool get _current => mounted && _epoch == AppStartupService.epoch;
+  bool get _current => mounted && _service.current;
 
   @override
   void dispose() {
+    _resendTimer?.cancel();
     _id.dispose();
     _name.dispose();
     _password.dispose();
-    _api.close();
+    _code.dispose();
+    _service.close();
     super.dispose();
   }
 
   void _go(_Step step, [String? notice]) {
     if (!_current) return;
     _password.clear();
+    _code.clear();
+    if (step == _Step.reset && !_id.text.contains('@')) _id.clear();
+    if (step != _Step.verify) _resendTimer?.cancel();
     setState(() {
       _step = step;
       _message = notice;
@@ -112,118 +122,105 @@ class _AccountPageState extends State<_AccountPage> {
     });
   }
 
+  void _cooldown() {
+    if (!_current) return;
+    _resendTimer?.cancel();
+    _remaining = 60;
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!_current) {
+        timer.cancel();
+        return;
+      }
+      setState(() => _remaining--);
+      if (_remaining == 0) timer.cancel();
+    });
+  }
+
+  Future<void> _sendCode(String locale) async {
+    await _service.sendCode(locale);
+    if (!mounted || !_current) return;
+    _code.clear();
+    _message = context.l10n.iosCodeSent;
+    _cooldown();
+  }
+
   Future<void> _run({bool resend = false}) async {
-    if (_busy || !_current) return;
+    if (_busy || !_current || (resend && _remaining > 0)) return;
     final t = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final identifier = _id.text.trim();
     final handle = normalizeHandle(_name.text);
     final secret = _password.text;
+    final code = _code.text;
     FocusScope.of(context).unfocus();
     setState(() { _busy = true; _message = null; });
     try {
-      if ((_step == _Step.register || _step == _Step.handle) && handle == null) {
+      final registering = _step == _Step.register;
+      if ((registering || _step == _Step.handle) && handle == null) {
         _message = t.iosHandleNote;
         return;
       }
-      if (_step == _Step.register && secret.length < 6) {
+      if (registering && secret.length < 6) {
         _message = t.iosPasswordRule;
         return;
       }
-      await AppStartupService.ensureFirebaseCoreReady();
-      if (!_current) return;
-      await _auth.setLanguageCode(locale);
-      if (!_current) return;
+      if ((registering || _step == _Step.reset) &&
+          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(identifier)) {
+        _message = t.iosInvalidMail;
+        return;
+      }
       if (_step == _Step.reset) {
-        if (!identifier.contains('@')) {
-          _message = t.iosMail;
-          return;
-        }
-        try {
-          await _auth.sendPasswordResetEmail(email: identifier);
-        } on FirebaseAuthException catch (e) {
-          if (!{'user-not-found', 'user-disabled', 'invalid-email'}.contains(e.code)) rethrow;
-        }
+        await _service.reset(identifier, locale);
         _go(_Step.login, t.iosResetDone);
         return;
       }
-
-      if (_step == _Step.register || _step == _Step.login) {
-        if (_auth.currentUser != null || secret.isEmpty || identifier.isEmpty) {
+      if (registering || _step == _Step.login) {
+        final login = identifier.contains('@') ? identifier : normalizeHandle(identifier);
+        if (secret.isEmpty || login == null) {
           _message = t.iosBadLogin;
           return;
         }
-        if (_step == _Step.register) {
-          final created = await _auth.createUserWithEmailAndPassword(
-            email: identifier, password: secret,
-          );
-          if (!_current || created.user == null) return;
-          _go(_Step.verify);
-          await created.user!.sendEmailVerification();
-          return;
-        }
-        var email = identifier;
-        if (!identifier.contains('@')) {
-          final key = normalizeHandle(identifier);
-          if (key == null) {
-            _message = t.iosBadLogin;
-            return;
-          }
-          await AppStartupService.ensureFirebaseReady();
-          if (!_current) return;
-          email = await _api.emailForLogin(key, secret);
-        }
-        if (!_current || _auth.currentUser != null) return;
-        await _auth.signInWithEmailAndPassword(email: email, password: secret);
+        final verified = await _service.authenticate(login, secret, register: registering);
         if (!mounted || !_current) return;
         _password.clear();
-        if (_auth.currentUser?.emailVerified != true) {
-          _go(_Step.verify);
+        if (verified) {
+          Navigator.pop(context);
           return;
         }
-        // A failed username service must not block a valid email sign-in.
-        Navigator.pop(context);
-        return;
-      }
-
-      final user = _auth.currentUser;
-      if (user == null || (_existing != null && _existing != user.uid) ||
-          !AppStartupService.passwordUser(user)) {
-        _message = t.iosTryLater;
+        _go(_Step.verify);
+        await _sendCode(locale);
         return;
       }
       if (_step == _Step.verify) {
-        if (resend && !user.emailVerified) {
-          await user.sendEmailVerification();
-          _message = t.iosVerifyNote;
+        if (resend) {
+          await _sendCode(locale);
           return;
         }
-        await user.reload();
-        if (!_current) return;
-        final fresh = _auth.currentUser;
-        if (fresh == null || fresh.uid != user.uid || !fresh.emailVerified) {
-          _message = t.iosVerifyNote;
+        if (!RegExp(r'^[0-9]{6}$').hasMatch(code)) {
+          _message = t.iosCodeLength;
           return;
         }
-        await fresh.getIdToken(true);
+        await _service.verify(code);
         if (!_current) return;
         _go(_Step.handle);
         if (handle == null) return;
       }
-      await AppStartupService.ensureFirebaseReady();
-      if (!_current || AppStartupService.currentUid != user.uid) return;
-      await _api.username(user.uid, claim: handle!);
+      await _service.claim(handle!);
       if (mounted && _current) Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       _message = switch (e.code) {
         'weak-password' => t.iosPasswordRule,
+        'invalid-email' => t.iosInvalidMail,
         'network-request-failed' || 'too-many-requests' || 'operation-not-allowed' => t.iosTryLater,
         _ => _step == _Step.register ? t.iosRegistered : t.iosBadLogin,
       };
     } on HuzurApiException catch (e) {
+      if (e.statusCode == 429 && _step == _Step.verify) _cooldown();
       _message = switch (e.statusCode) {
-        409 || 422 => t.iosUnavailable,
-        401 => t.iosBadLogin,
+        400 when _step == _Step.verify => t.iosInvalidCode,
+        409 || 422 when _step == _Step.handle => t.iosUnavailable,
+        401 when _step == _Step.login => t.iosBadLogin,
+        429 => t.iosTooMany,
         _ => t.iosTryLater,
       };
     } catch (_) {
@@ -255,12 +252,32 @@ class _AccountPageState extends State<_AccountPage> {
           child: AutofillGroup(child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.person_outline_rounded, size: 44, color: CrystalInk.champagne),
+              Icon(verifying ? Icons.mark_email_read_outlined : Icons.person_outline_rounded, size: 44, color: CrystalInk.champagne),
               const SizedBox(height: 20),
               Text(verifying ? t.iosVerify : title, textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white)),
               const SizedBox(height: 24),
-              if (verifying) Text(t.iosVerifyNote),
+              if (verifying) ...[
+                Text(t.iosVerifyNote, textAlign: TextAlign.center,
+                  style: const TextStyle(color: CrystalInk.muted, height: 1.5)),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _code, enabled: !_busy,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6, textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 26, letterSpacing: 6),
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  autocorrect: false, enableSuggestions: false,
+                  decoration: InputDecoration(labelText: t.iosCode, counterText: ''),
+                  onSubmitted: (_) => _run(),
+                ),
+              ],
+              if (_step == _Step.reset) ...[
+                Text(t.iosResetHint, style: const TextStyle(color: CrystalInk.muted, height: 1.5)),
+                const SizedBox(height: 16),
+              ],
               if (login || signup || _step == _Step.reset)
                 TextField(controller: _id, enabled: !_busy, autocorrect: false,
                   keyboardType: TextInputType.emailAddress,
@@ -291,7 +308,10 @@ class _AccountPageState extends State<_AccountPage> {
               const SizedBox(height: 22),
               if (_busy) const LinearProgressIndicator() else ...[
                 FilledButton(onPressed: _run, child: Text(title)),
-                if (verifying) TextButton(onPressed: () => _run(resend: true), child: Text(t.iosResend)),
+                if (verifying) TextButton(
+                  onPressed: _remaining == 0 ? () => _run(resend: true) : null,
+                  child: Text(_remaining == 0 ? t.iosResend : '${t.iosResend} ($_remaining)'),
+                ),
                 if (login) ...[
                   TextButton(onPressed: () => _go(_Step.reset), child: Text(t.iosForgot)),
                   OutlinedButton(onPressed: () => _go(_Step.register), child: Text(t.iosNew)),

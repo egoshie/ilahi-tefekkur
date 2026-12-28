@@ -422,32 +422,78 @@ class HuzurApiService {
     return result['username'] as String?;
   }
 
-  // App Check plus a password proof. The server has no public handle lookup.
-  Future<String> emailForLogin(String name, String password) async {
-    final uri = _validatedBaseUri().resolve('/v1/ios/login');
+  // Pending password users have no community UID. Authenticate only these
+  // endpoints with their actual Firebase user, pinned to the current slot.
+  Future<Map<String, dynamic>> _iosAccountPost(
+    String action,
+    Map<String, String> data, {
+    String? pendingUid,
+  }) async {
+    final uri = _validatedBaseUri().resolve('/v1/ios/$action');
     final epoch = AppStartupService.epoch;
-    final token = await AppStartupService.attestation.getToken().timeout(const Duration(seconds: 10));
-    if (token == null || token.isEmpty || epoch != AppStartupService.epoch ||
-        !Platform.isIOS || uri.userInfo.isNotEmpty ||
+    bool unchanged() =>
+        AppStartupService.epoch == epoch &&
+        AppStartupService.auth.currentUser?.uid == pendingUid;
+    if (!Platform.isIOS ||
+        uri.userInfo.isNotEmpty ||
         uri.origin != const String.fromEnvironment('HUZUR_IOS_LOGIN_ORIGIN',
-            defaultValue: 'https://185.246.113.16.nip.io')) {
+            defaultValue: 'https://185.246.113.16.nip.io') ||
+        !unchanged()) {
       throw const HuzurApiException('Account');
     }
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    };
+    if (pendingUid == null) {
+      final token = await AppStartupService.attestation
+          .getToken().timeout(const Duration(seconds: 10));
+      if (token == null || token.isEmpty) {
+        throw const HuzurApiException('App Check');
+      }
+      headers['X-Firebase-AppCheck'] = token;
+    } else {
+      headers.addAll(await _accountHeaders(expectedUid: pendingUid, fresh: true));
+    }
+    if (!unchanged()) throw const HuzurApiException('Session');
     final request = http.Request('POST', uri)
       ..followRedirects = false
-      ..headers.addAll({'Content-Type': 'application/json',
-        'X-Firebase-AppCheck': token, 'Cache-Control': 'no-store'})
-      ..bodyBytes = utf8.encode(jsonEncode({'username': name, 'password': password}));
-    final response = await _client.send(request).timeout(const Duration(seconds: 15));
+      ..headers.addAll(headers)
+      ..bodyBytes = utf8.encode(jsonEncode(data));
+    final response = await _client.send(request).timeout(const Duration(seconds: 25));
     final bytes = await response.stream.toBytes().timeout(const Duration(seconds: 5));
-    if (response.statusCode != 200 || epoch != AppStartupService.epoch) {
+    if (!unchanged() || response.statusCode != 200) {
       throw HuzurApiException('Account', statusCode: response.statusCode);
     }
     final decoded = jsonDecode(utf8.decode(bytes));
-    if (decoded is! Map || decoded['email'] is! String) {
-      throw const FormatException('Account');
-    }
-    return decoded['email'] as String;
+    if (decoded is! Map<String, dynamic>) throw const FormatException('Account');
+    return decoded;
+  }
+
+  // App Check plus a password proof. The server has no public handle lookup.
+  Future<String> emailForLogin(String name, String password) async {
+    final response = await _iosAccountPost('login', {
+      'username': name, 'password': password,
+    });
+    return response['email'] as String;
+  }
+
+  Future<void> requestActivation(String uid, String locale) async {
+    final response = await _iosAccountPost('activation/send',
+        {'locale': locale}, pendingUid: uid);
+    if (response['sent'] != true) throw const FormatException('Activation');
+  }
+
+  Future<void> confirmActivation(String uid, String code) async {
+    final response = await _iosAccountPost('activation/confirm',
+        {'code': code}, pendingUid: uid);
+    if (response['verified'] != true) throw const FormatException('Activation');
+  }
+
+  Future<void> requestPasswordReset(String email, String locale) async {
+    final response = await _iosAccountPost('password/reset',
+        {'email': email, 'locale': locale});
+    if (response['accepted'] != true) throw const FormatException('Recovery');
   }
 
   Future<Map<String, dynamic>> playStatus(String uid,
