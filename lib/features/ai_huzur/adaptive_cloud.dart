@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import '../../core/services/app_startup_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/adaptive_release_scope.dart';
 import 'adaptive_memory.dart';
@@ -20,16 +20,16 @@ class AdaptiveCloud {
   static Future<Map<String, dynamic>> _call(
       String uid, Map<String, Object> data) async {
     if (!AdaptiveReleaseScope.cloudPreferences ||
-        FirebaseAuth.instance.currentUser?.uid != uid) {
+        AppStartupService.auth.currentUser?.uid != uid) {
       throw StateError('Unavailable');
     }
-    final result = await FirebaseFunctions.instanceFor(region: 'europe-west3')
+    final result = await FirebaseFunctions.instanceFor(app: AppStartupService.app, region: 'europe-west3')
         .httpsCallable('adaptivePreferences',
             options: HttpsCallableOptions(
                 limitedUseAppCheckToken: true,
                 timeout: const Duration(seconds: 6)))
         .call({...data, 'owner': uid}).timeout(const Duration(seconds: 7));
-    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+    if (AppStartupService.auth.currentUser?.uid != uid) {
       throw StateError('Account changed');
     }
     return Map<String, dynamic>.from(result.data as Map);

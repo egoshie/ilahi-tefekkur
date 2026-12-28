@@ -62,7 +62,7 @@ class DhikrSyncService {
       await AppStartupService.ensureFirebaseReady();
       if (_disposed) return;
 
-      _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
+      _authSubscription = AppStartupService.authChanges().listen(
         (_) => unawaited(syncPending()),
         onError: (Object error, StackTrace stackTrace) {
           debugPrint(

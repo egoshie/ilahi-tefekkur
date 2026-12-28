@@ -1057,8 +1057,10 @@ exports.adaptivePreferences = onCall(
   async (request) => {
     const uid = requireUser(request);
     requireAppCheck(request);
-    if (!['apple.com', 'google.com'].includes(request.auth.token.firebase?.sign_in_provider)) {
-      throw new HttpsError('permission-denied', 'Apple or Google sign-in required.');
+    const provider = request.auth.token.firebase?.sign_in_provider;
+    if (!['apple.com', 'google.com'].includes(provider) &&
+        !(provider === 'password' && request.auth.token.email_verified === true)) {
+      throw new HttpsError('permission-denied', 'Verified account required.');
     }
     const {owner, ...payload} = request.data ?? {};
     if (owner !== uid) throw new HttpsError('permission-denied', 'Account changed.');
@@ -1077,8 +1079,10 @@ exports.adaptiveCorrections = onCall(
   async (request) => {
     const uid = requireUser(request);
     requireAppCheck(request);
-    if (!['apple.com', 'google.com'].includes(request.auth.token.firebase?.sign_in_provider)) {
-      throw new HttpsError('permission-denied', 'Apple or Google sign-in required.');
+    const provider = request.auth.token.firebase?.sign_in_provider;
+    if (!['apple.com', 'google.com'].includes(provider) &&
+        !(provider === 'password' && request.auth.token.email_verified === true)) {
+      throw new HttpsError('permission-denied', 'Verified account required.');
     }
     const {owner, ...payload} = request.data ?? {};
     if (owner !== uid) throw new HttpsError('permission-denied', 'Account changed.');

@@ -3,9 +3,8 @@ import 'dart:io';
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_ai/firebase_ai.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart' show FirebaseApp;
+import 'package:firebase_core/firebase_core.dart' show FirebaseApp, FirebaseException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
@@ -102,12 +101,12 @@ class AssistantService {
     await AppStartupService.ensureFirebaseReady()
         .timeout(const Duration(seconds: 12));
     if (!current(uid)) throw AssistantFailure.session;
-    final token = await FirebaseAuth.instance.currentUser
+    final token = await AppStartupService.auth.currentUser
         ?.getIdToken(refresh)
         .timeout(const Duration(seconds: 12));
     if (token == null || token.isEmpty) throw AssistantFailure.session;
     try {
-      final check = FirebaseAppCheck.instance;
+      final check = AppStartupService.attestation;
       var token =
           await check.getToken(refresh).timeout(const Duration(seconds: 12));
       if (!refresh && (token == null || token.isEmpty)) {
@@ -123,7 +122,7 @@ class AssistantService {
   Future<Map<String, dynamic>> quota(String uid, String function,
       [String? id]) async {
     if (!current(uid)) throw AssistantFailure.session;
-    final callable = FirebaseFunctions.instanceFor(region: 'europe-west3')
+    final callable = FirebaseFunctions.instanceFor(app: AppStartupService.app, region: 'europe-west3')
         .httpsCallable(function,
             options: HttpsCallableOptions(
                 limitedUseAppCheckToken: true,
@@ -158,7 +157,7 @@ class AssistantService {
   Future<void> checkModel(String uid, {required bool Function() active}) async {
     await _run(uid, active, (client) async {
       final model =
-          FirebaseAI.googleAI(app: app, useLimitedUseAppCheckTokens: true)
+          FirebaseAI.googleAI(app: app ?? AppStartupService.app, useLimitedUseAppCheckTokens: true)
               .generativeModel(model: modelName, httpClient: client);
       final count = await model.countTokens([Content.text('Huzur')]);
       if (count.totalTokens <= 0) throw AssistantFailure.invalid;
@@ -168,7 +167,7 @@ class AssistantService {
   Future<GenerateContentResponse> _request(
       http.Client client, String instruction, List<Part> parts) {
     final model =
-        FirebaseAI.googleAI(app: app, useLimitedUseAppCheckTokens: true)
+        FirebaseAI.googleAI(app: app ?? AppStartupService.app, useLimitedUseAppCheckTokens: true)
             .generativeModel(
       model: modelName,
       httpClient: client,

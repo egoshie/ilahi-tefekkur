@@ -52,7 +52,7 @@ class CommunityPushService {
       if (uid != null) unawaited(_registerToken(token, uid));
     }, onError: _onError);
 
-    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+    _authSubscription = AppStartupService.authChanges().listen((user) {
       final uid = AppStartupService.accountUid(user);
       _registeredUid = null;
       if (uid != null) unawaited(_requestPermissionAndRegister(uid));

@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:async';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -13,21 +15,106 @@ import 'notification_service.dart';
 class AppStartupService {
   AppStartupService._();
 
-  // Only a registered Google or Apple session owns Huzur account benefits.
+  // Firebase, including its native Keychain storage, owns both sessions.
+  // Persist only the selected slot. Never copy credentials between apps.
+  static const _otherName = 'huzur-ios-second';
+  static const _slotKey = 'huzur.ios.activeSlot.v1';
+  static final _events = StreamController<User?>.broadcast();
+  static StreamSubscription<User?>? _session;
+  static bool _second = false;
+  static bool _ready = false;
+  static int _epoch = 0;
+  static int get epoch => _epoch;
+  static FirebaseApp get app => _second ? Firebase.app(_otherName) : Firebase.app();
+  static FirebaseAuth get auth => FirebaseAuth.instanceFor(app: app);
+  static FirebaseAppCheck get attestation => FirebaseAppCheck.instanceFor(app: app);
+
+  static Future<FirebaseApp>? _alternate;
+  static Future<FirebaseApp> _secondary() {
+    if (!Platform.isIOS) throw UnsupportedError('iOS');
+    return _alternate ??= _openAlternate().catchError((Object e, StackTrace st) {
+      _alternate = null;
+      Error.throwWithStackTrace(e, st);
+    });
+  }
+
+  static Future<FirebaseApp> _openAlternate() async {
+    final secondary = Firebase.apps.any((a) => a.name == _otherName)
+        ? Firebase.app(_otherName)
+        : await Firebase.initializeApp(name: _otherName, options: Firebase.app().options);
+    if (secondary.options.projectId != Firebase.app().options.projectId ||
+        secondary.options.appId != Firebase.app().options.appId) {
+      throw StateError('Account project');
+    }
+    await FirebaseAppCheck.instanceFor(app: secondary)
+        .activate(providerApple: const AppleDeviceCheckProvider());
+    return secondary;
+  }
+
+  static Future<FirebaseAuth> otherAuth() async {
+    await ensureFirebaseCoreReady();
+    return FirebaseAuth.instanceFor(app: _second ? Firebase.app() : await _secondary());
+  }
+
+  static void _observe() {
+    final id = ++_epoch;
+    final selected = auth;
+    unawaited(_session?.cancel());
+    _session = selected.userChanges().listen((u) {
+      if (id == _epoch && u?.uid == selected.currentUser?.uid) {
+        _events.add(u);
+      }
+    }, onError: (Object error, StackTrace trace) {
+      if (id == _epoch) _events.addError(error, trace);
+    });
+  }
+
+  static bool _changing = false;
+  static Future<void> selectOther({
+    required FirebaseAuth target,
+    required String? previous,
+    required String? next,
+    required int expectedEpoch,
+  }) async {
+    if (!Platform.isIOS || _changing) throw StateError('Session');
+    _changing = true;
+    try {
+      final other = await otherAuth();
+      final prefs = await SharedPreferences.getInstance();
+      bool matches() => expectedEpoch == _epoch && target.app.name == other.app.name &&
+          auth.currentUser?.uid == previous && other.currentUser?.uid == next &&
+          (previous == null || next != previous);
+      if (!matches()) throw StateError('Session');
+      if (!await prefs.setBool(_slotKey, !_second)) throw StateError('Slot');
+      if (!matches()) {
+        await prefs.setBool(_slotKey, _second);
+        throw StateError('Session');
+      }
+      _second = !_second;
+      _observe();
+      _events.add(auth.currentUser);
+    } finally {
+      _changing = false;
+    }
+  }
+
+  static bool passwordUser(User user) =>
+      user.providerData.any((p) => p.providerId == 'password');
+
   static String? accountUid(User? user) {
     if (user == null ||
         user.isAnonymous ||
         user.uid.trim().isEmpty ||
         !user.providerData.any((p) =>
-            p.providerId == 'apple.com' || p.providerId == 'google.com')) {
+            p.providerId == 'apple.com' || p.providerId == 'google.com' ||
+            (Platform.isIOS && p.providerId == 'password' && user.emailVerified))) {
       return null;
     }
     return user.uid;
   }
 
-  static String? get currentUid => Firebase.apps.isEmpty
-      ? null
-      : accountUid(FirebaseAuth.instance.currentUser);
+  static String? get currentUid => !_ready || Firebase.apps.isEmpty
+      ? null : accountUid(auth.currentUser);
 
   static Future<void>? _coreReady;
   static Future<void>? _firebaseReady;
@@ -60,9 +147,13 @@ class AppStartupService {
   // first auth event alone leaves screens blocked if the plugin is unavailable.
   static Stream<User?> authChanges() async* {
     await ensureFirebaseCoreReady().timeout(const Duration(seconds: 12));
-    final auth = FirebaseAuth.instance;
-    yield auth.currentUser;
-    yield* auth.authStateChanges();
+    yield* Stream<User?>.multi((sink) {
+      final sub = _events.stream.listen((u) {
+        if (auth.currentUser?.uid == u?.uid) sink.add(u);
+      }, onError: sink.addError);
+      sink.onCancel = sub.cancel;
+      sink.add(auth.currentUser);
+    });
   }
 
   static Future<void> _initializeCore() async {
@@ -71,6 +162,12 @@ class AppStartupService {
         options: DefaultFirebaseOptions.currentPlatform,
       );
     }
+    if (Platform.isIOS && (await SharedPreferences.getInstance()).getBool(_slotKey) == true) {
+      await _secondary();
+      _second = true;
+    }
+    _ready = true;
+    _observe();
   }
 
   static Future<void> _initializeFirebase() async {

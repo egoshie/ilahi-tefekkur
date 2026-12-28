@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Kayıtlı Huzur hesabına geçerken kimliğini doğrulamak için Face ID kullanılır.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>İzin verirseniz Unity Ads, ödüllü reklamların etkisini diğer uygulamalar ve sitelerde ölçmek için reklam tanımlayıcınızı kullanabilir. İzin vermeden de reklam izleyebilirsiniz.</string>
 	<!-- Unity's partner list, excluding Google. https://skan.mz.unity3d.com/v3/partner/skadnetworks.plist.json -->

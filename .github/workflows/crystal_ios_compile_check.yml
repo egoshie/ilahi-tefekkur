@@ -2,7 +2,7 @@ name: Crystal iOS compile check (no distribution)
 
 on:
   push:
-    branches: [feature/crystal-18.0-ads-prep, feature/crystal-99.99.99-adaptive, feature/crystal-200.0-final, feature/crystal-201-liquid-glass, feature/crystal-204-dua-rewarded]
+    branches: [feature/crystal-18.0-ads-prep, feature/crystal-99.99.99-adaptive, feature/crystal-200.0-final, feature/crystal-201-liquid-glass, feature/crystal-204-dua-rewarded, feature/ios-accounts-and-pins]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   compile:
-    if: github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-204-dua-rewarded')))
+    if: github.ref == 'refs/heads/feature/ios-accounts-and-pins' || github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-204-dua-rewarded')))
     runs-on: macos-26
     timeout-minutes: 45
     env:

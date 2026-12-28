@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
+import '../../core/services/app_startup_service.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/services/scripture_library.dart';
@@ -79,7 +79,7 @@ class _SourceReviewScreenState extends State<SourceReviewScreen> {
   Map<int, int> _heads = {};
 
   bool get _valid =>
-      mounted && FirebaseAuth.instance.currentUser?.uid == widget.uid;
+      mounted && AppStartupService.auth.currentUser?.uid == widget.uid;
 
   String _topic(int id, String lang) => (_topics[lang] ?? _topics['en']!)[id];
 

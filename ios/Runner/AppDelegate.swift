@@ -1,4 +1,5 @@
 import UIKit
+import LocalAuthentication
 import ImageIO
 import StoreKit
 import AppTrackingTransparency
@@ -465,6 +466,16 @@ private final class GlassSettingsStream: NSObject, FlutterStreamHandler {
                     return
                 }
                 store.handle(call, result: result)
+            case "confirmAccountSwitch":
+                let check = LAContext()
+                let reason = (call.arguments as? String) ?? "Huzur"
+                guard check.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
+                    result(false)
+                    return
+                }
+                check.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, _ in
+                    DispatchQueue.main.async { result(ok) }
+                }
             case "enableHourlyLockScreenVerse":
                 if let args = call.arguments as? [String: Any] {
                     let ar = args["arabic"] as? String ?? ""

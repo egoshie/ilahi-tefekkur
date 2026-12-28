@@ -424,9 +424,10 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     );
     if (!mounted || _authSub != null) return;
     _syncAccount(AppStartupService.currentUid);
-    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+    _authSub = AppStartupService.authChanges().listen((user) {
       if (!mounted) return;
       final uid = AppStartupService.accountUid(user);
+      if (uid != AppStartupService.currentUid) return;
       final changed = !_accountInitialized || _accountUid != uid;
       _syncAccount(uid);
       if (changed && uid != null) {

@@ -2,8 +2,6 @@ import "dart:async";
 import "dart:convert";
 import "dart:io";
 
-import "package:firebase_app_check/firebase_app_check.dart";
-import "package:firebase_auth/firebase_auth.dart";
 import 'package:flutter/foundation.dart'
     show protected, defaultTargetPlatform, TargetPlatform;
 import "package:http/http.dart" as http;
@@ -201,17 +199,18 @@ class HuzurApiService {
 
   Future<Map<String, String>> _accountHeaders(
       {String? expectedUid, bool fresh = false}) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final epoch = AppStartupService.epoch;
+    final user = AppStartupService.auth.currentUser;
     if (user == null || (expectedUid != null && user.uid != expectedUid)) {
       throw const HuzurApiException(
-        "Bu işlem için Apple hesabıyla giriş yapmalısın.",
+        "Bu işlem için Huzur hesabına giriş yapmalısın.",
         statusCode: 401,
       );
     }
 
     final idToken =
         await user.getIdToken(fresh).timeout(const Duration(seconds: 7));
-    final appCheckToken = await FirebaseAppCheck.instance
+    final appCheckToken = await AppStartupService.attestation
         .getToken(fresh)
         .timeout(const Duration(seconds: 7));
 
@@ -222,7 +221,7 @@ class HuzurApiService {
       throw const HuzurApiException("Güvenlik tokenları alınamadı.");
     }
 
-    if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+    if (AppStartupService.epoch != epoch || AppStartupService.auth.currentUser?.uid != user.uid) {
       throw const HuzurApiException('Oturum değişti.', statusCode: 401);
     }
 
@@ -310,7 +309,7 @@ class HuzurApiService {
         .get(_validatedBaseUri().resolve(path), headers: headers)
         .timeout(const Duration(seconds: 4));
     if (response.statusCode != 200 ||
-        FirebaseAuth.instance.currentUser?.uid != uid) {
+        AppStartupService.auth.currentUser?.uid != uid) {
       throw StateError('Unavailable');
     }
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
@@ -337,7 +336,7 @@ class HuzurApiService {
       );
 
   Future<Map<String, dynamic>> getDuaPosts({int limit = 30}) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = AppStartupService.currentUid == null ? null : AppStartupService.auth.currentUser;
     // One authenticated request gives both panels the same viewer and block list.
     if (Platform.isIOS) {
       final uri = _validatedBaseUri().resolve('/v1/ios/community').replace(
@@ -347,7 +346,7 @@ class HuzurApiService {
           : await _accountHeaders(expectedUid: user.uid);
       final response = await _client.get(uri, headers: headers)
           .timeout(const Duration(seconds: 12));
-      if (FirebaseAuth.instance.currentUser?.uid != user?.uid) {
+      if (AppStartupService.currentUid != user?.uid) {
         throw const HuzurApiException('Session', statusCode: 401);
       }
       if (response.statusCode == 200) {
@@ -415,6 +414,39 @@ class HuzurApiService {
   // Read the server-owned transaction set. This call never attaches a purchase.
   Future<Map<String, dynamic>> iosOwnership(String uid) =>
       _privatePurchase(uid, '/v1/ios/ownership');
+
+  Future<String?> username(String uid, {String? claim}) async {
+    final result = await _privatePurchase(uid, '/v1/ios/username',
+        data: claim == null ? null : {'username': claim});
+    if (!result.containsKey('username')) throw const FormatException('Account');
+    return result['username'] as String?;
+  }
+
+  // App Check plus a password proof. The server has no public handle lookup.
+  Future<String> emailForLogin(String name, String password) async {
+    final uri = _validatedBaseUri().resolve('/v1/ios/login');
+    final epoch = AppStartupService.epoch;
+    final token = await AppStartupService.attestation.getToken();
+    if (token == null || token.isEmpty || epoch != AppStartupService.epoch ||
+        !Platform.isIOS || uri.origin != 'https://185.246.113.16.nip.io') {
+      throw const HuzurApiException('Account');
+    }
+    final request = http.Request('POST', uri)
+      ..followRedirects = false
+      ..headers.addAll({'Content-Type': 'application/json',
+        'X-Firebase-AppCheck': token, 'Cache-Control': 'no-store'})
+      ..bodyBytes = utf8.encode(jsonEncode({'username': name, 'password': password}));
+    final response = await _client.send(request).timeout(const Duration(seconds: 15));
+    final bytes = await response.stream.toBytes().timeout(const Duration(seconds: 5));
+    if (response.statusCode != 200 || epoch != AppStartupService.epoch) {
+      throw HuzurApiException('Account', statusCode: response.statusCode);
+    }
+    final decoded = jsonDecode(utf8.decode(bytes));
+    if (decoded is! Map || decoded['email'] is! String) {
+      throw const FormatException('Account');
+    }
+    return decoded['email'] as String;
+  }
 
   Future<Map<String, dynamic>> playStatus(String uid,
           {String? product, String? token}) =>
