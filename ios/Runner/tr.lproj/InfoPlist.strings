@@ -3,3 +3,4 @@
 "NSPhotoLibraryAddUsageDescription" = "Oluşturduğunuz ayet ve Esma hikâye kartlarını Fotoğraflar galerisine kaydetmek için izin gereklidir.";
 "NSPhotoLibraryUsageDescription" = "Paylaşım stüdyosunda hikâye kartlarını kaydetmek ve Huzur Dini Asistan ile incelemek için seçtiğiniz fotoğraflara erişilir.";
 "NSUserTrackingUsageDescription" = "İzin verirseniz Unity Ads, ödüllü reklamların etkisini diğer uygulamalar ve sitelerde ölçmek için reklam tanımlayıcınızı kullanabilir. İzin vermeden de reklam izleyebilirsiniz.";
+"NSFaceIDUsageDescription" = "Kayıtlı Huzur hesabına geçerken kimliğini doğrulamak için Face ID kullanılır.";

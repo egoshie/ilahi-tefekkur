@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ilahi_tefekkur/core/services/app_startup_service.dart';
 import 'package:ilahi_tefekkur/features/profile/ios_accounts.dart';
 import 'package:ilahi_tefekkur/l10n/language.dart';
 
 void main() {
+  test('a slot transition is valid only for the original pair and epoch', () {
+    bool accepts(String? a, String? b, String? current, String? stored, {int epoch = 4}) =>
+        AppStartupService.canSwitch(expectedEpoch: 4, currentEpoch: epoch,
+          previous: a, next: b, current: current, stored: stored);
+    expect(accepts('a', 'b', 'a', 'b'), isTrue);
+    expect(accepts('b', 'a', 'b', 'a'), isTrue);
+    expect(accepts('a', null, 'a', null), isTrue);
+    expect(accepts(null, 'a', null, 'a'), isTrue);
+    expect(accepts('a', 'b', 'a', 'c'), isFalse);
+    expect(accepts('a', 'b', 'b', 'a'), isFalse);
+    expect(accepts('a', 'b', 'a', 'b', epoch: 5), isFalse);
+    expect(accepts('a', 'a', 'a', 'a'), isFalse);
+    expect(accepts(null, null, null, null), isFalse);
+  });
+
   test('handles are canonical and cannot contain an email or lookalikes', () {
     expect(normalizeHandle('  Seher_94 '), 'seher_94');
     for (final value in ['a', 'a.b', 'mehmet@example.org', 'аbc', 'a/b',

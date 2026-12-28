@@ -70,6 +70,17 @@ class AppStartupService {
   }
 
   static bool _changing = false;
+
+  static bool canSwitch({
+    required int expectedEpoch,
+    required int currentEpoch,
+    required String? previous,
+    required String? current,
+    required String? next,
+    required String? stored,
+  }) => currentEpoch == expectedEpoch && current == previous &&
+      stored == next && current != stored;
+
   static Future<void> selectOther({
     required FirebaseAuth target,
     required String? previous,
@@ -81,9 +92,10 @@ class AppStartupService {
     try {
       final other = await otherAuth();
       final prefs = await SharedPreferences.getInstance();
-      bool matches() => expectedEpoch == _epoch && target.app.name == other.app.name &&
-          auth.currentUser?.uid == previous && other.currentUser?.uid == next &&
-          (previous == null || next != previous);
+      bool matches() => target.app.name == other.app.name && canSwitch(
+          expectedEpoch: expectedEpoch, currentEpoch: _epoch,
+          previous: previous, current: auth.currentUser?.uid,
+          next: next, stored: other.currentUser?.uid);
       if (!matches()) throw StateError('Session');
       if (!await prefs.setBool(_slotKey, !_second)) throw StateError('Slot');
       if (!matches()) {

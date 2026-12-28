@@ -426,9 +426,11 @@ class HuzurApiService {
   Future<String> emailForLogin(String name, String password) async {
     final uri = _validatedBaseUri().resolve('/v1/ios/login');
     final epoch = AppStartupService.epoch;
-    final token = await AppStartupService.attestation.getToken();
+    final token = await AppStartupService.attestation.getToken().timeout(const Duration(seconds: 10));
     if (token == null || token.isEmpty || epoch != AppStartupService.epoch ||
-        !Platform.isIOS || uri.origin != 'https://185.246.113.16.nip.io') {
+        !Platform.isIOS || uri.userInfo.isNotEmpty ||
+        uri.origin != const String.fromEnvironment('HUZUR_IOS_LOGIN_ORIGIN',
+            defaultValue: 'https://185.246.113.16.nip.io')) {
       throw const HuzurApiException('Account');
     }
     final request = http.Request('POST', uri)

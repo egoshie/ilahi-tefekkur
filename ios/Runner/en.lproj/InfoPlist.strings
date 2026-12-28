@@ -3,3 +3,4 @@
 "NSPhotoLibraryAddUsageDescription" = "Save verse and name cards you create to Photos.";
 "NSPhotoLibraryUsageDescription" = "Use photos you choose to create stories or send an image to the Huzur Faith Assistant.";
 "NSUserTrackingUsageDescription" = "With your permission, Unity Ads can use your advertising identifier to measure rewarded ads across other apps and websites. You can watch ads without allowing tracking.";
+"NSFaceIDUsageDescription" = "Use Face ID to verify your identity when switching to a saved Huzur account.";

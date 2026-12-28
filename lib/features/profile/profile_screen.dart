@@ -806,6 +806,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 AppStartupService.passwordUser(user) && _appleInfo(user) == null) {
               return ListView(padding: const EdgeInsets.all(20), children: [
                 AccountAccess(key: ValueKey(user.uid), enabled: !_busy, pending: true),
+                AccountSwitcher(key: ValueKey('pending-${user.uid}'), enabled: !_busy, owner: user),
                 TextButton(onPressed: _busy ? null : _signOut,
                   child: Text(context.l10n.signOut)),
               ]);

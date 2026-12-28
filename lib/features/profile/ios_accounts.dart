@@ -98,6 +98,7 @@ class _AccountPageState extends State<_AccountPage> {
     _id.dispose();
     _name.dispose();
     _password.dispose();
+    _api.close();
     super.dispose();
   }
 
@@ -352,7 +353,7 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
         if (freshToken == null || freshToken.isEmpty) throw StateError('Session');
       }
       if (!valid()) return;
-      if (previous != null) {
+      if (previous != null && AppStartupService.currentUid == previous) {
         AdaptiveCloud.cancel(previous);
         await CommunityPushService.instance.retireToken(previous);
       }
@@ -373,7 +374,12 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
     final uid = widget.owner!.uid;
     await AppStartupService.ensureFirebaseReady();
     if (!mounted || AppStartupService.currentUid != uid) return null;
-    return HuzurApiService().username(uid);
+    final api = HuzurApiService();
+    try {
+      return await api.username(uid);
+    } finally {
+      api.close();
+    }
   }
 
   late Future<String?> _name = _handle();
@@ -384,7 +390,7 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
     final t = context.l10n;
     final enabled = widget.enabled && !_busy;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (widget.owner != null && AppStartupService.passwordUser(widget.owner!))
+      if (widget.owner?.emailVerified == true && AppStartupService.passwordUser(widget.owner!))
         FutureBuilder<String?>(future: _name, builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) return const LinearProgressIndicator();
           if (snap.hasError) {
