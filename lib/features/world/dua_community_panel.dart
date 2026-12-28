@@ -91,21 +91,23 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   final _tick = ValueNotifier<int>(0);
   int _pinGeneration = 0;
   bool _canPin = false;
+  bool _pinReadFailed = false;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted && _pinRoute == null) {
-      unawaited(_loadPins(_generation));
+      if (!_loading && _busyPosts.isEmpty) unawaited(_loadPosts(background: true));
     }
   }
 
-  Future<void> _loadPins(int generation) async {
+  Future<void> _loadPins(int generation, Map<String, dynamic> response) async {
     final request = ++_pinGeneration;
     bool current() =>
         mounted && generation == _generation && request == _pinGeneration;
     try {
-      final data =
-          await _api.getDuaPins(widget.uid).timeout(const Duration(seconds: 5));
+      final data = response.containsKey('pins')
+          ? response['pins'] as Map<String, dynamic>
+          : await _api.getDuaPins(widget.uid).timeout(_limit);
       if (!current()) return;
       if (!await AdaptiveReleaseScope.canShowPins(data)) {
         throw const FormatException();
@@ -140,6 +142,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       }
       _pinTick?.cancel();
       setState(() {
+        _pinReadFailed = false;
         _pinEnabled = true;
         _canPin = data['can_pin'] == true && widget.uid != null;
         _serverAt = server;
@@ -175,6 +178,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       if (!current()) return;
       _pinTick?.cancel();
       setState(() {
+        _pinReadFailed = true;
         _pinEnabled = false;
         _canPin = false;
         _pinned = [];
@@ -221,7 +225,6 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   Future<void> _loadPosts({bool background = false}) async {
     if (!mounted) return;
     final generation = ++_generation;
-    unawaited(_loadPins(generation));
     if (!background) {
       setState(() {
         _loading = true;
@@ -249,6 +252,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
           'amin_count': count
         });
       }
+      if (!mounted || generation != _generation) return;
+      // Do not present chronological cards as final while the pin feed is pending.
+      await _loadPins(generation, response);
       if (!mounted || generation != _generation) return;
       // A poll that began before an Amen response cannot roll its count back.
       final previousById = {for (final p in _posts) p["id"]: p};
@@ -1249,6 +1255,12 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                   padding: const EdgeInsets.all(24),
                   child: Text(context.l10n.noPrayersSharedYet,
                       textAlign: TextAlign.center)),
+            if (_pinReadFailed && !_loading && !_loadFailed)
+              TextButton.icon(
+                onPressed: _refreshCommunityData,
+                icon: const Icon(Icons.refresh),
+                label: Text(context.l10n.pinReadRetry),
+              ),
             if (_pinned.isNotEmpty) ...[
               Text(context.l10n.pinnedPrayers,
                   style: const TextStyle(color: _gold)),

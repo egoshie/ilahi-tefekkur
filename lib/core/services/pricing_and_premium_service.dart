@@ -515,8 +515,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     return DateTime.fromMillisecondsSinceEpoch(n < 100000000000 ? n * 1000 : n);
   }
 
-  // Legacy server response parser retained for compatibility tests and callers.
-  // It is not the source of local Premium access in this release.
+  // Validate server status and expiry before intersecting it with StoreKit.
   static ({String plan, DateTime until})? entitlement(Map<String, dynamic> data,
       {required String uid,
       required DateTime now,
@@ -629,6 +628,36 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         throw PlatformException(code: 'STOREKIT_UNVERIFIED');
       }
       return Map<Object?, Object?>.from(row);
+    }).toList();
+  }
+
+  /// StoreKit is scoped to the device's media account. Accept only an exact
+  /// match to a still-active transaction owned by this Huzur session.
+  static List<Map<Object?, Object?>> ownedStoreRows(
+      List<Map<Object?, Object?>> rows,
+      Map<String, dynamic> result, String uid, DateTime now) {
+    final env = result['environment'];
+    final owned = result['entitlements'];
+    if (uid.isEmpty || result['uid'] != uid || owned is! List ||
+        !const {'Production', 'Sandbox'}.contains(env)) {
+      throw const FormatException('Ownership response');
+    }
+    return rows.where((row) {
+      final original = row['originalId'];
+      final transaction = row['transactionId'];
+      if (row['verified'] != true || !validAppleId(original) ||
+          !validAppleId(transaction) ||
+          (row['storeEnvironment'] != null && row['storeEnvironment'] != env) ||
+          storeKitEntitlement(row, now) == null) {
+        return false;
+      }
+      return owned.any((item) => item is Map<String, dynamic> &&
+          item['transaction_id'] == transaction &&
+          item['original_transaction_id'] == original &&
+          item['environment'] == env && item['uid'] == uid &&
+          item['product_id'] == row['productId'] &&
+          item['status'] != null &&
+          entitlement(item, uid: uid, now: now) != null);
     }).toList();
   }
 
@@ -810,13 +839,33 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       }
       final rows = await _nativeEntitlements();
       if (!current()) return false;
-      final now = DateTime.now();
-      final active = activeRow(rows, now);
-      final grant = active == null ? null : storeKitEntitlement(active, now);
-      if (grant != null) {
-        await _grantVerifiedAccess((plan: grant.plan, until: grant.until),
-            (t) => t.premiumVerifiedForYourHuzurAccount, grant.expiresAt);
-        return true;
+      final hasDevicePurchase = activeRow(rows, DateTime.now()) != null;
+      if (hasDevicePurchase) {
+        await AppStartupService.ensureFirebaseReady();
+        if (!current()) return false;
+        final api = HuzurApiService();
+        final Map<String, dynamic> ownership;
+        try {
+          ownership = await api.iosOwnership(uid);
+        } finally {
+          api.close();
+        }
+        if (!current()) return false;
+        final now = DateTime.now();
+        final active = activeRow(ownedStoreRows(rows, ownership, uid, now), now);
+        if (active != null) {
+          final grant = storeKitEntitlement(active, now)!;
+          final remote = (ownership['entitlements'] as List)
+              .cast<Map<String, dynamic>>().firstWhere((item) =>
+                  item['original_transaction_id'] == active['originalId'] &&
+                  item['transaction_id'] == active['transactionId']);
+          final server = entitlement(remote, uid: uid, now: now)!;
+          final until = server.until.isBefore(grant.until)
+              ? server.until : grant.until;
+          await _grantVerifiedAccess((plan: grant.plan, until: until),
+              (t) => t.iosPlanLinked, grant.expiresAt);
+          return current() && state.isPremium;
+        }
       }
       try {
         await LastVerifiedPremium.clearForAccount(uid)
@@ -825,7 +874,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       if (!current()) return false;
       _clearAccess(
           clearLastVerifiedPremium: true,
-          message: (t) => t.noActivePremiumOnThisHuzur);
+          message: (t) => hasDevicePurchase ? t.iosPlanNotLinked : t.noActivePremiumOnThisHuzur);
       _checkedFreeAt = DateTime.now();
       return false;
     } catch (error) {
@@ -1059,6 +1108,15 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         _sameAccount(uid, generation) && _operationGeneration == generation;
     bool refreshed = false;
     try {
+      if (product != null) {
+        // Avoid repurchasing when the store shows a plan owned by another UID.
+        final rows = await _nativeEntitlements();
+        if (!current()) return;
+        if (activeRow(rows, DateTime.now()) != null && !state.isPremium) {
+          message = (t) => t.iosPlanNotLinked;
+          return;
+        }
+      }
       if (product != null && !validToken(token)) {
         final api = HuzurApiService();
         try {
@@ -1091,11 +1149,8 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         throw StateError('StoreKit response');
       }
       _invalidateVerification();
-      await verifyStoreKitPremium(
-          expectedUid: uid, expectedGeneration: generation);
-      if (!current()) return;
-      refreshed = true;
-      if ((restore || product != null) && state.isPremium) {
+      // Sync first. A new purchase cannot already have a server entitlement.
+      if (restore || product != null) {
         final api = HuzurApiService();
         try {
           await api.syncPurchases(uid).timeout(const Duration(seconds: 24));
@@ -1114,7 +1169,12 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         }
         if (!current()) return;
       }
-      if (product != null &&
+      _invalidateVerification();
+      await verifyStoreKitPremium(
+          expectedUid: uid, expectedGeneration: generation);
+      if (!current()) return;
+      refreshed = true;
+      if (message == null && product != null &&
           (!state.isPremium || state.activePlanId != product)) {
         message = (t) => t.planChangeCheckApple;
       }

@@ -1,5 +1,8 @@
 {
   "@@locale": "tr",
+  "pinReadRetry": "Sabitlenen dualar yüklenemedi. Tekrar dene",
+  "iosPlanLinked": "Apple satın alman bu Huzur hesabına bağlı.",
+  "iosPlanNotLinked": "Bu Apple satın alması bu Huzur hesabına bağlı görünmüyor. Yeniden satın almadan önce satın aldığın Huzur hesabına geç veya geri yükle.",
   "dawnTitle": "Seher Vakti",
   "theCoolStillnessBeforeDawn": "Dingin seher serinliği",
   "sunrise": "İşrak Vakti",

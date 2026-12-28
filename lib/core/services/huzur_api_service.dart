@@ -338,6 +338,30 @@ class HuzurApiService {
 
   Future<Map<String, dynamic>> getDuaPosts({int limit = 30}) async {
     final user = FirebaseAuth.instance.currentUser;
+    // One authenticated request gives both panels the same viewer and block list.
+    if (Platform.isIOS) {
+      final uri = _validatedBaseUri().resolve('/v1/ios/community').replace(
+          queryParameters: {'limit': limit.toString()});
+      final headers = user == null
+          ? <String, String>{'Accept': 'application/json'}
+          : await _accountHeaders(expectedUid: user.uid);
+      final response = await _client.get(uri, headers: headers)
+          .timeout(const Duration(seconds: 12));
+      if (FirebaseAuth.instance.currentUser?.uid != user?.uid) {
+        throw const HuzurApiException('Session', statusCode: 401);
+      }
+      if (response.statusCode == 200) {
+        final value = jsonDecode(utf8.decode(response.bodyBytes));
+        if (value is! Map<String, dynamic> || !value.containsKey('pins')) {
+          throw const FormatException('Feed');
+        }
+        return value;
+      }
+      // Only an older backend can fall back to separate, still authenticated reads.
+      if (response.statusCode != 404) {
+        throw HuzurApiException('Feed', statusCode: response.statusCode);
+      }
+    }
     if (user == null) {
       return _publicGet(
         "/v1/dua/posts",
@@ -387,6 +411,10 @@ class HuzurApiService {
     }
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   }
+
+  // Read the server-owned transaction set. This call never attaches a purchase.
+  Future<Map<String, dynamic>> iosOwnership(String uid) =>
+      _privatePurchase(uid, '/v1/ios/ownership');
 
   Future<Map<String, dynamic>> playStatus(String uid,
           {String? product, String? token}) =>

@@ -130,12 +130,12 @@ private final class PremiumStore {
                         row["graceExpiresAt"] = Int64(end.timeIntervalSince1970 * 1000)
                     }
                 }
+                if #available(iOS 16.0, *) {
+                    row["storeEnvironment"] = tx.environment.rawValue
+                }
                 if proof {
                     row["signedTransaction"] = verification.jwsRepresentation
                     row["hasAppAccountToken"] = tx.appAccountToken != nil
-                    if #available(iOS 16.0, *) {
-                        row["storeEnvironment"] = tx.environment.rawValue
-                    }
                 }
                 rows.append(row)
             case .unverified(let tx, _):

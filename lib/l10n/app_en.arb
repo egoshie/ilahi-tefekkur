@@ -1,5 +1,8 @@
 {
   "@@locale": "en",
+  "pinReadRetry": "Pinned prayers could not load. Try again",
+  "iosPlanLinked": "Your Apple purchase is linked to this Huzur account.",
+  "iosPlanNotLinked": "This Apple purchase is not linked to this Huzur account. Switch to the purchasing account or restore before buying again.",
   "dawnTitle": "Dawn",
   "theCoolStillnessBeforeDawn": "The cool stillness before dawn",
   "sunrise": "Sunrise",
