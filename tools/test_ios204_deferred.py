@@ -96,13 +96,30 @@ class Ios204(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.ios205(dict(fields, IOS205_SHA=bad, GITHUB_SHA=bad), source)
 
+    def test_ios206_scope_and_phase(self):
+        fields = dict(GITHUB_REF="refs/heads/feature/crystal-206-ios-community",
+                      GITHUB_REPOSITORY=gate.REPO, GITHUB_SHA=SHA,
+                      GITHUB_EVENT_NAME="workflow_dispatch", IOS206_SHA=SHA)
+        source = "version: 1.0.0+206"
+        self.assertFalse(gate.ios206(fields, source))
+        self.assertTrue(gate.ios206(dict(fields, IOS206_SHARING_OFF="true"), source))
+        for key in [*fields, "IOS204_DEFERRED_S2S_SHA", "PILOT_SHA", "IOS206_SHARING_OFF"]:
+            with self.assertRaises(ValueError):
+                gate.ios206({**fields, key: "wrong"}, source)
+        for bad in (VERSION, source+"\n"+source, "version: 1.0.0+205","version: 1.0.0+207"):
+            with self.assertRaises(ValueError):
+                gate.ios206(fields, bad)
+        for bad in ("", SHA[:-1], SHA.upper(), SHA + "1"):
+            with self.assertRaises(ValueError):
+                gate.ios206(dict(fields, IOS206_SHA=bad, GITHUB_SHA=bad), source)
+
     def test_workflow_boundaries(self):
         base = ROOT / ".github/workflows"
         self.assertNotIn("\n  push:", (base/"android_apk.yml").read_text())
         wf = (base/"build_ios_ipa.yml").read_text()
-        self.assertIn("default: ''", wf.split("ios205_sha:")[1].split("ios205_sharing_off:")[0])
-        self.assertIn("IOS205_SHA: ${{ inputs.ios205_sha }}", wf)
-        check = "python3 -I tools/check_ios204_release.py --ios-build 205 | python3 -I tools/check_pin_readiness.py --ios-build 205"
+        self.assertIn("default: ''", wf.split("ios206_sha:")[1].split("ios206_sharing_off:")[0])
+        self.assertIn("IOS206_SHA: ${{ inputs.ios206_sha }}", wf)
+        check = "python3 -I tools/check_ios204_release.py --ios-build 206 | python3 -I tools/check_pin_readiness.py --ios-build 206"
         self.assertNotIn("ios204_deferred_s2s_sha", wf)
         self.assertEqual(wf.count("git/ref/heads/$GITHUB_REF_NAME"), 2)
         self.assertEqual(wf.count(check),2)

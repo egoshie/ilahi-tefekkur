@@ -42,6 +42,21 @@ def ios205(env, source):
     return mode == "true"
 
 
+def ios206(env, source):
+    sha = env.get("IOS206_SHA", "")
+    mode = env.get("IOS206_SHARING_OFF", "false")
+    if (not re.fullmatch("[0-9a-f]{40}", sha)
+            or env.get("GITHUB_SHA") != sha
+            or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+            or env.get("GITHUB_REPOSITORY") != REPO
+            or env.get("GITHUB_REF") != "refs/heads/feature/crystal-206-ios-community"
+            or env.get("PILOT_SHA") or env.get("IOS204_DEFERRED_S2S_SHA")
+            or mode not in ("true", "false")
+            or re.findall(r"^version:.*$", source, re.M) != ["version: 1.0.0+206"]):
+        raise ValueError("Wrong iOS 206 signing scope")
+    return mode == "true"
+
+
 def unique(pairs):
     data = {}
     for k, v in pairs:
@@ -97,12 +112,16 @@ def check(waiting, read=fetch):
 
 if __name__ == "__main__":
     try:
-        scope = {(): deferred, ("--ios-build", "205"): ios205}.get(tuple(sys.argv[1:]))
+        scope = {(): deferred, ("--ios-build", "205"): ios205, ("--ios-build", "206"): ios206}.get(tuple(sys.argv[1:]))
         if scope is None:
             raise ValueError("Unknown signing scope")
         mode = scope(os.environ, Path("pubspec.yaml").read_text())
+        if scope is ios206:
+            accounts = fetch("/v1/ios/readiness")
+            if accounts.get("purpose") != "ios-accounts-v1" or accounts.get("ready") is not True:
+                raise ValueError("iOS email service is not configured")
         pin = check(mode)
     except (ValueError, subprocess.SubprocessError, OSError) as exc:
-        raise SystemExit("iOS 204 readiness failed: " + type(exc).__name__) from None
+        raise SystemExit("iOS readiness failed: " + type(exc).__name__) from None
     print("iOS sharing explicitly off" if mode else "iOS sharing enabled", file=sys.stderr)
     print(json.dumps(pin, allow_nan=False))
