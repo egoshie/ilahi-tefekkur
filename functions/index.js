@@ -72,6 +72,10 @@ function requireUser(request) {
     );
   }
 
+  if (request.auth.token?.firebase?.sign_in_provider === 'password' &&
+      request.auth.token.email_verified !== true) {
+    throw new HttpsError('permission-denied', 'Verified account required.');
+  }
   return request.auth.uid;
 }
 

@@ -97,7 +97,7 @@ Zikir: Akışkan Zikirmatik, günlük zikir toplamı, zikir hedefleri, özel zik
 Araçlar: GPS yenileme ve Kıble pusulası.
 
 HUZUR ÖZEL:
-Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat'ın 39 ve İncil'in 27 kitabı, 15 büyük kıssada karşılaştırmalı inceleme, reklamsız, sınırsız Kur'an dinleme ve arka plan tilaveti, 3 özel sayaçtan sonra sınırsız özel zikir sayacı, AI Dini Asistan'da sınırsız metin sorusu ve görsel inceleme, Hıfz Pro akıllı tekrar takvimi, Zikir Pro 7/30 günlük istatistikleri. Profildeki Huzur Ödülleri bölümünde standart üyeler isterlerse bir video ile tek seferlik Hıfz çalışması, Zikir Pro önizlemesi, bir kıssa incelemesi veya özel Story tasarımı seçebilir. Huzur Özel bu özellikleri reklamsız sunar. Temel Story Stüdyosu, kilit ekranı ayet widget'ı ve 99 Esmaül Hüsna rehberi ücretsizdir. Misafirler her yeni sure için bir ödüllü reklam izler. Apple ile giriş yapan standart hesaplar ilk üç tam dinlemede reklam izlemez, sonraki her yeni dinleme için bir ödüllü reklam izler. AI Dini Asistan için Huzur hesabıyla giriş gerekir. Standart hesaplar her metin sorusu için bir ödüllü reklam tamamlar; başarısız yanıtta hak korunur. Huzur Özel üyeleri reklamsız ve sınırsız soru sorabilir. Asistan menüsünde yeni sohbet başlatılabilir, geçmiş okunabilir ve hafıza silinebilir. Plan ve erişim ayrıntıları Huzur Özel ekranından kontrol edilmelidir. Kullanıcı adına satın alma yapma ve fiyat tahmin etme.
+Ana sayfanın üstündeki plan düğmesinden açılır. Premium kapsamı: Tevrat'ın 39 ve İncil'in 27 kitabı, 15 büyük kıssada karşılaştırmalı inceleme, reklamsız, sınırsız Kur'an dinleme ve arka plan tilaveti, 3 özel sayaçtan sonra sınırsız özel zikir sayacı, AI Dini Asistan'da sınırsız metin sorusu ve görsel inceleme, Hıfz Pro akıllı tekrar takvimi, Zikir Pro 7/30 günlük istatistikleri. Profildeki Huzur Ödülleri bölümünde standart üyeler isterlerse bir video ile tek seferlik Hıfz çalışması, Zikir Pro önizlemesi, bir kıssa incelemesi veya özel Story tasarımı seçebilir. Huzur Özel bu özellikleri reklamsız sunar. Temel Story Stüdyosu, kilit ekranı ayet widget'ı ve 99 Esmaül Hüsna rehberi ücretsizdir. Misafirler her yeni sure için bir ödüllü reklam izler. Huzur hesabıyla giriş yapan standart kullanıcılar ilk üç tam dinlemede reklam izlemez, sonraki her yeni dinleme için bir ödüllü reklam izler. AI Dini Asistan için Huzur hesabıyla giriş gerekir. Standart hesaplar her metin sorusu için bir ödüllü reklam tamamlar; başarısız yanıtta hak korunur. Huzur Özel üyeleri reklamsız ve sınırsız soru sorabilir. Asistan menüsünde yeni sohbet başlatılabilir, geçmiş okunabilir ve hafıza silinebilir. Plan ve erişim ayrıntıları Huzur Özel ekranından kontrol edilmelidir. Kullanıcı adına satın alma yapma ve fiyat tahmin etme.
 
 Araçlar altında Hicri takvim, camiler ve ibadet rehberi de var. Profilde dil,
 hesap silme, geliştirici hikâyesi ve yasal bildirimler bulunur. Huzur Dünya
@@ -406,7 +406,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                   icon: const Icon(Icons.add_comment_outlined),
                   label: Text(t.newChat)),
               const Divider(height: 26),
-              if (_guest && !_blocked)
+              if (_guest && !_blocked && !AppStartupService.pendingVerification)
                 ListTile(
                     leading: const Icon(Icons.apple),
                     title: Text(t.continueWithApple),
@@ -417,7 +417,7 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                             _login();
                           }),
               if (_guest && !_blocked && Platform.isIOS)
-                AccountAccess(enabled: !_busy),
+                AccountAccess(enabled: !_busy, pending: AppStartupService.pendingVerification),
               if (_historyFailed)
                 TextButton(
                     onPressed: _busy || !_historyReady
@@ -537,7 +537,10 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
     setState(() => _consentPending = true);
     try {
       await AppStartupService.ensureFirebaseCoreReady();
-      if (!mounted) return;
+      if (!mounted || AppStartupService.pendingVerification ||
+          AppStartupService.currentUid != null) {
+        return;
+      }
       final provider = AppleAuthProvider()
         ..addScope('email')
         ..addScope('name');
@@ -1544,11 +1547,14 @@ class _AiHuzurScreenState extends ConsumerState<AiHuzurScreen>
                       style:
                           const TextStyle(color: Colors.white, fontSize: 17)),
                   const SizedBox(height: 20),
-                  FilledButton.icon(
+                  if (!AppStartupService.pendingVerification)
+                    FilledButton.icon(
                       onPressed: _busy ? null : _login,
                       icon: const Icon(Icons.apple),
                       label: Text(t.continueWithApple)),
-                  if (Platform.isIOS) AccountAccess(enabled: !_busy),
+                  if (Platform.isIOS)
+                    AccountAccess(enabled: !_busy,
+                        pending: AppStartupService.pendingVerification),
                 ],
               ),
             ),

@@ -297,13 +297,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _busy = true);
 
     try {
+      final leaving = AppStartupService.auth;
+      final departing = leaving.currentUser?.uid;
+      final epoch = AppStartupService.epoch;
       final uid = AppStartupService.currentUid;
       if (uid != null) {
         AdaptiveCloud.cancel(uid);
         await CommunityPushService.instance.retireToken(uid);
         if (AppStartupService.currentUid != uid) return;
       }
-      final leaving = AppStartupService.auth;
+      if (epoch != AppStartupService.epoch || leaving.currentUser?.uid != departing) return;
       await leaving
           .signOut()
           .timeout(const Duration(seconds: 30));
@@ -802,8 +805,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             }
 
             final user = snapshot.data;
-            if (Platform.isIOS && user != null && !user.emailVerified &&
-                AppStartupService.passwordUser(user) && _appleInfo(user) == null) {
+            if (user != null && AppStartupService.pendingVerification) {
               return ListView(padding: const EdgeInsets.all(20), children: [
                 AccountAccess(key: ValueKey(user.uid), enabled: !_busy, pending: true),
                 AccountSwitcher(key: ValueKey('pending-${user.uid}'), enabled: !_busy, owner: user),

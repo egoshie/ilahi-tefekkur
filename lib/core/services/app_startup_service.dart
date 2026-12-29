@@ -125,6 +125,13 @@ class AppStartupService {
     return user.uid;
   }
 
+  static bool get pendingVerification {
+    if (!Platform.isIOS || !_ready || Firebase.apps.isEmpty) return false;
+    final user = auth.currentUser;
+    return user != null && passwordUser(user) && !user.emailVerified &&
+        accountUid(user) == null;
+  }
+
   static String? get currentUid => !_ready || Firebase.apps.isEmpty
       ? null : accountUid(auth.currentUser);
 

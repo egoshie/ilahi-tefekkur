@@ -20,6 +20,7 @@ class _Host {
   String uid = 'pilot';
   String phase = 'off';
   bool offline = false;
+  String? independentPins;
   int starts = 0, shares = 0, pins = 0, probes = 0, membershipChecks = 0;
   bool quota = false;
   Object? response;
@@ -30,6 +31,18 @@ class _Host {
         http.Response(jsonEncode(body), code,
             headers: {'content-type': 'application/json'});
     final path = request.url.path;
+    if (path == '/v1/dua/pins/readiness') {
+      probes++;
+      if (offline) throw const FormatException();
+      final mode = independentPins ?? phase;
+      final snapshot = response ?? {
+        'capability': 's2s-v2', 'build': '199.99.99',
+        'game_id': '800527360', 'placement': placement,
+        'phase': mode, 'verified_pair': mode == 'live',
+      };
+      await hold?.future;
+      return json(snapshot);
+    }
     if (path == '/v1/dua/sharing/readiness') {
       probes++;
       if (offline) throw const FormatException();
@@ -177,6 +190,7 @@ void main() {
 
   for (final pin in [false, true]) {
     final kind = pin ? 'pin' : 'share';
+    Finder stopped() => find.text(pin ? appText.duaAdsCheckFailed : appText.duaAdsPaused);
     Finder watch() => pin
         ? find.byIcon(Icons.play_circle_outline)
         : find.text(appText.shareOne);
@@ -185,12 +199,12 @@ void main() {
         (t) async {
       host.uid = 'other';
       await open(t, pin);
-      expect(find.text(appText.duaAdsPaused), findsOneWidget);
+      expect(stopped(), findsOneWidget);
       expect(host.starts + host.membershipChecks + loads, 0);
       expect(watch(), findsNothing);
       host.phase = 'pilot';
       await resume(t);
-      expect(find.text(appText.duaAdsPaused), findsOneWidget);
+      expect(stopped(), findsOneWidget);
       expect(watch(), findsNothing);
       expect(host.starts + host.pins + host.shares + loads, 0);
       final checks = host.membershipChecks;
@@ -213,12 +227,13 @@ void main() {
       expect(shown.single.arguments, placement);
     }, variant: ios);
     testWidgets(
-        '$kind: only authorised pilot gets a single SID, normal ad has none',
+        '$kind: eligible session gets a single SID, normal ad has none',
         (t) async {
       host.phase = 'pilot';
+      if (pin) host.independentPins = 'live';
       host.quota = pin;
       await open(t, pin);
-      expect(host.membershipChecks, greaterThan(0));
+      expect(host.membershipChecks, pin ? equals(0) : greaterThan(0));
       await t.tap(watch());
       await t.pumpAndSettle();
       expect(host.pins, pin ? 1 : 0);
@@ -226,9 +241,10 @@ void main() {
       expect(shown.single.method, 'showRewardedPin');
       expect(shown.single.arguments,
           {'placement': placement, 'token': (pin ? 'b' : 'a') * 48});
+      host.independentPins = null;
       host.phase = 'off';
       await resume(t);
-      expect(find.text(appText.duaAdsPaused), findsOneWidget);
+      expect(stopped(), findsOneWidget);
       final before = host.probes;
       await QuranRewardedAdService.showReward(stillEligible: () => true);
       expect(host.probes, before);
@@ -237,7 +253,7 @@ void main() {
     }, variant: ios);
     for (final change in ['phase', 'account']) {
       testWidgets('$kind: recheck $change between load and ticket', (t) async {
-        host.phase = 'pilot';
+        host.phase = pin ? 'live' : 'pilot';
         await open(t, pin);
         whenLoaded = () {
           if (change == 'phase') {
@@ -253,6 +269,19 @@ void main() {
         expect(shown, isEmpty);
       }, variant: ios);
     }
+  }
+  for (final phase in ['off','pilot','live']) {
+    testWidgets('205 live pins independent of sharing in $phase', (t) async {
+      host.uid = 'other';
+      host.phase = phase;
+      host.independentPins = 'live';
+      await open(t,true);
+      await t.tap(find.byIcon(Icons.play_circle_outline));
+      await t.pumpAndSettle();
+      expect(host.pins,1);
+      expect(host.membershipChecks + host.shares,0);
+      expect(shown.single.method,'showRewardedPin');
+    }, variant: ios);
   }
   testWidgets(
       'iOS: malformed, stale and mismatched phase never permits a reservation',
@@ -281,6 +310,8 @@ void main() {
       },
     ]) {
       host.response = bad;
+      await expectLater(api.requireDuaAds('pilot', pin: false),
+          throwsA(DuaAdsBlocked.unavailable));
       await expectLater(api.requireDuaAds('pilot', pin: true),
           throwsA(DuaAdsBlocked.unavailable));
     }
@@ -296,6 +327,6 @@ void main() {
     host.hold!.complete();
     await t.pumpAndSettle();
     expect(host.pins + loads, 0);
-    expect(find.text(appText.duaAdsPaused), findsOneWidget);
+    expect(find.text(appText.duaAdsCheckFailed), findsOneWidget);
   }, variant: ios);
 }

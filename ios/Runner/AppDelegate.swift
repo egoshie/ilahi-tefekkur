@@ -133,6 +133,12 @@ private final class PremiumStore {
                 }
                 if #available(iOS 16.0, *) {
                     row["storeEnvironment"] = tx.environment.rawValue
+                } else if let json = try? JSONSerialization.jsonObject(with: tx.jsonRepresentation),
+                          let fields = json as? [String: Any],
+                          let environment = fields["environment"] as? String {
+                    // iOS 15 has no typed environment property. Read only the
+                    // representation of the transaction verified above.
+                    row["storeEnvironment"] = environment
                 }
                 if proof {
                     row["signedTransaction"] = verification.jwsRepresentation

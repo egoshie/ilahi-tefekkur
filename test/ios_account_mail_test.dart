@@ -63,6 +63,7 @@ Future<_Session> _open(WidgetTester tester, {bool pending = false}) async {
             child: AccountAccess(
       enabled: true,
       pending: pending,
+      probe: () async => true,
       createService: () => session,
     ))),
   ));
@@ -89,6 +90,40 @@ Future<void> register(WidgetTester tester) async {
 }
 
 void main() {
+  test('digits retain leading zero across script and pasted separators', () {
+    for (final input in ['001234', '٠٠١ ٢٣٤', '۰۰۱-۲۳۴', '００１２３４']) {
+      expect(activationDigits(input), '001234');
+    }
+  });
+
+  for (final lang in ['tr','en','ar']) {
+    testWidgets('205 unavailable on old VDS, no email input in $lang', (t) async {
+      await t.binding.setSurfaceSize(const Size(320, 580));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      int calls = 0;
+      await t.pumpWidget(MaterialApp(
+        locale: Locale(lang),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: Center(child: AccountAccess(enabled:true,
+            probe: () async { calls++; return false; })))));
+      final button = find.byType(OutlinedButton);
+      await t.tap(button);
+      await t.pumpAndSettle();
+      expect(calls,1);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(t.takeException(),isNull);
+    });
+  }
+  testWidgets('activation accepts Arabic auto-fill and preserves zeroes', (t) async {
+    final session = await _open(t, pending: true);
+    await t.enterText(find.byType(TextField),'٠٠١ ٢٣٤');
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text,'001234');
+    await submit(t);
+    expect(session.events,['verify']);
+  });
+
   testWidgets(
       'code before claim, accepts leading zeros, handles wrong or short code',
       (tester) async {

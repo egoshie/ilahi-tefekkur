@@ -56,6 +56,15 @@ void main() {
         }, uid, now);
     expect(match('a', {}), hasLength(1));
     expect(match('b', {}), isEmpty);
+    expect(match('a', {}), hasLength(1));
+    for (final change in <Map<String,Object?>>[
+      {'storeEnvironment':null}, {'storeEnvironment':'Production'},
+      {'verified':false}, {'revoked':true},
+    ]) {
+      expect(PremiumServiceNotifier.ownedStoreRows([{...local, ...change}], {
+        'uid':'a', 'environment':'Sandbox', 'entitlements':[remote],
+      },'a',now),isEmpty);
+    }
     for (final delta in <Map<String, dynamic>>[
       {'uid': 'b'}, {'status': 'revoked'}, {'transaction_id': '777'},
       {'is_premium': false}, {'environment': 'Production'},

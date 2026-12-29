@@ -47,7 +47,7 @@ Future<UserCredential?> confirmPassword(BuildContext context, User user) async {
     }
     return await user.reauthenticateWithCredential(
       EmailAuthProvider.credential(email: user.email!, password: field.text),
-    );
+    ).timeout(const Duration(seconds: 30));
   } finally {
     field.dispose();
   }
@@ -55,22 +55,61 @@ Future<UserCredential?> confirmPassword(BuildContext context, User user) async {
 
 enum _Step { login, register, reset, verify, handle }
 
-class AccountAccess extends StatelessWidget {
-  const AccountAccess({super.key, required this.enabled, this.pending = false, this.createService});
+String activationDigits(String input) => String.fromCharCodes(
+  input.runes.map((c) {
+    for (final zero in const [0x660, 0x6f0, 0xff10]) {
+      if (c >= zero && c < zero + 10) return c - zero + 48;
+    }
+    return c;
+  }).where((c) => c >= 48 && c <= 57).take(6),
+);
+
+class AccountAccess extends StatefulWidget {
+  const AccountAccess({super.key, required this.enabled, this.pending = false,
+    this.createService, this.probe = IosAccountService.ready});
   final IosAccountService Function()? createService;
+  final Future<bool> Function() probe;
   final bool enabled;
   final bool pending;
 
   @override
+  State<AccountAccess> createState() => _AccountAccessState();
+}
+
+class _AccountAccessState extends State<AccountAccess> {
+  bool _checking = false;
+  Future<void> _open() async {
+    if (_checking || !widget.enabled) return;
+    final epoch = AppStartupService.epoch;
+    setState(() => _checking = true);
+    bool available = false;
+    try {
+      available = await widget.probe().timeout(const Duration(seconds: 7));
+    } catch (_) {
+      available = false;
+    }
+    if (!mounted) return;
+    setState(() => _checking = false);
+    if (!widget.enabled || AppStartupService.epoch != epoch ||
+        ModalRoute.isCurrentOf(context) == false) {
+      return;
+    }
+    if (!available) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.l10n.iosAccountsPaused)));
+      return;
+    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => _AccountPage(initial: widget.pending ? _Step.verify : _Step.login,
+          createService: widget.createService)));
+  }
+
+  @override
   Widget build(BuildContext context) => OutlinedButton.icon(
-    onPressed: !enabled ? null : () => Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => _AccountPage(
-        initial: pending ? _Step.verify : _Step.login,
-        createService: createService,
-      )),
-    ),
-    icon: const Icon(Icons.alternate_email_rounded),
-    label: Text(pending ? context.l10n.iosVerify : context.l10n.iosAccess,
+    onPressed: !widget.enabled || _checking ? null : _open,
+    icon: _checking ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) :
+        const Icon(Icons.alternate_email_rounded),
+    label: Text(widget.pending ? context.l10n.iosVerify : context.l10n.iosAccess,
       textAlign: TextAlign.center),
   );
 }
@@ -113,6 +152,7 @@ class _AccountPageState extends State<_AccountPage> {
     if (!_current) return;
     _password.clear();
     _code.clear();
+    if (step == _Step.login) _name.clear();
     if (step == _Step.reset && !_id.text.contains('@')) _id.clear();
     if (step != _Step.verify) _resendTimer?.cancel();
     setState(() {
@@ -160,12 +200,12 @@ class _AccountPageState extends State<_AccountPage> {
         _message = t.iosHandleNote;
         return;
       }
-      if (registering && secret.length < 6) {
+      if (registering && (secret.length < 6 || secret.length > 4096)) {
         _message = t.iosPasswordRule;
         return;
       }
       if ((registering || _step == _Step.reset) &&
-          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(identifier)) {
+          (identifier.length > 254 || !RegExp(r'^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$').hasMatch(identifier))) {
         _message = t.iosInvalidMail;
         return;
       }
@@ -268,7 +308,12 @@ class _AccountPageState extends State<_AccountPage> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 26, letterSpacing: 6),
                   autofillHints: const [AutofillHints.oneTimeCode],
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: [TextInputFormatter.withFunction((_, edit) {
+                    final value = activationDigits(edit.text);
+                    if (value == edit.text) return edit;
+                    return TextEditingValue(text: value,
+                        selection: TextSelection.collapsed(offset: value.length));
+                  })],
                   autocorrect: false, enableSuggestions: false,
                   decoration: InputDecoration(labelText: t.iosCode, counterText: ''),
                   onSubmitted: (_) => _run(),
@@ -326,6 +371,23 @@ class _AccountPageState extends State<_AccountPage> {
   }
 }
 
+// Each await can outlive the original slot, route or device-authentication dialog.
+Future<bool> authorizeRememberedSession({
+  required bool Function() current,
+  required Future<bool?> Function() confirm,
+  required Future<void> Function() reload,
+  required Future<String?> Function() token,
+}) async {
+  if (!current() || await confirm().timeout(const Duration(seconds: 90)) != true ||
+      !current()) {
+    return false;
+  }
+  await reload().timeout(const Duration(seconds: 15));
+  if (!current()) return false;
+  final fresh = await token().timeout(const Duration(seconds: 15));
+  return current() && fresh != null && fresh.isNotEmpty;
+}
+
 class AccountSwitcher extends StatefulWidget {
   const AccountSwitcher({super.key, required this.enabled, this.owner});
   final bool enabled;
@@ -344,6 +406,7 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
     final t = context.l10n;
     final previous = widget.owner?.uid;
     final next = target.currentUser;
+    if (!forget && next?.uid == previous) return;
     final epoch = AppStartupService.epoch;
     bool valid() => mounted && epoch == AppStartupService.epoch &&
         AppStartupService.auth.currentUser?.uid == previous &&
@@ -358,19 +421,17 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
               TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t.cancel)),
               TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.iosForget)),
             ]));
-        if (ok == true && valid()) await target.signOut();
+        if (ok == true && valid()) await target.signOut().timeout(const Duration(seconds: 20));
         return;
       }
       if (next != null) {
-        if (await _bridge.invokeMethod<bool>('confirmAccountSwitch', t.iosSwitchReason) != true) {
-          throw StateError('Locked');
-        }
-        if (!valid()) return;
-        await next.reload().timeout(const Duration(seconds: 15));
-        if (!valid()) return;
-        final freshToken = await target.currentUser!.getIdToken(true)
-            .timeout(const Duration(seconds: 15));
-        if (freshToken == null || freshToken.isEmpty) throw StateError('Session');
+        final ok = await authorizeRememberedSession(
+          current: valid,
+          confirm: () => _bridge.invokeMethod<bool>('confirmAccountSwitch', t.iosSwitchReason),
+          reload: next.reload,
+          token: () => target.currentUser!.getIdToken(true),
+        );
+        if (!ok) throw StateError('Locked');
       }
       if (!valid()) return;
       if (previous != null && AppStartupService.currentUid == previous) {
@@ -403,6 +464,17 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
   }
 
   late Future<String?> _name = _handle();
+  bool? _wasCurrent;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = ModalRoute.isCurrentOf(context) != false;
+    if (visible && _wasCurrent == false && widget.owner?.emailVerified == true &&
+        AppStartupService.passwordUser(widget.owner!)) {
+      _name = _handle();
+    }
+    _wasCurrent = visible;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -410,7 +482,10 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
     final t = context.l10n;
     final enabled = widget.enabled && !_busy;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (widget.owner?.emailVerified == true && AppStartupService.passwordUser(widget.owner!))
+      // A verification reload may rebuild Profile before the handle claim
+      // completes on the route above. Read the name when Profile is visible.
+      if (ModalRoute.isCurrentOf(context) != false &&
+          widget.owner?.emailVerified == true && AppStartupService.passwordUser(widget.owner!))
         FutureBuilder<String?>(future: _name, builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) return const LinearProgressIndicator();
           if (snap.hasError) {
@@ -425,7 +500,7 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
           return TextButton(onPressed: !enabled ? null : () async {
             await Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => const _AccountPage(initial: _Step.handle)));
-            if (mounted) setState(() => _name = _handle());
+
           }, child: Text(t.iosChoose));
         }),
       FutureBuilder<FirebaseAuth>(future: _other, builder: (context, snapshot) {

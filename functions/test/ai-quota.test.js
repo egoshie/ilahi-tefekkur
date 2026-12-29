@@ -48,3 +48,12 @@ test('expired or invalid reservations do not charge; legacy usage is retained', 
   assert.equal(response.remaining, 1);
   assert.throws(() => updateQuota({completedCount: 'bad'}, 'read'));
 });
+
+test('unverified password sessions cannot use authenticated legacy calls', async () => {
+  for (const name of ['reserveFreeAiQuestion', 'verifyPremium', 'addAmin',
+    'syncDhikrBatch', 'adaptivePreferences', 'adaptiveCorrections']) {
+    const token = {firebase: {sign_in_provider: 'password'}, email_verified: false};
+    await assert.rejects(functions[name].run({auth: {uid: 'fixture', token}, app: {}}),
+      {code: 'permission-denied', message: 'Verified account required.'});
+  }
+});

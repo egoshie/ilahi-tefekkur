@@ -648,7 +648,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       final transaction = row['transactionId'];
       if (row['verified'] != true || !validAppleId(original) ||
           !validAppleId(transaction) ||
-          (row['storeEnvironment'] != null && row['storeEnvironment'] != env) ||
+          row['storeEnvironment'] != env ||
           storeKitEntitlement(row, now) == null) {
         return false;
       }
@@ -1110,6 +1110,21 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     bool refreshed = false;
     try {
       if (product != null) {
+        // Do not start a charge if this deployment cannot verify its owner.
+        final access = HuzurApiService();
+        try {
+          final snapshot = await access.iosOwnership(uid);
+          if (!current()) return;
+          if (snapshot['uid'] != uid || snapshot['entitlements'] is! List ||
+              !const {'Production', 'Sandbox'}.contains(snapshot['environment'])) {
+            throw const FormatException('Ownership');
+          }
+        } catch (_) {
+          message = (t) => t.serverVerificationFailedTryAgain;
+          return;
+        } finally {
+          access.close();
+        }
         // Avoid repurchasing when the store shows a plan owned by another UID.
         final rows = await _nativeEntitlements();
         if (!current()) return;

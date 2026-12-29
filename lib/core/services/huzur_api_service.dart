@@ -198,7 +198,10 @@ class HuzurApiService {
   }
 
   Future<Map<String, String>> _accountHeaders(
-      {String? expectedUid, bool fresh = false}) async {
+      {String? expectedUid, bool fresh = false, bool activation = false}) async {
+    if (AppStartupService.pendingVerification && !activation) {
+      throw const HuzurApiException('Verification required', statusCode: 403);
+    }
     final epoch = AppStartupService.epoch;
     final user = AppStartupService.auth.currentUser;
     if (user == null || (expectedUid != null && user.uid != expectedUid)) {
@@ -339,6 +342,7 @@ class HuzurApiService {
     final user = AppStartupService.currentUid == null ? null : AppStartupService.auth.currentUser;
     // One authenticated request gives both panels the same viewer and block list.
     if (Platform.isIOS) {
+      final epoch = AppStartupService.epoch;
       final uri = _validatedBaseUri().resolve('/v1/ios/community').replace(
           queryParameters: {'limit': limit.toString()});
       final headers = user == null
@@ -346,7 +350,7 @@ class HuzurApiService {
           : await _accountHeaders(expectedUid: user.uid);
       final response = await _client.get(uri, headers: headers)
           .timeout(const Duration(seconds: 12));
-      if (AppStartupService.currentUid != user?.uid) {
+      if (epoch != AppStartupService.epoch || AppStartupService.currentUid != user?.uid) {
         throw const HuzurApiException('Session', statusCode: 401);
       }
       if (response.statusCode == 200) {
@@ -394,6 +398,7 @@ class HuzurApiService {
   // Only the server can read the verified name. No client profile fallback.
   Future<Map<String, dynamic>> _privatePurchase(String uid, String path,
       {Map<String, String>? data}) async {
+    final epoch = AppStartupService.epoch;
     final headers = await _accountHeaders(expectedUid: uid);
     final uri = _validatedBaseUri().resolve(path);
     final response = await (data == null
@@ -402,7 +407,7 @@ class HuzurApiService {
                 headers: {...headers, 'Content-Type': 'application/json'},
                 body: jsonEncode(data)))
         .timeout(const Duration(seconds: 20));
-    if (AppStartupService.currentUid != uid) {
+    if (epoch != AppStartupService.epoch || AppStartupService.currentUid != uid) {
       throw const HuzurApiException('Session', statusCode: 401);
     }
     if (response.statusCode != 200) {
@@ -453,7 +458,7 @@ class HuzurApiService {
       }
       headers['X-Firebase-AppCheck'] = token;
     } else {
-      headers.addAll(await _accountHeaders(expectedUid: pendingUid, fresh: true));
+      headers.addAll(await _accountHeaders(expectedUid: pendingUid, fresh: true, activation: true));
     }
     if (!unchanged()) throw const HuzurApiException('Session');
     final request = http.Request('POST', uri)
@@ -579,35 +584,28 @@ class HuzurApiService {
 
   static const _share = '/v1/dua/sharing';
   // Read every time, independently of feed visibility and of normal ads.
-  // The public phase is never sufficient to identify an iOS pilot.
+  // Public readiness cannot authorize an account.
   Future<void> requireDuaAds(String uid, {required bool pin}) async {
     if (defaultTargetPlatform != TargetPlatform.iOS) return;
     try {
-      final phase =
-          await _iosSharingPhase().timeout(const Duration(seconds: 6));
-      if (phase == 'off') throw DuaAdsBlocked.paused;
-      // Sharing uses its own authenticated status/check and atomic /ad. Pins
-      // normally have a separate live policy, so consult the account-scoped
-      // sharing endpoint only during the shared pilot, without reserving.
-      if (!pin || phase != 'pilot') return;
-      try {
-        final account =
-            await shareStatus(uid).timeout(const Duration(seconds: 12));
-        if (account['purpose'] != 'share-v1' ||
-            !const ['available', 'pending', 'ready']
-                .contains(account['state'])) {
+      // A sharing pilot does not control existing, live pin reservations.
+      // The authenticated begin/issue endpoints still enforce post ownership.
+      if (pin) {
+        final data = await _iosReadiness('/v1/dua/pins/readiness')
+            .timeout(const Duration(seconds: 6));
+        if (data['capability'] != 's2s-v2' ||
+            data['build'] != '199.99.99' ||
+            data['game_id'] != '800527360' ||
+            data['placement'] != 'BP_Rewarded_iOS' ||
+            data['phase'] != 'live' ||
+            data['verified_pair'] != true) {
           throw DuaAdsBlocked.unavailable;
         }
-      } on HuzurApiException catch (e) {
-        // Backend 204 checks the pilot allowlist before this precise refusal.
-        // The posting quota must not become a pin quota. A generic 429 is
-        // inconclusive and must still fail closed.
-        if (e.statusCode == 429 && e.serverDetail == 'hourly_limit') return;
-        if (e.statusCode == 503 && e.serverDetail == 'share_unavailable') {
-          throw DuaAdsBlocked.paused;
-        }
-        rethrow;
+        return;
       }
+      final phase = await _iosSharingPhase().timeout(const Duration(seconds: 6));
+      if (phase == 'off') throw DuaAdsBlocked.paused;
+      // Authenticated status/check and /ad control each sharing pilot UID.
     } on DuaAdsBlocked {
       rethrow;
     } catch (_) {
@@ -615,9 +613,15 @@ class HuzurApiService {
     }
   }
 
-  Future<String> _iosSharingPhase() async {
+  Future<bool> iosAccountsReady() async {
+    final data = await _iosReadiness('/v1/ios/readiness')
+        .timeout(const Duration(seconds: 6));
+    return data['purpose'] == 'ios-accounts-v1' && data['ready'] == true;
+  }
+
+  Future<Map<String, dynamic>> _iosReadiness(String path) async {
     final request =
-        http.Request('GET', _validatedBaseUri().resolve('$_share/readiness'))
+        http.Request('GET', _validatedBaseUri().resolve(path))
           ..followRedirects = false
           ..headers.addAll(const {
             'Accept': 'application/json',
@@ -641,8 +645,13 @@ class HuzurApiService {
       throw const FormatException();
     }
     final data = jsonDecode(utf8.decode(bytes));
-    if (data is! Map<String, dynamic> ||
-        data['platform'] != 'ios' ||
+    if (data is! Map<String, dynamic>) throw const FormatException();
+    return data;
+  }
+
+  Future<String> _iosSharingPhase() async {
+    final data = await _iosReadiness('$_share/readiness');
+    if (data['platform'] != 'ios' ||
         data['purpose'] != 'share-v1' ||
         data['ready'] is! bool) {
       throw const FormatException();

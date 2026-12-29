@@ -45,6 +45,17 @@ class IosAccountService {
     return user;
   }
 
+  static Future<bool> ready() async {
+    final api = HuzurApiService();
+    try {
+      return await api.iosAccountsReady();
+    } catch (_) {
+      return false;
+    } finally {
+      api.close();
+    }
+  }
+
   Future<void> reset(String email, String locale) async {
     await _signedOut(appCheck: true);
     await _api.requestPasswordReset(email, locale);
@@ -59,11 +70,18 @@ class IosAccountService {
         byName ? await _api.emailForLogin(identifier, password) : identifier;
     _check();
     if (_auth.currentUser != null) throw const HuzurApiException('Session');
-    final result = register
-        ? await _auth.createUserWithEmailAndPassword(
-            email: email, password: password)
-        : await _auth.signInWithEmailAndPassword(
-            email: email, password: password);
+    if (register) {
+      if (!await _api.iosAccountsReady()) throw const HuzurApiException('Paused');
+      final policy = await _auth.validatePassword(_auth, password)
+          .timeout(const Duration(seconds: 12));
+      if (!policy.isValid) throw FirebaseAuthException(code: 'weak-password');
+      _check();
+      if (_auth.currentUser != null) throw const HuzurApiException('Session');
+    }
+    final result = await (register
+        ? _auth.createUserWithEmailAndPassword(email: email, password: password)
+        : _auth.signInWithEmailAndPassword(email: email, password: password))
+        .timeout(const Duration(seconds: 30));
     _pendingUid = result.user?.uid;
     if (_pendingUid == null) throw const HuzurApiException('Session');
     return _user().emailVerified;

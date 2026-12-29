@@ -1,6 +1,6 @@
 import '../../core/services/adaptive_release_scope.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import '../../core/services/app_startup_service.dart';
 
 import 'assistant_guide.dart';
 
@@ -45,16 +45,19 @@ class ReviewedSources {
     if (!AdaptiveReleaseScope.sharedCorrections) {
       throw StateError('Shared corrections not available in this build');
     }
-    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+    final epoch = AppStartupService.epoch;
+    if (AppStartupService.currentUid != uid) {
       throw StateError('Account changed');
     }
-    final response = await FirebaseFunctions.instanceFor(region: 'europe-west3')
+    final response = await FirebaseFunctions.instanceFor(
+            app: AppStartupService.app, region: 'europe-west3')
         .httpsCallable('adaptiveCorrections',
             options: HttpsCallableOptions(
                 limitedUseAppCheckToken: true,
                 timeout: const Duration(seconds: 5)))
         .call({...data, 'owner': uid}).timeout(const Duration(seconds: 6));
-    if (FirebaseAuth.instance.currentUser?.uid != uid ||
+    if (epoch != AppStartupService.epoch ||
+        AppStartupService.currentUid != uid ||
         response.data is! Map) {
       throw StateError('Account changed or invalid response');
     }
@@ -64,11 +67,13 @@ class ReviewedSources {
   static Future<bool> canReview(String uid) async {
     if (!AdaptiveReleaseScope.sharedCorrections) return false;
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final epoch = AppStartupService.epoch;
+      final user = AppStartupService.auth.currentUser;
       if (user == null || user.uid != uid) return false;
       final token =
           await user.getIdTokenResult().timeout(const Duration(seconds: 5));
-      return FirebaseAuth.instance.currentUser?.uid == uid &&
+      return epoch == AppStartupService.epoch &&
+          AppStartupService.currentUid == uid &&
           token.claims?['huzurSourceReviewer'] == true;
     } catch (_) {
       return false;
