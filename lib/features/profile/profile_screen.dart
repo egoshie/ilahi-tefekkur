@@ -10,6 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/semantics.dart';
 import 'display_name.dart';
 import 'ios_accounts.dart';
+import 'ios_email_change.dart';
+import '../../core/theme/special_badge.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'developer_story.dart';
 import '../../core/services/dhikr_sync_service.dart';
 import '../ai_huzur/chat_memory.dart';
@@ -19,6 +22,7 @@ import '../../core/services/app_startup_service.dart';
 import '../../core/services/pricing_and_premium_service.dart';
 import '../../l10n/language.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'account_legal_links.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/services/huzur_api_service.dart';
@@ -491,6 +495,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 22),
               if (Platform.isIOS) ...[
                 AccountAccess(enabled: !_busy),
+                const AccountLegalLinks(),
                 const SizedBox(height: 12),
                 AccountSwitcher(key: const ValueKey('out'), enabled: !_busy),
                 const SizedBox(height: 12),
@@ -571,6 +576,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
               if (Platform.isIOS) ...[
+                Consumer(builder:(context,ref,_) {
+                  final premium=ref.watch(premiumServiceProvider);
+                  if(premium.accountUid != user.uid || !premium.isPremium || premium.isEntitlementPending) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(padding: const EdgeInsets.only(top:10),child:
+                    Wrap(crossAxisAlignment:WrapCrossAlignment.center,spacing:6,
+                      children:[const SpecialBadge(), Text(context.l10n.premiumName)]));
+                }),
                 const SizedBox(height: 16),
                 AccountSwitcher(
                   key: ValueKey('accounts-${user.uid}'),
@@ -610,6 +624,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   height: 1.4,
                 ),
               ),
+              if (Platform.isIOS && user.emailVerified && user.email != null && AppStartupService.passwordUser(user))
+                TextButton.icon(
+                  icon: const Icon(Icons.edit_outlined, size:18),
+                  label: Text(context.l10n.iosChangeEmail),
+                  onPressed: _busy ? null : () async {
+                    if (AppStartupService.currentUid!=user.uid) return;
+                    final updated=await Navigator.push<bool>(context,MaterialPageRoute(
+                      builder: (_) => ChangeEmailPage(session:EmailChangeSession.forUser(user))));
+                    if (mounted && updated==true && AppStartupService.currentUid==user.uid) {
+                      _message(context.l10n.iosAddressUpdated);
+                    }
+                  }),
               const SizedBox(height: 8),
               if (_appleInfo(user) != null)
               Text(

@@ -175,7 +175,8 @@ void main() {
     final session = await _open(tester);
     session.failedSend = true;
     await register(tester);
-    expect(find.text(appText.iosTryLater), findsOneWidget);
+    expect(find.text(appText.iosMailService), findsOneWidget);
+    expect(find.text(appText.iosBadLogin), findsNothing);
     session.failedSend = false;
     await tap(tester, find.text(appText.iosResend));
     session.unavailable = true;

@@ -23,6 +23,7 @@ class _Host {
   String? independentPins;
   int starts = 0, shares = 0, pins = 0, probes = 0, membershipChecks = 0;
   bool quota = false;
+  bool explicitPilotDenial = false;
   Object? response;
   Completer<void>? hold;
 
@@ -59,6 +60,7 @@ class _Host {
     if (path.startsWith('/v1/dua/sharing/')) {
       membershipChecks++;
       if (phase == 'off' || (phase == 'pilot' && uid != 'pilot')) {
+        if (explicitPilotDenial) return json({'detail':'share_pilot_required'},403);
         return json({'detail': 'share_unavailable'}, 503);
       }
       if (quota) return json({'detail': 'hourly_limit'}, 429);
@@ -181,6 +183,14 @@ void main() {
                         sending: false)))));
     await t.pumpAndSettle();
   }
+
+  testWidgets('206 explicit pilot restriction explains access without loading an ad', (t) async {
+    host..phase='pilot'..uid='new'..explicitPilotDenial=true;
+    await open(t,false);
+    await t.pumpAndSettle();
+    expect(find.text(appText.iosPilotOnly),findsOneWidget);
+    expect(host.shares+loads,0);
+  });
 
   Future<void> resume(WidgetTester t) async {
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);

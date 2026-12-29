@@ -187,6 +187,8 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
       _credit = null;
       _message = switch (e) {
         DuaAdsBlocked.paused => t.duaAdsPaused,
+        HuzurApiException(statusCode: 403, serverDetail: 'share_pilot_required') =>
+          t.iosPilotOnly,
         DuaAdsBlocked.unavailable => t.duaAdsCheckFailed,
         HuzurApiException(statusCode: 503, serverDetail: 'share_unavailable') =>
           t.duaAdsPaused,
@@ -204,8 +206,8 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
           _refreshOnResume &&
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
         unawaited(_load());
-      } else if (valid && _state == 'pending' && _tries++ < 6) {
-        _poll = Timer(Duration(seconds: _tries * 2), () {
+      } else if (valid && _state == 'pending' && _tries < 7) {
+        _poll = Timer(Duration(seconds: const [2, 4, 6, 8, 10, 12, 4][_tries++]), () {
           if (valid) unawaited(_load(poll: true));
         });
       }

@@ -6,6 +6,7 @@ import '../../l10n/language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 import 'dua_share_actions.dart';
+import 'prayer_identity.dart';
 import '../../core/theme/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -402,6 +403,10 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
           if (!mounted) return const SizedBox.shrink();
           final mask = safePrayerMask(snapshot.data?['mask']);
           final key = snapshot.data?['confirmation'];
+          final options = snapshot.data ?? const <String,dynamic>{};
+          final choices = (publicHandle(options['username'])!=null &&
+              previewToken(options['username_confirmation'])!=null) ||
+              (mask!=null && previewToken(options['mask_confirmation'])!=null);
           final available = mask != null &&
               key is String &&
               RegExp(r'^[0-9a-f]{64}$').hasMatch(key);
@@ -410,7 +415,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
           return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${t.prayerAuthorPreview}  ·  $name',
+                if(choices) AuthorOptions(data:options,mask:mask,selected:_authorPreview,
+                    onSelect:_sending||_uncertain ? null : (value)=>refresh(()=>_authorPreview=value))
+                else Text('${t.prayerAuthorPreview}  ·  $name',
                     style: const TextStyle(
                         color: Color(0xffffeed5),
                         fontWeight: FontWeight.w600,
@@ -437,7 +444,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                           },
                     icon: const Icon(Icons.edit_outlined, size: 16),
                     label: Text(t.displayLabel)),
-                if (available)
+                if (!choices && available)
                   Material(
                       type: MaterialType.transparency,
                       child: SwitchListTile.adaptive(
@@ -452,7 +459,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                             : (anonymous) => refresh(
                                 () => _authorPreview = anonymous ? null : key),
                       ))
-                else if (snapshot.connectionState == ConnectionState.done)
+                else if (!choices && snapshot.connectionState == ConnectionState.done)
                   Text(t.prayerAuthorUnavailable,
                       style:
                           const TextStyle(color: Colors.white70, fontSize: 13)),
@@ -774,6 +781,8 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         }
         _composerError = switch ((apiError?.apiCode, apiError?.statusCode)) {
           ('credit_required', _) => appText.shareRefresh,
+          ('preview_changed', _) => appText.iosAuthorChanged,
+          ('share_pilot_required', _) => appText.iosPilotOnly,
           (_, 404) => appText.shareUnavailable,
           ('result_unknown', _) => appText.submissionUnknown,
           ('submission_conflict', _) => appText.submissionConflict,
@@ -1472,18 +1481,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
           ),
           Padding(
               padding: const EdgeInsets.only(top: 2, bottom: 6),
-              child: Text(author ?? context.l10n.prayerAuthorAnonymous,
-                  textDirection: author == null
-                      ? null
-                      : (RegExp(r'^[\u0590-\u08ff\ufb1d-\ufefc]')
-                              .hasMatch(author)
-                          ? TextDirection.rtl
-                          : TextDirection.ltr),
-                  style: const TextStyle(
-                      color: Color(0xffffedd4),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      height: 1.35))),
+              child: PrayerAuthor(post:post,mask:author)),
           LayoutBuilder(builder: (context, bounds) {
             final text = Text(body,
                 style: const TextStyle(

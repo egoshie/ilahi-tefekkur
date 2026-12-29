@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'account_legal_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -257,7 +258,10 @@ class _AccountPageState extends State<_AccountPage> {
       _message = switch (e.code) {
         'weak-password' || 'password-does-not-meet-requirements' =>
           t.iosPasswordRule,
-        'invalid-email' => t.iosInvalidMail,
+        'invalid-email' || 'missing-email' => t.iosInvalidMail,
+        'user-disabled' => t.iosBlocked,
+        'invalid-user-token' || 'user-token-expired' || 'requires-recent-login' => t.iosReauthNeeded,
+        'quota-exceeded' => t.iosTooMany,
         'network-request-failed' => t.connectionFailedCheckYourInternetConnection,
         'too-many-requests' => t.iosTooMany,
         'operation-not-allowed' || 'admin-restricted-operation' ||
@@ -276,6 +280,9 @@ class _AccountPageState extends State<_AccountPage> {
         409 || 422 when _step == _Step.handle => t.iosUnavailable,
         401 when _step == _Step.login => t.iosBadLogin,
         429 => t.iosTooMany,
+        401 || 403 => t.iosReauthNeeded,
+        502 || 503 when _step == _Step.verify || _step == _Step.reset => t.iosMailService,
+        404 || 503 => t.iosAccountsPaused,
         _ => t.iosTryLater,
       };
     } catch (_) {
@@ -372,6 +379,7 @@ class _AccountPageState extends State<_AccountPage> {
                   onPressed: _remaining == 0 ? () => _run(resend: true) : null,
                   child: Text(_remaining == 0 ? t.iosResend : '${t.iosResend} ($_remaining)'),
                 ),
+                if (login || signup) const AccountLegalLinks(),
                 if (login) ...[
                   TextButton(onPressed: () => _go(_Step.reset), child: Text(t.iosForgot)),
                   OutlinedButton(onPressed: () => _go(_Step.register), child: Text(t.iosNew)),
@@ -513,7 +521,7 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
           }
           if (snap.data != null) {
             return ListTile(leading: const Icon(Icons.alternate_email),
-              title: Text(t.iosHandle), subtitle: Text(snap.data!));
+              title: Text('@${snap.data!}', textDirection:TextDirection.ltr,style:const TextStyle(fontWeight:FontWeight.w700)), subtitle: Text(t.iosHandle));
           }
           return TextButton(onPressed: !enabled ? null : () async {
             await Navigator.of(context).push(MaterialPageRoute<void>(
