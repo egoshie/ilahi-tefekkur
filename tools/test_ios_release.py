@@ -133,7 +133,11 @@ class ReleaseTests(unittest.TestCase):
     def test_current_release_legal_and_validation_gates(self):
         for name in ("privacy", "eula"):
             doc = (ROOT / f"docs/{name}.html").read_text()
-            self.assertIn("AI Dini Asistan için Apple ile giriş zorunludur", doc)
+            self.assertIn("AI Dini Asistan için Apple ile veya doğrulanmış e-posta hesabıyla giriş gerekir", doc)
+            self.assertNotIn("AI Dini Asistan için Apple ile giriş zorunludur", doc)
+            if name == "privacy":
+                for phrase in ("huzurappsupport@gmail.com", "Face ID", "10 dakika", "şifreyi kaydetmez"):
+                    self.assertIn(phrase, doc)
             for phrase in ("misafir asistanı", "misafir sorusu", "Misafir geçmişi"):
                 self.assertNotIn(phrase, doc)
         build = (ROOT / ".github/workflows/build_ios_ipa.yml").read_text()

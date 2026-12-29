@@ -144,7 +144,7 @@ void main() {
         (t) async {
       await t.pumpWidget(_app('ar', LegalDocument(privacy: privacy)));
       await t.pumpAndSettle();
-      expect(find.textContaining('1.0.0+204'), findsOneWidget);
+      expect(find.textContaining('1.0.0+205'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(t.takeException(), isNull);
     });

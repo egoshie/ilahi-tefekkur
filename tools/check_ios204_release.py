@@ -27,6 +27,21 @@ def deferred(env, source):
     return True
 
 
+def ios205(env, source):
+    sha = env.get("IOS205_SHA", "")
+    mode = env.get("IOS205_SHARING_OFF", "false")
+    if (not re.fullmatch("[0-9a-f]{40}", sha)
+            or env.get("GITHUB_SHA") != sha
+            or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+            or env.get("GITHUB_REPOSITORY") != REPO
+            or env.get("GITHUB_REF") != "refs/heads/feature/crystal-205-ios-accounts"
+            or env.get("PILOT_SHA") or env.get("IOS204_DEFERRED_S2S_SHA")
+            or mode not in ("true", "false")
+            or re.findall(r"^version:.*$", source, re.M) != ["version: 1.0.0+205"]):
+        raise ValueError("Wrong iOS 205 signing scope")
+    return mode == "true"
+
+
 def unique(pairs):
     data = {}
     for k, v in pairs:
@@ -82,9 +97,12 @@ def check(waiting, read=fetch):
 
 if __name__ == "__main__":
     try:
-        mode = deferred(os.environ, Path("pubspec.yaml").read_text())
+        scope = {(): deferred, ("--ios-build", "205"): ios205}.get(tuple(sys.argv[1:]))
+        if scope is None:
+            raise ValueError("Unknown signing scope")
+        mode = scope(os.environ, Path("pubspec.yaml").read_text())
         pin = check(mode)
     except (ValueError, subprocess.SubprocessError, OSError) as exc:
         raise SystemExit("iOS 204 readiness failed: " + type(exc).__name__) from None
-    print("iOS 204 deferred S2S test" if mode else "iOS sharing enabled", file=sys.stderr)
+    print("iOS sharing explicitly off" if mode else "iOS sharing enabled", file=sys.stderr)
     print(json.dumps(pin, allow_nan=False))
