@@ -193,7 +193,10 @@ class _AccountPageState extends State<_AccountPage> {
     final secret = _password.text;
     final code = _code.text;
     FocusScope.of(context).unfocus();
-    setState(() { _busy = true; _message = null; });
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
     try {
       final registering = _step == _Step.register;
       if ((registering || _step == _Step.handle) && handle == null) {
@@ -248,11 +251,23 @@ class _AccountPageState extends State<_AccountPage> {
       await _service.claim(handle!);
       if (mounted && _current) Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
+      if (!_current) return;
+      // Never display provider details, disclose the address's provider, or
+      // automatically sign in, link accounts or send a password reset.
       _message = switch (e.code) {
-        'weak-password' => t.iosPasswordRule,
+        'weak-password' || 'password-does-not-meet-requirements' =>
+          t.iosPasswordRule,
         'invalid-email' => t.iosInvalidMail,
-        'network-request-failed' || 'too-many-requests' || 'operation-not-allowed' => t.iosTryLater,
-        _ => _step == _Step.register ? t.iosRegistered : t.iosBadLogin,
+        'network-request-failed' => t.connectionFailedCheckYourInternetConnection,
+        'too-many-requests' => t.iosTooMany,
+        'operation-not-allowed' || 'admin-restricted-operation' ||
+        'app-not-authorized' || 'invalid-api-key' || 'configuration-not-found' =>
+          t.iosAccountsPaused,
+        'internal-error' || 'unknown' || 'keychain-error' ||
+        'app-verification-failed' => t.iosTryLater,
+        _ when _step == _Step.register => t.iosRegistered,
+        _ when _step == _Step.login => t.iosBadLogin,
+        _ => t.iosTryLater,
       };
     } on HuzurApiException catch (e) {
       if (e.statusCode == 429 && _step == _Step.verify) _cooldown();
@@ -360,8 +375,11 @@ class _AccountPageState extends State<_AccountPage> {
                 if (login) ...[
                   TextButton(onPressed: () => _go(_Step.reset), child: Text(t.iosForgot)),
                   OutlinedButton(onPressed: () => _go(_Step.register), child: Text(t.iosNew)),
-                ] else if (_step == _Step.reset || signup)
+                ] else if (_step == _Step.reset || signup) ...[
                   TextButton(onPressed: () => _go(_Step.login), child: Text(t.iosLogin)),
+                  if (signup && _message != null)
+                    TextButton(onPressed: () => _go(_Step.reset), child: Text(t.iosForgot)),
+                ],
               ],
             ],
           )),

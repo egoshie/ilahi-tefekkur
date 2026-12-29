@@ -37,7 +37,7 @@
   "iosPasswordRule": "Use at least 6 characters and choose a strong password.",
   "iosConfirm": "Confirm",
   "iosOtherAccount": "Saved account",
-  "iosRegistered": "Could not create the account. Check your details or sign in.",
+  "iosRegistered": "Sign-up didn’t finish. If you’ve used this address before, sign in the same way. To reset your Huzur password, tap “Forgot password?”",
   "iosNoSession": "Unable to switch. Check your device lock or remove the saved session and sign in again.",
   "pinReadRetry": "Pinned prayers could not load. Try again",
   "iosPlanLinked": "Your Apple purchase is linked to this Huzur account.",

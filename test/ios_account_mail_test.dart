@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilahi_tefekkur/core/services/huzur_api_service.dart';
@@ -12,6 +13,8 @@ class _Session implements IosAccountService {
   bool registered = false;
   bool unavailable = false;
   bool failedSend = false;
+  String? authFailure;
+  bool pendingLogin = false;
   @override
   void close() => current = false;
   @override
@@ -19,7 +22,10 @@ class _Session implements IosAccountService {
       {required bool register}) async {
     events.add(identifier);
     registered = register;
-    return !register;
+    if (authFailure case final code?) {
+      throw FirebaseAuthException(code: code, message: 'private provider details');
+    }
+    return !register && !pendingLogin;
   }
 
   @override
@@ -220,6 +226,69 @@ void main() {
     expect(find.text(appText.iosResetDone), findsOneWidget);
     expect(find.textContaining('huzurappsupport@gmail.com'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(2));
+  });
+
+  testWidgets('registration and login recover without exposing account state',
+      (tester) async {
+    final session = await _open(tester);
+    session.authFailure = 'email-already-in-use';
+    await register(tester);
+    expect(find.text(appText.iosRegistered), findsOneWidget);
+    expect(find.textContaining('private provider details'), findsNothing);
+    expect(session.events, ['reader@example.com']);
+    expect(find.text(appText.iosForgot), findsOneWidget);
+    await tap(tester, find.text(appText.iosLogin));
+    final fields = find.byType(TextField);
+    expect(tester.widget<TextField>(fields.first).controller!.text,
+        'reader@example.com');
+    expect(tester.widget<TextField>(fields.last).controller!.text, isEmpty);
+    session.authFailure = null;
+    session.pendingLogin = true;
+    await tester.enterText(fields.last, 'fixture');
+    await submit(tester);
+    expect(session.registered, isFalse);
+    expect(session.events, ['reader@example.com', 'reader@example.com', 'send tr']);
+    expect(find.text(appText.iosCheck), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('recovery from sign-up requires an explicit reset request',
+      (tester) async {
+    final session = await _open(tester);
+    session.authFailure = 'email-already-in-use';
+    await register(tester);
+    await tap(tester, find.text(appText.iosForgot));
+    expect(session.events, ['reader@example.com']);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'reader@example.com');
+    await submit(tester);
+    expect(session.events, ['reader@example.com', 'reset tr reader@example.com']);
+    expect(find.text(appText.iosResetDone), findsOneWidget);
+  });
+
+  testWidgets('provider faults do not look like an existing account or send mail',
+      (tester) async {
+    final session = await _open(tester);
+    final errors = {
+      'internal-error': appText.iosTryLater,
+      'app-not-authorized': appText.iosAccountsPaused,
+      'operation-not-allowed': appText.iosAccountsPaused,
+      'admin-restricted-operation': appText.iosAccountsPaused,
+      'too-many-requests': appText.iosTooMany,
+      'network-request-failed': appText.connectionFailedCheckYourInternetConnection,
+    };
+    for (final entry in errors.entries) {
+      session.authFailure = entry.key;
+      if (session.events.isEmpty) {
+        await register(tester);
+      } else {
+        await submit(tester);
+      }
+      expect(find.text(entry.value), findsOneWidget, reason: entry.key);
+      expect(find.textContaining('private provider details'), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    }
+    expect(session.events, everyElement('reader@example.com'));
   });
 
   for (final identifier in ['Reader_4', 'reader@example.com']) {

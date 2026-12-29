@@ -37,7 +37,7 @@
   "iosPasswordRule": "En az 6 karakter kullan ve şifreni kolay tahmin edilemeyecek şekilde seç.",
   "iosConfirm": "Doğrula",
   "iosOtherAccount": "Kayıtlı hesap",
-  "iosRegistered": "Hesap oluşturulamadı. Bilgilerini kontrol et veya giriş yap.",
+  "iosRegistered": "Kayıt tamamlanamadı. Daha önce bu adresi kullandıysan aynı yöntemle giriş yap. Huzur şifreni hatırlamıyorsan “Şifremi unuttum” seçeneğine dokun.",
   "iosNoSession": "Oturum açılamadı. iPhone kilidini kontrol et veya kayıtlı hesabı cihazdan kaldırıp tekrar giriş yap.",
   "pinReadRetry": "Sabitlenen dualar yüklenemedi. Tekrar dene",
   "iosPlanLinked": "Apple satın alman bu Huzur hesabına bağlı.",
