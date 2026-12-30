@@ -74,7 +74,7 @@ jobs:
   build-ios:
     if: ${{ github.repository == 'egoshie/ilahi-tefekkur' && github.ref == 'refs/heads/feature/crystal-207-ios-community' && github.event_name == 'workflow_dispatch' && !inputs.check_apple_status && !inputs.check_apple_catalog && inputs.check_unused_build == '' }}
     name: Archive and export signed iOS app
-    runs-on: ${{ github.run_attempt == '1' && 'macos-26-intel' || 'macos-26' }}
+    runs-on: ${{ github.run_attempt != '1' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 60
 
     env:

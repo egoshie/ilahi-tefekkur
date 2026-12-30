@@ -1,5 +1,6 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html;
 
@@ -30,11 +31,16 @@ class _LegalDocumentState extends State<LegalDocument> {
   }
 
   Future<List<(bool, String)>> _read() async {
-    final source = await rootBundle
-        .loadString(widget.privacy ? 'docs/privacy.html' : 'docs/eula.html')
+    final language = _lang;
+    // The bundled legal pages are small. Decode the exact byte range, with
+    // the same loading path above and below the 50 KiB loadString threshold.
+    final bytes = await DefaultAssetBundle.of(context)
+        .load(widget.privacy ? 'docs/privacy.html' : 'docs/eula.html')
         .timeout(const Duration(seconds: 8));
+    final source = utf8.decode(
+        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
     final page = html.parse(source);
-    final content = page.querySelector('.glass-card article[lang="$_lang"]');
+    final content = page.querySelector('.glass-card article[lang="$language"]');
     if (content == null) throw const FormatException();
     content.querySelector('nav')?.remove();
     for (final br in content.querySelectorAll('br')) {

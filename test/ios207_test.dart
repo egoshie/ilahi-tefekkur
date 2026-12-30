@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:html/parser.dart' as html;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -126,11 +128,31 @@ void main() {
           l == 'ar' ? TextDirection.rtl : TextDirection.ltr);
       expect(tester.takeException(), isNull);
       for (final privacy in [true, false]) {
+        final source = await tester.runAsync(() => rootBundle
+            .loadString(privacy ? 'docs/privacy.html' : 'docs/eula.html'));
+        final page = html.parse(source!);
+        final article = page.querySelector('article[lang="$l"]')!;
+        expect(
+            article
+                .querySelectorAll('[lang]')
+                .where((child) => child.attributes['lang'] != l),
+            isEmpty);
+        if (l != 'ar') {
+          expect(RegExp(r'[ء-ي]').hasMatch(article.text), isFalse);
+        } else {
+          expect(article.attributes['dir'], 'rtl');
+          expect(article.text,
+              isNot(contains('يتطلب المساعد تسجيل الدخول عبر Apple.')));
+        }
+        expect(article.text, isNot(contains('Google veya Apple veya')));
         await tester.pumpWidget(
             app(LegalDocument(key: ValueKey(privacy), privacy: privacy)));
         await tester.pumpAndSettle();
         expect(find.textContaining('1.0.0+207'), findsOneWidget);
         expect(tester.takeException(), isNull);
+      }
+      if (l == 'ar') {
+        expect(t.privacySummary, isNot(contains('تسجيل الدخول عبر Apple.')));
       }
       expect(t.privacySummary, contains(t.ameenIsFreePostingRequiresHuzur));
       expect(t.termsSummary, contains(t.shareSeparate));

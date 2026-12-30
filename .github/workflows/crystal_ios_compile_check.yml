@@ -15,9 +15,8 @@ concurrency:
 jobs:
   compile:
     if: github.ref == 'refs/heads/feature/crystal-207-ios-community' || github.ref == 'refs/heads/feature/ios-accounts-and-pins' || github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-204-dua-rewarded')))
-    # Only the accounts branch uses the Intel host pool for its first check.
-    # A rerun uses the ordinary Apple Silicon pool. Both target generic iOS.
-    runs-on: ${{ github.ref == 'refs/heads/feature/crystal-207-ios-community' && github.run_attempt == '1' && 'macos-26-intel' || 'macos-26' }}
+    # Use Apple Silicon first for iOS 207, with Intel available on retry.
+    runs-on: ${{ github.ref == 'refs/heads/feature/crystal-207-ios-community' && github.run_attempt != '1' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 45
     env:
       AUDIO_SESSION_MICROPHONE: '0'
