@@ -247,6 +247,10 @@ class HuzurApiService {
     final headers = path.startsWith('$_share/')
         ? await postingHeaders(expectedUid!)
         : await _accountHeaders(expectedUid: expectedUid);
+    // Protocol negotiation only. Neither a membership flag nor a grant.
+    final share207 = defaultTargetPlatform == TargetPlatform.iOS &&
+        path.startsWith('$_share/');
+    if (share207) headers['X-Huzur-Share-Policy'] = 'ios207';
     if (authorPreview != null &&
         path == '$_share/posts' &&
         RegExp(r'^[0-9a-f]{64}$').hasMatch(authorPreview)) {
@@ -300,6 +304,10 @@ class HuzurApiService {
     if (decoded is! Map<String, dynamic>) {
       if (path == '$_share/posts') throw DuaSubmission.uncertain;
       throw const HuzurApiException("Sunucudan geçersiz yanıt alındı.");
+    }
+    if (share207 && path != '$_share/posts' && decoded['policy'] != 'ios207') {
+      // A pre-207 server would incorrectly ask every member to watch an ad.
+      throw const HuzurApiException('Sharing policy unavailable', apiCode:'policy_unavailable');
     }
     return decoded;
   }

@@ -206,6 +206,19 @@ def check(key, bundle, release, build, mode):
     apps = get(key, "apps", {"filter[bundleId]": bundle, "limit": 2})
     if len(apps) != 1 or apps[0]["attributes"]["bundleId"] != bundle:
         raise SystemExit("Cannot identify the App Store Connect app")
+    if mode == "before" and build == "207":
+        # Read only. Never alter a review submission or other release here.
+        try:
+            page = document(key, "apps/" + apps[0]["id"] + "/appStoreVersions",
+                            {"filter[platform]": "IOS", "limit": 10, "include": "build"})
+            for row in page["data"]:
+                attrs = row["attributes"]
+                attached = (related(page,row,"build") or {}).get("attributes", {})
+                print("Apple review", attrs.get("versionString"),
+                      attrs.get("appStoreState") or attrs.get("appVersionState"),
+                      "build", attached.get("version"), flush=True)
+        except SystemExit:
+            print("Apple review state unavailable", flush=True)
     filters = {"filter[app]": apps[0]["id"], "filter[version]": build,
                "filter[preReleaseVersion.version]": release,
                "filter[preReleaseVersion.platform]": "IOS", "limit": 2}

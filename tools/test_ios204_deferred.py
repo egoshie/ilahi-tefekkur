@@ -113,13 +113,41 @@ class Ios204(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.ios206(dict(fields, IOS206_SHA=bad, GITHUB_SHA=bad), source)
 
+    def test_ios207_scope_and_phase(self):
+        fields = dict(GITHUB_REF="refs/heads/feature/crystal-207-ios-community",
+                      GITHUB_REPOSITORY=gate.REPO, GITHUB_SHA=SHA,
+                      GITHUB_EVENT_NAME="workflow_dispatch", IOS207_SHA=SHA)
+        source = "version: 1.0.0+207"
+        self.assertFalse(gate.ios207(fields, source))
+        with self.assertRaises(ValueError):
+            gate.ios207(dict(fields, IOS207_SHARING_OFF="true"), source)
+        for key in [*fields, "IOS204_DEFERRED_S2S_SHA", "PILOT_SHA", "IOS207_SHARING_OFF"]:
+            with self.assertRaises(ValueError):
+                gate.ios207({**fields, key: "wrong"}, source)
+        for bad in (VERSION, source+"\n"+source, "version: 1.0.0+205","version: 1.0.0+208"):
+            with self.assertRaises(ValueError):
+                gate.ios207(fields, bad)
+        for bad in ("", SHA[:-1], SHA.upper(), SHA + "1"):
+            with self.assertRaises(ValueError):
+                gate.ios207(dict(fields, IOS207_SHA=bad, GITHUB_SHA=bad), source)
+
+    def test_207_requires_live_even_for_internal_checks(self):
+        for phase in ("off", "pilot", "live"):
+            snapshots = {"/health": OK, "/v1/dua/pins/readiness": PINS,
+                         "/v1/dua/sharing/readiness": dict(OFF, phase=phase, ready=phase != "off")}
+            if phase == "live":
+                self.assertTrue(ready(gate.check(False, snapshots.__getitem__,live_only=True)))
+            else:
+                with self.assertRaises(ValueError):
+                    gate.check(False,snapshots.__getitem__,live_only=True)
+
     def test_workflow_boundaries(self):
         base = ROOT / ".github/workflows"
         self.assertNotIn("\n  push:", (base/"android_apk.yml").read_text())
         wf = (base/"build_ios_ipa.yml").read_text()
-        self.assertIn("default: ''", wf.split("ios206_sha:")[1].split("ios206_sharing_off:")[0])
-        self.assertIn("IOS206_SHA: ${{ inputs.ios206_sha }}", wf)
-        check = "python3 -I tools/check_ios204_release.py --ios-build 206 | python3 -I tools/check_pin_readiness.py --ios-build 206"
+        self.assertIn("default: ''", wf.split("ios207_sha:")[1].split("check_unused_build:")[0])
+        self.assertIn("IOS207_SHA: ${{ inputs.ios207_sha }}", wf)
+        check = "python3 -I tools/check_ios204_release.py --ios-build 207 | python3 -I tools/check_pin_readiness.py --ios-build 207"
         self.assertNotIn("ios204_deferred_s2s_sha", wf)
         self.assertEqual(wf.count("git/ref/heads/$GITHUB_REF_NAME"), 2)
         self.assertEqual(wf.count(check),2)

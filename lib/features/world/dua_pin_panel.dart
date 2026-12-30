@@ -9,6 +9,32 @@ import '../../core/services/huzur_api_service.dart';
 import '../../core/services/quran_rewarded_ad_service.dart';
 import '../../l10n/language.dart';
 
+const pinPollSeconds = [
+  2,
+  3,
+  5,
+  8,
+  12,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15
+];
+
 class DuaPinState {
   final String id;
   final int ads, remaining, expiresAt, resetsAt;
@@ -273,9 +299,8 @@ class _DuaPinPanelState extends ConsumerState<DuaPinPanel>
           _error = t.pinUnavailable;
         }
       });
-      if (next.waiting && _polls < 6) {
-        const delays = [2, 3, 5, 8, 12, 20];
-        _poll = Timer(Duration(seconds: delays[_polls++]), () {
+      if (next.waiting && _polls < pinPollSeconds.length) {
+        _poll = Timer(Duration(seconds: pinPollSeconds[_polls++]), () {
           if (_visible &&
               WidgetsBinding.instance.lifecycleState ==
                   AppLifecycleState.resumed) {

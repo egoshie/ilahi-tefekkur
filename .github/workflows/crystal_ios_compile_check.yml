@@ -2,7 +2,7 @@ name: Crystal iOS compile check (no distribution)
 
 on:
   push:
-    branches: [feature/crystal-18.0-ads-prep, feature/crystal-99.99.99-adaptive, feature/crystal-200.0-final, feature/crystal-201-liquid-glass, feature/crystal-204-dua-rewarded, feature/ios-accounts-and-pins, feature/crystal-206-ios-community]
+    branches: [feature/crystal-18.0-ads-prep, feature/crystal-99.99.99-adaptive, feature/crystal-200.0-final, feature/crystal-201-liquid-glass, feature/crystal-204-dua-rewarded, feature/ios-accounts-and-pins, feature/crystal-207-ios-community]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +14,10 @@ concurrency:
 
 jobs:
   compile:
-    if: github.ref == 'refs/heads/feature/crystal-206-ios-community' || github.ref == 'refs/heads/feature/ios-accounts-and-pins' || github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-204-dua-rewarded')))
+    if: github.ref == 'refs/heads/feature/crystal-207-ios-community' || github.ref == 'refs/heads/feature/ios-accounts-and-pins' || github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-204-dua-rewarded')))
     # Only the accounts branch uses the Intel host pool for its first check.
     # A rerun uses the ordinary Apple Silicon pool. Both target generic iOS.
-    runs-on: ${{ github.ref == 'refs/heads/feature/crystal-206-ios-community' && github.run_attempt == '1' && 'macos-26-intel' || 'macos-26' }}
+    runs-on: ${{ github.ref == 'refs/heads/feature/crystal-207-ios-community' && github.run_attempt == '1' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 45
     env:
       AUDIO_SESSION_MICROPHONE: '0'
@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           python3 tools/ios_dependencies.py configure --dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io
           grep -Fx 'FLUTTER_BUILD_NAME=1.0.0' ios/Flutter/Generated.xcconfig
-          grep -Fx 'FLUTTER_BUILD_NUMBER=206' ios/Flutter/Generated.xcconfig
+          grep -Fx 'FLUTTER_BUILD_NUMBER=207' ios/Flutter/Generated.xcconfig
           sudo gem install xcodeproj --no-document
           ruby ios/fix_and_add_widget.rb
           python3 tools/ios_dependencies.py spm
@@ -67,7 +67,7 @@ jobs:
           APP="$RUNNER_TEMP/CrystalCompile/Build/Products/Release-iphoneos/Runner.app"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           for file in "$APP/Info.plist" "$APP"/PlugIns/*.appex/Info.plist; do
-            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$file")" = "206"
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$file")" = "207"
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$file")" = "1.0.0"
           done
           echo "Unsigned compile only. No signed IPA, deployment, or App Store upload."

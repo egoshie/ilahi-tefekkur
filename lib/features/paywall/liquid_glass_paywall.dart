@@ -110,12 +110,12 @@ class _LiquidGlassPaywallSheetState
       final page =
           await http.get(Uri.parse(url)).timeout(const Duration(seconds: 6));
       if (!sheet.mounted) return;
-      if (page.statusCode != 200 || !page.body.contains('1.0.0+206')) {
+      if (page.statusCode != 200 || !page.body.contains('1.0.0+207')) {
         throw StateError('Use release document');
       }
       final opened = await _nativeChannel.invokeMethod<bool>(
         'openExternalUrl',
-        {'url': url},
+        {'url': '$url#${sheet.l10n.localeName}'},
       ).timeout(const Duration(seconds: 10));
       if (opened != true) throw StateError('Document could not be opened');
     } catch (error) {

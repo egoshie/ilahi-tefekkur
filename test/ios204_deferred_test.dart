@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -58,6 +59,7 @@ class _Host {
       return json(snapshot);
     }
     if (path.startsWith('/v1/dua/sharing/')) {
+      if (defaultTargetPlatform==TargetPlatform.iOS) expectSync(request.headers['X-Huzur-Share-Policy'], 'ios207');
       membershipChecks++;
       if (phase == 'off' || (phase == 'pilot' && uid != 'pilot')) {
         if (explicitPilotDenial) return json({'detail':'share_pilot_required'},403);
@@ -69,11 +71,12 @@ class _Host {
         return json({
           'purpose': 'share-v1',
           'state': 'reserved',
+          'policy': 'ios207',
           'placement': placement,
           'sid': 'a' * 48
         });
       }
-      return json({'purpose': 'share-v1', 'state': 'available'});
+      return json({'purpose': 'share-v1', 'policy':'ios207', 'state': 'available'});
     }
     throw StateError('unexpected request');
   }
@@ -210,7 +213,8 @@ void main() {
       host.uid = 'other';
       await open(t, pin);
       expect(stopped(), findsOneWidget);
-      expect(host.starts + host.membershipChecks + loads, 0);
+      expect(host.membershipChecks, 0);
+      expect(host.starts + host.shares + host.pins + loads, 0);
       expect(watch(), findsNothing);
       host.phase = 'pilot';
       await resume(t);

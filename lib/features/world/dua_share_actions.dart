@@ -9,6 +9,33 @@ import '../../core/services/quran_rewarded_ad_service.dart';
 import '../../l10n/language.dart';
 import '../rewards/rewarded_ad_preferences.dart';
 
+// A bounded five-minute wait. Only a new authenticated status can grant credit.
+const sharePollSeconds = [
+  2,
+  4,
+  6,
+  8,
+  10,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15
+];
+
 typedef ShareVideo = Future<RewardedAdOutcome> Function(
     bool Function() valid, Future<String> Function() reserve);
 final shareVideoProvider = Provider<ShareVideo>((_) => (valid, reserve) =>
@@ -34,7 +61,7 @@ class DuaShareActions extends ConsumerStatefulWidget {
   final HuzurApiService api;
   final bool Function() current;
   final String Function() draft;
-  final Future<void> Function(String) confirm;
+  final Future<void> Function(String?) confirm;
   final VoidCallback cancel;
   final bool sending;
   @override
@@ -81,7 +108,10 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
 
   void _apply(Map<String, dynamic> data) {
     if (data['purpose'] != 'share-v1' ||
-        !const ['ready', 'pending', 'available'].contains(data['state'])) {
+        !const ['ready', 'pending', 'available', 'premium']
+            .contains(data['state']) ||
+        (data['state'] == 'premium' &&
+            (data['policy'] != 'ios207' || data['credit'] != null))) {
       throw const FormatException();
     }
     final credit = data['credit'];
@@ -107,6 +137,7 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
       {bool watch = false, bool preference = false, bool poll = false}) async {
     if (_busy || widget.sending || !valid) return;
     final t = context.l10n;
+    final requestGeneration = _foreground;
     if (watch && (_state != 'available' || !_enabled)) return;
     _refreshOnResume = false;
     if (!poll) _tries = 0;
@@ -121,6 +152,8 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
         if (!valid) return;
       }
       final api = widget.api, uid = widget.uid;
+      // The public service switch cannot grant access. The authenticated
+      // status determines the action and the write revalidates it atomically.
       await _check(uid);
       if (!valid || widget.uid != uid) return;
       if (watch) {
@@ -174,8 +207,14 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
       }
       // Even an earned SDK event never grants credit or publishes content.
       final data = await api.shareStatus(uid);
-      if (!valid) return;
+      if (!valid || requestGeneration != _foreground || widget.uid != uid) {
+        return;
+      }
       _apply(data);
+      if (_state == 'premium') {
+        _message = null;
+        return;
+      }
       if (_credit != null) {
         _message = null;
         return;
@@ -186,8 +225,13 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
       _state = null;
       _credit = null;
       _message = switch (e) {
+        HuzurApiException(apiCode: 'policy_unavailable') =>
+          t.sharePolicyUpdating,
         DuaAdsBlocked.paused => t.duaAdsPaused,
-        HuzurApiException(statusCode: 403, serverDetail: 'share_pilot_required') =>
+        HuzurApiException(
+          statusCode: 403,
+          serverDetail: 'share_pilot_required'
+        ) =>
           t.iosPilotOnly,
         DuaAdsBlocked.unavailable => t.duaAdsCheckFailed,
         HuzurApiException(statusCode: 503, serverDetail: 'share_unavailable') =>
@@ -206,8 +250,11 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
           _refreshOnResume &&
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
         unawaited(_load());
-      } else if (valid && _state == 'pending' && _tries < 7) {
-        _poll = Timer(Duration(seconds: const [2, 4, 6, 8, 10, 12, 4][_tries++]), () {
+      } else if (valid &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          _state == 'pending' &&
+          _tries < sharePollSeconds.length) {
+        _poll = Timer(Duration(seconds: sharePollSeconds[_tries++]), () {
           if (valid) unawaited(_load(poll: true));
         });
       }
@@ -216,10 +263,13 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
 
   Future<void> _confirm() async {
     final credit = _credit;
-    if (!valid || credit == null || _busy || widget.sending) return;
+    final direct = _state == 'premium';
+    if (!valid || (!direct && credit == null) || _busy || widget.sending) {
+      return;
+    }
     setState(() => _busy = true);
     try {
-      await _check(widget.uid);
+      if (!direct) await _check(widget.uid);
       if (valid && _credit == credit) await widget.confirm(credit);
     } on DuaAdsBlocked {
       // Refresh below; a ready credit stays on the server.
@@ -232,18 +282,21 @@ class _DuaShareActionsState extends ConsumerState<DuaShareActions>
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final ready = _state == 'ready',
+    final direct = _state == 'premium',
+        ready = _state == 'ready' || direct,
         can = _state == 'available',
         busy = _busy || widget.sending;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Semantics(
           liveRegion: true,
           child: Text(
-              ready
-                  ? t.shareReady
-                  : _state == 'pending'
-                      ? t.sharePending
-                      : t.shareRule,
+              direct
+                  ? t.sharePremiumDirect
+                  : ready
+                      ? t.shareReady
+                      : _state == 'pending'
+                          ? t.sharePending
+                          : t.shareRule,
               style: const TextStyle(height: 1.45, color: Colors.white))),
       if (_message != null)
         Text(_message!, style: const TextStyle(color: Color(0xffffddaa))),

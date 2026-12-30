@@ -29,6 +29,8 @@ class PrayerAuthor extends StatelessWidget {
         spacing: 5,
         children: [
           Text(name ?? context.l10n.prayerAuthorAnonymous,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               textDirection: name == null
                   ? null
                   : (RegExp(r'^[\u0590-\u08ff\ufb1d-\ufefc]').hasMatch(name)
@@ -90,6 +92,8 @@ class AuthorOptions extends StatelessWidget {
                     ? 'prayer-handle'
                     : 'prayer-mask'),
             label: Text(entry.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 textDirection: entry.key == null ? null : TextDirection.ltr),
             selected: chosen == entry.key,
             onSelected: onSelect == null ? null : (_) => onSelect!(entry.key),
@@ -161,9 +165,12 @@ class MemberCard extends StatelessWidget {
                       fontSize: 17,
                       fontWeight: FontWeight.w600)),
               if (offer)
-                TextButton(
+                TextButton.icon(
                     onPressed: () => Navigator.pop(context, true),
-                    child: Text(t.iosBadgeJoin,
+                    iconAlignment: IconAlignment.end,
+                    icon: const Icon(Icons.arrow_forward_ios_rounded,
+                        color: Color(0xff76bbff), size: 14),
+                    label: Text(t.iosBadgeJoin,
                         style: const TextStyle(
                             color: Color(0xff76bbff),
                             decoration: TextDecoration.underline,
