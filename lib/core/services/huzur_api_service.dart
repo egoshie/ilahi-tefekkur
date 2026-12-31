@@ -857,15 +857,17 @@ class HuzurApiService {
   Future<Map<String, dynamic>> reportDuaPost({
     required String postId,
     required String reason,
+    required String expectedUid,
   }) {
     return _duaAuthenticatedPost(
       "/v1/dua/posts/${Uri.encodeComponent(postId)}/report",
+      expectedUid: expectedUid,
       body: {"reason": reason},
     );
   }
 
-  Future<Map<String, dynamic>> getBlockedDuaUsers() async {
-    final headers = await _accountHeaders();
+  Future<Map<String, dynamic>> getBlockedDuaUsers({required String expectedUid}) async {
+    final headers = await _accountHeaders(expectedUid: expectedUid);
     final response = await _client
         .get(_validatedBaseUri().resolve("/v1/dua/blocks"), headers: headers)
         .timeout(const Duration(seconds: 15));
@@ -882,14 +884,15 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, dynamic>> blockDuaUser(String publicId) {
+  Future<Map<String, dynamic>> blockDuaUser(String publicId, {required String expectedUid}) {
     return _duaAuthenticatedPost(
       "/v1/dua/users/${Uri.encodeComponent(publicId)}/block",
+      expectedUid: expectedUid,
     );
   }
 
-  Future<Map<String, dynamic>> unblockDuaUser(String publicId) async {
-    final headers = await _accountHeaders();
+  Future<Map<String, dynamic>> unblockDuaUser(String publicId, {required String expectedUid}) async {
+    final headers = await _accountHeaders(expectedUid: expectedUid);
     final uri = _validatedBaseUri().resolve(
       "/v1/dua/users/${Uri.encodeComponent(publicId)}/block",
     );
@@ -929,8 +932,8 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, dynamic>> deleteDuaPost(String postId) async {
-    final headers = await _accountHeaders();
+  Future<Map<String, dynamic>> deleteDuaPost(String postId, {required String expectedUid}) async {
+    final headers = await _accountHeaders(expectedUid: expectedUid);
     final uri = _validatedBaseUri().resolve(
       "/v1/dua/posts/${Uri.encodeComponent(postId)}",
     );

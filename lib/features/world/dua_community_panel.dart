@@ -75,8 +75,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   void _openSignIn() {
     if(!mounted || _signedIn) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    Navigator.of(context).push(MaterialPageRoute<void>(builder:(ctx)=>Scaffold(
-      appBar:AppBar(),body:const ProfileScreen())));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
   }
 
   ModalRoute<void>? _commentsRoute;
@@ -87,7 +86,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     _commentsOpen=true;
     final owner=widget.uid;
     final epoch=AppStartupService.epoch;
-    bool current()=>mounted && _attached && owner==AppStartupService.currentUid && AppStartupService.epoch==epoch;
+    bool current()=>mounted && _attached && owner==widget.uid && owner==AppStartupService.currentUid && AppStartupService.epoch==epoch;
     try {
       await showModalBottomSheet<void>(
         context:context, isScrollControlled:true, useSafeArea:true,
@@ -909,22 +908,29 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     }
   }
 
+  bool _sameOwner(String uid, int epoch) =>
+      mounted && _attached && widget.uid == uid &&
+      AppStartupService.epoch == epoch && AppStartupService.currentUid == uid;
+
   Future<void> _report(String postId, String reason) async {
     if (!_signedIn) {
       _message(appText.signInWithAppleToReport);
       return;
     }
 
-    if (_busyPosts.contains(postId)) return;
+    final uid = widget.uid!;
+    final epoch = AppStartupService.epoch;
+    if (!_sameOwner(uid, epoch) || _busyPosts.contains(postId)) return;
     setState(() => _busyPosts.add(postId));
 
     try {
       final result = await _api.reportDuaPost(
+        expectedUid: uid,
         postId: postId,
         reason: reason,
       );
 
-      if (!mounted) return;
+      if (!_sameOwner(uid, epoch)) return;
 
       if (result['duplicate'] == true) {
         _message(appText.youAlreadyReportedThisPrayer);
@@ -936,6 +942,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         await _loadPosts();
       }
     } catch (error) {
+      if (!_sameOwner(uid, epoch)) return;
       _message(appText.couldNotSubmitReport);
       debugPrint('Huzur dua şikâyeti: ${error.runtimeType}');
     } finally {
@@ -949,6 +956,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       return;
     }
 
+    final uid = widget.uid!;
+    final epoch = AppStartupService.epoch;
+    if (!_sameOwner(uid, epoch)) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -968,13 +978,15 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !_sameOwner(uid, epoch)) return;
 
     try {
-      await _api.blockDuaUser(publicId);
+      await _api.blockDuaUser(publicId, expectedUid: uid);
+      if (!_sameOwner(uid, epoch)) return;
       _message(appText.userBlocked);
       await _loadPosts();
     } catch (error) {
+      if (!_sameOwner(uid, epoch)) return;
       _message(appText.couldNotBlockUserTryAgain);
       debugPrint('Huzur kullanıcı engelleme: ${error.runtimeType}');
     }
@@ -983,6 +995,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   Future<void> _deleteOwnPost(String postId) async {
     if (!_signedIn) return;
 
+    final uid = widget.uid!;
+    final epoch = AppStartupService.epoch;
+    if (!_sameOwner(uid, epoch)) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -1002,13 +1017,15 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !_sameOwner(uid, epoch)) return;
 
     try {
-      await _api.deleteDuaPost(postId);
+      await _api.deleteDuaPost(postId, expectedUid: uid);
+      if (!_sameOwner(uid, epoch)) return;
       _message(appText.prayerDeleted);
       await _loadPosts();
     } catch (error) {
+      if (!_sameOwner(uid, epoch)) return;
       _message(appText.couldNotDeleteYourPrayerTry);
       debugPrint('Huzur dua silme: ${error.runtimeType}');
     }
@@ -1017,12 +1034,16 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   Future<void> _manageBlockedUsers() async {
     if (!_signedIn) return;
 
+    final uid = widget.uid!;
+    final epoch = AppStartupService.epoch;
+    if (!_sameOwner(uid, epoch)) return;
+    final pending = <String>{};
     try {
-      final response = await _api.getBlockedDuaUsers();
+      final response = await _api.getBlockedDuaUsers(expectedUid: uid);
       final blocked = (response['blocked_users'] as List? ?? [])
           .map((item) => Map<String, dynamic>.from(item as Map))
           .toList();
-      if (!mounted) return;
+      if (!mounted || !_sameOwner(uid, epoch)) return;
       if (blocked.isEmpty) {
         _message(appText.youHaveNoBlockedUsers);
         return;
@@ -1071,24 +1092,29 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                           onPressed: publicId.isEmpty
                               ? null
                               : () async {
+                                  if (!_sameOwner(uid, epoch) || !pending.add(publicId)) return;
                                   try {
-                                    await _api.unblockDuaUser(publicId);
-                                    if (!sheetContext.mounted ||
-                                        !context.mounted) {
+                                    await _api.unblockDuaUser(publicId, expectedUid: uid);
+                                    if (!_sameOwner(uid, epoch) || !sheetContext.mounted ||
+                                        ModalRoute.of(sheetContext)?.isCurrent != true) {
                                       return;
                                     }
                                     setSheetState(() => blocked.removeWhere(
                                         (e) => e['public_id'] == publicId));
                                     if (mounted) await _loadPosts();
-                                    if (blocked.isEmpty &&
-                                        sheetContext.mounted) {
+                                    if (!_sameOwner(uid, epoch)) return;
+                                    if (blocked.isEmpty && sheetContext.mounted &&
+                                        ModalRoute.of(sheetContext)?.isCurrent == true) {
                                       Navigator.of(sheetContext).pop();
                                     }
                                     _message(appText.userUnblocked);
                                   } catch (error) {
+                                    if (!_sameOwner(uid, epoch)) return;
                                     _message(appText.couldNotUnblockUser);
                                     debugPrint(
                                         'Huzur engel kaldırma: ${error.runtimeType}');
+                                  } finally {
+                                    pending.remove(publicId);
                                   }
                                 },
                           child: Text(appText.unblock),

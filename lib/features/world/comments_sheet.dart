@@ -8,7 +8,7 @@ import 'prayer_identity.dart';
 
 typedef _Row = Map<String, dynamic>;
 
-class CommentsSheet extends StatefulWidget {
+class CommentsSheet extends StatelessWidget {
   const CommentsSheet(
       {super.key,
       required this.api,
@@ -23,11 +23,40 @@ class CommentsSheet extends StatefulWidget {
   final bool Function() current;
   final ValueChanged<String?> changed;
   final VoidCallback login;
+  // Replacing the owner or post invalidates the entire editor, including
+  // in-flight reads and idempotency keys. A rebuild for the same post does not.
   @override
-  State<CommentsSheet> createState() => _CommentsSheetState();
+  Widget build(BuildContext context) =>
+      _Thread(key: ValueKey((uid, post, api)), source: this);
 }
 
-class _CommentsSheetState extends State<CommentsSheet> {
+class _Thread extends StatefulWidget {
+  const _Thread({required super.key, required this.source});
+  final CommentsSheet source;
+  @override
+  State<_Thread> createState() => _CommentsSheetState();
+}
+
+class _CommentsSheetState extends State<_Thread> {
+  CommentsSheet get sheet => widget.source;
+  ModalRoute<dynamic>? _route, _child;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+  }
+
+  // An identity sheet or confirmation is a separate route. If the account
+  // changes, remove only our own child, never the new topmost route.
+  void _dismissChild() {
+    final route = _child;
+    if (route == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (route.isActive) route.navigator?.removeRoute(route);
+    });
+  }
+
   final input = TextEditingController();
   final focus = FocusNode();
   final pages = <String?, List<_Row>>{};
@@ -39,29 +68,30 @@ class _CommentsSheetState extends State<CommentsSheet> {
   _Row identity = {};
   String? preview;
   _Row? replying;
-  int revision = 0;
+  final _replyRequests = <String?, Object>{};
   String? message, operation;
   (String, String?, String?)? attempt;
   bool writing = false;
-  bool get valid => mounted && widget.current();
+  bool get valid => mounted && (_route?.isActive ?? true) && sheet.current();
   static const gold = Color(0xffebce98);
 
   @override
   void initState() {
     super.initState();
     unawaited(load());
-    if (widget.uid != null) unawaited(author());
+    if (sheet.uid != null) unawaited(author());
   }
 
   Future<void> author() async {
     try {
-      final data = await widget.api.duaAuthorPreview(widget.uid!);
+      final data = await sheet.api.duaAuthorPreview(sheet.uid!);
       if (valid) setState(() => identity = data);
     } catch (_) {/* No preview means anonymous only. */}
   }
 
   @override
   void dispose() {
+    _dismissChild();
     input.dispose();
     focus.dispose();
     scroll.dispose();
@@ -71,7 +101,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
   Future<void> load({String? root, bool reset = false}) async {
     if (!valid) return;
     if (reset) {
-      revision++;
+      _replyRequests.clear();
       pages.clear();
       cursors.clear();
       loading.clear();
@@ -79,25 +109,34 @@ class _CommentsSheetState extends State<CommentsSheet> {
       failures.clear();
     }
     if (!loading.add(root)) return;
-    final request = revision;
-    setState(() => failures.remove(root));
+    final request = _replyRequests[root] = Object();
+    bool current() => valid && _replyRequests[root] == request;
+    setState(() {
+      if (failures.remove(root)) message = null;
+    });
     try {
-      final result = await widget.api.comments(widget.post, widget.uid,
-          parent: root, cursor: cursors[root]);
-      if (!valid || revision != request) return;
+      final result = await sheet.api
+          .comments(sheet.post, sheet.uid, parent: root, cursor: cursors[root]);
+      if (!current()) return;
       final rows = (result['comments'] as List).cast<_Row>();
+      if (rows.any((e) =>
+          e['body'] is! String ||
+          e['id'] is! String ||
+          (e['reply_count'] != null && e['reply_count'] is! int))) {
+        throw const FormatException();
+      }
       final merged = {
         for (final row in [...?pages[root], ...rows]) row['id'] as String: row
       };
       pages[root] = merged.values.toList();
       cursors[root] = result['next'] as String?;
     } catch (e) {
-      if (valid && revision == request) {
+      if (current()) {
         failures.add(root);
         message = reason(e);
       }
     } finally {
-      if (valid && revision == request) setState(() => loading.remove(root));
+      if (current()) setState(() => loading.remove(root));
     }
   }
 
@@ -123,7 +162,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
       context.l10n.prayerAuthorAnonymous;
 
   Future<void> send() async {
-    if (!valid || writing || widget.uid == null) return;
+    if (!valid || writing || sheet.uid == null || _child != null) return;
     final body = input.text.trim();
     if (body.runes.length < 2 || body.runes.length > 300) {
       setState(() => message = context.l10n.commentInvalid);
@@ -140,8 +179,8 @@ class _CommentsSheetState extends State<CommentsSheet> {
       message = null;
     });
     try {
-      final result = await widget.api.writeComment(
-          widget.post, widget.uid!, body, operation!,
+      final result = await sheet.api.writeComment(
+          sheet.post, sheet.uid!, body, operation!,
           target: args.$2, preview: preview);
       if (!valid) return;
       if (result['id'] is! String || result['created'] != true) {
@@ -152,17 +191,25 @@ class _CommentsSheetState extends State<CommentsSheet> {
       replying = null;
       preview = null;
       attempt = null;
-      widget.changed(null);
+      sheet.changed(null);
       if (root == null) {
         if (scroll.hasClients) scroll.jumpTo(0);
         await load(reset: true);
       } else {
         final previous = pages[null]?.where((r) => r['id'] == root).firstOrNull;
         if (previous != null && result['reply_count'] is int) {
-          previous['reply_count'] = result['reply_count'];
+          final roots = pages[null]!;
+          roots[roots.indexOf(previous)] = {
+            ...previous,
+            'reply_count': result['reply_count']
+          };
         }
         expanded.add(root);
-        if (!loading.contains(root) && cursors[root] == null) {
+        if (cursors[root] == null) {
+          // A reply read started before the write may have returned a stale list.
+          // Replace only this thread's request, keeping unrelated pages intact.
+          _replyRequests.remove(root);
+          loading.remove(root);
           pages.remove(root);
           await load(root: root);
         }
@@ -182,28 +229,33 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
   Future<void> action(_Row row, String choice) async {
     if (!valid || writing) return;
-    if (widget.uid == null) {
-      widget.login();
+    if (sheet.uid == null) {
+      sheet.login();
       return;
     }
     focus.unfocus();
     final t = context.l10n;
     final action = choice == 'delete' || choice == 'block' ? choice : 'report';
     if (action != 'report') {
+      if (_child != null) return;
       final confirmed = await showDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
-                  title: Text(
-                      action == 'delete' ? t.commentConfirm : t.blockThisUser),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(ctx, false),
-                        child: Text(t.cancel)),
-                    FilledButton(
-                        onPressed: () => Navigator.pop(ctx, true),
-                        child: Text(
-                            action == 'delete' ? t.commentDelete : t.block))
-                  ]));
+          builder: (ctx) {
+            _child = ModalRoute.of(ctx);
+            return AlertDialog(
+                title: Text(
+                    action == 'delete' ? t.commentConfirm : t.blockThisUser),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(t.cancel)),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child:
+                          Text(action == 'delete' ? t.commentDelete : t.block))
+                ]);
+          });
+      _child = null;
       if (confirmed != true || !valid || writing) return;
     }
     setState(() {
@@ -211,13 +263,13 @@ class _CommentsSheetState extends State<CommentsSheet> {
       message = null;
     });
     try {
-      final data = await widget.api.moderateComment(
-          row['id'], widget.uid!, action,
+      final data = await sheet.api.moderateComment(
+          row['id'], sheet.uid!, action,
           reason: action == 'report' ? choice : null);
       if (!valid) return;
       replying = null;
       if (action == 'report') message = t.reportReceived;
-      widget.changed(action == 'block' ? data['public_id'] as String? : null);
+      sheet.changed(action == 'block' ? data['public_id'] as String? : null);
       if (action == 'block' && data['post_blocked'] == true) {
         if (mounted && ModalRoute.of(context)?.isCurrent == true) {
           Navigator.pop(context);
@@ -233,27 +285,40 @@ class _CommentsSheetState extends State<CommentsSheet> {
   }
 
   Future<void> choose() async {
+    if (!valid || writing || _child != null) return;
     focus.unfocus();
+    final t = context.l10n;
+    final choices = identity;
     final value = await showModalBottomSheet<(String?,)>(
         context: context,
         useSafeArea: true,
         isScrollControlled: true,
-        builder: (ctx) => SafeArea(
-            child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(context.l10n.commentRules),
-                      const SizedBox(height: 14),
-                      AuthorOptions(
-                          data: identity,
-                          mask: safePrayerMask(identity['mask']),
-                          selected: preview,
-                          allowBoth: true,
-                          onSelect: (v) => Navigator.pop(ctx, (v,))),
-                    ]))));
-    if (valid && value != null) setState(() => preview = value.$1);
+        builder: (ctx) {
+          _child = ModalRoute.of(ctx);
+          return SafeArea(
+              child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(t.commentRules),
+                        const SizedBox(height: 14),
+                        AuthorOptions(
+                            data: choices,
+                            mask: safePrayerMask(choices['mask']),
+                            selected: preview,
+                            allowBoth: true,
+                            onSelect: (v) {
+                              if (ModalRoute.of(ctx)?.isCurrent == true) {
+                                Navigator.pop(ctx, (v,));
+                              }
+                            }),
+                      ])));
+        });
+    _child = null;
+    if (valid && value != null && identical(identity, choices)) {
+      setState(() => preview = value.$1);
+    }
   }
 
   Widget pageEnd(String? id) {
@@ -307,7 +372,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                             value: 'delete', child: Text(t.commentDelete))
                       else ...[
                         PopupMenuItem(
-                            enabled: widget.uid == null,
+                            enabled: sheet.uid == null,
                             value: 'report',
                             child: Text(t.commentReport)),
                         for (final reason in {
@@ -339,8 +404,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
                 onPressed: writing
                     ? null
                     : () {
-                        if (widget.uid == null) {
-                          widget.login();
+                        if (!valid || writing) return;
+                        if (sheet.uid == null) {
+                          sheet.login();
                           return;
                         }
                         setState(() {
@@ -352,13 +418,18 @@ class _CommentsSheetState extends State<CommentsSheet> {
                 child: Text(t.commentReply)),
             if (root && n > 0)
               TextButton(
-                  onPressed: () {
-                    if (!expanded.remove(id)) {
-                      expanded.add(id);
-                      if (!pages.containsKey(id)) unawaited(load(root: id));
-                    }
-                    setState(() {});
-                  },
+                  onPressed: writing
+                      ? null
+                      : () {
+                          if (!valid) return;
+                          if (!expanded.remove(id)) {
+                            expanded.add(id);
+                            if (!pages.containsKey(id)) {
+                              unawaited(load(root: id));
+                            }
+                          }
+                          setState(() {});
+                        },
                   child: Text(
                       expanded.contains(id)
                           ? t.commentCollapse
@@ -456,9 +527,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
                                         child: Text(message!,
                                             style:
                                                 const TextStyle(color: gold))),
-                                  if (widget.uid == null)
+                                  if (sheet.uid == null)
                                     TextButton(
-                                        onPressed: widget.login,
+                                        onPressed: sheet.login,
                                         child: Text(t.commentSignIn))
                                   else ...[
                                     if (replying != null)

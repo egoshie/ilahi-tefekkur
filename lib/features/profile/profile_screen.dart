@@ -167,15 +167,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<UserCredential> _reauthenticate(User user, AppleAuthProvider apple) async {
+  Future<UserCredential?> _reauthenticate(User user, AppleAuthProvider apple) async {
     if (_appleInfo(user) != null) {
       return user.reauthenticateWithProvider(apple).timeout(const Duration(minutes: 2));
     }
     if (Platform.isIOS && AppStartupService.passwordUser(user)) {
       final value = await confirmPassword(context, user);
-      if (value == null || AppStartupService.currentUid != user.uid) {
-        throw StateError('Confirmation cancelled');
-      }
+      if (value == null || AppStartupService.currentUid != user.uid) return null;
       return value;
     }
     return user.reauthenticateWithCredential(await _googleCredential(user.uid))
@@ -209,7 +207,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final user = AppStartupService.auth.currentUser!;
       final checked = await _reauthenticate(user, AppleAuthProvider());
       if (!mounted ||
-          checked.user?.uid != uid ||
+          checked?.user?.uid != uid ||
           AppStartupService.currentUid != uid) {
         return;
       }
@@ -314,7 +312,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await leaving
           .signOut()
           .timeout(const Duration(seconds: 30));
-      if (mounted) Navigator.of(context).pop();
+      if (mounted && ModalRoute.of(context)?.isCurrent == true &&
+          AppStartupService.currentUid == null) {
+        Navigator.of(context).pop();
+      }
     } catch (_) {
       _message(appText.couldNotSignOutTryAgain);
     } finally {
@@ -323,8 +324,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _deleteAccount(User user, {bool pending=false}) async {
-    if (_busy) return;
-
+    if (_busy || ModalRoute.of(context)?.isCurrent != true) return;
+    final epoch = AppStartupService.epoch;
+    bool sameSession() => AppStartupService.epoch == epoch &&
+        (pending
+            ? AppStartupService.pendingVerification &&
+                AppStartupService.auth.currentUser?.uid == user.uid
+            : AppStartupService.currentUid == user.uid);
+    if (!sameSession()) return;
+    FocusScope.of(context).unfocus();
     final confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -361,15 +369,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       },
     );
 
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted || _busy || !sameSession() ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
 
     setState(() => _busy = true);
 
     try {
       if(pending) {
-        final epoch=AppStartupService.epoch;
-        bool active()=>mounted && AppStartupService.epoch==epoch &&
-          AppStartupService.pendingVerification && AppStartupService.auth.currentUser?.uid==user.uid;
+        bool active() => mounted && sameSession();
         if(!active()) return;
         final proof=await confirmPassword(context,user,pending:true);
         if(proof==null || proof.user?.uid!=user.uid || !active()) return;
@@ -387,6 +396,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // Apple'dan yeni bir yetkilendirme kodu al.
       final apple = _appleInfo(user) != null;
       final reauthenticated = await _reauthenticate(user, provider);
+      if (reauthenticated == null || !mounted || !sameSession()) return;
       if (reauthenticated.user?.uid != user.uid ||
           AppStartupService.currentUid != user.uid) {
         throw StateError('Account changed during reauthentication');
@@ -404,6 +414,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // Önce geliştiricinin kontrolündeki sunucu verilerini sil.
       // Bu adım başarısızsa Apple/Firebase hesabı silinmez; kullanıcı tekrar deneyebilir.
       await CommunityPushService.instance.retireToken(user.uid);
+      if (!sameSession()) return;
       await _api.deleteMyAccount(expectedUid: user.uid);
       if (AppStartupService.currentUid != user.uid) {
         throw StateError('Account changed during deletion');
@@ -437,7 +448,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(QuranBackgroundAudioNotifier.counterKey(user.uid));
 
-      if (mounted) {
+      if (mounted && ModalRoute.of(context)?.isCurrent == true &&
+          AppStartupService.currentUid == null) {
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } on FirebaseAuthException catch (error) {
@@ -644,8 +656,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   label: Text(context.l10n.iosChangeEmail),
                   onPressed: _busy ? null : () async {
                     if (AppStartupService.currentUid!=user.uid) return;
+                    final session = EmailChangeSession.forUser(user);
                     final updated=await Navigator.push<bool>(context,MaterialPageRoute(
-                      builder: (_) => ChangeEmailPage(session:EmailChangeSession.forUser(user))));
+                      builder: (_) => ChangeEmailPage(session:session)));
                     if (mounted && updated==true && AppStartupService.currentUid==user.uid) {
                       _message(context.l10n.iosAddressUpdated);
                     }

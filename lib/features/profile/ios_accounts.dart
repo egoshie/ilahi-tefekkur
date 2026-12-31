@@ -30,31 +30,66 @@ Future<UserCredential?> confirmPassword(BuildContext context, User user, {bool p
   bool matches() => epoch==AppStartupService.epoch && (pending
       ? AppStartupService.pendingVerification && AppStartupService.auth.currentUser?.uid==user.uid
       : AppStartupService.currentUid==user.uid);
-  final field = TextEditingController();
-  final t = context.l10n;
-  try {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(t.iosConfirm),
-        content: TextField(controller: field, obscureText: true, autofocus: true,
-            autocorrect: false, enableSuggestions: false,
-            decoration: InputDecoration(labelText: t.iosSecret)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.iosConfirm)),
-        ],
+  final password = await showDialog<String>(
+    context: context,
+    builder: (_) => const _PasswordDialog(),
+  );
+  if (!context.mounted || password == null || password.isEmpty ||
+      ModalRoute.of(context)?.isCurrent == false || !matches()) {
+    return null;
+  }
+  final address = user.email;
+  if (address == null) return null;
+  final proof = await user.reauthenticateWithCredential(
+    EmailAuthProvider.credential(email: address, password: password),
+  ).timeout(const Duration(seconds: 30));
+  return context.mounted && matches() && proof.user?.uid == user.uid ? proof : null;
+}
+
+// A dialog's result completes before its exit animation disposes the field.
+// Keep the controller owned by the route, including back and barrier dismissals.
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog();
+
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _field = TextEditingController();
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  void _finish({bool submit = false}) {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    FocusScope.of(context).unfocus();
+    Navigator.pop(context, submit ? _field.text : null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(t.iosConfirm),
+      content: TextField(
+        controller: _field,
+        obscureText: true,
+        autofocus: true,
+        autocorrect: false,
+        enableSuggestions: false,
+        onSubmitted: (_) => _finish(submit: true),
+        decoration: InputDecoration(labelText: t.iosSecret),
       ),
+      actions: [
+        TextButton(onPressed: _finish, child: Text(t.cancel)),
+        FilledButton(onPressed: () => _finish(submit: true), child: Text(t.iosConfirm)),
+      ],
     );
-    if (ok != true || user.email == null || field.text.isEmpty ||
-        !matches()) {
-      return null;
-    }
-    return await user.reauthenticateWithCredential(
-      EmailAuthProvider.credential(email: user.email!, password: field.text),
-    ).timeout(const Duration(seconds: 30));
-  } finally {
-    field.dispose();
   }
 }
 
@@ -232,7 +267,7 @@ class _AccountPageState extends State<_AccountPage> {
         if (!mounted || !_current) return;
         _password.clear();
         if (verified) {
-          Navigator.pop(context);
+          if (ModalRoute.of(context)?.isCurrent == true) Navigator.pop(context);
           return;
         }
         _go(_Step.verify);
@@ -254,7 +289,7 @@ class _AccountPageState extends State<_AccountPage> {
         if (handle == null) return;
       }
       await _service.claim(handle!);
-      if (mounted && _current) Navigator.pop(context);
+      if (mounted && _current && ModalRoute.of(context)?.isCurrent == true) Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       if (!_current) return;
       // Never display provider details, disclose the address's provider, or

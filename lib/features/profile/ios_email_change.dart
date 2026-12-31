@@ -51,7 +51,8 @@ class EmailChangeSession {
     if (!active()) throw StateError('session');
   }
 
-  Future<void> send(String target, String secret) async {
+  Future<bool> send(String target, String secret,
+      {bool Function()? stillOpen}) async {
     _guard();
     if (target.toLowerCase() == address.toLowerCase() ||
         !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(target) ||
@@ -62,8 +63,10 @@ class EmailChangeSession {
       throw StateError('session');
     }
     _guard();
+    if (stillOpen != null && !stillOpen()) return false;
     await request(target).timeout(const Duration(seconds: 20));
     _guard();
+    return true;
   }
 
   Future<bool> confirmed(String target) async {
@@ -74,14 +77,22 @@ class EmailChangeSession {
   }
 }
 
-class ChangeEmailPage extends StatefulWidget {
+class ChangeEmailPage extends StatelessWidget {
   const ChangeEmailPage({super.key, required this.session});
   final EmailChangeSession session;
   @override
-  State<ChangeEmailPage> createState() => _ChangeEmailPageState();
+  Widget build(BuildContext context) =>
+      _EmailEditor(key: ObjectKey(session), session: session);
 }
 
-class _ChangeEmailPageState extends State<ChangeEmailPage>
+class _EmailEditor extends StatefulWidget {
+  const _EmailEditor({required super.key, required this.session});
+  final EmailChangeSession session;
+  @override
+  State<_EmailEditor> createState() => _ChangeEmailPageState();
+}
+
+class _ChangeEmailPageState extends State<_EmailEditor>
     with WidgetsBindingObserver {
   final _address = TextEditingController();
   final _password = TextEditingController();
@@ -114,7 +125,7 @@ class _ChangeEmailPageState extends State<ChangeEmailPage>
   }
 
   Future<void> _submit() async {
-    if (_busy) return;
+    if (_busy || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
     FocusScope.of(context).unfocus();
     final t = context.l10n;
     final session = widget.session;
@@ -139,8 +150,12 @@ class _ChangeEmailPageState extends State<ChangeEmailPage>
       } else {
         final secret = _password.text;
         _password.clear();
-        await session.send(target, secret);
-        _waiting = true;
+        bool stillOpen() =>
+            mounted &&
+            identical(widget.session, session) &&
+            ModalRoute.of(context)?.isCurrent == true;
+        final sent = await session.send(target, secret, stillOpen: stillOpen);
+        if (mounted && identical(widget.session, session)) _waiting = sent;
       }
     } on FirebaseAuthException catch (e) {
       _error = switch (e.code) {

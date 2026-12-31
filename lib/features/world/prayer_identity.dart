@@ -29,7 +29,9 @@ class PrayerAuthor extends StatelessWidget {
   Widget build(BuildContext context) {
     final handle = publicHandle(post['author_username']);
     final name = handle ?? mask;
-    final gold = comment && name != null && post['is_premium'] == true;
+    final developer = name != null && post['is_developer'] == true;
+    final member = name != null && post['is_premium'] == true;
+    final gold = comment && (developer || member);
     return Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 5,
@@ -48,7 +50,14 @@ class PrayerAuthor extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   height: 1.35)),
-          if (name != null && post['is_premium'] == true)
+          if (developer)
+            InkResponse(
+              radius: 22,
+              onTap: () => showDeveloperInfo(context),
+              child: const SizedBox.square(
+                  dimension: 44, child: Center(child: DeveloperBadge())),
+            )
+          else if (member)
             InkResponse(
               radius: 22,
               onTap: () => showMemberInfo(context),
@@ -131,7 +140,42 @@ class AuthorOptions extends StatelessWidget {
   }
 }
 
+Future<void> showDeveloperInfo(BuildContext context) async {
+  if (ModalRoute.of(context)?.isCurrent == false) return;
+  FocusScope.of(context).unfocus();
+  await showModalBottomSheet<void>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    backgroundColor: const Color(0xff161c26),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      side: BorderSide(color: Color(0x52ffe09a)),
+    ),
+    builder: (sheet) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Align(
+              alignment: AlignmentDirectional.centerEnd, child: CloseButton()),
+          const DeveloperBadge(size: 42),
+          const SizedBox(height: 16),
+          Text(sheet.l10n.developerBadgeMessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 17,
+                  height: 1.45,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xfffaf4e4))),
+        ]),
+      ),
+    ),
+  );
+}
+
 Future<void> showMemberInfo(BuildContext context) async {
+  if (ModalRoute.of(context)?.isCurrent == false) return;
+  FocusScope.of(context).unfocus();
   final epoch = AppStartupService.epoch;
   final owner = AppStartupService.currentUid;
   final join = await showModalBottomSheet<bool>(
@@ -150,6 +194,7 @@ Future<void> showMemberInfo(BuildContext context) async {
           }));
   if (join != true ||
       !context.mounted ||
+      ModalRoute.of(context)?.isCurrent == false ||
       AppStartupService.epoch != epoch ||
       AppStartupService.currentUid != owner) {
     return;
