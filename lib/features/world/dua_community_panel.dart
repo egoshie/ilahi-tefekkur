@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 import 'dua_share_actions.dart';
 import 'prayer_identity.dart';
+import 'comments_sheet.dart';
+import '../profile/profile_screen.dart';
 import '../../core/theme/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -70,6 +72,43 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
   String? _authorPreview;
   Future<Map<String, dynamic>>? _authorRequest;
   String? _composerError;
+  void _openSignIn() {
+    if(!mounted || _signedIn) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).push(MaterialPageRoute<void>(builder:(ctx)=>Scaffold(
+      appBar:AppBar(),body:const ProfileScreen())));
+  }
+
+  ModalRoute<void>? _commentsRoute;
+  bool _commentsOpen=false;
+
+  Future<void> _comments(String post) async {
+    if(_commentsOpen) return;
+    _commentsOpen=true;
+    final owner=widget.uid;
+    final epoch=AppStartupService.epoch;
+    bool current()=>mounted && _attached && owner==AppStartupService.currentUid && AppStartupService.epoch==epoch;
+    try {
+      await showModalBottomSheet<void>(
+        context:context, isScrollControlled:true, useSafeArea:true,
+        backgroundColor:Colors.transparent,
+        builder:(ctx){
+          _commentsRoute=ModalRoute.of<void>(ctx);
+          return CommentsSheet(api:_api,post:post,uid:owner,current:current,login:_openSignIn,changed:(blocked){
+            if(!current()) return;
+            if(blocked!=null) {setState((){
+              _posts.removeWhere((p)=>p['author_public_id']==blocked);
+              _pinned.removeWhere((p)=>p['author_public_id']==blocked);
+            });}
+            unawaited(_loadPosts(background:true));
+          });
+        });
+    } finally {
+      _commentsRoute=null;
+      _commentsOpen=false;
+    }
+  }
+
   ModalRoute<void>? _composerRoute;
 
   List<Map<String, dynamic>> _posts = [];
@@ -337,7 +376,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     }
 
     if (!_signedIn) {
-      _message(appText.signInWithAppleToPost);
+      _openSignIn();
       return;
     }
 
@@ -1164,6 +1203,10 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     _poll?.cancel();
     _pinTick?.cancel();
     // A session change disposes this panel while its modal can still be open.
+    final discussion = _commentsRoute;
+    if(discussion!=null) {WidgetsBinding.instance.addPostFrameCallback((_){
+      if(discussion.isActive) discussion.navigator?.removeRoute(discussion);
+    });}
     final route = _composerRoute;
     if (route != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1413,8 +1456,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                     fontSize: 10,
                   ),
                 )),
-              if (_signedIn)
-                PopupMenuButton<String>(
+              PopupMenuButton<String>(
                   tooltip: context.l10n.reportOrBlock,
                   icon: const Icon(
                     Icons.more_horiz_rounded,
@@ -1422,6 +1464,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                   ),
                   color: const Color(0xFF202532),
                   onSelected: (action) {
+                    if (!_signedIn) { _openSignIn(); return; }
                     if (action == 'block') {
                       final publicId = post['author_public_id']?.toString();
                       if (publicId != null && publicId.isNotEmpty) {
@@ -1458,8 +1501,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                         child: Text(context.l10n.otherLabel),
                       ),
                     ],
-                    if (_signedIn &&
-                        post['is_mine'] != true &&
+                    if (post['is_mine'] != true &&
                         post['author_public_id'] != null)
                       PopupMenuItem(
                         value: 'block',
@@ -1506,6 +1548,11 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
             ]);
           }),
           const SizedBox(height: 9),
+          Wrap(spacing:10,runSpacing:4,crossAxisAlignment:WrapCrossAlignment.center,children:[
+          if(post['comment_count'] is int)
+            TextButton.icon(onPressed:()=>_comments(id),icon:const Icon(Icons.mode_comment_outlined,size:19),
+              style:TextButton.styleFrom(foregroundColor:const Color(0xffe8dcc7)),
+              label:Text('${context.l10n.commentsTitle} · ${post["comment_count"]}')),
           if (post['is_mine'] == true)
             OutlinedButton.icon(
               onPressed: null,
@@ -1552,6 +1599,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                 ),
               ),
             ),
+          ]),
         ],
       ),
     );

@@ -16,7 +16,12 @@ String? previewToken(Object? value) =>
 /// Accept only an explicit public author from the combined feed. Profile data,
 /// a local purchase, or the reader's own username cannot label another post.
 class PrayerAuthor extends StatelessWidget {
-  const PrayerAuthor({super.key, required this.post, required this.mask});
+  const PrayerAuthor(
+      {super.key,
+      required this.post,
+      required this.mask,
+      this.comment = false});
+  final bool comment;
   final Map<String, dynamic> post;
   final String? mask;
 
@@ -24,6 +29,7 @@ class PrayerAuthor extends StatelessWidget {
   Widget build(BuildContext context) {
     final handle = publicHandle(post['author_username']);
     final name = handle ?? mask;
+    final gold = comment && name != null && post['is_premium'] == true;
     return Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 5,
@@ -36,8 +42,9 @@ class PrayerAuthor extends StatelessWidget {
                   : (RegExp(r'^[\u0590-\u08ff\ufb1d-\ufefc]').hasMatch(name)
                       ? TextDirection.rtl
                       : TextDirection.ltr),
-              style: const TextStyle(
-                  color: Color(0xffffedd4),
+              style: TextStyle(
+                  color:
+                      gold ? const Color(0xffe5b84b) : const Color(0xffffedd4),
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   height: 1.35)),
@@ -45,8 +52,20 @@ class PrayerAuthor extends StatelessWidget {
             InkResponse(
               radius: 22,
               onTap: () => showMemberInfo(context),
-              child: const SizedBox.square(
-                  dimension: 44, child: Center(child: SpecialBadge())),
+              child: SizedBox.square(
+                  dimension: 44,
+                  child: Center(
+                      child: DecoratedBox(
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: gold
+                                  ? const [
+                                      BoxShadow(
+                                          blurRadius: 9,
+                                          color: Color(0x559CAFC5))
+                                    ]
+                                  : null),
+                          child: const SpecialBadge()))),
             ),
         ]);
   }
@@ -60,7 +79,9 @@ class AuthorOptions extends StatelessWidget {
       required this.data,
       required this.mask,
       required this.selected,
-      required this.onSelect});
+      required this.onSelect,
+      this.allowBoth = false});
+  final bool allowBoth;
   final Map<String, dynamic> data;
   final String? mask, selected;
   final ValueChanged<String?>? onSelect;
@@ -75,7 +96,10 @@ class AuthorOptions extends StatelessWidget {
     final options = <String?, String>{
       null: t.iosPrivatePost,
       if (handle != null && key != null) key: handle,
-      if (handle == null && mask != null && masked != null && key != masked)
+      if ((allowBoth || handle == null) &&
+          mask != null &&
+          masked != null &&
+          key != masked)
         masked: mask!,
     };
     final chosen = options.containsKey(selected) ? selected : null;

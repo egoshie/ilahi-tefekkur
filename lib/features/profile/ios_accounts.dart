@@ -25,7 +25,11 @@ String? accountHint(String? address) {
   return "${email.characters.first}•••";
 }
 
-Future<UserCredential?> confirmPassword(BuildContext context, User user) async {
+Future<UserCredential?> confirmPassword(BuildContext context, User user, {bool pending=false}) async {
+  final epoch = AppStartupService.epoch;
+  bool matches() => epoch==AppStartupService.epoch && (pending
+      ? AppStartupService.pendingVerification && AppStartupService.auth.currentUser?.uid==user.uid
+      : AppStartupService.currentUid==user.uid);
   final field = TextEditingController();
   final t = context.l10n;
   try {
@@ -43,7 +47,7 @@ Future<UserCredential?> confirmPassword(BuildContext context, User user) async {
       ),
     );
     if (ok != true || user.email == null || field.text.isEmpty ||
-        AppStartupService.currentUid != user.uid) {
+        !matches()) {
       return null;
     }
     return await user.reauthenticateWithCredential(

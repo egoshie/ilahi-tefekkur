@@ -4,15 +4,15 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 def read(p):
     return (ROOT / p).read_text()
 
-class Release207(unittest.TestCase):
+class Release208(unittest.TestCase):
     def test_targets(self):
-        self.assertIn('version: 1.0.0+207', read('pubspec.yaml'))
+        self.assertIn('version: 1.0.0+208', read('pubspec.yaml'))
         for name in ['build_ios_ipa','crystal_ios_compile_check','huzur_validation','android_apk']:
-            self.assertIn('feature/crystal-204-dua-rewarded' if name == 'android_apk' else 'feature/crystal-207-ios-community', read('.github/workflows/'+name+'.yml'))
+            self.assertIn('feature/crystal-204-dua-rewarded' if name == 'android_apk' else 'feature/crystal-208-ios-comments', read('.github/workflows/'+name+'.yml'))
         for name in ['build_ios_ipa','crystal_ios_compile_check','android_apk']:
             self.assertIn('--dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io', read('.github/workflows/'+name+'.yml'))
         self.assertIn("BACKEND_RELEASE = '199.99.99'", read('tools/check_pin_readiness.py'))
-        self.assertIn("IOS_BUILD = '207'", read('tools/check_pin_readiness.py'))
+        self.assertIn("IOS_BUILD = '208'", read('tools/check_pin_readiness.py'))
     def test_android_release(self):
         package = 'com.ilahi.tefekkur'
         self.assertIn('applicationId "'+package+'"', read('android/app/build.gradle'))

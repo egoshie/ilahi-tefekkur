@@ -322,7 +322,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _deleteAccount(User user) async {
+  Future<void> _deleteAccount(User user, {bool pending=false}) async {
     if (_busy) return;
 
     final confirmed = await showDialog<bool>(
@@ -366,6 +366,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _busy = true);
 
     try {
+      if(pending) {
+        final epoch=AppStartupService.epoch;
+        bool active()=>mounted && AppStartupService.epoch==epoch &&
+          AppStartupService.pendingVerification && AppStartupService.auth.currentUser?.uid==user.uid;
+        if(!active()) return;
+        final proof=await confirmPassword(context,user,pending:true);
+        if(proof==null || proof.user?.uid!=user.uid || !active()) return;
+        await user.reload().timeout(const Duration(seconds:15));
+        if(!active()) return;
+        await _api.cancelPendingActivation(user.uid);
+        if(!active()) return;
+        await user.delete().timeout(const Duration(seconds:30));
+        return;
+      }
       final provider = AppleAuthProvider()
         ..addScope('email')
         ..addScope('name');
@@ -834,6 +848,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (user != null && AppStartupService.pendingVerification) {
               return ListView(padding: const EdgeInsets.all(20), children: [
                 AccountAccess(key: ValueKey(user.uid), enabled: !_busy, pending: true),
+                TextButton.icon(onPressed:_busy?null:()=>_deleteAccount(user,pending:true),
+                  icon:const Icon(Icons.delete_forever_outlined),label:Text(context.l10n.deleteMyAccount)),
                 AccountSwitcher(key: ValueKey('pending-${user.uid}'), enabled: !_busy, owner: user),
                 TextButton(onPressed: _busy ? null : _signOut,
                   child: Text(context.l10n.signOut)),

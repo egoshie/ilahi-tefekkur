@@ -88,7 +88,9 @@ class _LiquidGlassPaywallSheetState
 
   void _refreshPrices() {
     if (mounted && (Platform.isIOS || Platform.isAndroid)) {
-      ref.read(premiumServiceProvider.notifier).reloadCatalog();
+      final notifier=ref.read(premiumServiceProvider.notifier);
+      notifier.reloadCatalog();
+      if(Platform.isIOS) notifier.retryInterruptedPurchase();
     }
   }
 
@@ -110,7 +112,7 @@ class _LiquidGlassPaywallSheetState
       final page =
           await http.get(Uri.parse(url)).timeout(const Duration(seconds: 6));
       if (!sheet.mounted) return;
-      if (page.statusCode != 200 || !page.body.contains('1.0.0+207')) {
+      if (page.statusCode != 200 || !page.body.contains('1.0.0+208')) {
         throw StateError('Use release document');
       }
       final opened = await _nativeChannel.invokeMethod<bool>(

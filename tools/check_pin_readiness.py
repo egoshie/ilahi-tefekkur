@@ -8,7 +8,7 @@ from pathlib import Path
 
 # The server contract is versioned independently from the iOS binary.
 BACKEND_RELEASE = '199.99.99'
-IOS_BUILD = '207'
+IOS_BUILD = '208'
 
 
 def ready(response):

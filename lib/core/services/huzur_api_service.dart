@@ -497,6 +497,11 @@ class HuzurApiService {
     if (response['sent'] != true) throw const FormatException('Activation');
   }
 
+  Future<void> cancelPendingActivation(String uid) async {
+    final response=await _iosAccountPost('activation/cancel', const {},pendingUid:uid);
+    if(response['cancelled']!=true) throw const FormatException('Activation');
+  }
+
   Future<void> confirmActivation(String uid, String code) async {
     final response = await _iosAccountPost('activation/confirm',
         {'code': code}, pendingUid: uid);
@@ -550,9 +555,12 @@ class HuzurApiService {
 
   // Synchronize signed transactions only. This never publishes a prayer,
   // grants device access or claims an unowned legacy transaction.
-  Future<void> syncPurchases(String uid) async {
-    final rows = await PremiumServiceNotifier.communityProof(uid)
+  Future<void> syncPurchases(String uid, {String? recoveryToken,String? environment}) async {
+    final proofs = await PremiumServiceNotifier.communityProof(uid)
         .timeout(const Duration(seconds: 20));
+    final rows = recoveryToken==null ? proofs : proofs.where((r) =>
+        PremiumServiceNotifier.recoverable(r,recoveryToken,environment)).toList();
+    if(rows.isEmpty && recoveryToken!=null) return;
     await publishWithCommunityProof(
         rows: rows,
         expectedUid: uid,
@@ -800,6 +808,32 @@ class HuzurApiService {
     final remote =
         PremiumServiceNotifier.entitlement(verified, uid: uid, now: now);
     return local != null && remote != null && local.plan == remote.plan;
+  }
+
+  Future<Map<String,dynamic>> comments(String post, String? uid, {String? parent, String? cursor}) async {
+    final headers=uid==null ? <String,String>{} : await _accountHeaders(expectedUid:uid);
+    final uri=_validatedBaseUri().resolve('/v1/dua/posts/${_commentId(post)}/comments').replace(queryParameters:{
+      if (parent!=null) 'parent': _commentId(parent),
+      if (cursor!=null) 'cursor':_commentId(cursor),
+    });
+    final response=await _client.get(uri,headers:headers).timeout(const Duration(seconds:12));
+    if(response.statusCode!=200) throw HuzurApiException('Comments',statusCode:response.statusCode);
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String,dynamic>;
+  }
+
+  static String _commentId(String value){
+    if(!RegExp(r'^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$').hasMatch(value)) throw const FormatException();
+    return value;
+  }
+
+  Future<Map<String,dynamic>> writeComment(String post,String uid,String body,String operation,{String? target,String? preview}) =>
+    _duaAuthenticatedPost('/v1/dua/posts/${_commentId(post)}/comments',expectedUid:uid,operationId:operation,body:{
+        'body':body, if(target!=null)'reply_to':_commentId(target), if(preview!=null)'preview':preview,
+    });
+
+  Future<Map<String,dynamic>> moderateComment(String id,String uid,String action,{String? reason}){
+    if(!const {'report','block','delete'}.contains(action)) throw const FormatException();
+    return _duaAuthenticatedPost('/v1/dua/comments/${_commentId(id)}/$action',expectedUid:uid,body:{if(reason!=null)'reason':reason});
   }
 
   Future<Map<String, dynamic>> amenDuaPost(String postId) {

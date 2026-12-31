@@ -148,7 +148,7 @@ void main() {
         await tester.pumpWidget(
             app(LegalDocument(key: ValueKey(privacy), privacy: privacy)));
         await tester.pumpAndSettle();
-        expect(find.textContaining('1.0.0+207'), findsOneWidget);
+        expect(find.textContaining('1.0.0+208'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
       if (l == 'ar') {

@@ -662,7 +662,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }).toList();
   }
 
-  // Export signed proof only on purchase or explicit restoration.
+  // Signed proof is transient and only used for purchase, restore or bound recovery.
   static Future<List<Map<Object?, Object?>>> communityProof(
       String expectedUid) async {
     if (!Platform.isIOS || AppStartupService.currentUid != expectedUid) {
@@ -797,6 +797,23 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
   }
 
+  // No JWS or purchase token is persisted. On startup and paywall entry,
+  // re-read StoreKit and reconcile only this account's signed transactions.
+  static bool recoverable(Map<Object?, Object?> row, String token, String? environment) =>
+      row['verified']==true && row['hasAppAccountToken']==true &&
+      validToken(token) && row['accountToken'] is String &&
+      (row['accountToken'] as String).toLowerCase()==token.toLowerCase() &&
+      const {'Sandbox','Production'}.contains(environment) &&
+      row['storeEnvironment']==environment;
+
+  DateTime? _lastRepair;
+  String? _lastRepairUid;
+  Future<bool> retryInterruptedPurchase() async {
+    if(!Platform.isIOS || !mounted || _busy) return false;
+    _lastRepair=null;
+    return verifyStoreKitPremium();
+  }
+
   Future<bool> _verifyForAccount(
     String uid,
     int generation,
@@ -845,9 +862,24 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         await AppStartupService.ensureFirebaseReady();
         if (!current()) return false;
         final api = HuzurApiService();
-        final Map<String, dynamic> ownership;
+        Map<String, dynamic> ownership;
         try {
           ownership = await api.iosOwnership(uid);
+          if(!current()) return false;
+          final now=DateTime.now();
+          if(!_busy && ownedStoreRows(rows,ownership,uid,now).isEmpty &&
+              (_lastRepairUid!=uid || _lastRepair==null || now.difference(_lastRepair!)>const Duration(minutes:2))){
+            _lastRepair=now;
+            _lastRepairUid=uid;
+            final token=await api.getPremiumAccountToken(expectedUid:uid).timeout(const Duration(seconds:12));
+            if(!current()) return false;
+            if(validToken(token)){
+              await api.syncPurchases(uid,recoveryToken:token,environment:ownership['environment'] as String)
+                  .timeout(const Duration(seconds:30));
+              if(!current()) return false;
+              ownership=await api.iosOwnership(uid);
+            }
+          }
         } finally {
           api.close();
         }

@@ -72,6 +72,21 @@ def ios207(env, source):
     return mode == "true"
 
 
+def ios208(env, source):
+    sha = env.get("IOS208_SHA", "")
+    mode = env.get("IOS208_SHARING_OFF", "false")
+    if (not re.fullmatch("[0-9a-f]{40}", sha)
+            or env.get("GITHUB_SHA") != sha
+            or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+            or env.get("GITHUB_REPOSITORY") != REPO
+            or env.get("GITHUB_REF") != "refs/heads/feature/crystal-208-ios-comments"
+            or env.get("PILOT_SHA") or env.get("IOS204_DEFERRED_S2S_SHA")
+            or mode != "false"
+            or re.findall(r"^version:.*$", source, re.M) != ["version: 1.0.0+208"]):
+        raise ValueError("Wrong iOS 208 signing scope")
+    return mode == "true"
+
+
 def unique(pairs):
     data = {}
     for k, v in pairs:
@@ -129,15 +144,15 @@ def check(waiting, read=fetch, *, live_only=False):
 
 if __name__ == "__main__":
     try:
-        scope = {(): deferred, ("--ios-build", "205"): ios205, ("--ios-build", "206"): ios206, ("--ios-build", "207"): ios207}.get(tuple(sys.argv[1:]))
+        scope = {(): deferred, ("--ios-build", "205"): ios205, ("--ios-build", "206"): ios206, ("--ios-build", "207"): ios207, ("--ios-build", "208"): ios208}.get(tuple(sys.argv[1:]))
         if scope is None:
             raise ValueError("Unknown signing scope")
         mode = scope(os.environ, Path("pubspec.yaml").read_text())
-        if scope in (ios206, ios207):
+        if scope in (ios206, ios207, ios208):
             accounts = fetch("/v1/ios/readiness")
             if accounts.get("purpose") != "ios-accounts-v1" or accounts.get("ready") is not True:
                 raise ValueError("iOS email service is not configured")
-        pin = check(mode, live_only=scope is ios207)
+        pin = check(mode, live_only=scope in (ios207, ios208))
     except (ValueError, subprocess.SubprocessError, OSError) as exc:
         raise SystemExit("iOS readiness failed: " + type(exc).__name__) from None
     print("iOS sharing explicitly off" if mode else "iOS sharing enabled", file=sys.stderr)

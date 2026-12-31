@@ -40,7 +40,7 @@ class _LegalDocumentState extends State<LegalDocument> {
     final source = utf8.decode(
         bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
     final page = html.parse(source);
-    final content = page.querySelector('.glass-card article[lang="$language"]');
+    final content = page.querySelector('article.glass-card[lang="$language"]');
     if (content == null) throw const FormatException();
     content.querySelector('nav')?.remove();
     for (final br in content.querySelectorAll('br')) {

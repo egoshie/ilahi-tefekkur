@@ -143,6 +143,7 @@ private final class PremiumStore {
                 if proof {
                     row["signedTransaction"] = verification.jwsRepresentation
                     row["hasAppAccountToken"] = tx.appAccountToken != nil
+                    if let token = tx.appAccountToken { row["accountToken"] = token.uuidString }
                 }
                 rows.append(row)
             case .unverified(let tx, _):

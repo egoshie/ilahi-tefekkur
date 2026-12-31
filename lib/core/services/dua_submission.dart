@@ -12,7 +12,7 @@ class DuaSubmission {
   static final _sending = <String>{};
   static final _uuid = RegExp(r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$',
       caseSensitive: false);
-  static String _id() {
+  static String newOperationId() {
     final random = Random.secure();
     final bytes = List.generate(16, (_) => random.nextInt(256));
     bytes[6] = bytes[6] & 15 | 64;
@@ -77,7 +77,7 @@ class DuaSubmission {
         jsonEncode({
           'body': body,
           'country': country,
-          'id': _id(),
+          'id': newOperationId(),
           'rejected': true
         }))) {
       throw StateError('draft storage');
@@ -102,7 +102,7 @@ class DuaSubmission {
       final saved = await read();
       final pending = saved?['rejected'] == true ? null : saved;
       check();
-      final id = pending?['id'] as String? ?? _id();
+      final id = pending?['id'] as String? ?? newOperationId();
       if (pending != null) {
         if (body != pending['body']) throw uncertain;
         country = pending['country'];

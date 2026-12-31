@@ -1,11 +1,11 @@
-name: Huzur iOS App Store Build — Crystal 207 Final
+name: Huzur iOS App Store Build — Crystal 208 Final
 
 on:
   # Development builds must not publish automatically on push.
   workflow_dispatch:
     inputs:
-      ios207_sha:
-        description: 'Required for signing. Exact 40-character SHA validated on the 207 branch.'
+      ios208_sha:
+        description: 'Required for signing. Exact 40-character SHA validated on the 208 branch.'
         default: ''
         required: false
         type: string
@@ -39,7 +39,7 @@ concurrency:
 
 jobs:
   apple-status:
-    if: github.repository == 'egoshie/ilahi-tefekkur' && github.event_name == 'workflow_dispatch' && (inputs.check_apple_status || inputs.check_apple_catalog || inputs.check_unused_build != '') && (github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-207-ios-community'))))
+    if: github.repository == 'egoshie/ilahi-tefekkur' && github.event_name == 'workflow_dispatch' && (inputs.check_apple_status || inputs.check_apple_catalog || inputs.check_unused_build != '') && (github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-208-ios-comments'))))
     name: Check Apple metadata without upload
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -68,17 +68,17 @@ jobs:
           elif [ "$CHECK_CATALOG" = true ]; then
             python3 -I tools/apple_build_status.py catalog "$key"
           else
-            python3 -I tools/apple_build_status.py status "$key" 1.0.0 207
+            python3 -I tools/apple_build_status.py status "$key" 1.0.0 208
           fi
 
   build-ios:
-    if: ${{ github.repository == 'egoshie/ilahi-tefekkur' && github.ref == 'refs/heads/feature/crystal-207-ios-community' && github.event_name == 'workflow_dispatch' && !inputs.check_apple_status && !inputs.check_apple_catalog && inputs.check_unused_build == '' }}
+    if: ${{ github.repository == 'egoshie/ilahi-tefekkur' && github.ref == 'refs/heads/feature/crystal-208-ios-comments' && github.event_name == 'workflow_dispatch' && !inputs.check_apple_status && !inputs.check_apple_catalog && inputs.check_unused_build == '' }}
     name: Archive and export signed iOS app
     runs-on: ${{ github.run_attempt != '1' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 60
 
     env:
-      IOS207_SHA: ${{ inputs.ios207_sha }}
+      IOS208_SHA: ${{ inputs.ios208_sha }}
       TEAM_ID: 9JL6TJ7722
       AUDIO_SESSION_MICROPHONE: '0'
       APP_BUNDLE_ID: com.ilahi.tefekkur.ilahiTefekkur
@@ -102,12 +102,12 @@ jobs:
           PY
 
       - name: Require validation and unsigned iOS build for this commit
-        if: (github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-207-ios-community'))))
+        if: (github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-208-ios-comments'))))
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$IOS207_SHA" = "$GITHUB_SHA"
+          test "$IOS208_SHA" = "$GITHUB_SHA"
           for workflow in huzur_validation.yml crystal_ios_compile_check.yml; do
             state=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs" \
               -f head_sha="$GITHUB_SHA" -f branch="$GITHUB_REF_NAME" -f per_page=1 \
@@ -121,10 +121,10 @@ jobs:
         run: python3 tools/check_crystal_release.py
 
       - name: Verify compatibility test branch
-        if: (github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-207-ios-community'))))
+        if: (github.ref == 'refs/heads/feature/crystal-18.0-ads-prep' || (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-208-ios-comments'))))
         run: |
           set -euo pipefail
-          grep -Fx 'version: 1.0.0+207' pubspec.yaml
+          grep -Fx 'version: 1.0.0+208' pubspec.yaml
           grep -F 'package:firebase_auth/firebase_auth.dart' lib/features/profile/profile_screen.dart
           grep -F 'package:firebase_messaging/firebase_messaging.dart' lib/core/services/community_push_service.dart
           echo 'Crystal UI compatibility build. Existing Firebase and production API remain active.'
@@ -135,17 +135,17 @@ jobs:
           grep -F '4dzt52r2t5.skadnetwork' ios/Runner/Info.plist
           grep -F '<key>NSUserTrackingUsageDescription</key>' ios/Runner/Info.plist
 
-      - name: Require healthy service, live pin verification and the exact iOS 207 sharing phase
+      - name: Require healthy service, live pin verification and the exact iOS 208 sharing phase
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')" = "$GITHUB_SHA"
-          python3 -I tools/check_ios204_release.py --ios-build 207 | python3 -I tools/check_pin_readiness.py --ios-build 207
+          python3 -I tools/check_ios204_release.py --ios-build 208 | python3 -I tools/check_pin_readiness.py --ios-build 208
 
       - name: Check live Apple build order before signing Adaptive Intelligence
-        if: (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-207-ios-community')))
+        if: (github.ref == 'refs/heads/feature/crystal-99.99.99-adaptive' || (github.ref == 'refs/heads/feature/crystal-200.0-final' || (github.ref == 'refs/heads/feature/crystal-201-liquid-glass' || github.ref == 'refs/heads/feature/crystal-208-ios-comments')))
         env:
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
@@ -157,7 +157,7 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s' "$APPSTORE_API_PRIVATE_KEY_BASE64" | openssl base64 -d -A -out "$key"
           unset APPSTORE_API_PRIVATE_KEY_BASE64
-          python3 -I tools/apple_build_status.py before "$key" 1.0.0 207
+          python3 -I tools/apple_build_status.py before "$key" 1.0.0 208
 
       - name: Verify generated hourly verse catalogs
         run: |
@@ -187,7 +187,7 @@ jobs:
           AUDIO_SESSION_MICROPHONE=0 flutter test --no-pub
           AUDIO_SESSION_MICROPHONE=0 python3 tools/ios_dependencies.py configure --dart-define=HUZUR_API_BASE_URL=https://185.246.113.16.nip.io
           grep -Fx 'FLUTTER_BUILD_NAME=1.0.0' ios/Flutter/Generated.xcconfig
-          grep -Fx 'FLUTTER_BUILD_NUMBER=207' ios/Flutter/Generated.xcconfig
+          grep -Fx 'FLUTTER_BUILD_NUMBER=208' ios/Flutter/Generated.xcconfig
           test -d ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage
 
       - name: Configure widget and signing
@@ -383,7 +383,7 @@ jobs:
             archive \
             DART_OBFUSCATION=true \
             EXTRA_GEN_SNAPSHOT_OPTIONS=--strip \
-            SPLIT_DEBUG_INFO="$GITHUB_WORKSPACE/build/huzur-symbols/207" \
+            SPLIT_DEBUG_INFO="$GITHUB_WORKSPACE/build/huzur-symbols/208" \
             DEVELOPMENT_TEAM="$TEAM_ID"
 
           APP_PATH="$ARCHIVE_PATH/Products/Applications/Runner.app"
@@ -406,7 +406,7 @@ jobs:
           WIDGET_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$WIDGET_PATH/Info.plist")
 
           test "$APP_VERSION" = "1.0.0"
-          test "$APP_BUILD" = "207"
+          test "$APP_BUILD" = "208"
           test "$(find "$APP_PATH" -type d -name '*.appex' | wc -l)" -eq 1
           test "$WIDGET_VERSION" = "$APP_VERSION"
           test "$WIDGET_BUILD" = "$APP_BUILD"
@@ -462,8 +462,8 @@ jobs:
           IPA_SOURCE="$(find "$EXPORT_PATH" -maxdepth 1 -name '*.ipa' -print -quit)"
           test -n "$IPA_SOURCE"
 
-          cp "$IPA_SOURCE" output/Huzur-1.0.0-207.ipa
-          unzip -t output/Huzur-1.0.0-207.ipa >/dev/null
+          cp "$IPA_SOURCE" output/Huzur-1.0.0-208.ipa
+          unzip -t output/Huzur-1.0.0-208.ipa >/dev/null
           python3 - "$IPA_SOURCE" <<'PYTHON'
           import plistlib, sys, zipfile
           with zipfile.ZipFile(sys.argv[1]) as ipa:
@@ -472,11 +472,11 @@ jobs:
                   raise SystemExit("Unexpected IPA extensions")
               for path in ["Payload/Runner.app/Info.plist", *paths]:
                   info = plistlib.loads(ipa.read(path))
-                  if (info["CFBundleShortVersionString"], info["CFBundleVersion"]) != ("1.0.0", "207"):
+                  if (info["CFBundleShortVersionString"], info["CFBundleVersion"]) != ("1.0.0", "208"):
                       raise SystemExit("Unexpected exported IPA version")
           PYTHON
-          shasum -a 256 output/Huzur-1.0.0-207.ipa
-          ls -lh output/Huzur-1.0.0-207.ipa
+          shasum -a 256 output/Huzur-1.0.0-208.ipa
+          ls -lh output/Huzur-1.0.0-208.ipa
 
       - name: Encrypt signed IPA for public artifact storage
         env:
@@ -484,8 +484,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          IPA_SOURCE="output/Huzur-1.0.0-207.ipa"
-          IPA_ENCRYPTED="$RUNNER_TEMP/Huzur-1.0.0-207.ipa.enc"
+          IPA_SOURCE="output/Huzur-1.0.0-208.ipa"
+          IPA_ENCRYPTED="$RUNNER_TEMP/Huzur-1.0.0-208.ipa.enc"
 
           test -s "$IPA_SOURCE"
           test -n "$HUZUR_IPA_ENCRYPTION_KEY"
@@ -501,8 +501,8 @@ jobs:
       - name: Upload encrypted signed IPA artifact
         uses: actions/upload-artifact@v7
         with:
-          name: Huzur-207-AppStore-IPA-Encrypted
-          path: ${{ runner.temp }}/Huzur-1.0.0-207.ipa.enc
+          name: Huzur-208-AppStore-IPA-Encrypted
+          path: ${{ runner.temp }}/Huzur-1.0.0-208.ipa.enc
           if-no-files-found: error
           retention-days: 7
 
@@ -512,12 +512,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          SYMBOL_DIR="$GITHUB_WORKSPACE/build/huzur-symbols/207"
+          SYMBOL_DIR="$GITHUB_WORKSPACE/build/huzur-symbols/208"
           test -s "$SYMBOL_DIR/app.ios-arm64.symbols"
           test -n "$HUZUR_SYMBOLS_ENCRYPTION_KEY"
 
-          SYMBOL_ARCHIVE="$RUNNER_TEMP/Huzur-207-Dart-Symbols.tar.gz"
-          ENCRYPTED_ARCHIVE="$RUNNER_TEMP/Huzur-207-Dart-Symbols.tar.gz.enc"
+          SYMBOL_ARCHIVE="$RUNNER_TEMP/Huzur-208-Dart-Symbols.tar.gz"
+          ENCRYPTED_ARCHIVE="$RUNNER_TEMP/Huzur-208-Dart-Symbols.tar.gz.enc"
 
           tar -czf "$SYMBOL_ARCHIVE" -C "$SYMBOL_DIR" .
           openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 \
@@ -532,8 +532,8 @@ jobs:
       - name: Upload encrypted Dart symbols
         uses: actions/upload-artifact@v7
         with:
-          name: Huzur-207-Dart-Symbols-Encrypted
-          path: ${{ runner.temp }}/Huzur-207-Dart-Symbols.tar.gz.enc
+          name: Huzur-208-Dart-Symbols-Encrypted
+          path: ${{ runner.temp }}/Huzur-208-Dart-Symbols.tar.gz.enc
           if-no-files-found: error
           retention-days: 90
 
@@ -545,10 +545,10 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')" = "$GITHUB_SHA"
-          python3 -I tools/check_ios204_release.py --ios-build 207 | python3 -I tools/check_pin_readiness.py --ios-build 207
+          python3 -I tools/check_ios204_release.py --ios-build 208 | python3 -I tools/check_pin_readiness.py --ios-build 208
 
       - name: Upload IPA to App Store Connect
-        if: github.event_name == 'workflow_dispatch' && inputs.upload_to_app_store && github.ref == 'refs/heads/feature/crystal-207-ios-community' && inputs.ios207_sha == github.sha
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_to_app_store && github.ref == 'refs/heads/feature/crystal-208-ios-comments' && inputs.ios208_sha == github.sha
         env:
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
@@ -573,11 +573,11 @@ jobs:
 
           openssl pkey -in "$KEY_FILE" -noout
 
-          IPA_PATH="output/Huzur-1.0.0-207.ipa"
+          IPA_PATH="output/Huzur-1.0.0-208.ipa"
           test -s "$IPA_PATH"
 
           unset APPSTORE_API_PRIVATE_KEY_BASE64
-          python3 tools/apple_build_status.py before "$KEY_FILE" 1.0.0 207
+          python3 tools/apple_build_status.py before "$KEY_FILE" 1.0.0 208
           echo "Uploading Huzur IPA to App Store Connect..."
 
           API_PRIVATE_KEYS_DIR="$KEY_DIR" xcrun altool \
@@ -588,7 +588,7 @@ jobs:
             --apiIssuer "$APPSTORE_API_ISSUER_ID"
 
           echo "Apple upload command completed successfully."
-          python3 tools/apple_build_status.py after "$KEY_FILE" 1.0.0 207
+          python3 tools/apple_build_status.py after "$KEY_FILE" 1.0.0 208
 
       - name: Remove temporary signing keychain
         if: always()
