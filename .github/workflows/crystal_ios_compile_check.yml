@@ -30,6 +30,12 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/generate_hourly_verse_catalog.py --check
+          python3 -B tools/generate_widget208.py --check
+          model="$RUNNER_TEMP/WidgetModel208.swift"
+          echo 'import Foundation' > "$model"
+          sed -n '/^\/\/ BEGIN tested widget model/,/^\/\/ END tested widget model/p' ios/HuzurWidget/HuzurWidget.swift >> "$model"
+          cat tools/test_widget208.swift >> "$model"
+          xcrun swift "$model"
           python3 tools/ios_dependencies.py pub
           flutter analyze --no-pub
           flutter test --no-pub
@@ -65,6 +71,8 @@ jobs:
           test -d "$RUNNER_TEMP/CrystalCompile/Build/Products/Release-iphoneos/Runner.app"
           APP="$RUNNER_TEMP/CrystalCompile/Build/Products/Release-iphoneos/Runner.app"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -s "$APP"/PlugIns/*.appex/widget208.json
+          test -s "$APP"/PlugIns/*.appex/hourly_verses.json
           for file in "$APP/Info.plist" "$APP"/PlugIns/*.appex/Info.plist; do
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$file")" = "208"
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$file")" = "1.0.0"

@@ -62,6 +62,36 @@ class HuzurApiService {
     return uri;
   }
 
+  Future<Map<String, dynamic>> iosCampaignRequest(String? uid,
+      {String? poll, List<int>? choices}) async {
+    final epoch = AppStartupService.epoch;
+    bool current() => AppStartupService.currentUid == uid && AppStartupService.epoch == epoch;
+    if (!current()) throw StateError('Session changed');
+    final headers = uid != null ? await _accountHeaders(expectedUid: uid) :
+      {'X-Firebase-AppCheck': await AppStartupService.attestation.getToken() ?? ''};
+    if (!current() || (headers['X-Firebase-AppCheck'] ?? '').isEmpty) {
+      throw StateError('Missing credentials');
+    }
+    if (poll != null && (uid == null || !RegExp(r'^[0-9a-f-]{36}$').hasMatch(poll))) {
+      throw StateError('Invalid vote');
+    }
+    final path = poll == null ? 'active' : '$poll/vote';
+    final req = http.Request(poll == null ? 'GET':'POST',
+        _validatedBaseUri().resolve('/v1/ios/campaigns/$path'))
+      ..followRedirects = false
+      ..headers.addAll(headers);
+    if (poll != null) {
+      req.headers['Content-Type'] = 'application/json';
+      req.body = jsonEncode({'choices':choices});
+    }
+    final response = await _client.send(req).timeout(const Duration(seconds: 8));
+    final bytes = await response.stream.toBytes().timeout(const Duration(seconds: 6));
+    if (!current() || response.statusCode != 200 || bytes.length > 131072) {
+      throw HuzurApiException('Campaign unavailable',statusCode:response.statusCode);
+    }
+    return jsonDecode(utf8.decode(bytes)) as Map<String,dynamic>;
+  }
+
   Future<Map<String, dynamic>> _publicGet(
     String path, {
     Map<String, String>? queryParameters,

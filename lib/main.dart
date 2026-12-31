@@ -1,3 +1,4 @@
+import 'features/campaigns/ios_campaign.dart';
 import 'l10n/language.dart';
 import 'dart:io' show Platform;
 import 'core/services/scripture_library.dart';
@@ -73,7 +74,9 @@ class HuzurApp extends ConsumerWidget {
               statusBarIconBrightness: Brightness.light,
               statusBarBrightness: Brightness.dark,
             ),
-            child: LiquidRootShell(palette: palette),
+            child: Platform.isIOS
+                ? CampaignHost(child: LiquidRootShell(palette: palette))
+                : LiquidRootShell(palette: palette),
           );
         },
       ),

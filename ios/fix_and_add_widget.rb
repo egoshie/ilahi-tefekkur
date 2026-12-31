@@ -32,6 +32,9 @@ widget = project.targets.find { |t| t.name == 'HuzurWidgetExtension' }
 widget ||= project.new_target(:app_extension, 'HuzurWidgetExtension', :ios, '16.0')
 
 widget.resources_build_phase.add_file_reference(catalog, true)
+supplement = widget_file.call('widget208.json')
+raise 'Missing iOS reading supplement' unless supplement.real_path.file?
+widget.resources_build_phase.add_file_reference(supplement, true)
 unless widget.resources_build_phase.files_references.include?(widget_privacy_ref)
   widget.resources_build_phase.add_file_reference(widget_privacy_ref, true)
 end

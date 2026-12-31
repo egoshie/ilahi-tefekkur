@@ -1,0 +1,7694 @@
+{
+ "source": "Kur’an • Quran • القرآن\nhttps://api.alquran.cloud/v1/quran/\nArabic • quran-uthmani • Tanzil Project https://tanzil.net/\nTR • tr.yazir • Elmalılı Muhammed Hamdi Yazır\nEN • en.pickthall • Mohammed Marmaduke Pickthall\nAR • ar.jalalayn • تفسير الجلالين • الجلال المحلي والجلال السيوطي\nPage and juz numbers follow the 604-page Mushaf in this edition.\n  Copyright (C) 2007-2021 Tanzil Project\n  License: Creative Commons Attribution 3.0\n\n  This copy of the Quran text is carefully produced, highly\n  verified and continuously monitored by a group of specialists\n  in Tanzil Project.\n\n  TERMS OF USE:\n\n  - Permission is granted to copy and distribute verbatim copies\n    of this text, but CHANGING IT IS NOT ALLOWED.\n\n  - This Quran text can be used in any website or application,\n    provided that its source (Tanzil Project) is clearly indicated,\n    and a link is made to tanzil.net to enable users to keep\n    track of changes.\n\n  - This copyright notice shall be included in all verbatim copies\n    of the text, and shall be reproduced appropriately in all files\n    derived from or containing substantial portion of this text.\n\n  Please check updates at: http://tanzil.net/updates/",
+ "verses": [
+  {
+   "ayahKey": "2:2",
+   "arabicShort": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًۭى لِّلْمُتَّقِينَ",
+   "turkishShort": "İşte o kitap, bunda şüphe yok, müttakiler (kötülükten korunacaklar) için hidayettir.",
+   "englishShort": "This is the Scripture whereof there is no doubt, a guidance unto those who ward off (evil).",
+   "reference": "Bakara 2:2",
+   "referenceEn": "Al-Baqarah 2:2",
+   "referenceAr": "البقرة 2:2"
+  },
+  {
+   "ayahKey": "2:45",
+   "arabicShort": "وَٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ ۚ وَإِنَّهَا لَكَبِيرَةٌ إِلَّا عَلَى ٱلْخَٰشِعِينَ",
+   "turkishShort": "Bir de sabırla, namazla yardım isteyin. Şüphesiz bu, (Allah'a) saygılı olanlardan başkasına ağır gelir.",
+   "englishShort": "Seek help in patience and prayer; and truly it is hard save for the humble-minded,",
+   "reference": "Bakara 2:45",
+   "referenceEn": "Al-Baqarah 2:45",
+   "referenceAr": "البقرة 2:45"
+  },
+  {
+   "ayahKey": "2:77",
+   "arabicShort": "أَوَلَا يَعْلَمُونَ أَنَّ ٱللَّهَ يَعْلَمُ مَا يُسِرُّونَ وَمَا يُعْلِنُونَ",
+   "turkishShort": "Peki bilmezler mi ki, onlar neyi sır olarak saklar ve neyi açıkça söylerlerse Allah hepsini bilir.",
+   "englishShort": "Are they then unaware that Allah knoweth that which they keep hidden and that which they proclaim?",
+   "reference": "Bakara 2:77",
+   "referenceEn": "Al-Baqarah 2:77",
+   "referenceAr": "البقرة 2:77"
+  },
+  {
+   "ayahKey": "2:147",
+   "arabicShort": "ٱلْحَقُّ مِن رَّبِّكَ ۖ فَلَا تَكُونَنَّ مِنَ ٱلْمُمْتَرِينَ",
+   "turkishShort": "O hak, Rabbindendir. Artık şüpheye düşenlerden olma sakın!",
+   "englishShort": "It is the Truth from thy Lord (O Muhammad), so be not thou of those who waver.",
+   "reference": "Bakara 2:147",
+   "referenceEn": "Al-Baqarah 2:147",
+   "referenceAr": "البقرة 2:147"
+  },
+  {
+   "ayahKey": "2:156",
+   "arabicShort": "ٱلَّذِينَ إِذَآ أَصَٰبَتْهُم مُّصِيبَةٌۭ قَالُوٓا۟ إِنَّا لِلَّهِ وَإِنَّآ إِلَيْهِ رَٰجِعُونَ",
+   "turkishShort": "Onlar başlarına bir musibet geldiği zaman: \"Biz Allah'a aidiz ve sonunda O'na döneceğiz.\" derler.",
+   "englishShort": "Who say, when a misfortune striketh them: Lo! we are Allah's and lo! unto Him we are returning.",
+   "reference": "Bakara 2:156",
+   "referenceEn": "Al-Baqarah 2:156",
+   "referenceAr": "البقرة 2:156"
+  },
+  {
+   "ayahKey": "2:238",
+   "arabicShort": "حَٰفِظُوا۟ عَلَى ٱلصَّلَوَٰتِ وَٱلصَّلَوٰةِ ٱلْوُسْطَىٰ وَقُومُوا۟ لِلَّهِ قَٰنِتِينَ",
+   "turkishShort": "Namazlara ve orta namaza devam edin ve Allah için boyun eğerek kalkıp namaza durun.",
+   "englishShort": "Be guardians of your prayers, and of the midmost prayer, and stand up with devotion to Allah.",
+   "reference": "Bakara 2:238",
+   "referenceEn": "Al-Baqarah 2:238",
+   "referenceAr": "البقرة 2:238"
+  },
+  {
+   "ayahKey": "2:242",
+   "arabicShort": "كَذَٰلِكَ يُبَيِّنُ ٱللَّهُ لَكُمْ ءَايَٰتِهِۦ لَعَلَّكُمْ تَعْقِلُونَ",
+   "turkishShort": "İşte akıllarınız ersin diye, Allah size âyetlerini böylece açıklıyor.",
+   "englishShort": "Thus Allah expoundeth unto you His revelations so that ye may understand.",
+   "reference": "Bakara 2:242",
+   "referenceEn": "Al-Baqarah 2:242",
+   "referenceAr": "البقرة 2:242"
+  },
+  {
+   "ayahKey": "3:58",
+   "arabicShort": "ذَٰلِكَ نَتْلُوهُ عَلَيْكَ مِنَ ٱلْءَايَٰتِ وَٱلذِّكْرِ ٱلْحَكِيمِ",
+   "turkishShort": "İşte bu sana okuduğumuz, âyetlerden ve hikmetli Kur'ân'dandır.",
+   "englishShort": "This (which) We recite unto thee is a revelation and a wise reminder.",
+   "reference": "Âl-i İmrân 3:58",
+   "referenceEn": "Ali Imran 3:58",
+   "referenceAr": "آل عمران 3:58"
+  },
+  {
+   "ayahKey": "3:60",
+   "arabicShort": "ٱلْحَقُّ مِن رَّبِّكَ فَلَا تَكُن مِّنَ ٱلْمُمْتَرِينَ",
+   "turkishShort": "Bu hak (gerçek) senin rabbindendir, o halde şüphecilerden olma.",
+   "englishShort": "(This is) the truth from thy Lord (O Muhammad), so be not thou of those who waver.",
+   "reference": "Âl-i İmrân 3:60",
+   "referenceEn": "Ali Imran 3:60",
+   "referenceAr": "آل عمران 3:60"
+  },
+  {
+   "ayahKey": "3:74",
+   "arabicShort": "يَخْتَصُّ بِرَحْمَتِهِۦ مَن يَشَآءُ ۗ وَٱللَّهُ ذُو ٱلْفَضْلِ ٱلْعَظِيمِ",
+   "turkishShort": "Rahmetini dilediğine tahsis eder. Allah, büyük lütuf ve kerem sahibidir.",
+   "englishShort": "He selecteth for His mercy whom He will. Allah is of Infinite Bounty.",
+   "reference": "Âl-i İmrân 3:74",
+   "referenceEn": "Ali Imran 3:74",
+   "referenceAr": "آل عمران 3:74"
+  },
+  {
+   "ayahKey": "3:163",
+   "arabicShort": "هُمْ دَرَجَٰتٌ عِندَ ٱللَّهِ ۗ وَٱللَّهُ بَصِيرٌۢ بِمَا يَعْمَلُونَ",
+   "turkishShort": "Onlar (insanlar) Allah katında derece derecedirler. Allah, onların yaptıklarını görmektedir.",
+   "englishShort": "There are degrees (of grace and reprobation) with Allah, and Allah is Seer of what they do.",
+   "reference": "Âl-i İmrân 3:163",
+   "referenceEn": "Ali Imran 3:163",
+   "referenceAr": "آل عمران 3:163"
+  },
+  {
+   "ayahKey": "4:70",
+   "arabicShort": "ذَٰلِكَ ٱلْفَضْلُ مِنَ ٱللَّهِ ۚ وَكَفَىٰ بِٱللَّهِ عَلِيمًۭا",
+   "turkishShort": "Bu lütuf Allah'tandır. Bilen olarak Allah yeter.",
+   "englishShort": "That is bounty from Allah, and Allah sufficeth as Knower.",
+   "reference": "Nisâ 4:70",
+   "referenceEn": "An-Nisa 4:70",
+   "referenceAr": "النساء 4:70"
+  },
+  {
+   "ayahKey": "4:99",
+   "arabicShort": "فَأُو۟لَٰٓئِكَ عَسَى ٱللَّهُ أَن يَعْفُوَ عَنْهُمْ ۚ وَكَانَ ٱللَّهُ عَفُوًّا غَفُورًۭا",
+   "turkishShort": "Umulur ki, Allah bu kimseleri affeder. Allah çok affedici, çok bağışlayıcıdır.",
+   "englishShort": "As for such, it may be that Allah will pardon them. Allah is ever Clement, Forgiving.",
+   "reference": "Nisâ 4:99",
+   "referenceEn": "An-Nisa 4:99",
+   "referenceAr": "النساء 4:99"
+  },
+  {
+   "ayahKey": "4:174",
+   "arabicShort": "يَٰٓأَيُّهَا ٱلنَّاسُ قَدْ جَآءَكُم بُرْهَٰنٌۭ مِّن رَّبِّكُمْ وَأَنزَلْنَآ إِلَيْكُمْ نُورًۭا مُّبِينًۭا",
+   "turkishShort": "Ey insanlar! Size Rabbinizden bir delil (Muhammed) geldi ve size apaçık bir nur indirdik.",
+   "englishShort": "O mankind! Now hath a proof from your Lord come unto you, and We have sent down unto you a clear light;",
+   "reference": "Nisâ 4:174",
+   "referenceEn": "An-Nisa 4:174",
+   "referenceAr": "النساء 4:174"
+  },
+  {
+   "ayahKey": "5:74",
+   "arabicShort": "أَفَلَا يَتُوبُونَ إِلَى ٱللَّهِ وَيَسْتَغْفِرُونَهُۥ ۚ وَٱللَّهُ غَفُورٌۭ رَّحِيمٌۭ",
+   "turkishShort": "Hâlâ Allah'a tevbe edip O'ndan af dilemiyorlar mı? Allah çok bağışlayandır, çok merhamet edendir.",
+   "englishShort": "Will they not rather turn unto Allah and seek forgiveness of Him? For Allah is Forgiving, Merciful.",
+   "reference": "Mâide 5:74",
+   "referenceEn": "Al-Maidah 5:74",
+   "referenceAr": "المائدة 5:74"
+  },
+  {
+   "ayahKey": "6:13",
+   "arabicShort": "۞ وَلَهُۥ مَا سَكَنَ فِى ٱلَّيْلِ وَٱلنَّهَارِ ۚ وَهُوَ ٱلسَّمِيعُ ٱلْعَلِيمُ",
+   "turkishShort": "Gecede, gündüzde barınan her şey O'nundur. O, işitendir, bilendir.",
+   "englishShort": "Unto Him belongeth whatsoever resteth in the night and the day. He is the Hearer, the Knower.",
+   "reference": "En'âm 6:13",
+   "referenceEn": "Al-Anam 6:13",
+   "referenceAr": "الأنعام 6:13"
+  },
+  {
+   "ayahKey": "6:85",
+   "arabicShort": "وَزَكَرِيَّا وَيَحْيَىٰ وَعِيسَىٰ وَإِلْيَاسَ ۖ كُلٌّۭ مِّنَ ٱلصَّٰلِحِينَ",
+   "turkishShort": "Zekeriyya, Yahya, İsa ve İlyas'a da (hidayet ettik). Hepsi de salih kullarımızdandı.",
+   "englishShort": "And Zachariah and John and Jesus and Elias. Each one (of them) was of the righteous.",
+   "reference": "En'âm 6:85",
+   "referenceEn": "Al-Anam 6:85",
+   "referenceAr": "الأنعام 6:85"
+  },
+  {
+   "ayahKey": "6:86",
+   "arabicShort": "وَإِسْمَٰعِيلَ وَٱلْيَسَعَ وَيُونُسَ وَلُوطًۭا ۚ وَكُلًّۭا فَضَّلْنَا عَلَى ٱلْعَٰلَمِينَ",
+   "turkishShort": "İsmail, Elyesa, Yunus ve Lut'u da (hidayete erdirdik). Hepsini âlemlere üstün kıldık.",
+   "englishShort": "And Ishmael and Elisha and Jonah and Lot. Each one (of them) did We prefer above (Our) creatures,",
+   "reference": "En'âm 6:86",
+   "referenceEn": "Al-Anam 6:86",
+   "referenceAr": "الأنعام 6:86"
+  },
+  {
+   "ayahKey": "6:132",
+   "arabicShort": "وَلِكُلٍّۢ دَرَجَٰتٌۭ مِّمَّا عَمِلُوا۟ ۚ وَمَا رَبُّكَ بِغَٰفِلٍ عَمَّا يَعْمَلُونَ",
+   "turkishShort": "Her birinin yaptıklarına göre dereceleri vardır. Rabbin onların yaptıklarından habersiz değildir.",
+   "englishShort": "For all there will be ranks from what they did. Thy Lord is not unaware of what they do.",
+   "reference": "En'âm 6:132",
+   "referenceEn": "Al-Anam 6:132",
+   "referenceAr": "الأنعام 6:132"
+  },
+  {
+   "ayahKey": "7:159",
+   "arabicShort": "وَمِن قَوْمِ مُوسَىٰٓ أُمَّةٌۭ يَهْدُونَ بِٱلْحَقِّ وَبِهِۦ يَعْدِلُونَ",
+   "turkishShort": "Musa'nın kavminden doğru yolu gösteren ve doğrulukla adalet yapan bir topluluk da vardı.",
+   "englishShort": "And of Moses' folk there is a community who lead with truth and establish justice therewith.",
+   "reference": "A'râf 7:159",
+   "referenceEn": "Al-Araf 7:159",
+   "referenceAr": "الأعراف 7:159"
+  },
+  {
+   "ayahKey": "8:64",
+   "arabicShort": "يَٰٓأَيُّهَا ٱلنَّبِىُّ حَسْبُكَ ٱللَّهُ وَمَنِ ٱتَّبَعَكَ مِنَ ٱلْمُؤْمِنِينَ",
+   "turkishShort": "Ey Peygamber! Sana Allah yetişir, arkandan gelen müminlerle beraber.",
+   "englishShort": "O Prophet! Allah is Sufficient for thee and those who follow thee of the believers.",
+   "reference": "Enfâl 8:64",
+   "referenceEn": "Al-Anfal 8:64",
+   "referenceAr": "الأنفال 8:64"
+  },
+  {
+   "ayahKey": "9:22",
+   "arabicShort": "خَٰلِدِينَ فِيهَآ أَبَدًا ۚ إِنَّ ٱللَّهَ عِندَهُۥٓ أَجْرٌ عَظِيمٌۭ",
+   "turkishShort": "Onlar orada ebedi kalırlar. Çünkü en büyük mükâfat Allah katındadır.",
+   "englishShort": "There they will abide for ever. Lo! with Allah there is immense reward.",
+   "reference": "Tevbe 9:22",
+   "referenceEn": "At-Tawbah 9:22",
+   "referenceAr": "التوبة 9:22"
+  },
+  {
+   "ayahKey": "10:14",
+   "arabicShort": "ثُمَّ جَعَلْنَٰكُمْ خَلَٰٓئِفَ فِى ٱلْأَرْضِ مِنۢ بَعْدِهِمْ لِنَنظُرَ كَيْفَ تَعْمَلُونَ",
+   "turkishShort": "Sonra onların ardından sizi yeryüzüne halifeler yaptık ki, bakalım nasıl ameller işleyeceksiniz.",
+   "englishShort": "Then We appointed you viceroys in the earth after them, that We might see how ye behave.",
+   "reference": "Yûnus 10:14",
+   "referenceEn": "Yunus 10:14",
+   "referenceAr": "يونس 10:14"
+  },
+  {
+   "ayahKey": "10:63",
+   "arabicShort": "ٱلَّذِينَ ءَامَنُوا۟ وَكَانُوا۟ يَتَّقُونَ",
+   "turkishShort": "Onlar ki, iman etmişler ve Allah'a karşı gelmekten sakınmışlardır.",
+   "englishShort": "Those who believe and keep their duty (to Allah).",
+   "reference": "Yûnus 10:63",
+   "referenceEn": "Yunus 10:63",
+   "referenceAr": "يونس 10:63"
+  },
+  {
+   "ayahKey": "11:4",
+   "arabicShort": "إِلَى ٱللَّهِ مَرْجِعُكُمْ ۖ وَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌ",
+   "turkishShort": "Dönüşünüz yalnızca Allah'adır. O'nun da herşeye gücü yeter.",
+   "englishShort": "Unto Allah is your return, and He is Able to do all things.",
+   "reference": "Hûd 11:4",
+   "referenceEn": "Hud 11:4",
+   "referenceAr": "هود 11:4"
+  },
+  {
+   "ayahKey": "11:75",
+   "arabicShort": "إِنَّ إِبْرَٰهِيمَ لَحَلِيمٌ أَوَّٰهٌۭ مُّنِيبٌۭ",
+   "turkishShort": "Çünkü İbrahim, çok yumuşak huylu ve çok yufka yürekli (yanık kalbli) idi.",
+   "englishShort": "Lo! Abraham was mild, imploring, penitent.",
+   "reference": "Hûd 11:75",
+   "referenceEn": "Hud 11:75",
+   "referenceAr": "هود 11:75"
+  },
+  {
+   "ayahKey": "12:57",
+   "arabicShort": "وَلَأَجْرُ ٱلْءَاخِرَةِ خَيْرٌۭ لِّلَّذِينَ ءَامَنُوا۟ وَكَانُوا۟ يَتَّقُونَ",
+   "turkishShort": "İman edip takva yolunu tutanlar için elbette ahiret mükafatı daha hayırlıdır.",
+   "englishShort": "And the reward of the Hereafter is better, for those who believe and ward off (evil).",
+   "reference": "Yûsuf 12:57",
+   "referenceEn": "Yusuf 12:57",
+   "referenceAr": "يوسف 12:57"
+  },
+  {
+   "ayahKey": "13:12",
+   "arabicShort": "هُوَ ٱلَّذِى يُرِيكُمُ ٱلْبَرْقَ خَوْفًۭا وَطَمَعًۭا وَيُنشِئُ ٱلسَّحَابَ ٱلثِّقَالَ",
+   "turkishShort": "Size korku ve ümit içinde şimşeği gösteren ve o yağmur yüklü bulutları meydana getiren O'dur.",
+   "englishShort": "He it is Who showeth you the lightning, a fear and a hope, and raiseth the heavy clouds.",
+   "reference": "Ra'd 13:12",
+   "referenceEn": "Ar-Rad 13:12",
+   "referenceAr": "الرعد 13:12"
+  },
+  {
+   "ayahKey": "13:20",
+   "arabicShort": "ٱلَّذِينَ يُوفُونَ بِعَهْدِ ٱللَّهِ وَلَا يَنقُضُونَ ٱلْمِيثَٰقَ",
+   "turkishShort": "Onlar ki, Allah'ın ahdini yerine getirirler ve antlaşmayı bozmazlar.",
+   "englishShort": "Such as keep the pact of Allah, and break not the covenant;",
+   "reference": "Ra'd 13:20",
+   "referenceEn": "Ar-Rad 13:20",
+   "referenceAr": "الرعد 13:20"
+  },
+  {
+   "ayahKey": "13:29",
+   "arabicShort": "ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ طُوبَىٰ لَهُمْ وَحُسْنُ مَـَٔابٍۢ",
+   "turkishShort": "Onlar ki, iman etmişler ve salih ameller işlemişlerdir, ne mutlu onlara, varacakları yer de ne güzeldir!",
+   "englishShort": "Those who believe and do right: Joy is for them, and bliss (their) journey's end.",
+   "reference": "Ra'd 13:29",
+   "referenceEn": "Ar-Rad 13:29",
+   "referenceAr": "الرعد 13:29"
+  },
+  {
+   "ayahKey": "14:20",
+   "arabicShort": "وَمَا ذَٰلِكَ عَلَى ٱللَّهِ بِعَزِيزٍۢ",
+   "turkishShort": "Bu, Allah'a göre önemli bir şey değildir.",
+   "englishShort": "And that is no great matter for Allah.",
+   "reference": "İbrâhîm 14:20",
+   "referenceEn": "Ibrahim 14:20",
+   "referenceAr": "إبراهيم 14:20"
+  },
+  {
+   "ayahKey": "15:1",
+   "arabicShort": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ الٓر ۚ تِلْكَ ءَايَٰتُ ٱلْكِتَٰبِ وَقُرْءَانٍۢ مُّبِينٍۢ",
+   "turkishShort": "Elif, Lâm, Râ. Bunlar kitabın ve apaçık bir Kur'ân'ın âyetleridir.",
+   "englishShort": "Alif. Lam. Ra. These are verses of the Scripture and a plain Reading.",
+   "reference": "Hicr 15:1",
+   "referenceEn": "Al-Hijr 15:1",
+   "referenceAr": "الحجر 15:1"
+  },
+  {
+   "ayahKey": "15:16",
+   "arabicShort": "وَلَقَدْ جَعَلْنَا فِى ٱلسَّمَآءِ بُرُوجًۭا وَزَيَّنَّٰهَا لِلنَّٰظِرِينَ",
+   "turkishShort": "Andolsun biz, gökte birtakım burçlar yarattık ve bakanlar için onu süsledik.",
+   "englishShort": "And verily in the heaven we have set mansions of the stars, and We have beautified it for beholders.",
+   "reference": "Hicr 15:16",
+   "referenceEn": "Al-Hijr 15:16",
+   "referenceAr": "الحجر 15:16"
+  },
+  {
+   "ayahKey": "15:20",
+   "arabicShort": "وَجَعَلْنَا لَكُمْ فِيهَا مَعَٰيِشَ وَمَن لَّسْتُمْ لَهُۥ بِرَٰزِقِينَ",
+   "turkishShort": "Orada hem sizin için, hem de sizin rızıklarını veremediğiniz kimseler için geçim yollarını yarattık.",
+   "englishShort": "And we have given unto you livelihoods therein, and unto those for whom ye provide not.",
+   "reference": "Hicr 15:20",
+   "referenceEn": "Al-Hijr 15:20",
+   "referenceAr": "الحجر 15:20"
+  },
+  {
+   "ayahKey": "15:26",
+   "arabicShort": "وَلَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ مِن صَلْصَٰلٍۢ مِّنْ حَمَإٍۢ مَّسْنُونٍۢ",
+   "turkishShort": "Andolsun ki biz insanı kuru bir çamurdan, şekillenmiş bir balçıktan yarattık.",
+   "englishShort": "Verily We created man of potter's clay of black mud altered,",
+   "reference": "Hicr 15:26",
+   "referenceEn": "Al-Hijr 15:26",
+   "referenceAr": "الحجر 15:26"
+  },
+  {
+   "ayahKey": "15:45",
+   "arabicShort": "إِنَّ ٱلْمُتَّقِينَ فِى جَنَّٰتٍۢ وَعُيُونٍ",
+   "turkishShort": "Allahtan korkanlar, elbette cennetlerde ve pınarların başındadırlar.",
+   "englishShort": "Lo! those who ward off (evil) are among gardens and watersprings.",
+   "reference": "Hicr 15:45",
+   "referenceEn": "Al-Hijr 15:45",
+   "referenceAr": "الحجر 15:45"
+  },
+  {
+   "ayahKey": "15:46",
+   "arabicShort": "ٱدْخُلُوهَا بِسَلَٰمٍ ءَامِنِينَ",
+   "turkishShort": "Onlara: \"Selametle güven içinde oraya girin\" denir.",
+   "englishShort": "(And it is said unto them): Enter them in peace, secure.",
+   "reference": "Hicr 15:46",
+   "referenceEn": "Al-Hijr 15:46",
+   "referenceAr": "الحجر 15:46"
+  },
+  {
+   "ayahKey": "15:49",
+   "arabicShort": "۞ نَبِّئْ عِبَادِىٓ أَنِّىٓ أَنَا ٱلْغَفُورُ ٱلرَّحِيمُ",
+   "turkishShort": "Kullarıma haber ver ki, gerçekten ben çok bağışlayıcı ve pek merhamet ediciyim.",
+   "englishShort": "Announce, (O Muhammad) unto My slaves that verily I am the Forgiving, the Merciful,",
+   "reference": "Hicr 15:49",
+   "referenceEn": "Al-Hijr 15:49",
+   "referenceAr": "الحجر 15:49"
+  },
+  {
+   "ayahKey": "15:77",
+   "arabicShort": "إِنَّ فِى ذَٰلِكَ لَءَايَةًۭ لِّلْمُؤْمِنِينَ",
+   "turkishShort": "Şüphesiz ki, bunda iman edenler için bir ibret vardır.",
+   "englishShort": "Lo! therein is indeed a portent for believers.",
+   "reference": "Hicr 15:77",
+   "referenceEn": "Al-Hijr 15:77",
+   "referenceAr": "الحجر 15:77"
+  },
+  {
+   "ayahKey": "15:86",
+   "arabicShort": "إِنَّ رَبَّكَ هُوَ ٱلْخَلَّٰقُ ٱلْعَلِيمُ",
+   "turkishShort": "Şüphesiz Rabbin kemaliyle yaratandır ve iyi bilendir.",
+   "englishShort": "Lo! Thy Lord! He is the All-Wise Creator.",
+   "reference": "Hicr 15:86",
+   "referenceEn": "Al-Hijr 15:86",
+   "referenceAr": "الحجر 15:86"
+  },
+  {
+   "ayahKey": "16:16",
+   "arabicShort": "وَعَلَٰمَٰتٍۢ ۚ وَبِٱلنَّجْمِ هُمْ يَهْتَدُونَ",
+   "turkishShort": "Daha birçok âlametler yarattı. İnsanlar geceleyin de Allah'ın yarattığı yıldızlarla yönlerini bulurlar.",
+   "englishShort": "And landmarks (too), and by the star they find a way.",
+   "reference": "Nahl 16:16",
+   "referenceEn": "An-Nahl 16:16",
+   "referenceAr": "النحل 16:16"
+  },
+  {
+   "ayahKey": "16:17",
+   "arabicShort": "أَفَمَن يَخْلُقُ كَمَن لَّا يَخْلُقُ ۗ أَفَلَا تَذَكَّرُونَ",
+   "turkishShort": "Hiç yaratan (Allah), yaratmayan (putlar) gibi olur mu? Artık siz düşünmez misiniz?",
+   "englishShort": "Is He then Who createth as him who createth not? Will ye not then remember?",
+   "reference": "Nahl 16:17",
+   "referenceEn": "An-Nahl 16:17",
+   "referenceAr": "النحل 16:17"
+  },
+  {
+   "ayahKey": "16:42",
+   "arabicShort": "ٱلَّذِينَ صَبَرُوا۟ وَعَلَىٰ رَبِّهِمْ يَتَوَكَّلُونَ",
+   "turkishShort": "O Muhacirler, müşriklerin eziyetlerine sabredenler ve Rablerine tevekkül edenlerdir.",
+   "englishShort": "Such as are steadfast and put their trust in Allah.",
+   "reference": "Nahl 16:42",
+   "referenceEn": "An-Nahl 16:42",
+   "referenceAr": "النحل 16:42"
+  },
+  {
+   "ayahKey": "16:50",
+   "arabicShort": "يَخَافُونَ رَبَّهُم مِّن فَوْقِهِمْ وَيَفْعَلُونَ مَا يُؤْمَرُونَ ۩",
+   "turkishShort": "Kendilerine hakim olan Rabblerinden korkarlar ve emrolundukları her şeyi yaparlar.",
+   "englishShort": "They fear their Lord above them, and do what they are bidden.",
+   "reference": "Nahl 16:50",
+   "referenceEn": "An-Nahl 16:50",
+   "referenceAr": "النحل 16:50"
+  },
+  {
+   "ayahKey": "16:74",
+   "arabicShort": "فَلَا تَضْرِبُوا۟ لِلَّهِ ٱلْأَمْثَالَ ۚ إِنَّ ٱللَّهَ يَعْلَمُ وَأَنتُمْ لَا تَعْلَمُونَ",
+   "turkishShort": "Artık Allah'a ortaklar koşmayın. Çünkü Allah, (eşi bulunmadığını) bilir, siz bilmezsiniz.",
+   "englishShort": "So coin not similitudes for Allah. Lo! Allah knoweth; ye know not.",
+   "reference": "Nahl 16:74",
+   "referenceEn": "An-Nahl 16:74",
+   "referenceAr": "النحل 16:74"
+  },
+  {
+   "ayahKey": "16:120",
+   "arabicShort": "إِنَّ إِبْرَٰهِيمَ كَانَ أُمَّةًۭ قَانِتًۭا لِّلَّهِ حَنِيفًۭا وَلَمْ يَكُ مِنَ ٱلْمُشْرِكِينَ",
+   "turkishShort": "Şüphesiz İbrahim Allah'a itaat eden, Hakk'a yönelen bir önderdi. Ve hiçbir zaman müşriklerden olmadı.",
+   "englishShort": "Lo! Abraham was a nation obedient to Allah, by nature upright, and he was not of the idolaters;",
+   "reference": "Nahl 16:120",
+   "referenceEn": "An-Nahl 16:120",
+   "referenceAr": "النحل 16:120"
+  },
+  {
+   "ayahKey": "16:121",
+   "arabicShort": "شَاكِرًۭا لِّأَنْعُمِهِ ۚ ٱجْتَبَىٰهُ وَهَدَىٰهُ إِلَىٰ صِرَٰطٍۢ مُّسْتَقِيمٍۢ",
+   "turkishShort": "Allah'ın nimetlerine şükredendi. Allah onu seçmiş ve doğru yola iletmişti.",
+   "englishShort": "Thankful for His bounties; He chose him and He guided him unto a straight path.",
+   "reference": "Nahl 16:121",
+   "referenceEn": "An-Nahl 16:121",
+   "referenceAr": "النحل 16:121"
+  },
+  {
+   "ayahKey": "16:122",
+   "arabicShort": "وَءَاتَيْنَٰهُ فِى ٱلدُّنْيَا حَسَنَةًۭ ۖ وَإِنَّهُۥ فِى ٱلْءَاخِرَةِ لَمِنَ ٱلصَّٰلِحِينَ",
+   "turkishShort": "Ve biz ona (İbrahim'e) iyilik verdik. Şüphesiz ki o, ahirette de salihlerdendir.",
+   "englishShort": "And We gave him good in the world, and in the Hereafter he is among the righteous.",
+   "reference": "Nahl 16:122",
+   "referenceEn": "An-Nahl 16:122",
+   "referenceAr": "النحل 16:122"
+  },
+  {
+   "ayahKey": "17:65",
+   "arabicShort": "إِنَّ عِبَادِى لَيْسَ لَكَ عَلَيْهِمْ سُلْطَٰنٌۭ ۚ وَكَفَىٰ بِرَبِّكَ وَكِيلًۭا",
+   "turkishShort": "Doğrusu benim (ihlaslı) kullarım üzerinde senin hiçbir hakimiyetin yoktur. Vekil olarak Rabbin yeter.",
+   "englishShort": "Lo! My (faithful) bondmen - over them thou hast no power, and thy Lord sufficeth as (their) guardian.",
+   "reference": "İsrâ 17:65",
+   "referenceEn": "Al-Isra 17:65",
+   "referenceAr": "الإسراء 17:65"
+  },
+  {
+   "ayahKey": "17:108",
+   "arabicShort": "وَيَقُولُونَ سُبْحَٰنَ رَبِّنَآ إِن كَانَ وَعْدُ رَبِّنَا لَمَفْعُولًۭا",
+   "turkishShort": "Ve derler ki: Rabbimizi tenzih ederiz. Şüphesiz ki Rabbimizin vaadi gerçekleşir.",
+   "englishShort": "Saying: Glory to our Lord! Verily the promise of our Lord must be fulfilled.",
+   "reference": "İsrâ 17:108",
+   "referenceEn": "Al-Isra 17:108",
+   "referenceAr": "الإسراء 17:108"
+  },
+  {
+   "ayahKey": "18:107",
+   "arabicShort": "إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ كَانَتْ لَهُمْ جَنَّٰتُ ٱلْفِرْدَوْسِ نُزُلًا",
+   "turkishShort": "İman edip salih ameller işleyenlere gelince, onlar için Firdevs cennetleri konak olmuştur.",
+   "englishShort": "Lo! those who believe and do good works, theirs are the Gardens of Paradise for welcome,",
+   "reference": "Kehf 18:107",
+   "referenceEn": "Al-Kahf 18:107",
+   "referenceAr": "الكهف 18:107"
+  },
+  {
+   "ayahKey": "19:2",
+   "arabicShort": "ذِكْرُ رَحْمَتِ رَبِّكَ عَبْدَهُۥ زَكَرِيَّآ",
+   "turkishShort": "Bu, Rabbinin, kulu Zekeriyya'ya olan rahmetini anmadır.",
+   "englishShort": "A mention of the mercy of thy Lord unto His servant Zachariah.",
+   "reference": "Meryem 19:2",
+   "referenceEn": "Maryam 19:2",
+   "referenceAr": "مريم 19:2"
+  },
+  {
+   "ayahKey": "19:3",
+   "arabicShort": "إِذْ نَادَىٰ رَبَّهُۥ نِدَآءً خَفِيًّۭا",
+   "turkishShort": "Bir zamanlar o, Rabbine gizlice (içinden) yalvarmıştı.",
+   "englishShort": "When he cried unto his Lord a cry in secret,",
+   "reference": "Meryem 19:3",
+   "referenceEn": "Maryam 19:3",
+   "referenceAr": "مريم 19:3"
+  },
+  {
+   "ayahKey": "19:15",
+   "arabicShort": "وَسَلَٰمٌ عَلَيْهِ يَوْمَ وُلِدَ وَيَوْمَ يَمُوتُ وَيَوْمَ يُبْعَثُ حَيًّۭا",
+   "turkishShort": "Doğduğu gün, öleceği gün ve dirileceği gün ona selam olsun.",
+   "englishShort": "Peace on him the day he was born, and the day he dieth and the day he shall be raised alive!",
+   "reference": "Meryem 19:15",
+   "referenceEn": "Maryam 19:15",
+   "referenceAr": "مريم 19:15"
+  },
+  {
+   "ayahKey": "19:41",
+   "arabicShort": "وَٱذْكُرْ فِى ٱلْكِتَٰبِ إِبْرَٰهِيمَ ۚ إِنَّهُۥ كَانَ صِدِّيقًۭا نَّبِيًّا",
+   "turkishShort": "Kur'ân'da İbrahim'i(n kıssasını da) an. Şüphesiz ki o, sıddık (özü, sözü doğru) bir peygamberdi.",
+   "englishShort": "And make mention (O Muhammad) in the Scripture of Abraham. Lo! he was a saint, a prophet.",
+   "reference": "Meryem 19:41",
+   "referenceEn": "Maryam 19:41",
+   "referenceAr": "مريم 19:41"
+  },
+  {
+   "ayahKey": "19:50",
+   "arabicShort": "وَوَهَبْنَا لَهُم مِّن رَّحْمَتِنَا وَجَعَلْنَا لَهُمْ لِسَانَ صِدْقٍ عَلِيًّۭا",
+   "turkishShort": "Biz onlara rahmetimizden lütuflarda bulunduk. Hepsine de dillerde güzel ve yüksek bir övgü verdik.",
+   "englishShort": "And we gave them of Our mercy, and assigned to them a high and true renown.",
+   "reference": "Meryem 19:50",
+   "referenceEn": "Maryam 19:50",
+   "referenceAr": "مريم 19:50"
+  },
+  {
+   "ayahKey": "19:55",
+   "arabicShort": "وَكَانَ يَأْمُرُ أَهْلَهُۥ بِٱلصَّلَوٰةِ وَٱلزَّكَوٰةِ وَكَانَ عِندَ رَبِّهِۦ مَرْضِيًّۭا",
+   "turkishShort": "Ailesine ve çevresine namaz kılmayı ve zekat vermeyi emrederdi ve Rabbinin katında hoşnutluğa ermişti.",
+   "englishShort": "He enjoined upon his people worship and almsgiving, and was acceptable in the sight of his Lord.",
+   "reference": "Meryem 19:55",
+   "referenceEn": "Maryam 19:55",
+   "referenceAr": "مريم 19:55"
+  },
+  {
+   "ayahKey": "19:56",
+   "arabicShort": "وَٱذْكُرْ فِى ٱلْكِتَٰبِ إِدْرِيسَ ۚ إِنَّهُۥ كَانَ صِدِّيقًۭا نَّبِيًّۭا",
+   "turkishShort": "Kitapta İdris'i de an; çünkü o, çok sadık (özü, sözü pek doğru) bir peygamberdi.",
+   "englishShort": "And make mention in the Scripture of Idris. Lo! he was a saint, a prophet;",
+   "reference": "Meryem 19:56",
+   "referenceEn": "Maryam 19:56",
+   "referenceAr": "مريم 19:56"
+  },
+  {
+   "ayahKey": "19:62",
+   "arabicShort": "لَّا يَسْمَعُونَ فِيهَا لَغْوًا إِلَّا سَلَٰمًۭا ۖ وَلَهُمْ رِزْقُهُمْ فِيهَا بُكْرَةًۭ وَعَشِيًّۭا",
+   "turkishShort": "Onlar orada boş bir söz işitmezler. Ancak \"Selam\" işitirler. Orada sabah akşam rızıkları da hazırdır.",
+   "englishShort": "They hear therein no idle talk, but only Peace; and therein they have food for morn and evening.",
+   "reference": "Meryem 19:62",
+   "referenceEn": "Maryam 19:62",
+   "referenceAr": "مريم 19:62"
+  },
+  {
+   "ayahKey": "19:63",
+   "arabicShort": "تِلْكَ ٱلْجَنَّةُ ٱلَّتِى نُورِثُ مِنْ عِبَادِنَا مَن كَانَ تَقِيًّۭا",
+   "turkishShort": "İşte kullarımızdan takva sahibi olanlara vereceğimiz cennet budur.",
+   "englishShort": "Such is the Garden which We cause the devout among Our bondmen to inherit.",
+   "reference": "Meryem 19:63",
+   "referenceEn": "Maryam 19:63",
+   "referenceAr": "مريم 19:63"
+  },
+  {
+   "ayahKey": "19:85",
+   "arabicShort": "يَوْمَ نَحْشُرُ ٱلْمُتَّقِينَ إِلَى ٱلرَّحْمَٰنِ وَفْدًۭا",
+   "turkishShort": "O gün, takva sahiplerini, heyet olarak Rahmân'ın huzuruna toplayacağız.",
+   "englishShort": "On the day when We shall gather the righteous unto the Beneficent, a goodly company.",
+   "reference": "Meryem 19:85",
+   "referenceEn": "Maryam 19:85",
+   "referenceAr": "مريم 19:85"
+  },
+  {
+   "ayahKey": "19:93",
+   "arabicShort": "إِن كُلُّ مَن فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ إِلَّآ ءَاتِى ٱلرَّحْمَٰنِ عَبْدًۭا",
+   "turkishShort": "Göklerde ve yerde bulunan hiçbir kimse yoktur ki (kıyamet günü) Rahmân'ın huzuruna kul olarak çıkmasın.",
+   "englishShort": "There is none in the heavens and the earth but cometh unto the Beneficent as a slave.",
+   "reference": "Meryem 19:93",
+   "referenceEn": "Maryam 19:93",
+   "referenceAr": "مريم 19:93"
+  },
+  {
+   "ayahKey": "19:94",
+   "arabicShort": "لَّقَدْ أَحْصَىٰهُمْ وَعَدَّهُمْ عَدًّۭا",
+   "turkishShort": "And olsun ki Allah onların hepsini kuşatmış, kendilerini ve yaptıklarını bir bir saymıştır.",
+   "englishShort": "Verily He knoweth them and numbereth them with (right) numbering.",
+   "reference": "Meryem 19:94",
+   "referenceEn": "Maryam 19:94",
+   "referenceAr": "مريم 19:94"
+  },
+  {
+   "ayahKey": "19:95",
+   "arabicShort": "وَكُلُّهُمْ ءَاتِيهِ يَوْمَ ٱلْقِيَٰمَةِ فَرْدًا",
+   "turkishShort": "Kıyamet günü onların herbiri Allah'ın huzuruna tek başına çıkacaktır.",
+   "englishShort": "And each one of them will come unto Him on the Day of Resurrection, alone.",
+   "reference": "Meryem 19:95",
+   "referenceEn": "Maryam 19:95",
+   "referenceAr": "مريم 19:95"
+  },
+  {
+   "ayahKey": "20:2",
+   "arabicShort": "مَآ أَنزَلْنَا عَلَيْكَ ٱلْقُرْءَانَ لِتَشْقَىٰٓ",
+   "turkishShort": "Ey Muhammed! Kur'ân'ı sana sıkıntıya düşesin diye indirmedik.",
+   "englishShort": "We have not revealed unto thee (Muhammad) this Qur'an that thou shouldst be distressed,",
+   "reference": "Tâhâ 20:2",
+   "referenceEn": "Ta-Ha 20:2",
+   "referenceAr": "طه 20:2"
+  },
+  {
+   "ayahKey": "20:4",
+   "arabicShort": "تَنزِيلًۭا مِّمَّنْ خَلَقَ ٱلْأَرْضَ وَٱلسَّمَٰوَٰتِ ٱلْعُلَى",
+   "turkishShort": "Yeri ve yüce gökleri yaratanın katından yavaş yavaş bir indirilişle (onu) indirdik.",
+   "englishShort": "A revelation from Him Who created the earth and the high heavens,",
+   "reference": "Tâhâ 20:4",
+   "referenceEn": "Ta-Ha 20:4",
+   "referenceAr": "طه 20:4"
+  },
+  {
+   "ayahKey": "20:5",
+   "arabicShort": "ٱلرَّحْمَٰنُ عَلَى ٱلْعَرْشِ ٱسْتَوَىٰ",
+   "turkishShort": "O Rahmân (kudret ve hakimiyyetiyle) Arş'a hakim oldu.",
+   "englishShort": "The Beneficent One, Who is established on the Throne.",
+   "reference": "Tâhâ 20:5",
+   "referenceEn": "Ta-Ha 20:5",
+   "referenceAr": "طه 20:5"
+  },
+  {
+   "ayahKey": "20:54",
+   "arabicShort": "كُلُوا۟ وَٱرْعَوْا۟ أَنْعَٰمَكُمْ ۗ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍۢ لِّأُو۟لِى ٱلنُّهَىٰ",
+   "turkishShort": "Hem siz yiyin, hem de hayvanlarınızı otlatın. Akıl sahibleri için bunda nice ibretler vardır!",
+   "englishShort": "(Saying): Eat ye and feed your cattle. Lo! herein verily are portents for men of thought.",
+   "reference": "Tâhâ 20:54",
+   "referenceEn": "Ta-Ha 20:54",
+   "referenceAr": "طه 20:54"
+  },
+  {
+   "ayahKey": "20:98",
+   "arabicShort": "إِنَّمَآ إِلَٰهُكُمُ ٱللَّهُ ٱلَّذِى لَآ إِلَٰهَ إِلَّا هُوَ ۚ وَسِعَ كُلَّ شَىْءٍ عِلْمًۭا",
+   "turkishShort": "Sizin ilâhınız, ancak kendisinden başka hiçbir ilâh bulunmayan Allah'dır. Onun ilmi her şeyi kuşatmıştır.",
+   "englishShort": "Your Allah is only Allah, than Whom there is no other Allah. He embraceth all things in His knowledge.",
+   "reference": "Tâhâ 20:98",
+   "referenceEn": "Ta-Ha 20:98",
+   "referenceAr": "طه 20:98"
+  },
+  {
+   "ayahKey": "21:20",
+   "arabicShort": "يُسَبِّحُونَ ٱلَّيْلَ وَٱلنَّهَارَ لَا يَفْتُرُونَ",
+   "turkishShort": "Gece gündüz (hep Allah'ı) tesbih ederler, usanmazlar.",
+   "englishShort": "They glorify (Him) night and day; they flag not.",
+   "reference": "Enbiyâ 21:20",
+   "referenceEn": "Al-Anbiya 21:20",
+   "referenceAr": "الأنبياء 21:20"
+  },
+  {
+   "ayahKey": "21:27",
+   "arabicShort": "لَا يَسْبِقُونَهُۥ بِٱلْقَوْلِ وَهُم بِأَمْرِهِۦ يَعْمَلُونَ",
+   "turkishShort": "Onlar Allah'ın sözünün önüne geçmezler, hep O'nun emriyle hareket ederler.",
+   "englishShort": "They speak not until He hath spoken, and they act by His command.",
+   "reference": "Enbiyâ 21:27",
+   "referenceEn": "Al-Anbiya 21:27",
+   "referenceAr": "الأنبياء 21:27"
+  },
+  {
+   "ayahKey": "21:72",
+   "arabicShort": "وَوَهَبْنَا لَهُۥٓ إِسْحَٰقَ وَيَعْقُوبَ نَافِلَةًۭ ۖ وَكُلًّۭا جَعَلْنَا صَٰلِحِينَ",
+   "turkishShort": "Ona (İbrahim'e) İshak'ı, üstelik bir de Yakub'u ihsan ettik ve herbirini salih kimseler kıldık.",
+   "englishShort": "And We bestowed upon him Isaac, and Jacob as a grandson. Each of them We made righteous.",
+   "reference": "Enbiyâ 21:72",
+   "referenceEn": "Al-Anbiya 21:72",
+   "referenceAr": "الأنبياء 21:72"
+  },
+  {
+   "ayahKey": "21:75",
+   "arabicShort": "وَأَدْخَلْنَٰهُ فِى رَحْمَتِنَآ ۖ إِنَّهُۥ مِنَ ٱلصَّٰلِحِينَ",
+   "turkishShort": "Onu ise rahmetimizin içine aldık. Çünkü o salihlerdendi.",
+   "englishShort": "And We brought him in unto Our mercy. Lo! he was of the righteous.",
+   "reference": "Enbiyâ 21:75",
+   "referenceEn": "Al-Anbiya 21:75",
+   "referenceAr": "الأنبياء 21:75"
+  },
+  {
+   "ayahKey": "21:85",
+   "arabicShort": "وَإِسْمَٰعِيلَ وَإِدْرِيسَ وَذَا ٱلْكِفْلِ ۖ كُلٌّۭ مِّنَ ٱلصَّٰبِرِينَ",
+   "turkishShort": "İsmail, İdris ve Zülkifl'i de (hatırla). Onların hepsi de sabredenlerdendi.",
+   "englishShort": "And (mention) Ishmael, and Idris, and Dhu'l-Kifl. All were of the steadfast.",
+   "reference": "Enbiyâ 21:85",
+   "referenceEn": "Al-Anbiya 21:85",
+   "referenceAr": "الأنبياء 21:85"
+  },
+  {
+   "ayahKey": "21:86",
+   "arabicShort": "وَأَدْخَلْنَٰهُمْ فِى رَحْمَتِنَآ ۖ إِنَّهُم مِّنَ ٱلصَّٰلِحِينَ",
+   "turkishShort": "Onları da rahmetimizin içine aldık. Onlar gerçekten salih olanlardandı.",
+   "englishShort": "And We brought them in unto Our mercy. Lo! they are among the righteous.",
+   "reference": "Enbiyâ 21:86",
+   "referenceEn": "Al-Anbiya 21:86",
+   "referenceAr": "الأنبياء 21:86"
+  },
+  {
+   "ayahKey": "21:106",
+   "arabicShort": "إِنَّ فِى هَٰذَا لَبَلَٰغًۭا لِّقَوْمٍ عَٰبِدِينَ",
+   "turkishShort": "Şüphesiz bu Kur'ân'da kulluk eden kimseler için kâfi bir öğüt vardır.",
+   "englishShort": "Lo! there is a plain statement for folk who are devout.",
+   "reference": "Enbiyâ 21:106",
+   "referenceEn": "Al-Anbiya 21:106",
+   "referenceAr": "الأنبياء 21:106"
+  },
+  {
+   "ayahKey": "21:110",
+   "arabicShort": "إِنَّهُۥ يَعْلَمُ ٱلْجَهْرَ مِنَ ٱلْقَوْلِ وَيَعْلَمُ مَا تَكْتُمُونَ",
+   "turkishShort": "Şüphesiz Allah açığa vurulan sözü de bilir, gizlediklerinizi de bilir.",
+   "englishShort": "Lo! He knoweth that which is said openly, and that which ye conceal.",
+   "reference": "Enbiyâ 21:110",
+   "referenceEn": "Al-Anbiya 21:110",
+   "referenceAr": "الأنبياء 21:110"
+  },
+  {
+   "ayahKey": "22:50",
+   "arabicShort": "فَٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ لَهُم مَّغْفِرَةٌۭ وَرِزْقٌۭ كَرِيمٌۭ",
+   "turkishShort": "İşte iman edip salih amel işleyenler için hem bir mağfiret, hem de (cennette) tükenmez bir rızık vardır.",
+   "englishShort": "Those who believe and do good works, for them is pardon and a rich provision;",
+   "reference": "Hac 22:50",
+   "referenceEn": "Al-Hajj 22:50",
+   "referenceAr": "الحج 22:50"
+  },
+  {
+   "ayahKey": "22:75",
+   "arabicShort": "ٱللَّهُ يَصْطَفِى مِنَ ٱلْمَلَٰٓئِكَةِ رُسُلًۭا وَمِنَ ٱلنَّاسِ ۚ إِنَّ ٱللَّهَ سَمِيعٌۢ بَصِيرٌۭ",
+   "turkishShort": "Allah hem meleklerden, hem de insanlardan elçiler seçer. Şüphesiz Allah her şeyi işitir, her şeyi görür.",
+   "englishShort": "Allah chooseth from the angels messengers, and (also) from mankind. Lo! Allah is Hearer, Seer.",
+   "reference": "Hac 22:75",
+   "referenceEn": "Al-Hajj 22:75",
+   "referenceAr": "الحج 22:75"
+  },
+  {
+   "ayahKey": "23:12",
+   "arabicShort": "وَلَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ مِن سُلَٰلَةٍۢ مِّن طِينٍۢ",
+   "turkishShort": "And olsun biz insanı, çamurdan, bir sülâleden (süzülüp çıkarılmış çamurdan) yarattık.",
+   "englishShort": "Verily We created man from a product of wet earth;",
+   "reference": "Mü'minûn 23:12",
+   "referenceEn": "Al-Muminun 23:12",
+   "referenceAr": "المؤمنون 23:12"
+  },
+  {
+   "ayahKey": "23:16",
+   "arabicShort": "ثُمَّ إِنَّكُمْ يَوْمَ ٱلْقِيَٰمَةِ تُبْعَثُونَ",
+   "turkishShort": "Sonra da siz, şüphesiz, kıyamet gününde tekrar diriltileceksiniz.",
+   "englishShort": "Then lo! on the Day of Resurrection ye are raised (again).",
+   "reference": "Mü'minûn 23:16",
+   "referenceEn": "Al-Muminun 23:16",
+   "referenceAr": "المؤمنون 23:16"
+  },
+  {
+   "ayahKey": "23:17",
+   "arabicShort": "وَلَقَدْ خَلَقْنَا فَوْقَكُمْ سَبْعَ طَرَآئِقَ وَمَا كُنَّا عَنِ ٱلْخَلْقِ غَٰفِلِينَ",
+   "turkishShort": "Andolsun biz, sizin üstünüzde yedi yol yarattık. Biz, yaratmaktan habersiz değiliz.",
+   "englishShort": "And We have created above you seven paths, and We are never unmindful of creation.",
+   "reference": "Mü'minûn 23:17",
+   "referenceEn": "Al-Muminun 23:17",
+   "referenceAr": "المؤمنون 23:17"
+  },
+  {
+   "ayahKey": "23:49",
+   "arabicShort": "وَلَقَدْ ءَاتَيْنَا مُوسَى ٱلْكِتَٰبَ لَعَلَّهُمْ يَهْتَدُونَ",
+   "turkishShort": "Andolsun biz Musa'ya belki onlar yola gelirler diye, o kitabı da verdik.",
+   "englishShort": "And We verily gave Moses the Scripture, that haply they might go aright.",
+   "reference": "Mü'minûn 23:49",
+   "referenceEn": "Al-Muminun 23:49",
+   "referenceAr": "المؤمنون 23:49"
+  },
+  {
+   "ayahKey": "23:61",
+   "arabicShort": "أُو۟لَٰٓئِكَ يُسَٰرِعُونَ فِى ٱلْخَيْرَٰتِ وَهُمْ لَهَا سَٰبِقُونَ",
+   "turkishShort": "İşte onlar, iyiliklere koşuşurlar ve iyilik için yarışırlar.",
+   "englishShort": "These race for the good things, and they shall win them in the race.",
+   "reference": "Mü'minûn 23:61",
+   "referenceEn": "Al-Muminun 23:61",
+   "referenceAr": "المؤمنون 23:61"
+  },
+  {
+   "ayahKey": "23:73",
+   "arabicShort": "وَإِنَّكَ لَتَدْعُوهُمْ إِلَىٰ صِرَٰطٍۢ مُّسْتَقِيمٍۢ",
+   "turkishShort": "Gerçek şu ki sen onları doğru bir yola çağırıyorsun.",
+   "englishShort": "And lo! thou summonest them indeed unto a straight path.",
+   "reference": "Mü'minûn 23:73",
+   "referenceEn": "Al-Muminun 23:73",
+   "referenceAr": "المؤمنون 23:73"
+  },
+  {
+   "ayahKey": "23:79",
+   "arabicShort": "وَهُوَ ٱلَّذِى ذَرَأَكُمْ فِى ٱلْأَرْضِ وَإِلَيْهِ تُحْشَرُونَ",
+   "turkishShort": "Ve sizi yeryüzünde yaratıp türeden O'dur. Sırf O'nun huzuruna toplanacaksınız.",
+   "englishShort": "And He it is Who hath sown you broadcast in the earth, and unto Him ye will be gathered.",
+   "reference": "Mü'minûn 23:79",
+   "referenceEn": "Al-Muminun 23:79",
+   "referenceAr": "المؤمنون 23:79"
+  },
+  {
+   "ayahKey": "23:86",
+   "arabicShort": "قُلْ مَن رَّبُّ ٱلسَّمَٰوَٰتِ ٱلسَّبْعِ وَرَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ",
+   "turkishShort": "\"Yedi kat göklerin Rabbi, azametli Arş'ın Rabbi kimdir?\" diye sor.",
+   "englishShort": "Say: Who is Lord of the seven heavens, and Lord of the Tremendous Throne?",
+   "reference": "Mü'minûn 23:86",
+   "referenceEn": "Al-Muminun 23:86",
+   "referenceAr": "المؤمنون 23:86"
+  },
+  {
+   "ayahKey": "24:5",
+   "arabicShort": "إِلَّا ٱلَّذِينَ تَابُوا۟ مِنۢ بَعْدِ ذَٰلِكَ وَأَصْلَحُوا۟ فَإِنَّ ٱللَّهَ غَفُورٌۭ رَّحِيمٌۭ",
+   "turkishShort": "Ancak bundan sonra tevbe edip ıslah olanlar müstesnadır. Çünkü Allah çok bağışlayıcı ve merhametlidir.",
+   "englishShort": "Save those who afterward repent and make amends. (For such) lo! Allah is Forgiving, Merciful.",
+   "reference": "Nûr 24:5",
+   "referenceEn": "An-Nur 24:5",
+   "referenceAr": "النور 24:5"
+  },
+  {
+   "ayahKey": "24:46",
+   "arabicShort": "لَّقَدْ أَنزَلْنَآ ءَايَٰتٍۢ مُّبَيِّنَٰتٍۢ ۚ وَٱللَّهُ يَهْدِى مَن يَشَآءُ إِلَىٰ صِرَٰطٍۢ مُّسْتَقِيمٍۢ",
+   "turkishShort": "Andolsun biz (her şeyi) apaçık bildiren âyetler indirdik. Allah dilediğini doğru yola iletir.",
+   "englishShort": "Verily We have sent down revelations and explained them. Allah guideth whom He will unto a straight path.",
+   "reference": "Nûr 24:46",
+   "referenceEn": "An-Nur 24:46",
+   "referenceAr": "النور 24:46"
+  },
+  {
+   "ayahKey": "25:71",
+   "arabicShort": "وَمَن تَابَ وَعَمِلَ صَٰلِحًۭا فَإِنَّهُۥ يَتُوبُ إِلَى ٱللَّهِ مَتَابًۭا",
+   "turkishShort": "Ve her kim tevbe edip iyi davranış gösterirse, şüphesiz o, tevbesi kabul edilmiş olarak Allah'a döner.",
+   "englishShort": "And whosoever repenteth and doeth good, he verily repenteth toward Allah with true repentance -",
+   "reference": "Furkân 25:71",
+   "referenceEn": "Al-Furqan 25:71",
+   "referenceAr": "الفرقان 25:71"
+  },
+  {
+   "ayahKey": "25:76",
+   "arabicShort": "خَٰلِدِينَ فِيهَا ۚ حَسُنَتْ مُسْتَقَرًّۭا وَمُقَامًۭا",
+   "turkishShort": "Orada ebedî kalacaklar, orası ne güzel bir konak ve ne güzel bir makamdır.",
+   "englishShort": "Abiding there for ever. Happy is it as abode and station!",
+   "reference": "Furkân 25:76",
+   "referenceEn": "Al-Furqan 25:76",
+   "referenceAr": "الفرقان 25:76"
+  },
+  {
+   "ayahKey": "26:7",
+   "arabicShort": "أَوَلَمْ يَرَوْا۟ إِلَى ٱلْأَرْضِ كَمْ أَنۢبَتْنَا فِيهَا مِن كُلِّ زَوْجٍۢ كَرِيمٍ",
+   "turkishShort": "Yeryüzüne bir bakmadılar mı? Biz orada her güzel çiftten nice bitkiler yetiştirmişiz.",
+   "englishShort": "Have they not seen the earth, how much of every fruitful kind We make to grow therein?",
+   "reference": "Şuarâ 26:7",
+   "referenceEn": "Ash-Shuara 26:7",
+   "referenceAr": "الشعراء 26:7"
+  },
+  {
+   "ayahKey": "26:9",
+   "arabicShort": "وَإِنَّ رَبَّكَ لَهُوَ ٱلْعَزِيزُ ٱلرَّحِيمُ",
+   "turkishShort": "Ve şüphe yok ki Rabbin, galip ve engin merhamet sahibidir.",
+   "englishShort": "And lo! thy Lord! He is indeed the Mighty, the Merciful.",
+   "reference": "Şuarâ 26:9",
+   "referenceEn": "Ash-Shuara 26:9",
+   "referenceAr": "الشعراء 26:9"
+  },
+  {
+   "ayahKey": "26:90",
+   "arabicShort": "وَأُزْلِفَتِ ٱلْجَنَّةُ لِلْمُتَّقِينَ",
+   "turkishShort": "(O gün) Cennet müttakilere yaklaştırılmıştır.",
+   "englishShort": "And the Garden will be brought nigh for those who ward off (evil).",
+   "reference": "Şuarâ 26:90",
+   "referenceEn": "Ash-Shuara 26:90",
+   "referenceAr": "الشعراء 26:90"
+  },
+  {
+   "ayahKey": "26:192",
+   "arabicShort": "وَإِنَّهُۥ لَتَنزِيلُ رَبِّ ٱلْعَٰلَمِينَ",
+   "turkishShort": "Ve muhakkak ki bu (Kur'ân) âlemlerin Rabbinin indirmesidir.",
+   "englishShort": "And lo! it is a revelation of the Lord of the Worlds,",
+   "reference": "Şuarâ 26:192",
+   "referenceEn": "Ash-Shuara 26:192",
+   "referenceAr": "الشعراء 26:192"
+  },
+  {
+   "ayahKey": "26:215",
+   "arabicShort": "وَٱخْفِضْ جَنَاحَكَ لِمَنِ ٱتَّبَعَكَ مِنَ ٱلْمُؤْمِنِينَ",
+   "turkishShort": "Ve sana uyan müminlere kanadını indir.",
+   "englishShort": "And lower thy wing (in kindness) unto those believers who follow thee.",
+   "reference": "Şuarâ 26:215",
+   "referenceEn": "Ash-Shuara 26:215",
+   "referenceAr": "الشعراء 26:215"
+  },
+  {
+   "ayahKey": "26:218",
+   "arabicShort": "ٱلَّذِى يَرَىٰكَ حِينَ تَقُومُ",
+   "turkishShort": "O ki, (gece namaza) kalktığın zaman seni görüyor.",
+   "englishShort": "Who seeth thee when thou standest up (to pray)",
+   "reference": "Şuarâ 26:218",
+   "referenceEn": "Ash-Shuara 26:218",
+   "referenceAr": "الشعراء 26:218"
+  },
+  {
+   "ayahKey": "27:2",
+   "arabicShort": "هُدًۭى وَبُشْرَىٰ لِلْمُؤْمِنِينَ",
+   "turkishShort": "İman eden müminler için hidayet rehberi ve müjdeci olmak üzere.",
+   "englishShort": "A guidance and good tidings for believers",
+   "reference": "Neml 27:2",
+   "referenceEn": "An-Naml 27:2",
+   "referenceAr": "النمل 27:2"
+  },
+  {
+   "ayahKey": "27:3",
+   "arabicShort": "ٱلَّذِينَ يُقِيمُونَ ٱلصَّلَوٰةَ وَيُؤْتُونَ ٱلزَّكَوٰةَ وَهُم بِٱلْءَاخِرَةِ هُمْ يُوقِنُونَ",
+   "turkishShort": "Ki o (müminler) namazı dosdoğru kılarlar, zekatı verirler ve ahirete de kesin olarak iman ederler.",
+   "englishShort": "Who establish worship and pay the poor-due and are sure of the Hereafter.",
+   "reference": "Neml 27:3",
+   "referenceEn": "An-Naml 27:3",
+   "referenceAr": "النمل 27:3"
+  },
+  {
+   "ayahKey": "27:6",
+   "arabicShort": "وَإِنَّكَ لَتُلَقَّى ٱلْقُرْءَانَ مِن لَّدُنْ حَكِيمٍ عَلِيمٍ",
+   "turkishShort": "(Resulüm!) Şüphesiz ki bu Kur'ân, sana hikmet sahibi ve her şeyi bilen Allah tarafından indirilmektedir.",
+   "englishShort": "Lo! as for thee (Muhammad), thou verily receivest the Qur'an from the presence of One Wise, Aware.",
+   "reference": "Neml 27:6",
+   "referenceEn": "An-Naml 27:6",
+   "referenceAr": "النمل 27:6"
+  },
+  {
+   "ayahKey": "27:53",
+   "arabicShort": "وَأَنجَيْنَا ٱلَّذِينَ ءَامَنُوا۟ وَكَانُوا۟ يَتَّقُونَ",
+   "turkishShort": "İman edip Allah'a karşı gelmekten sakınanları da kurtardık.",
+   "englishShort": "And we saved those who believed and used to ward off (evil).",
+   "reference": "Neml 27:53",
+   "referenceEn": "An-Naml 27:53",
+   "referenceAr": "النمل 27:53"
+  },
+  {
+   "ayahKey": "27:75",
+   "arabicShort": "وَمَا مِنْ غَآئِبَةٍۢ فِى ٱلسَّمَآءِ وَٱلْأَرْضِ إِلَّا فِى كِتَٰبٍۢ مُّبِينٍ",
+   "turkishShort": "Gökte ve yerde gizli hiçbir şey yoktur ki apaçık bir kitapta (Lehvi mahfuzda) bulunmasın.",
+   "englishShort": "And there is nothing hidden in the heaven or the earth but it is in a clear Record.",
+   "reference": "Neml 27:75",
+   "referenceEn": "An-Naml 27:75",
+   "referenceAr": "النمل 27:75"
+  },
+  {
+   "ayahKey": "27:77",
+   "arabicShort": "وَإِنَّهُۥ لَهُدًۭى وَرَحْمَةٌۭ لِّلْمُؤْمِنِينَ",
+   "turkishShort": "Ve o, müminler için gerçekten bir hidayet rehberi ve rahmettir.",
+   "englishShort": "And lo! it is a guidance and a mercy for believers.",
+   "reference": "Neml 27:77",
+   "referenceEn": "An-Naml 27:77",
+   "referenceAr": "النمل 27:77"
+  },
+  {
+   "ayahKey": "27:78",
+   "arabicShort": "إِنَّ رَبَّكَ يَقْضِى بَيْنَهُم بِحُكْمِهِۦ ۚ وَهُوَ ٱلْعَزِيزُ ٱلْعَلِيمُ",
+   "turkishShort": "Rabbin şüphesiz, onlar arasında kendi hükmünü verecektir. O, mutlak galiptir, hikmet sahibidir.",
+   "englishShort": "Lo! thy Lord will judge between them of His wisdom, and He is the Mighty, the Wise.",
+   "reference": "Neml 27:78",
+   "referenceEn": "An-Naml 27:78",
+   "referenceAr": "النمل 27:78"
+  },
+  {
+   "ayahKey": "28:69",
+   "arabicShort": "وَرَبُّكَ يَعْلَمُ مَا تُكِنُّ صُدُورُهُمْ وَمَا يُعْلِنُونَ",
+   "turkishShort": "Rabbin, onların, sinelerinde gizlediklerini de, açığa vurduklarını da bilir.",
+   "englishShort": "And thy Lord knoweth what their breasts conceal, and what they publish.",
+   "reference": "Kasas 28:69",
+   "referenceEn": "Al-Qasas 28:69",
+   "referenceAr": "القصص 28:69"
+  },
+  {
+   "ayahKey": "29:44",
+   "arabicShort": "خَلَقَ ٱللَّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ بِٱلْحَقِّ ۚ إِنَّ فِى ذَٰلِكَ لَءَايَةًۭ لِّلْمُؤْمِنِينَ",
+   "turkishShort": "Allah gökleri ve yeri hak olarak yarattı. Şüphesiz bunda, iman edenler için bir nişane bulunmaktadır.",
+   "englishShort": "Allah created the heavens and the earth with truth. Lo! therein is indeed a portent for believers.",
+   "reference": "Ankebût 29:44",
+   "referenceEn": "Al-Ankabut 29:44",
+   "referenceAr": "العنكبوت 29:44"
+  },
+  {
+   "ayahKey": "30:6",
+   "arabicShort": "وَعْدَ ٱللَّهِ ۖ لَا يُخْلِفُ ٱللَّهُ وَعْدَهُۥ وَلَٰكِنَّ أَكْثَرَ ٱلنَّاسِ لَا يَعْلَمُونَ",
+   "turkishShort": "Allah'ın vaadi budur. Allah, vaadinden caymaz. Fakat insanların çoğu bilmezler.",
+   "englishShort": "It is a promise of Allah. Allah faileth not His promise, but most of mankind know not.",
+   "reference": "Rûm 30:6",
+   "referenceEn": "Ar-Rum 30:6",
+   "referenceAr": "الروم 30:6"
+  },
+  {
+   "ayahKey": "30:15",
+   "arabicShort": "فَأَمَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ فَهُمْ فِى رَوْضَةٍۢ يُحْبَرُونَ",
+   "turkishShort": "Şimdi iman edip salih ameller yapmış olanlara gelince, onlar bir bahçe içinde neşelenirler.",
+   "englishShort": "As for those who believed and did good works, they will be made happy in a Garden.",
+   "reference": "Rûm 30:15",
+   "referenceEn": "Ar-Rum 30:15",
+   "referenceAr": "الروم 30:15"
+  },
+  {
+   "ayahKey": "30:26",
+   "arabicShort": "وَلَهُۥ مَن فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۖ كُلٌّۭ لَّهُۥ قَٰنِتُونَ",
+   "turkishShort": "Göklerde ve yerde kim varsa hepsi O'nundur. Hepsi de O'na itaat etmektedirler.",
+   "englishShort": "Unto Him belongeth whosoever is in the heavens and the earth. All are obedient unto Him.",
+   "reference": "Rûm 30:26",
+   "referenceEn": "Ar-Rum 30:26",
+   "referenceAr": "الروم 30:26"
+  },
+  {
+   "ayahKey": "31:3",
+   "arabicShort": "هُدًۭى وَرَحْمَةًۭ لِّلْمُحْسِنِينَ",
+   "turkishShort": "O, güzellik ve iyilik yapanlar için bir hidayet ve rahmettir.",
+   "englishShort": "A guidance and a mercy for the good,",
+   "reference": "Lokmân 31:3",
+   "referenceEn": "Luqman 31:3",
+   "referenceAr": "لقمان 31:3"
+  },
+  {
+   "ayahKey": "31:5",
+   "arabicShort": "أُو۟لَٰٓئِكَ عَلَىٰ هُدًۭى مِّن رَّبِّهِمْ ۖ وَأُو۟لَٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ",
+   "turkishShort": "İşte bunlar, Rableri tarafından bir hidayet üzeredirler. Kurtuluşa erecek olanlar da işte onlardır.",
+   "englishShort": "Such have guidance from their Lord. Such are the successful.",
+   "reference": "Lokmân 31:5",
+   "referenceEn": "Luqman 31:5",
+   "referenceAr": "لقمان 31:5"
+  },
+  {
+   "ayahKey": "31:8",
+   "arabicShort": "إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ لَهُمْ جَنَّٰتُ ٱلنَّعِيمِ",
+   "turkishShort": "Fakat iman edip de salih amel işleyenlere gelince, onlar için nimet cennetleri vardır.",
+   "englishShort": "Lo! those who believe and do good works, for them are the gardens of delight,",
+   "reference": "Lokmân 31:8",
+   "referenceEn": "Luqman 31:8",
+   "referenceAr": "لقمان 31:8"
+  },
+  {
+   "ayahKey": "32:2",
+   "arabicShort": "تَنزِيلُ ٱلْكِتَٰبِ لَا رَيْبَ فِيهِ مِن رَّبِّ ٱلْعَٰلَمِينَ",
+   "turkishShort": "Kendisinde şüphe olmayan bu kitabın indirilişi, âlemlerin Rabbi olan Allah tarafındandır.",
+   "englishShort": "The revelation of the Scripture whereof there is no doubt is from the Lord of the Worlds.",
+   "reference": "Secde 32:2",
+   "referenceEn": "As-Sajdah 32:2",
+   "referenceAr": "السجدة 32:2"
+  },
+  {
+   "ayahKey": "32:6",
+   "arabicShort": "ذَٰلِكَ عَٰلِمُ ٱلْغَيْبِ وَٱلشَّهَٰدَةِ ٱلْعَزِيزُ ٱلرَّحِيمُ",
+   "turkishShort": "İşte görüleni de görülmeyeni de bilen, her şeye gücü yeten, çok merhametli olan O'dur.",
+   "englishShort": "Such is the Knower of the Invisible and the Visible, the Mighty, the Merciful,",
+   "reference": "Secde 32:6",
+   "referenceEn": "As-Sajdah 32:6",
+   "referenceAr": "السجدة 32:6"
+  },
+  {
+   "ayahKey": "32:7",
+   "arabicShort": "ٱلَّذِىٓ أَحْسَنَ كُلَّ شَىْءٍ خَلَقَهُۥ ۖ وَبَدَأَ خَلْقَ ٱلْإِنسَٰنِ مِن طِينٍۢ",
+   "turkishShort": "Yarattığı her şeyi güzel yaratan ve insanı yaratmaya bir çamurdan başlayan O'dur.",
+   "englishShort": "Who made all things good which He created, and He began the creation of man from clay;",
+   "reference": "Secde 32:7",
+   "referenceEn": "As-Sajdah 32:7",
+   "referenceAr": "السجدة 32:7"
+  },
+  {
+   "ayahKey": "33:2",
+   "arabicShort": "وَٱتَّبِعْ مَا يُوحَىٰٓ إِلَيْكَ مِن رَّبِّكَ ۚ إِنَّ ٱللَّهَ كَانَ بِمَا تَعْمَلُونَ خَبِيرًۭا",
+   "turkishShort": "Rabbinden sana ne vahyediliyorsa onun ardınca git. Muhakkak ki Allah ne yaparsanız haberdardır.",
+   "englishShort": "And follow that which is inspired in thee from thy Lord. Lo! Allah is Aware of what ye do.",
+   "reference": "Ahzâb 33:2",
+   "referenceEn": "Al-Ahzab 33:2",
+   "referenceAr": "الأحزاب 33:2"
+  },
+  {
+   "ayahKey": "33:54",
+   "arabicShort": "إِن تُبْدُوا۟ شَيْـًٔا أَوْ تُخْفُوهُ فَإِنَّ ٱللَّهَ كَانَ بِكُلِّ شَىْءٍ عَلِيمًۭا",
+   "turkishShort": "Siz bir şeyi açıklasanız da gizleseniz de şüphe yok ki Allah her şeyi bilmektedir.",
+   "englishShort": "Whether ye divulge a thing or keep it hidden, lo! Allah is ever Knower of all things.",
+   "reference": "Ahzâb 33:54",
+   "referenceEn": "Al-Ahzab 33:54",
+   "referenceAr": "الأحزاب 33:54"
+  },
+  {
+   "ayahKey": "36:2",
+   "arabicShort": "وَٱلْقُرْءَانِ ٱلْحَكِيمِ",
+   "turkishShort": "Ey Muhammed! Hikmetli Kur'ân'a andolsun ki, sen risâlet görevi ile gönderilen peygamberlerdensin.",
+   "englishShort": "By the wise Qur'an,",
+   "reference": "Yâsîn 36:2",
+   "referenceEn": "Ya-Sin 36:2",
+   "referenceAr": "يس 36:2"
+  },
+  {
+   "ayahKey": "36:55",
+   "arabicShort": "إِنَّ أَصْحَٰبَ ٱلْجَنَّةِ ٱلْيَوْمَ فِى شُغُلٍۢ فَٰكِهُونَ",
+   "turkishShort": "Gerçekten cennetlik olanlar bugün bir meşguliyet içinde zevk etmektedirler.",
+   "englishShort": "Lo! those who merit paradise this day are happily employed,",
+   "reference": "Yâsîn 36:55",
+   "referenceEn": "Ya-Sin 36:55",
+   "referenceAr": "يس 36:55"
+  },
+  {
+   "ayahKey": "36:58",
+   "arabicShort": "سَلَٰمٌۭ قَوْلًۭا مِّن رَّبٍّۢ رَّحِيمٍۢ",
+   "turkishShort": "(Onlara) Rahîm olan Rab'den \"selâm\" sözü vardır.",
+   "englishShort": "The word from a Merciful Lord (for them) is: Peace!",
+   "reference": "Yâsîn 36:58",
+   "referenceEn": "Ya-Sin 36:58",
+   "referenceAr": "يس 36:58"
+  },
+  {
+   "ayahKey": "37:5",
+   "arabicShort": "رَّبُّ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ وَمَا بَيْنَهُمَا وَرَبُّ ٱلْمَشَٰرِقِ",
+   "turkishShort": "O, göklerin, yerin ve aralarındakilerin Rabbidir, bütün doğuların da Rabbidir.",
+   "englishShort": "Lord of the heavens and of the earth and all that is between them, and Lord of the sun's risings.",
+   "reference": "Sâffât 37:5",
+   "referenceEn": "As-Saffat 37:5",
+   "referenceAr": "الصافات 37:5"
+  },
+  {
+   "ayahKey": "37:6",
+   "arabicShort": "إِنَّا زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِزِينَةٍ ٱلْكَوَاكِبِ",
+   "turkishShort": "Gerçekten biz dünya göğünü (o yakın göğü) bir zinetle, yıldızlarla süsledik.",
+   "englishShort": "Lo! We have adorned the lowest heaven with an ornament, the planets;",
+   "reference": "Sâffât 37:6",
+   "referenceEn": "As-Saffat 37:6",
+   "referenceAr": "الصافات 37:6"
+  },
+  {
+   "ayahKey": "37:42",
+   "arabicShort": "فَوَٰكِهُ ۖ وَهُم مُّكْرَمُونَ",
+   "turkishShort": "Meyveler (vardır), Naîm cennetlerinde onlara hep ikram edilir.",
+   "englishShort": "Fruits. And they will be honoured",
+   "reference": "Sâffât 37:42",
+   "referenceEn": "As-Saffat 37:42",
+   "referenceAr": "الصافات 37:42"
+  },
+  {
+   "ayahKey": "37:75",
+   "arabicShort": "وَلَقَدْ نَادَىٰنَا نُوحٌۭ فَلَنِعْمَ ٱلْمُجِيبُونَ",
+   "turkishShort": "Andolsun ki Nuh bize seslenip dua etmişti de biz de ne güzel kabul etmiştik.",
+   "englishShort": "And Noah verily prayed unto Us, and gracious was the Hearer of his prayer",
+   "reference": "Sâffât 37:75",
+   "referenceEn": "As-Saffat 37:75",
+   "referenceAr": "الصافات 37:75"
+  },
+  {
+   "ayahKey": "37:80",
+   "arabicShort": "إِنَّا كَذَٰلِكَ نَجْزِى ٱلْمُحْسِنِينَ",
+   "turkishShort": "İşte biz iyilik yapanları böyle mükafatlandırırız.",
+   "englishShort": "Lo! thus do We reward the good.",
+   "reference": "Sâffât 37:80",
+   "referenceEn": "As-Saffat 37:80",
+   "referenceAr": "الصافات 37:80"
+  },
+  {
+   "ayahKey": "37:84",
+   "arabicShort": "إِذْ جَآءَ رَبَّهُۥ بِقَلْبٍۢ سَلِيمٍ",
+   "turkishShort": "Çünkü o, Rabbine tertemiz bir kalb ile gelmişti.",
+   "englishShort": "When he came unto his Lord with a whole heart;",
+   "reference": "Sâffât 37:84",
+   "referenceEn": "As-Saffat 37:84",
+   "referenceAr": "الصافات 37:84"
+  },
+  {
+   "ayahKey": "37:114",
+   "arabicShort": "وَلَقَدْ مَنَنَّا عَلَىٰ مُوسَىٰ وَهَٰرُونَ",
+   "turkishShort": "Andolsun ki biz Musa ile Harun'a da nimetler verdik.",
+   "englishShort": "And We verily gave grace unto Moses and Aaron,",
+   "reference": "Sâffât 37:114",
+   "referenceEn": "As-Saffat 37:114",
+   "referenceAr": "الصافات 37:114"
+  },
+  {
+   "ayahKey": "37:118",
+   "arabicShort": "وَهَدَيْنَٰهُمَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ",
+   "turkishShort": "Kendilerini doğru yola çıkardık.",
+   "englishShort": "And showed them the right path.",
+   "reference": "Sâffât 37:118",
+   "referenceEn": "As-Saffat 37:118",
+   "referenceAr": "الصافات 37:118"
+  },
+  {
+   "ayahKey": "37:123",
+   "arabicShort": "وَإِنَّ إِلْيَاسَ لَمِنَ ٱلْمُرْسَلِينَ",
+   "turkishShort": "Şüphesiz İlyas da gönderilen peygamberlerdendir.",
+   "englishShort": "And lo! Elias was of those sent (to warn),",
+   "reference": "Sâffât 37:123",
+   "referenceEn": "As-Saffat 37:123",
+   "referenceAr": "الصافات 37:123"
+  },
+  {
+   "ayahKey": "37:139",
+   "arabicShort": "وَإِنَّ يُونُسَ لَمِنَ ٱلْمُرْسَلِينَ",
+   "turkishShort": "Şüphesiz Yunus da gönderilen peygamberlerdendir.",
+   "englishShort": "And lo! Jonah verily was of those sent (to warn)",
+   "reference": "Sâffât 37:139",
+   "referenceEn": "As-Saffat 37:139",
+   "referenceAr": "الصافات 37:139"
+  },
+  {
+   "ayahKey": "37:159",
+   "arabicShort": "سُبْحَٰنَ ٱللَّهِ عَمَّا يَصِفُونَ",
+   "turkishShort": "Allah, onların yakıştırdıkları vasıflardan münezzeh ve yücedir.",
+   "englishShort": "Glorified be Allah from that which they attribute (unto Him),",
+   "reference": "Sâffât 37:159",
+   "referenceEn": "As-Saffat 37:159",
+   "referenceAr": "الصافات 37:159"
+  },
+  {
+   "ayahKey": "37:180",
+   "arabicShort": "سُبْحَٰنَ رَبِّكَ رَبِّ ٱلْعِزَّةِ عَمَّا يَصِفُونَ",
+   "turkishShort": "Senin güç ve kuvvet sahibi Rabbin, onların yakıştırdıkları vasıflardan münezzeh ve yücedir.",
+   "englishShort": "Glorified be thy Lord, the Lord of Majesty, from that which they attribute (unto Him)",
+   "reference": "Sâffât 37:180",
+   "referenceEn": "As-Saffat 37:180",
+   "referenceAr": "الصافات 37:180"
+  },
+  {
+   "ayahKey": "38:1",
+   "arabicShort": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ صٓ ۚ وَٱلْقُرْءَانِ ذِى ٱلذِّكْرِ",
+   "turkishShort": "Sâd. Bu zikirle dolu Kur'ân'a bak!",
+   "englishShort": "Sad. By the renowned Qur'an,",
+   "reference": "Sâd 38:1",
+   "referenceEn": "Sad 38:1",
+   "referenceAr": "ص 38:1"
+  },
+  {
+   "ayahKey": "38:18",
+   "arabicShort": "إِنَّا سَخَّرْنَا ٱلْجِبَالَ مَعَهُۥ يُسَبِّحْنَ بِٱلْعَشِىِّ وَٱلْإِشْرَاقِ",
+   "turkishShort": "Biz, dağları onun emrine vermiştik. Akşamsabah onunla birlikte tesbih ederlerdi.",
+   "englishShort": "Lo! We subdued the hills to hymn the praises (of their Lord) with him at nightfall and sunrise,",
+   "reference": "Sâd 38:18",
+   "referenceEn": "Sad 38:18",
+   "referenceAr": "ص 38:18"
+  },
+  {
+   "ayahKey": "38:40",
+   "arabicShort": "وَإِنَّ لَهُۥ عِندَنَا لَزُلْفَىٰ وَحُسْنَ مَـَٔابٍۢ",
+   "turkishShort": "Şüphesiz ki ona huzurumuzda bir yakınlık ve güzel bir makam vardır.",
+   "englishShort": "And lo! he hath favour with Us, and a happy journey's end.",
+   "reference": "Sâd 38:40",
+   "referenceEn": "Sad 38:40",
+   "referenceAr": "ص 38:40"
+  },
+  {
+   "ayahKey": "38:50",
+   "arabicShort": "جَنَّٰتِ عَدْنٍۢ مُّفَتَّحَةًۭ لَّهُمُ ٱلْأَبْوَٰبُ",
+   "turkishShort": "Bütün kapıları kendilerine açılmış olan Adn cennetleri vardır.",
+   "englishShort": "Gardens of Eden, whereof the gates are opened for them,",
+   "reference": "Sâd 38:50",
+   "referenceEn": "Sad 38:50",
+   "referenceAr": "ص 38:50"
+  },
+  {
+   "ayahKey": "39:1",
+   "arabicShort": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ تَنزِيلُ ٱلْكِتَٰبِ مِنَ ٱللَّهِ ٱلْعَزِيزِ ٱلْحَكِيمِ",
+   "turkishShort": "Bu kitabın indirilişi, Azîz ve Hakîm olan Allah tarafındandır.",
+   "englishShort": "The revelation of the Scripture is from Allah, the Mighty, the Wise.",
+   "reference": "Zümer 39:1",
+   "referenceEn": "Az-Zumar 39:1",
+   "referenceAr": "الزمر 39:1"
+  },
+  {
+   "ayahKey": "39:34",
+   "arabicShort": "لَهُم مَّا يَشَآءُونَ عِندَ رَبِّهِمْ ۚ ذَٰلِكَ جَزَآءُ ٱلْمُحْسِنِينَ",
+   "turkishShort": "Onlara, Rablerinin yanında ne dilerlerse vardır. İşte bu, iyilik yapanların mükafatıdır.",
+   "englishShort": "They shall have what they will of their Lord's bounty. That is the reward of the good:",
+   "reference": "Zümer 39:34",
+   "referenceEn": "Az-Zumar 39:34",
+   "referenceAr": "الزمر 39:34"
+  },
+  {
+   "ayahKey": "40:2",
+   "arabicShort": "تَنزِيلُ ٱلْكِتَٰبِ مِنَ ٱللَّهِ ٱلْعَزِيزِ ٱلْعَلِيمِ",
+   "turkishShort": "Bu kitabın indirilişi, çok güçlü ve her şeyi bilen Allah tarafındandır.",
+   "englishShort": "The revelation of the Scripture is from Allah, the Mighty, the Knower,",
+   "reference": "Mü'min 40:2",
+   "referenceEn": "Ghafir 40:2",
+   "referenceAr": "غافر 40:2"
+  },
+  {
+   "ayahKey": "40:54",
+   "arabicShort": "هُدًۭى وَذِكْرَىٰ لِأُو۟لِى ٱلْأَلْبَٰبِ",
+   "turkishShort": "(Bunu) Aklı başında olanlara bir yol gösterici ve bir hatırlatma olsun diye (böyle yaptık).",
+   "englishShort": "A guide and a reminder for men of understanding.",
+   "reference": "Mü'min 40:54",
+   "referenceEn": "Ghafir 40:54",
+   "referenceAr": "غافر 40:54"
+  },
+  {
+   "ayahKey": "41:2",
+   "arabicShort": "تَنزِيلٌۭ مِّنَ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+   "turkishShort": "Bu Kur'ân Rahmân ve Rahîm olan Allah tarafından indirilmiştir.",
+   "englishShort": "A revelation from the Beneficent, the Merciful,",
+   "reference": "Fussilet 41:2",
+   "referenceEn": "Fussilat 41:2",
+   "referenceAr": "فصلت 41:2"
+  },
+  {
+   "ayahKey": "41:18",
+   "arabicShort": "وَنَجَّيْنَا ٱلَّذِينَ ءَامَنُوا۟ وَكَانُوا۟ يَتَّقُونَ",
+   "turkishShort": "Biz iman edenleri ve kötülükten sakınanları ise kurtardık.",
+   "englishShort": "And We delivered those who believed and used to keep their duty to Allah.",
+   "reference": "Fussilet 41:18",
+   "referenceEn": "Fussilat 41:18",
+   "referenceAr": "فصلت 41:18"
+  },
+  {
+   "ayahKey": "41:32",
+   "arabicShort": "نُزُلًۭا مِّنْ غَفُورٍۢ رَّحِيمٍۢ",
+   "turkishShort": "Bunlar çok bağışlayıcı ve çok merhametli olan Allah tarafından bir ağırlamadır.",
+   "englishShort": "A gift of welcome from One Forgiving, Merciful.",
+   "reference": "Fussilet 41:32",
+   "referenceEn": "Fussilat 41:32",
+   "referenceAr": "فصلت 41:32"
+  },
+  {
+   "ayahKey": "42:32",
+   "arabicShort": "وَمِنْ ءَايَٰتِهِ ٱلْجَوَارِ فِى ٱلْبَحْرِ كَٱلْأَعْلَٰمِ",
+   "turkishShort": "Denizlerde yüce dağlar gibi gemilerin yürümesi de O'nun kudretinin delillerindendir.",
+   "englishShort": "And of His portents are the ships, like banners on the sea;",
+   "reference": "Şûrâ 42:32",
+   "referenceEn": "Ash-Shura 42:32",
+   "referenceAr": "الشورى 42:32"
+  },
+  {
+   "ayahKey": "44:39",
+   "arabicShort": "مَا خَلَقْنَٰهُمَآ إِلَّا بِٱلْحَقِّ وَلَٰكِنَّ أَكْثَرَهُمْ لَا يَعْلَمُونَ",
+   "turkishShort": "Biz onları hak ve hikmetle yarattık. Fakat onların çoğu bunu bilmezler.",
+   "englishShort": "We created them not save with truth; but most of them know not.",
+   "reference": "Duhân 44:39",
+   "referenceEn": "Ad-Dukhan 44:39",
+   "referenceAr": "الدخان 44:39"
+  },
+  {
+   "ayahKey": "44:57",
+   "arabicShort": "فَضْلًۭا مِّن رَّبِّكَ ۚ ذَٰلِكَ هُوَ ٱلْفَوْزُ ٱلْعَظِيمُ",
+   "turkishShort": "(Bunların hepsi) Rabbinden bir lütuf olarak (verilmiştir.) İşte büyük kurtuluş budur.",
+   "englishShort": "A bounty from thy Lord. That is the supreme triumph.",
+   "reference": "Duhân 44:57",
+   "referenceEn": "Ad-Dukhan 44:57",
+   "referenceAr": "الدخان 44:57"
+  },
+  {
+   "ayahKey": "47:5",
+   "arabicShort": "سَيَهْدِيهِمْ وَيُصْلِحُ بَالَهُمْ",
+   "turkishShort": "Allah onları doğru yola iletecek ve durumlarını düzeltecektir.",
+   "englishShort": "He will guide them and improve their state,",
+   "reference": "Muhammed 47:5",
+   "referenceEn": "Muhammad 47:5",
+   "referenceAr": "محمد 47:5"
+  },
+  {
+   "ayahKey": "47:6",
+   "arabicShort": "وَيُدْخِلُهُمُ ٱلْجَنَّةَ عَرَّفَهَا لَهُمْ",
+   "turkishShort": "Onları, kendilerine tanıttığı cennete koyacaktır.",
+   "englishShort": "And bring them in unto the Garden which He hath made known to them.",
+   "reference": "Muhammed 47:6",
+   "referenceEn": "Muhammad 47:6",
+   "referenceAr": "محمد 47:6"
+  },
+  {
+   "ayahKey": "47:24",
+   "arabicShort": "أَفَلَا يَتَدَبَّرُونَ ٱلْقُرْءَانَ أَمْ عَلَىٰ قُلُوبٍ أَقْفَالُهَآ",
+   "turkishShort": "Onlar Kur'an'ı düşünmüyorlar mı? Yoksa kalplerinin üzerinde kilitleri mi var?",
+   "englishShort": "Will they then not meditate on the Qur'an, or are there locks on the hearts?",
+   "reference": "Muhammed 47:24",
+   "referenceEn": "Muhammad 47:24",
+   "referenceAr": "محمد 47:24"
+  },
+  {
+   "ayahKey": "48:1",
+   "arabicShort": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ إِنَّا فَتَحْنَا لَكَ فَتْحًۭا مُّبِينًۭا",
+   "turkishShort": "Doğrusu biz sana apaçık bir fetih ihsân ettik.",
+   "englishShort": "Lo! We have given thee (O Muhammad) a signal victory,",
+   "reference": "Fetih 48:1",
+   "referenceEn": "Al-Fath 48:1",
+   "referenceAr": "الفتح 48:1"
+  },
+  {
+   "ayahKey": "48:3",
+   "arabicShort": "وَيَنصُرَكَ ٱللَّهُ نَصْرًا عَزِيزًا",
+   "turkishShort": "Ve sana Allah, şanlı bir zaferle yardım eder.",
+   "englishShort": "And that Allah may help thee with strong help -",
+   "reference": "Fetih 48:3",
+   "referenceEn": "Al-Fath 48:3",
+   "referenceAr": "الفتح 48:3"
+  },
+  {
+   "ayahKey": "49:8",
+   "arabicShort": "فَضْلًۭا مِّنَ ٱللَّهِ وَنِعْمَةًۭ ۚ وَٱللَّهُ عَلِيمٌ حَكِيمٌۭ",
+   "turkishShort": "Bu, Allah'tan bir lütuf ve nimettir. Allah herşeyi bilir, hüküm ve hikmet sahibidir.",
+   "englishShort": "(It is) a bounty and a grace from Allah; and Allah is Knower, Wise.",
+   "reference": "Hucurât 49:8",
+   "referenceEn": "Al-Hujurat 49:8",
+   "referenceAr": "الحجرات 49:8"
+  },
+  {
+   "ayahKey": "50:8",
+   "arabicShort": "تَبْصِرَةًۭ وَذِكْرَىٰ لِكُلِّ عَبْدٍۢ مُّنِيبٍۢ",
+   "turkishShort": "Bunlar, Allah'a yönelen her kula gönül gözünü açmak ve ona ibret vermek içindir.",
+   "englishShort": "A vision and a reminder for every penitent slave.",
+   "reference": "Kâf 50:8",
+   "referenceEn": "Qaf 50:8",
+   "referenceAr": "ق 50:8"
+  },
+  {
+   "ayahKey": "51:18",
+   "arabicShort": "وَبِٱلْأَسْحَارِ هُمْ يَسْتَغْفِرُونَ",
+   "turkishShort": "Onlar seher vakitlerinde Allah'tan bağışlanma dilerlerdi.",
+   "englishShort": "And ere the dawning of each day would seek forgiveness,",
+   "reference": "Zâriyât 51:18",
+   "referenceEn": "Adh-Dhariyat 51:18",
+   "referenceAr": "الذاريات 51:18"
+  },
+  {
+   "ayahKey": "51:22",
+   "arabicShort": "وَفِى ٱلسَّمَآءِ رِزْقُكُمْ وَمَا تُوعَدُونَ",
+   "turkishShort": "Sizin rızkınız da size vaad edilen sevap ve ceza da göktedir.",
+   "englishShort": "And in the heaven is your providence and that which ye are promised;",
+   "reference": "Zâriyât 51:22",
+   "referenceEn": "Adh-Dhariyat 51:22",
+   "referenceAr": "الذاريات 51:22"
+  },
+  {
+   "ayahKey": "51:24",
+   "arabicShort": "هَلْ أَتَىٰكَ حَدِيثُ ضَيْفِ إِبْرَٰهِيمَ ٱلْمُكْرَمِينَ",
+   "turkishShort": "Ey Muhammed! İbrahim'in şerefli misafirlerinin haberi sana geldi mi?",
+   "englishShort": "Hath the story of Abraham's honoured guests reached thee (O Muhammad)?",
+   "reference": "Zâriyât 51:24",
+   "referenceEn": "Adh-Dhariyat 51:24",
+   "referenceAr": "الذاريات 51:24"
+  },
+  {
+   "ayahKey": "52:35",
+   "arabicShort": "أَمْ خُلِقُوا۟ مِنْ غَيْرِ شَىْءٍ أَمْ هُمُ ٱلْخَٰلِقُونَ",
+   "turkishShort": "Yoksa onlar, hiçbir şey olmadan (yani yaratıcısız) mı yaratıldılar? Yoksa kendileri yaratıcı mıdırlar?",
+   "englishShort": "Or were they created out of naught? Or are they the creators?",
+   "reference": "Tûr 52:35",
+   "referenceEn": "At-Tur 52:35",
+   "referenceAr": "الطور 52:35"
+  },
+  {
+   "ayahKey": "53:18",
+   "arabicShort": "لَقَدْ رَأَىٰ مِنْ ءَايَٰتِ رَبِّهِ ٱلْكُبْرَىٰٓ",
+   "turkishShort": "Andolsun ki o, Rabbinin âyetlerinden en büyüğünü gördü.",
+   "englishShort": "Verily he saw one of the greater revelations of his Lord.",
+   "reference": "Necm 53:18",
+   "referenceEn": "An-Najm 53:18",
+   "referenceAr": "النجم 53:18"
+  },
+  {
+   "ayahKey": "53:39",
+   "arabicShort": "وَأَن لَّيْسَ لِلْإِنسَٰنِ إِلَّا مَا سَعَىٰ",
+   "turkishShort": "Doğrusu insana çalışmasından başka bir şey yoktur.",
+   "englishShort": "And that man hath only that for which he maketh effort,",
+   "reference": "Necm 53:39",
+   "referenceEn": "An-Najm 53:39",
+   "referenceAr": "النجم 53:39"
+  },
+  {
+   "ayahKey": "53:42",
+   "arabicShort": "وَأَنَّ إِلَىٰ رَبِّكَ ٱلْمُنتَهَىٰ",
+   "turkishShort": "Ve şüphesiz en son varış, Rabbinedir.",
+   "englishShort": "And that thy Lord, He is the goal;",
+   "reference": "Necm 53:42",
+   "referenceEn": "An-Najm 53:42",
+   "referenceAr": "النجم 53:42"
+  },
+  {
+   "ayahKey": "53:43",
+   "arabicShort": "وَأَنَّهُۥ هُوَ أَضْحَكَ وَأَبْكَىٰ",
+   "turkishShort": "Doğrusu güldüren de ağlatan da O'dur.",
+   "englishShort": "And that He it is who maketh laugh, and maketh weep,",
+   "reference": "Necm 53:43",
+   "referenceEn": "An-Najm 53:43",
+   "referenceAr": "النجم 53:43"
+  },
+  {
+   "ayahKey": "53:47",
+   "arabicShort": "وَأَنَّ عَلَيْهِ ٱلنَّشْأَةَ ٱلْأُخْرَىٰ",
+   "turkishShort": "Şüphesiz tekrar diriltmek de O'na aittir.",
+   "englishShort": "And that He hath ordained the second bringing forth;",
+   "reference": "Necm 53:47",
+   "referenceEn": "An-Najm 53:47",
+   "referenceAr": "النجم 53:47"
+  },
+  {
+   "ayahKey": "53:48",
+   "arabicShort": "وَأَنَّهُۥ هُوَ أَغْنَىٰ وَأَقْنَىٰ",
+   "turkishShort": "Şüphesiz zengin eden de sermaye veren de O'dur.",
+   "englishShort": "And that He it is Who enricheth and contenteth;",
+   "reference": "Necm 53:48",
+   "referenceEn": "An-Najm 53:48",
+   "referenceAr": "النجم 53:48"
+  },
+  {
+   "ayahKey": "53:49",
+   "arabicShort": "وَأَنَّهُۥ هُوَ رَبُّ ٱلشِّعْرَىٰ",
+   "turkishShort": "Doğrusu Şi'râ yıldızının Rabbi O'dur.",
+   "englishShort": "And that He it is Who is the Lord of Sirius;",
+   "reference": "Necm 53:49",
+   "referenceEn": "An-Najm 53:49",
+   "referenceAr": "النجم 53:49"
+  },
+  {
+   "ayahKey": "53:55",
+   "arabicShort": "فَبِأَىِّ ءَالَآءِ رَبِّكَ تَتَمَارَىٰ",
+   "turkishShort": "O halde Rabbinin hangi nimetinden kuşku duyuyorsun.",
+   "englishShort": "Concerning which then, of the bounties of thy Lord, canst thou dispute?",
+   "reference": "Necm 53:55",
+   "referenceEn": "An-Najm 53:55",
+   "referenceAr": "النجم 53:55"
+  },
+  {
+   "ayahKey": "54:10",
+   "arabicShort": "فَدَعَا رَبَّهُۥٓ أَنِّى مَغْلُوبٌۭ فَٱنتَصِرْ",
+   "turkishShort": "Bunun üzerine Rabbine: \"Ben yenik düştüm, bana yardım et!\" diyerek yalvardı.",
+   "englishShort": "So he cried unto his Lord, saying: I am vanquished, so give help.",
+   "reference": "Kamer 54:10",
+   "referenceEn": "Al-Qamar 54:10",
+   "referenceAr": "القمر 54:10"
+  },
+  {
+   "ayahKey": "54:35",
+   "arabicShort": "نِّعْمَةًۭ مِّنْ عِندِنَا ۚ كَذَٰلِكَ نَجْزِى مَن شَكَرَ",
+   "turkishShort": "Katımızdan bir nimet olarak. Biz şükredeni böyle mükafatlandırırız.",
+   "englishShort": "As grace from Us. Thus We reward him who giveth thanks.",
+   "reference": "Kamer 54:35",
+   "referenceEn": "Al-Qamar 54:35",
+   "referenceAr": "القمر 54:35"
+  },
+  {
+   "ayahKey": "54:55",
+   "arabicShort": "فِى مَقْعَدِ صِدْقٍ عِندَ مَلِيكٍۢ مُّقْتَدِرٍۭ",
+   "turkishShort": "Güçlü padişahın huzurunda doğruluk koltuklarındadırlar.",
+   "englishShort": "Firmly established in the favour of a Mighty King.",
+   "reference": "Kamer 54:55",
+   "referenceEn": "Al-Qamar 54:55",
+   "referenceAr": "القمر 54:55"
+  },
+  {
+   "ayahKey": "55:3",
+   "arabicShort": "خَلَقَ ٱلْإِنسَٰنَ",
+   "turkishShort": "İnsanı yarattı.",
+   "englishShort": "He hath created man.",
+   "reference": "Rahmân 55:3",
+   "referenceEn": "Ar-Rahman 55:3",
+   "referenceAr": "الرحمن 55:3"
+  },
+  {
+   "ayahKey": "55:10",
+   "arabicShort": "وَٱلْأَرْضَ وَضَعَهَا لِلْأَنَامِ",
+   "turkishShort": "(Allah) yeri mahlukat için (aşağıya) koydu.",
+   "englishShort": "And the earth hath He appointed for (His) creatures,",
+   "reference": "Rahmân 55:10",
+   "referenceEn": "Ar-Rahman 55:10",
+   "referenceAr": "الرحمن 55:10"
+  },
+  {
+   "ayahKey": "55:14",
+   "arabicShort": "خَلَقَ ٱلْإِنسَٰنَ مِن صَلْصَٰلٍۢ كَٱلْفَخَّارِ",
+   "turkishShort": "Allah insanı, pişmiş bir çamura benzeyen bir balçıktan yarattı.",
+   "englishShort": "He created man of clay like the potter's,",
+   "reference": "Rahmân 55:14",
+   "referenceEn": "Ar-Rahman 55:14",
+   "referenceAr": "الرحمن 55:14"
+  },
+  {
+   "ayahKey": "55:17",
+   "arabicShort": "رَبُّ ٱلْمَشْرِقَيْنِ وَرَبُّ ٱلْمَغْرِبَيْنِ",
+   "turkishShort": "(O) iki doğunun ve iki batının Rabbidir.",
+   "englishShort": "Lord of the two Easts, and Lord of the two Wests!",
+   "reference": "Rahmân 55:17",
+   "referenceEn": "Ar-Rahman 55:17",
+   "referenceAr": "الرحمن 55:17"
+  },
+  {
+   "ayahKey": "55:19",
+   "arabicShort": "مَرَجَ ٱلْبَحْرَيْنِ يَلْتَقِيَانِ",
+   "turkishShort": "(Acı ve tatlı) iki denizi salıverdi birbirine kavuşuyorlar.",
+   "englishShort": "He hath loosed the two seas. They meet.",
+   "reference": "Rahmân 55:19",
+   "referenceEn": "Ar-Rahman 55:19",
+   "referenceAr": "الرحمن 55:19"
+  },
+  {
+   "ayahKey": "55:24",
+   "arabicShort": "وَلَهُ ٱلْجَوَارِ ٱلْمُنشَـَٔاتُ فِى ٱلْبَحْرِ كَٱلْأَعْلَٰمِ",
+   "turkishShort": "Denizde koca dağlar gibi yükselen gemiler de onundur.",
+   "englishShort": "His are the ships displayed upon the sea, like banners.",
+   "reference": "Rahmân 55:24",
+   "referenceEn": "Ar-Rahman 55:24",
+   "referenceAr": "الرحمن 55:24"
+  },
+  {
+   "ayahKey": "55:27",
+   "arabicShort": "وَيَبْقَىٰ وَجْهُ رَبِّكَ ذُو ٱلْجَلَٰلِ وَٱلْإِكْرَامِ",
+   "turkishShort": "Yalnız celâl ve ikram sahibi Rabbinin yüzü (zâtı) baki kalacaktır.",
+   "englishShort": "There remaineth but the Countenance of thy Lord of Might and Glory.",
+   "reference": "Rahmân 55:27",
+   "referenceEn": "Ar-Rahman 55:27",
+   "referenceAr": "الرحمن 55:27"
+  },
+  {
+   "ayahKey": "56:26",
+   "arabicShort": "إِلَّا قِيلًۭا سَلَٰمًۭا سَلَٰمًۭا",
+   "turkishShort": "Duydukları söz, yalnız \"selam\", \"selam\" dır.",
+   "englishShort": "(Naught) but the saying: Peace, (and again) Peace.",
+   "reference": "Vâkıa 56:26",
+   "referenceEn": "Al-Waqiah 56:26",
+   "referenceAr": "الواقعة 56:26"
+  },
+  {
+   "ayahKey": "56:77",
+   "arabicShort": "إِنَّهُۥ لَقُرْءَانٌۭ كَرِيمٌۭ",
+   "turkishShort": "O, elbette şerefli bir Kur'ân'dır.",
+   "englishShort": "That (this) is indeed a noble Qur'an",
+   "reference": "Vâkıa 56:77",
+   "referenceEn": "Al-Waqiah 56:77",
+   "referenceAr": "الواقعة 56:77"
+  },
+  {
+   "ayahKey": "56:80",
+   "arabicShort": "تَنزِيلٌۭ مِّن رَّبِّ ٱلْعَٰلَمِينَ",
+   "turkishShort": "(O), âlemlerin Rabbinden indirilmiştir.",
+   "englishShort": "A revelation from the Lord of the Worlds.",
+   "reference": "Vâkıa 56:80",
+   "referenceEn": "Al-Waqiah 56:80",
+   "referenceAr": "الواقعة 56:80"
+  },
+  {
+   "ayahKey": "56:89",
+   "arabicShort": "فَرَوْحٌۭ وَرَيْحَانٌۭ وَجَنَّتُ نَعِيمٍۢ",
+   "turkishShort": "Ona rahatlık, güzel rızık ve Naîm cenneti vardır.",
+   "englishShort": "Then breath of life, and plenty, and a Garden of delight.",
+   "reference": "Vâkıa 56:89",
+   "referenceEn": "Al-Waqiah 56:89",
+   "referenceAr": "الواقعة 56:89"
+  },
+  {
+   "ayahKey": "68:50",
+   "arabicShort": "فَٱجْتَبَٰهُ رَبُّهُۥ فَجَعَلَهُۥ مِنَ ٱلصَّٰلِحِينَ",
+   "turkishShort": "Fakat Rabbi onu seçti de iyilerden kıldı.",
+   "englishShort": "But his Lord chose him and placed him among the righteous.",
+   "reference": "Kalem 68:50",
+   "referenceEn": "Al-Qalam 68:50",
+   "referenceAr": "القلم 68:50"
+  },
+  {
+   "ayahKey": "69:51",
+   "arabicShort": "وَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ",
+   "turkishShort": "Gerçekten o, şüphe götürmez bir bilgidir.",
+   "englishShort": "And lo! it is absolute truth.",
+   "reference": "Hâkka 69:51",
+   "referenceEn": "Al-Haqqah 69:51",
+   "referenceAr": "الحاقة 69:51"
+  },
+  {
+   "ayahKey": "70:23",
+   "arabicShort": "ٱلَّذِينَ هُمْ عَلَىٰ صَلَاتِهِمْ دَآئِمُونَ",
+   "turkishShort": "Onlar ki namazlarını sürekli kılarlar.",
+   "englishShort": "Who are constant at their worship",
+   "reference": "Meâric 70:23",
+   "referenceEn": "Al-Maarij 70:23",
+   "referenceAr": "المعارج 70:23"
+  },
+  {
+   "ayahKey": "70:34",
+   "arabicShort": "وَٱلَّذِينَ هُمْ عَلَىٰ صَلَاتِهِمْ يُحَافِظُونَ",
+   "turkishShort": "Namazlarına devam ederler.",
+   "englishShort": "And those who are attentive at their worship.",
+   "reference": "Meâric 70:34",
+   "referenceEn": "Al-Maarij 70:34",
+   "referenceAr": "المعارج 70:34"
+  },
+  {
+   "ayahKey": "70:35",
+   "arabicShort": "أُو۟لَٰٓئِكَ فِى جَنَّٰتٍۢ مُّكْرَمُونَ",
+   "turkishShort": "İşte bunlar cennetlerde ağırlanırlar.",
+   "englishShort": "These will dwell in Gardens, honoured.",
+   "reference": "Meâric 70:35",
+   "referenceEn": "Al-Maarij 70:35",
+   "referenceAr": "المعارج 70:35"
+  },
+  {
+   "ayahKey": "71:16",
+   "arabicShort": "وَجَعَلَ ٱلْقَمَرَ فِيهِنَّ نُورًۭا وَجَعَلَ ٱلشَّمْسَ سِرَاجًۭا",
+   "turkishShort": "Ve Ay'ı bunların içinde bir nur yapmış, güneşi de bir lamba kılmış.",
+   "englishShort": "And hath made the moon a light therein, and made the sun a lamp?",
+   "reference": "Nûh 71:16",
+   "referenceEn": "Nuh 71:16",
+   "referenceAr": "نوح 71:16"
+  },
+  {
+   "ayahKey": "71:17",
+   "arabicShort": "وَٱللَّهُ أَنۢبَتَكُم مِّنَ ٱلْأَرْضِ نَبَاتًۭا",
+   "turkishShort": "Allah sizi yerden bir bitki bitirir gibi bitirdi.",
+   "englishShort": "And Allah hath caused you to grow as a growth from the earth,",
+   "reference": "Nûh 71:17",
+   "referenceEn": "Nuh 71:17",
+   "referenceAr": "نوح 71:17"
+  },
+  {
+   "ayahKey": "71:19",
+   "arabicShort": "وَٱللَّهُ جَعَلَ لَكُمُ ٱلْأَرْضَ بِسَاطًۭا",
+   "turkishShort": "Allah sizin için yeri bir yaygı yapmıştır.",
+   "englishShort": "And Allah hath made the earth a wide expanse for you",
+   "reference": "Nûh 71:19",
+   "referenceEn": "Nuh 71:19",
+   "referenceAr": "نوح 71:19"
+  },
+  {
+   "ayahKey": "73:4",
+   "arabicShort": "أَوْ زِدْ عَلَيْهِ وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا",
+   "turkishShort": "Veya bunu artır ve ağır ağır Kur'ân oku.",
+   "englishShort": "Or add (a little) thereto - and chant the Qur'an in measure,",
+   "reference": "Müzzemmil 73:4",
+   "referenceEn": "Al-Muzzammil 73:4",
+   "referenceAr": "المزمل 73:4"
+  },
+  {
+   "ayahKey": "73:19",
+   "arabicShort": "إِنَّ هَٰذِهِۦ تَذْكِرَةٌۭ ۖ فَمَن شَآءَ ٱتَّخَذَ إِلَىٰ رَبِّهِۦ سَبِيلًا",
+   "turkishShort": "İşte bu bir öğüttür. Artık dileyen Rabbine bir yol tutar.",
+   "englishShort": "Lo! This is a Reminder. Let him who will, then, choose a way unto his Lord.",
+   "reference": "Müzzemmil 73:19",
+   "referenceEn": "Al-Muzzammil 73:19",
+   "referenceAr": "المزمل 73:19"
+  },
+  {
+   "ayahKey": "74:3",
+   "arabicShort": "وَرَبَّكَ فَكَبِّرْ",
+   "turkishShort": "Sadece Rabbini yücelt.",
+   "englishShort": "Thy Lord magnify,",
+   "reference": "Müddessir 74:3",
+   "referenceEn": "Al-Muddaththir 74:3",
+   "referenceAr": "المدثر 74:3"
+  },
+  {
+   "ayahKey": "74:7",
+   "arabicShort": "وَلِرَبِّكَ فَٱصْبِرْ",
+   "turkishShort": "Rabbin için sabret.",
+   "englishShort": "For the sake of thy Lord, be patient!",
+   "reference": "Müddessir 74:7",
+   "referenceEn": "Al-Muddaththir 74:7",
+   "referenceAr": "المدثر 74:7"
+  },
+  {
+   "ayahKey": "74:34",
+   "arabicShort": "وَٱلصُّبْحِ إِذَآ أَسْفَرَ",
+   "turkishShort": "Ve açtığı sıra o sabaha.",
+   "englishShort": "And the dawn when it shineth forth,",
+   "reference": "Müddessir 74:34",
+   "referenceEn": "Al-Muddaththir 74:34",
+   "referenceAr": "المدثر 74:34"
+  },
+  {
+   "ayahKey": "74:54",
+   "arabicShort": "كَلَّآ إِنَّهُۥ تَذْكِرَةٌۭ",
+   "turkishShort": "Hayır, hayır, O kur'ân kuşkusuz bir öğüttür.",
+   "englishShort": "Nay, verily. Lo! this is an Admonishment.",
+   "reference": "Müddessir 74:54",
+   "referenceEn": "Al-Muddaththir 74:54",
+   "referenceAr": "المدثر 74:54"
+  },
+  {
+   "ayahKey": "75:12",
+   "arabicShort": "إِلَىٰ رَبِّكَ يَوْمَئِذٍ ٱلْمُسْتَقَرُّ",
+   "turkishShort": "O gün varılıp durulacak yer, ancak Rabbinin huzurudur.",
+   "englishShort": "Unto thy Lord is the recourse that day.",
+   "reference": "Kıyâme 75:12",
+   "referenceEn": "Al-Qiyamah 75:12",
+   "referenceAr": "القيامة 75:12"
+  },
+  {
+   "ayahKey": "75:17",
+   "arabicShort": "إِنَّ عَلَيْنَا جَمْعَهُۥ وَقُرْءَانَهُۥ",
+   "turkishShort": "Kuşkusuz onu toplamak ve okumak bize aittir.",
+   "englishShort": "Lo! upon Us (resteth) the putting together thereof and the reading thereof.",
+   "reference": "Kıyâme 75:17",
+   "referenceEn": "Al-Qiyamah 75:17",
+   "referenceAr": "القيامة 75:17"
+  },
+  {
+   "ayahKey": "75:18",
+   "arabicShort": "فَإِذَا قَرَأْنَٰهُ فَٱتَّبِعْ قُرْءَانَهُۥ",
+   "turkishShort": "O halde biz onu okuduğumuz zaman sen onun okunuşunu takip et.",
+   "englishShort": "And when We read it, follow thou the reading;",
+   "reference": "Kıyâme 75:18",
+   "referenceEn": "Al-Qiyamah 75:18",
+   "referenceAr": "القيامة 75:18"
+  },
+  {
+   "ayahKey": "76:12",
+   "arabicShort": "وَجَزَىٰهُم بِمَا صَبَرُوا۟ جَنَّةًۭ وَحَرِيرًۭا",
+   "turkishShort": "Sabırlarına karşılık onlara bir cennet ve ipekten elbiseler verir.",
+   "englishShort": "And hath awarded them for all that they endured, a Garden and silk attire;",
+   "reference": "İnsân 76:12",
+   "referenceEn": "Al-Insan 76:12",
+   "referenceAr": "الإنسان 76:12"
+  },
+  {
+   "ayahKey": "76:20",
+   "arabicShort": "وَإِذَا رَأَيْتَ ثَمَّ رَأَيْتَ نَعِيمًۭا وَمُلْكًۭا كَبِيرًا",
+   "turkishShort": "Orada nereye baksan bir nimet ve pek büyük bir mülk görürsün.",
+   "englishShort": "When thou seest, thou wilt see there bliss and high estate.",
+   "reference": "İnsân 76:20",
+   "referenceEn": "Al-Insan 76:20",
+   "referenceAr": "الإنسان 76:20"
+  },
+  {
+   "ayahKey": "76:23",
+   "arabicShort": "إِنَّا نَحْنُ نَزَّلْنَا عَلَيْكَ ٱلْقُرْءَانَ تَنزِيلًۭا",
+   "turkishShort": "Kur'ân'ı sana kısım kısım biz indirdik biz.",
+   "englishShort": "Lo! We, even We, have revealed unto thee the Qur'an, a revelation;",
+   "reference": "İnsân 76:23",
+   "referenceEn": "Al-Insan 76:23",
+   "referenceAr": "الإنسان 76:23"
+  },
+  {
+   "ayahKey": "76:30",
+   "arabicShort": "وَمَا تَشَآءُونَ إِلَّآ أَن يَشَآءَ ٱللَّهُ ۚ إِنَّ ٱللَّهَ كَانَ عَلِيمًا حَكِيمًۭا",
+   "turkishShort": "Allah dilemedikçe siz dileyemezsiniz. Kuşkusuz Allah, bilendir, hüküm ve hikmet sahibidir.",
+   "englishShort": "Yet ye will not, unless Allah willeth. Lo! Allah is Knower, Wise.",
+   "reference": "İnsân 76:30",
+   "referenceEn": "Al-Insan 76:30",
+   "referenceAr": "الإنسان 76:30"
+  },
+  {
+   "ayahKey": "77:23",
+   "arabicShort": "فَقَدَرْنَا فَنِعْمَ ٱلْقَٰدِرُونَ",
+   "turkishShort": "Demek ki biçimlendirmişiz. Ne güzel biçimlendireniz biz.",
+   "englishShort": "Thus We arranged. How excellent is Our arranging!",
+   "reference": "Mürselât 77:23",
+   "referenceEn": "Al-Mursalat 77:23",
+   "referenceAr": "المرسلات 77:23"
+  },
+  {
+   "ayahKey": "78:6",
+   "arabicShort": "أَلَمْ نَجْعَلِ ٱلْأَرْضَ مِهَٰدًۭا",
+   "turkishShort": "Biz yeryüzünü bir beşik yapmadık mı?",
+   "englishShort": "Have We not made the earth an expanse,",
+   "reference": "Nebe' 78:6",
+   "referenceEn": "An-Naba 78:6",
+   "referenceAr": "النبأ 78:6"
+  },
+  {
+   "ayahKey": "78:8",
+   "arabicShort": "وَخَلَقْنَٰكُمْ أَزْوَٰجًۭا",
+   "turkishShort": "Sizleri çift çift yarattık.",
+   "englishShort": "And We have created you in pairs,",
+   "reference": "Nebe' 78:8",
+   "referenceEn": "An-Naba 78:8",
+   "referenceAr": "النبأ 78:8"
+  },
+  {
+   "ayahKey": "78:12",
+   "arabicShort": "وَبَنَيْنَا فَوْقَكُمْ سَبْعًۭا شِدَادًۭا",
+   "turkishShort": "Üstünüze yedi sağlam bina (gök) çattık.",
+   "englishShort": "And We have built above you seven strong (heavens),",
+   "reference": "Nebe' 78:12",
+   "referenceEn": "An-Naba 78:12",
+   "referenceAr": "النبأ 78:12"
+  },
+  {
+   "ayahKey": "78:13",
+   "arabicShort": "وَجَعَلْنَا سِرَاجًۭا وَهَّاجًۭا",
+   "turkishShort": "İçlerine ışık saçan bir kandil astık.",
+   "englishShort": "And have appointed a dazzling lamp,",
+   "reference": "Nebe' 78:13",
+   "referenceEn": "An-Naba 78:13",
+   "referenceAr": "النبأ 78:13"
+  },
+  {
+   "ayahKey": "78:36",
+   "arabicShort": "جَزَآءًۭ مِّن رَّبِّكَ عَطَآءً حِسَابًۭا",
+   "turkishShort": "(Bunlar) Rabbinden yeterli bir bağış olarak (verilir).",
+   "englishShort": "Requital from thy Lord - a gift in payment -",
+   "reference": "Nebe' 78:36",
+   "referenceEn": "An-Naba 78:36",
+   "referenceAr": "النبأ 78:36"
+  },
+  {
+   "ayahKey": "78:39",
+   "arabicShort": "ذَٰلِكَ ٱلْيَوْمُ ٱلْحَقُّ ۖ فَمَن شَآءَ ٱتَّخَذَ إِلَىٰ رَبِّهِۦ مَـَٔابًا",
+   "turkishShort": "İşte bu hak gündür. Artık dileyen Rabbine bir yol tutar.",
+   "englishShort": "That is the True Day. So whoso will should seek recourse unto his Lord.",
+   "reference": "Nebe' 78:39",
+   "referenceEn": "An-Naba 78:39",
+   "referenceAr": "النبأ 78:39"
+  },
+  {
+   "ayahKey": "79:30",
+   "arabicShort": "وَٱلْأَرْضَ بَعْدَ ذَٰلِكَ دَحَىٰهَآ",
+   "turkishShort": "Bundan sonra da yeryüzünü döşedi.",
+   "englishShort": "And after that He spread the earth,",
+   "reference": "Nâziât 79:30",
+   "referenceEn": "An-Naziat 79:30",
+   "referenceAr": "النازعات 79:30"
+  },
+  {
+   "ayahKey": "80:11",
+   "arabicShort": "كَلَّآ إِنَّهَا تَذْكِرَةٌۭ",
+   "turkishShort": "Hayır hayır, sakın. Çünkü o Kur'ân bir öğüttür.",
+   "englishShort": "Nay, but verily it is an Admonishment,",
+   "reference": "Abese 80:11",
+   "referenceEn": "Abasa 80:11",
+   "referenceAr": "عبس 80:11"
+  },
+  {
+   "ayahKey": "80:20",
+   "arabicShort": "ثُمَّ ٱلسَّبِيلَ يَسَّرَهُۥ",
+   "turkishShort": "Sonra ona yolunu kolaylaştırdı.",
+   "englishShort": "Then maketh the way easy for him,",
+   "reference": "Abese 80:20",
+   "referenceEn": "Abasa 80:20",
+   "referenceAr": "عبس 80:20"
+  },
+  {
+   "ayahKey": "82:6",
+   "arabicShort": "يَٰٓأَيُّهَا ٱلْإِنسَٰنُ مَا غَرَّكَ بِرَبِّكَ ٱلْكَرِيمِ",
+   "turkishShort": "Ey insan! İhsanı bol Rabb'ine karşı seni aldatan nedir?",
+   "englishShort": "O man! What hath made thee careless concerning thy Lord, the Bountiful,",
+   "reference": "İnfitâr 82:6",
+   "referenceEn": "Al-Infitar 82:6",
+   "referenceAr": "الانفطار 82:6"
+  },
+  {
+   "ayahKey": "83:24",
+   "arabicShort": "تَعْرِفُ فِى وُجُوهِهِمْ نَضْرَةَ ٱلنَّعِيمِ",
+   "turkishShort": "Yüzlerinde nimet ve mutluluğun sevincini görürsün.",
+   "englishShort": "Thou wilt know in their faces the radiance of delight.",
+   "reference": "Mutaffifîn 83:24",
+   "referenceEn": "Al-Mutaffifin 83:24",
+   "referenceAr": "المطففين 83:24"
+  },
+  {
+   "ayahKey": "84:15",
+   "arabicShort": "بَلَىٰٓ إِنَّ رَبَّهُۥ كَانَ بِهِۦ بَصِيرًۭا",
+   "turkishShort": "Hayır Rabbi onu görmekte idi.",
+   "englishShort": "Nay, but lo! his Lord is ever looking on him!",
+   "reference": "İnşikâk 84:15",
+   "referenceEn": "Al-Inshiqaq 84:15",
+   "referenceAr": "الانشقاق 84:15"
+  },
+  {
+   "ayahKey": "84:23",
+   "arabicShort": "وَٱللَّهُ أَعْلَمُ بِمَا يُوعُونَ",
+   "turkishShort": "Oysa Allah içlerinde sakladıklarını biliyor.",
+   "englishShort": "And Allah knoweth best what they are hiding.",
+   "reference": "İnşikâk 84:23",
+   "referenceEn": "Al-Inshiqaq 84:23",
+   "referenceAr": "الانشقاق 84:23"
+  },
+  {
+   "ayahKey": "85:13",
+   "arabicShort": "إِنَّهُۥ هُوَ يُبْدِئُ وَيُعِيدُ",
+   "turkishShort": "Yoktan o yaratır ve tekrar o diriltir.",
+   "englishShort": "Lo! He it is Who produceth, then reproduceth,",
+   "reference": "Bürûc 85:13",
+   "referenceEn": "Al-Buruj 85:13",
+   "referenceAr": "البروج 85:13"
+  },
+  {
+   "ayahKey": "85:14",
+   "arabicShort": "وَهُوَ ٱلْغَفُورُ ٱلْوَدُودُ",
+   "turkishShort": "Bununla beraber çok bağışlayandır, çok sevendir.",
+   "englishShort": "And He is the Forgiving, the Loving,",
+   "reference": "Bürûc 85:14",
+   "referenceEn": "Al-Buruj 85:14",
+   "referenceAr": "البروج 85:14"
+  },
+  {
+   "ayahKey": "85:21",
+   "arabicShort": "بَلْ هُوَ قُرْءَانٌۭ مَّجِيدٌۭ",
+   "turkishShort": "Hayır o şerefli bir Kur'ân'dır.",
+   "englishShort": "Nay, but it is a glorious Qur'an.",
+   "reference": "Bürûc 85:21",
+   "referenceEn": "Al-Buruj 85:21",
+   "referenceAr": "البروج 85:21"
+  },
+  {
+   "ayahKey": "86:5",
+   "arabicShort": "فَلْيَنظُرِ ٱلْإِنسَٰنُ مِمَّ خُلِقَ",
+   "turkishShort": "Onun için insan neden yaratıldığına bir baksın.",
+   "englishShort": "So let man consider from what he is created.",
+   "reference": "Târık 86:5",
+   "referenceEn": "At-Tariq 86:5",
+   "referenceAr": "الطارق 86:5"
+  },
+  {
+   "ayahKey": "86:13",
+   "arabicShort": "إِنَّهُۥ لَقَوْلٌۭ فَصْلٌۭ",
+   "turkishShort": "Kuşkusuz Kur'ân, ayırıcı bir sözdür.",
+   "englishShort": "Lo! this (Qur'an) is a conclusive word,",
+   "reference": "Târık 86:13",
+   "referenceEn": "At-Tariq 86:13",
+   "referenceAr": "الطارق 86:13"
+  },
+  {
+   "ayahKey": "87:1",
+   "arabicShort": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ سَبِّحِ ٱسْمَ رَبِّكَ ٱلْأَعْلَى",
+   "turkishShort": "Rabbinin yüce adını tesbih et.",
+   "englishShort": "Praise the name of thy Lord the Most High,",
+   "reference": "A'lâ 87:1",
+   "referenceEn": "Al-Ala 87:1",
+   "referenceAr": "الأعلى 87:1"
+  },
+  {
+   "ayahKey": "87:2",
+   "arabicShort": "ٱلَّذِى خَلَقَ فَسَوَّىٰ",
+   "turkishShort": "Yaratıp düzene koyan O'dur.",
+   "englishShort": "Who createth, then disposeth;",
+   "reference": "A'lâ 87:2",
+   "referenceEn": "Al-Ala 87:2",
+   "referenceAr": "الأعلى 87:2"
+  },
+  {
+   "ayahKey": "87:3",
+   "arabicShort": "وَٱلَّذِى قَدَّرَ فَهَدَىٰ",
+   "turkishShort": "Takdir edip hidayeti gösteren O'dur.",
+   "englishShort": "Who measureth, then guideth;",
+   "reference": "A'lâ 87:3",
+   "referenceEn": "Al-Ala 87:3",
+   "referenceAr": "الأعلى 87:3"
+  },
+  {
+   "ayahKey": "87:8",
+   "arabicShort": "وَنُيَسِّرُكَ لِلْيُسْرَىٰ",
+   "turkishShort": "Seni en kolay yola muvaffak kılacağız.",
+   "englishShort": "And We shall ease thy way unto the state of ease.",
+   "reference": "A'lâ 87:8",
+   "referenceEn": "Al-Ala 87:8",
+   "referenceAr": "الأعلى 87:8"
+  },
+  {
+   "ayahKey": "87:15",
+   "arabicShort": "وَذَكَرَ ٱسْمَ رَبِّهِۦ فَصَلَّىٰ",
+   "turkishShort": "Rabbinin adını anıp namaz kılan.",
+   "englishShort": "And remembereth the name of his Lord, so prayeth,",
+   "reference": "A'lâ 87:15",
+   "referenceEn": "Al-Ala 87:15",
+   "referenceAr": "الأعلى 87:15"
+  },
+  {
+   "ayahKey": "88:8",
+   "arabicShort": "وُجُوهٌۭ يَوْمَئِذٍۢ نَّاعِمَةٌۭ",
+   "turkishShort": "Yüzler de var ki, o gün nimetle mutludur.",
+   "englishShort": "In that day other faces will be calm,",
+   "reference": "Gâşiye 88:8",
+   "referenceEn": "Al-Ghashiyah 88:8",
+   "referenceAr": "الغاشية 88:8"
+  },
+  {
+   "ayahKey": "89:27",
+   "arabicShort": "يَٰٓأَيَّتُهَا ٱلنَّفْسُ ٱلْمُطْمَئِنَّةُ",
+   "turkishShort": "Ey, Rabbine, itaat edip huzura eren nefis!",
+   "englishShort": "But ah! thou soul at peace!",
+   "reference": "Fecr 89:27",
+   "referenceEn": "Al-Fajr 89:27",
+   "referenceAr": "الفجر 89:27"
+  },
+  {
+   "ayahKey": "89:28",
+   "arabicShort": "ٱرْجِعِىٓ إِلَىٰ رَبِّكِ رَاضِيَةًۭ مَّرْضِيَّةًۭ",
+   "turkishShort": "Hem hoşnut edici, hem de hoşnut edilmiş olarak Rabbine dön.",
+   "englishShort": "Return unto thy Lord, content in His good pleasure!",
+   "reference": "Fecr 89:28",
+   "referenceEn": "Al-Fajr 89:28",
+   "referenceAr": "الفجر 89:28"
+  },
+  {
+   "ayahKey": "89:29",
+   "arabicShort": "فَٱدْخُلِى فِى عِبَٰدِى",
+   "turkishShort": "Kullarımın arasına gir.",
+   "englishShort": "Enter thou among My bondmen!",
+   "reference": "Fecr 89:29",
+   "referenceEn": "Al-Fajr 89:29",
+   "referenceAr": "الفجر 89:29"
+  },
+  {
+   "ayahKey": "89:30",
+   "arabicShort": "وَٱدْخُلِى جَنَّتِى",
+   "turkishShort": "Cennetime gir.",
+   "englishShort": "Enter thou My Garden!",
+   "reference": "Fecr 89:30",
+   "referenceEn": "Al-Fajr 89:30",
+   "referenceAr": "الفجر 89:30"
+  },
+  {
+   "ayahKey": "90:10",
+   "arabicShort": "وَهَدَيْنَٰهُ ٱلنَّجْدَيْنِ",
+   "turkishShort": "Ona iki yolu gösterdik.",
+   "englishShort": "And guide him to the parting of the mountain ways?",
+   "reference": "Beled 90:10",
+   "referenceEn": "Al-Balad 90:10",
+   "referenceAr": "البلد 90:10"
+  },
+  {
+   "ayahKey": "92:12",
+   "arabicShort": "إِنَّ عَلَيْنَا لَلْهُدَىٰ",
+   "turkishShort": "Doğru yolu göstermek muhakkak bize aittir.",
+   "englishShort": "Lo! Ours it is (to give) the guidance",
+   "reference": "Leyl 92:12",
+   "referenceEn": "Al-Layl 92:12",
+   "referenceAr": "الليل 92:12"
+  },
+  {
+   "ayahKey": "93:3",
+   "arabicShort": "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ",
+   "turkishShort": "Rabbin seni bırakmadı ve darılmadı.",
+   "englishShort": "Thy Lord hath not forsaken thee nor doth He hate thee,",
+   "reference": "Duhâ 93:3",
+   "referenceEn": "Ad-Duha 93:3",
+   "referenceAr": "الضحى 93:3"
+  },
+  {
+   "ayahKey": "93:7",
+   "arabicShort": "وَوَجَدَكَ ضَآلًّۭا فَهَدَىٰ",
+   "turkishShort": "Seni yol bilmez bulup yola iletmedi mi?",
+   "englishShort": "Did He not find thee wandering and direct (thee)?",
+   "reference": "Duhâ 93:7",
+   "referenceEn": "Ad-Duha 93:7",
+   "referenceAr": "الضحى 93:7"
+  },
+  {
+   "ayahKey": "94:1",
+   "arabicShort": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ",
+   "turkishShort": "Biz senin için (mutluluğun) göğsünü açmadık mı?",
+   "englishShort": "Have We not caused thy bosom to dilate,",
+   "reference": "İnşirâh 94:1",
+   "referenceEn": "Ash-Sharh 94:1",
+   "referenceAr": "الشرح 94:1"
+  },
+  {
+   "ayahKey": "94:8",
+   "arabicShort": "وَإِلَىٰ رَبِّكَ فَٱرْغَب",
+   "turkishShort": "Ancak Rabbine yönel.",
+   "englishShort": "And strive to please thy Lord.",
+   "reference": "İnşirâh 94:8",
+   "referenceEn": "Ash-Sharh 94:8",
+   "referenceAr": "الشرح 94:8"
+  },
+  {
+   "ayahKey": "95:4",
+   "arabicShort": "لَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍۢ",
+   "turkishShort": "Biz insanı en güzel biçimde yarattık.",
+   "englishShort": "Surely We created man of the best stature",
+   "reference": "Tîn 95:4",
+   "referenceEn": "At-Tin 95:4",
+   "referenceAr": "التين 95:4"
+  },
+  {
+   "ayahKey": "96:1",
+   "arabicShort": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ",
+   "turkishShort": "Yaratan Rabbinin adıyla oku!",
+   "englishShort": "Read: In the name of thy Lord Who createth,",
+   "reference": "Alak 96:1",
+   "referenceEn": "Al-Alaq 96:1",
+   "referenceAr": "العلق 96:1"
+  },
+  {
+   "ayahKey": "96:3",
+   "arabicShort": "ٱقْرَأْ وَرَبُّكَ ٱلْأَكْرَمُ",
+   "turkishShort": "Oku! Rabbin sonsuz kerem sahibidir.",
+   "englishShort": "Read: And thy Lord is the Most Bounteous,",
+   "reference": "Alak 96:3",
+   "referenceEn": "Al-Alaq 96:3",
+   "referenceAr": "العلق 96:3"
+  },
+  {
+   "ayahKey": "96:8",
+   "arabicShort": "إِنَّ إِلَىٰ رَبِّكَ ٱلرُّجْعَىٰٓ",
+   "turkishShort": "Muhakkak ki dönüş mutlaka Rabbinedir.",
+   "englishShort": "Lo! unto thy Lord is the return.",
+   "reference": "Alak 96:8",
+   "referenceEn": "Al-Alaq 96:8",
+   "referenceAr": "العلق 96:8"
+  },
+  {
+   "ayahKey": "96:14",
+   "arabicShort": "أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ",
+   "turkishShort": "O adam, Allah'ın kendini gördüğünü hiç bilmiyor mu?",
+   "englishShort": "Is he then unaware that Allah seeth?",
+   "reference": "Alak 96:14",
+   "referenceEn": "Al-Alaq 96:14",
+   "referenceAr": "العلق 96:14"
+  },
+  {
+   "ayahKey": "96:19",
+   "arabicShort": "كَلَّا لَا تُطِعْهُ وَٱسْجُدْ وَٱقْتَرِب ۩",
+   "turkishShort": "Sakın onu dinleme de (Rabbine) secde et ve yaklaş.",
+   "englishShort": "Nay, Obey not thou him. But prostrate thyself, and draw near (unto Allah).",
+   "reference": "Alak 96:19",
+   "referenceEn": "Al-Alaq 96:19",
+   "referenceAr": "العلق 96:19"
+  },
+  {
+   "ayahKey": "97:1",
+   "arabicShort": "بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ إِنَّآ أَنزَلْنَٰهُ فِى لَيْلَةِ ٱلْقَدْرِ",
+   "turkishShort": "Biz o (Kur'ân)nu Kadir gecesinde indirdik.",
+   "englishShort": "Lo! We revealed it on the Night of Predestination.",
+   "reference": "Kadr 97:1",
+   "referenceEn": "Al-Qadr 97:1",
+   "referenceAr": "القدر 97:1"
+  },
+  {
+   "ayahKey": "106:3",
+   "arabicShort": "فَلْيَعْبُدُوا۟ رَبَّ هَٰذَا ٱلْبَيْتِ",
+   "turkishShort": "Bu Beyt (Kâbe)nin Rabbine kulluk etsinler.",
+   "englishShort": "So let them worship the Lord of this House,",
+   "reference": "Kureyş 106:3",
+   "referenceEn": "Quraysh 106:3",
+   "referenceAr": "قريش 106:3"
+  },
+  {
+   "ayahKey": "112:1",
+   "arabicShort": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+   "turkishShort": "De ki; O Allah bir tektir.",
+   "englishShort": "Say: He is Allah, the One!",
+   "reference": "İhlâs 112:1",
+   "referenceEn": "Al-Ikhlas 112:1",
+   "referenceAr": "الإخلاص 112:1"
+  }
+ ],
+ "prayers": [
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  }
+ ]
+}

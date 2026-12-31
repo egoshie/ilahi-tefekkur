@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart' show MethodChannel;
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:adhan/adhan.dart';
@@ -5,6 +7,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/liquid_glass_theme.dart';
+
+// Share local wall times only. Coordinates and account data stay outside the app group.
+Map<String, List<int>> widgetSchedule(DateTime now, PrayerTimes Function(int) schedule) {
+  final result = <String, List<int>>{};
+  for (var i = 0; i < 30; i++) {
+    final d = DateTime(now.year, now.month, now.day + i);
+    try {
+      final t = schedule(i);
+      final values = [t.fajr,t.sunrise,t.dhuhr,t.asr,t.maghrib,t.isha];
+      result[d.toIso8601String().substring(0,10).replaceAll('-', '')] =
+        [for (final time in values) time.hour * 60 + time.minute];
+    } catch (_) {
+      // No estimate for an unsupported polar date.
+    }
+  }
+  return result;
+}
+
+Future<void> syncWidget208(String operation, Object payload) async {
+  if (!Platform.isIOS) return;
+  try {
+    await const MethodChannel('com.ilahi.tefekkur/native_bridge')
+        .invokeMethod<bool>(operation, payload).timeout(const Duration(seconds: 3));
+  } catch (_) {
+    // Widget updates must never prevent the main clock from rendering.
+  }
+}
 
 enum LocationResult { updated, disabled, denied, blocked, unavailable }
 
@@ -487,6 +516,9 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
         qibla: Qibla(coords).direction
       );
       _calendar = calendar;
+      if (Platform.isIOS) {
+        unawaited(syncWidget208('widget208Times', widgetSchedule(day, schedule)));
+      }
     }
     final prayerTimes = calendar.today;
     final qibla = calendar.qibla;

@@ -2,291 +2,258 @@ import WidgetKit
 import Foundation
 import SwiftUI
 
-private var language: String {
-    UserDefaults(suiteName: "group.com.ilahi.tefekkur")?.string(forKey: "hourly_language") ?? "tr"
+// BEGIN tested widget model
+struct Verse208: Decodable {
+    let ayahKey, arabicShort, turkishShort, englishShort: String
+    let reference, referenceEn, referenceAr: String
 }
-
-private func localized(_ tr: String, _ en: String, _ ar: String) -> String {
-    switch language {
-    case "ar": return ar
-    case "en": return en
-    default: return tr
+struct Dua208: Decodable { let short, end, compact: [String] }
+struct Catalog208: Decodable { let verses: [Verse208]; let prayers: [Dua208]? }
+struct Reading208 {
+    let body, short, source, compact, original: String
+}
+enum Widget208 {
+    static func pick(_ code: String) -> Int { code == "ar" ? 2 : code == "en" ? 1 : 0 }
+    static func slot(_ hour: Int, _ offset: Int, _ count: Int) -> Int {
+        guard count > 0 else { return 0 }
+        return (hour % count + offset % count + 2 * count) % count
+    }
+    static func verse(_ v: Verse208, lang: Int) -> Reading208 {
+        let body = [v.turkishShort,v.englishShort,v.arabicShort][lang]
+        return Reading208(body: body, short: body,
+            source: [v.reference,v.referenceEn,v.referenceAr][lang],
+            compact: v.ayahKey, original: lang == 2 ? "" : v.arabicShort)
+    }
+    static func dua(_ p: Dua208, lang: Int) -> Reading208 {
+        Reading208(body: p.short[lang] + " " + p.end[lang], short: p.short[lang],
+                   source: ["Dua","Prayer","دعاء"][lang],
+                   compact: p.compact[lang], original: "")
+    }
+    static func day(_ date: Date) -> String {
+        let c = Calendar(identifier: .gregorian).dateComponents([.year,.month,.day], from: date)
+        return String(format: "%04d%02d%02d", c.year ?? 0,c.month ?? 0,c.day ?? 0)
+    }
+    static func schedule(_ data: [String:[Int]], for date: Date) -> [Int] {
+        guard let a = data[day(date)], a.count == 6, a == a.sorted(),
+              a.allSatisfy({ (0..<1440).contains($0) }) else { return [] }
+        return a
+    }
+    static func time(_ minute: Int) -> String {
+        String(format:"%02d:%02d",minute / 60,minute % 60)
     }
 }
+// END tested widget model
 
-struct HuzurVerseEntry: TimelineEntry {
+private let shared = UserDefaults(suiteName: "group.com.ilahi.tefekkur")
+private var lang: Int { Widget208.pick(shared?.string(forKey:"hourly_language") ?? "tr") }
+private func localized(_ tr:String,_ en:String,_ ar:String) -> String { [tr,en,ar][lang] }
+private enum Format208 { case short, full, prayer, times }
+private struct Entry208: TimelineEntry {
     let date: Date
-    let arabic: String
-    let turkish: String
-    let reference: String
+    var reading: Reading208? = nil
+    var times: [Int] = []
+    var next: Int? = nil
+}
+private struct Provider208: TimelineProvider {
+    let mode: Format208
+    static func catalog(_ name: String) -> Catalog208? {
+        guard let url = Bundle.main.url(forResource:name,withExtension:"json"),
+              let bytes = try? Data(contentsOf:url) else { return nil }
+        return try? JSONDecoder().decode(Catalog208.self,from:bytes)
+    }
+    static let base = catalog("hourly_verses")?.verses ?? []
+    static let more = catalog("widget208")
+    static let extended = base + (more?.verses ?? [])
+    // A compact feed contains complete ayat. Never manufacture a shorter translation.
+    static let compact = extended.filter {
+        max($0.turkishShort.count, $0.englishShort.count, $0.arabicShort.count) <= 54
+    }
+    func reading(_ date: Date, family: WidgetFamily) -> Reading208? {
+        let hour = Int(date.timeIntervalSince1970 / 3600)
+        if mode == .prayer {
+            guard let list = Self.more?.prayers, !list.isEmpty else { return nil }
+            return Widget208.dua(list[Widget208.slot(hour,0,list.count)],lang:lang)
+        }
+        if shared?.string(forKey:"hourly_source") == "pinned",
+           let arabic = shared?.string(forKey:"hourly_arabic"), !arabic.isEmpty,
+           let text = shared?.string(forKey:"hourly_translation"), !text.isEmpty,
+           let ref = shared?.string(forKey:"hourly_reference"), !ref.isEmpty {
+            let range = ref.range(of: #"[0-9]{1,3}:[0-9]{1,3}"#, options:.regularExpression)
+            let key = range.map { String(ref[$0]) } ?? localized("Ayet","Verse","آية")
+            let body = lang == 2 ? arabic : text
+            return Reading208(body:body, short:body,source:ref,compact:key,original:body == arabic ? "" : arabic)
+        }
+        let offset = shared?.integer(forKey:"hourly_manual_offset") ?? 0
+        let lock = family == .accessoryRectangular || family == .accessoryInline || family == .accessoryCircular
+        let list = lock && !Self.compact.isEmpty ? Self.compact : (mode == .short ? Self.base : Self.extended)
+        guard !list.isEmpty else { return nil }
+        var index = Widget208.slot(hour, offset, list.count)
+        if !lock && mode == .short, let order = shared?.array(forKey:"hourly_order") as? [Int],
+           order.count == list.count, list.indices.contains(order[index]) { index = order[index] }
+        return Widget208.verse(list[index],lang:lang)
+    }
+    func entry(_ date: Date, _ family: WidgetFamily) -> Entry208 {
+        if mode != .times { return Entry208(date:date,reading:reading(date,family:family)) }
+        let data = shared?.dictionary(forKey:"widget208_times") as? [String:[Int]] ?? [:]
+        let a = Widget208.schedule(data, for:date)
+        let cal = Calendar.current
+        let minute = cal.component(.hour,from:date)*60 + cal.component(.minute,from:date)
+        return Entry208(date:date,times:a,next:a.firstIndex(where: { $0 > minute }))
+    }
+    func placeholder(in context: Context) -> Entry208 { entry(Date(),context.family) }
+    func getSnapshot(in context: Context, completion: @escaping (Entry208)->Void) { completion(placeholder(in:context)) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry208>)->Void) {
+        let now = Date()
+        var dates = [now]
+        if mode == .times {
+            let cal = Calendar.current
+            let start = cal.startOfDay(for:now)
+            for day in 0...2 {
+                guard let d = cal.date(byAdding:.day,value:day,to:start) else { continue }
+                if d > now { dates.append(d) }
+                for m in entry(d,context.family).times {
+                    if let t = cal.date(bySettingHour:m/60,minute:m%60,second:0,of:d),t > now { dates.append(t) }
+                }
+            }
+        } else {
+            let start = floor(now.timeIntervalSince1970 / 3600)*3600
+            for i in 1..<24 { dates.append(Date(timeIntervalSince1970:start+Double(i)*3600)) }
+        }
+        completion(Timeline(entries:dates.sorted().map { entry($0,context.family) }, policy:.atEnd))
+    }
 }
 
-struct HuzurTimelineProvider: TimelineProvider {
-    private struct Verse: Decodable {
-        let arabicShort, turkishShort, englishShort, commentary: String
-        let reference, referenceEn, referenceAr: String
+private struct Face208: View {
+    let entry: Entry208
+    let mode: Format208
+    @Environment(\.widgetFamily) var family
+    private let gold = Color(red:0.97,green:0.83,blue:0.58)
+    private var small: Bool { family == .systemSmall }
+    private var large: Bool { family == .systemLarge }
+    private var accessory: Bool { [.accessoryInline,.accessoryRectangular,.accessoryCircular].contains(family) }
+    private var paper: some View {
+        LinearGradient(colors:[Color(red:0.113,green:0.148,blue:0.203),Color(red:0.029,green:0.046,blue:0.080)],
+                       startPoint:.topLeading,endPoint:.bottomTrailing)
     }
-    private struct Catalog: Decodable { let verses: [Verse] }
-
-    private static let verses: [Verse] = {
-        guard let url = Bundle.main.url(forResource: "hourly_verses", withExtension: "json"),
-              let bytes = try? Data(contentsOf: url),
-              let data = try? JSONDecoder().decode(Catalog.self, from: bytes)
-        else { return [] }
-        return data.verses
-    }()
-
-    private func entry(for date: Date, manualOffset: Int) -> HuzurVerseEntry {
-        if let shared = UserDefaults(suiteName: "group.com.ilahi.tefekkur"),
-           shared.string(forKey: "hourly_source") == "pinned",
-           let arabic = shared.string(forKey: "hourly_arabic"),
-           let turkish = shared.string(forKey: "hourly_translation"),
-           let reference = shared.string(forKey: "hourly_reference"),
-           !arabic.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           !turkish.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           !reference.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return HuzurVerseEntry(
-                date: date,
-                arabic: arabic,
-                turkish: turkish,
-                reference: reference
-            )
+    private func line(_ text:String,_ size:CGFloat) -> some View {
+        Text(verbatim:text).font(.system(size:size,weight:.semibold)).lineLimit(1)
+            .minimumScaleFactor(0.75).allowsTightening(true)
+    }
+    // Only offer blocks at their complete height. ViewThatFits rejects a block
+    // before SwiftUI can truncate the last line or squeeze out the source.
+    private func block(_ text:String,_ size:CGFloat) -> some View {
+        Text(verbatim:text).font(.system(size:size,weight:.medium))
+            .lineLimit(nil).fixedSize(horizontal:false,vertical:true)
+    }
+    @ViewBuilder private func reading(_ r:Reading208) -> some View {
+        switch family {
+        case .accessoryInline:
+            Text(verbatim: mode == .prayer ? r.compact : (r.short.count <= 14 ? r.short : r.compact))
+                .lineLimit(1).minimumScaleFactor(0.8)
+        case .accessoryCircular:
+            ZStack {
+                AccessoryWidgetBackground()
+                if mode == .prayer {
+                    ViewThatFits {
+                        block(r.short,10).multilineTextAlignment(.center)
+                        block(r.compact,9).multilineTextAlignment(.center)
+                    }.padding(5)
+                } else {
+                    line(r.compact,12).monospacedDigit().environment(\.layoutDirection,.leftToRight).padding(4)
+                }
+            }
+        default:
+            let size: CGFloat = accessory ? 12 : large ? 19 : small ? 15 : 16
+            VStack(alignment:.leading,spacing:accessory ? 2 : 5) {
+                ViewThatFits(in:.vertical) {
+                    if mode == .full && !r.original.isEmpty && !accessory {
+                        VStack(alignment:.leading,spacing:6) {
+                            block(r.original,size+1).frame(maxWidth:.infinity,alignment:.trailing)
+                            block(r.body,size)
+                        }
+                    }
+                    block(r.body,size)
+                    block(r.short,accessory ? 11 : 12)
+                    if !r.original.isEmpty { block(r.original,accessory ? 11 : 13) }
+                    if mode == .prayer { line(r.compact,accessory ? 11 : 13) }
+                    else { Image(systemName:"book").font(.caption2) }
+                }
+                if mode != .prayer {
+                    ViewThatFits(in:.horizontal) {
+                        Text(verbatim:r.source).font(.system(size:accessory ? 10:12,weight:.semibold)).fixedSize()
+                        line(r.compact,11)
+                    }.foregroundColor(accessory ? .primary : gold).layoutPriority(1)
+                }
+            }
+            .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.leading)
+            .padding(accessory ? 0 : small ? 2 : 5)
         }
-
-        let verses = Self.verses
-        guard !verses.isEmpty else {
-            return HuzurVerseEntry(date: date, arabic: "", turkish: "Huzur", reference: "")
-        }
-        let hourSlot = Int(date.timeIntervalSince1970 / 3600.0)
-        let slot = ((hourSlot + manualOffset) % verses.count + verses.count) % verses.count
-        let order = UserDefaults(suiteName: "group.com.ilahi.tefekkur")?.array(forKey: "hourly_order") as? [Int]
-        let index: Int
-        if let order = order, order.count == verses.count, verses.indices.contains(order[slot]) {
-            index = order[slot]
-        } else {
-            index = slot
-        }
-        let verse = verses[index]
-        return HuzurVerseEntry(
-            date: date, arabic: verse.arabicShort,
-            turkish: localized(verse.turkishShort, verse.englishShort, verse.commentary),
-            reference: localized(verse.reference, verse.referenceEn, verse.referenceAr)
-        )
     }
-
-    func placeholder(in context: Context) -> HuzurVerseEntry {
-        entry(for: Date(), manualOffset: 0)
+    private func prayerRow(_ i:Int, font:CGFloat) -> some View {
+        let names = [["İmsak","Güneş","Öğle","İkindi","Akşam","Yatsı"],
+                     ["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"],
+                     ["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"]]
+        return HStack(spacing:3) {
+            line(names[lang][i],font)
+            Spacer(minLength:1)
+            line(Widget208.time(entry.times[i]),font).monospacedDigit().environment(\.layoutDirection,.leftToRight)
+        }.foregroundColor(entry.next == i ? gold : Color.white)
     }
-
-    func getSnapshot(
-        in context: Context,
-        completion: @escaping (HuzurVerseEntry) -> Void
-    ) {
-        let now = Date()
-        let offset = UserDefaults(suiteName: "group.com.ilahi.tefekkur")?
-            .integer(forKey: "hourly_manual_offset") ?? 0
-        completion(entry(for: now, manualOffset: offset))
-    }
-
-    func getTimeline(
-        in context: Context,
-        completion: @escaping (Timeline<HuzurVerseEntry>) -> Void
-    ) {
-        let now = Date()
-        let currentHour = Date(timeIntervalSince1970: floor(now.timeIntervalSince1970 / 3600) * 3600)
-        let offset = UserDefaults(suiteName: "group.com.ilahi.tefekkur")?
-            .integer(forKey: "hourly_manual_offset") ?? 0
-
-        var entries: [HuzurVerseEntry] = []
-        entries.reserveCapacity(24)
-
-        for step in 0..<24 {
-            let date: Date
-            if step == 0 {
-                date = now
+    private var content: some View {
+        Group {
+            if mode == .times && entry.times.count == 6 {
+                GeometryReader { box in
+                    let one = box.size.width < 215 || large
+                    let rows = one ? 6 : 3
+                    let font: CGFloat = min(large ? 22.0 : (one ? 14.0 : 16.0),box.size.height / CGFloat(rows) / 1.35)
+                    HStack(spacing:14) {
+                        ForEach(0..<(one ? 1 : 2),id:\.self) { col in
+                            VStack(spacing:0) {
+                                ForEach(0..<rows,id:\.self) { row in
+                                    prayerRow(col*rows+row,font:font).frame(maxHeight:.infinity)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if let value = entry.reading {
+                reading(value).accessibilityElement(children:.ignore)
+                    .accessibilityLabel(Text(verbatim:value.body+" "+value.source))
             } else {
-                date = currentHour.addingTimeInterval(Double(step) * 3600)
+                Text(localized("Güncellemek için uygulamayı aç","Open the app to refresh","افتح التطبيق للتحديث"))
+                    .font(.caption).minimumScaleFactor(0.8)
             }
-            entries.append(entry(for: date, manualOffset: offset))
-        }
-
-        completion(Timeline(entries: entries, policy: .atEnd))
+        }.environment(\.layoutDirection,lang == 2 ? .rightToLeft : .leftToRight)
+    }
+    @ViewBuilder var body: some View {
+        if #available(iOSApplicationExtension 17.0, *) {
+            content.foregroundColor(accessory ? .primary : .white).containerBackground(for:.widget) { paper }
+        } else if accessory { content }
+        else { content.padding(small ? 10 : 14).foregroundColor(.white).background(paper) }
     }
 }
 
-extension View {
-    @ViewBuilder
-    func applyGlassBackground(_ family: WidgetFamily) -> some View {
-        if #available(iOS 17.0, *) {
-            self.containerBackground(for: .widget) {
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.02, green: 0.07, blue: 0.12),
-                        Color(red: 0.04, green: 0.15, blue: 0.20)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            }
-        } else if family == .systemSmall || family == .systemMedium || family == .systemLarge {
-            self.frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(red: 0.02, green: 0.07, blue: 0.12))
-        } else {
-            self
-        }
-    }
-}
-
-struct HuzurKisaAyetWidgetView: View {
-    var entry: HuzurTimelineProvider.Entry
-    @Environment(\.widgetFamily) var family
-
-    var body: some View {
-        Group {
-            switch family {
-            case .accessoryInline:
-                Text(entry.turkish + " • " + entry.reference)
-            case .accessoryCircular:
-                ZStack {
-                    AccessoryWidgetBackground()
-                    VStack(spacing: 1) {
-                        Text("HUZUR")
-                            .font(.system(size: 8, weight: .bold))
-                        Text(entry.reference)
-                            .font(.system(size: 8.5, weight: .semibold))
-                            .minimumScaleFactor(0.65)
-                            .multilineTextAlignment(.center)
-                    }
-                }
-            case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.turkish)
-                        .font(.system(size: 12, weight: .semibold))
-                        .lineLimit(5)
-                        .minimumScaleFactor(0.55)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("— " + entry.reference)
-                        .font(.system(size: 9.5, weight: .bold))
-                        .opacity(0.85)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            default:
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack {
-                        Text("Huzur")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundColor(Color(red: 1.0, green: 0.88, blue: 0.51))
-                        Spacer()
-                        Text(entry.reference)
-                            .font(.system(size: 9.5, weight: .bold))
-                            .foregroundColor(Color(red: 0.39, green: 1.0, blue: 0.85))
-                    }
-                    Spacer(minLength: 2)
-                    Text(entry.turkish)
-                        .font(.system(size: 12.5, weight: .semibold))
-                        .foregroundColor(.white)
-                        .lineLimit(family == .systemLarge ? 12 : 7)
-                        .minimumScaleFactor(0.50)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(10)
-            }
-        }
-        .environment(\.layoutDirection, language == "ar" ? .rightToLeft : .leftToRight)
-        .applyGlassBackground(family)
-    }
-}
-
-struct HuzurGenisAyetWidgetView: View {
-    var entry: HuzurTimelineProvider.Entry
-    @Environment(\.widgetFamily) var family
-
-    var body: some View {
-        Group {
-            switch family {
-            case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 2) {
-                    if !entry.arabic.isEmpty && entry.arabic != entry.turkish {
-                        Text(entry.arabic)
-                            .font(.system(size: 12.5, weight: .bold))
-                            .lineLimit(family == .systemLarge ? 6 : (family == .systemMedium ? 3 : 1))
-                            .minimumScaleFactor(0.50)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(entry.turkish)
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .lineLimit(5)
-                        .minimumScaleFactor(0.55)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("— " + entry.reference)
-                        .font(.system(size: 9.5, weight: .medium))
-                        .opacity(0.85)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            default:
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text(localized("Günün İlhamı", "Daily inspiration", "إلهام اليوم"))
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(Color(red: 1.0, green: 0.88, blue: 0.51))
-                        Spacer()
-                        Text(entry.reference)
-                            .font(.system(size: 10.5, weight: .bold))
-                            .foregroundColor(Color(red: 0.39, green: 1.0, blue: 0.85))
-                    }
-                    Spacer(minLength: 2)
-                    if !entry.arabic.isEmpty && entry.arabic != entry.turkish {
-                        Text(entry.arabic)
-                            .font(.system(size: family == .systemMedium ? 18 : 15, weight: .bold))
-                            .foregroundColor(Color(red: 1.0, green: 0.96, blue: 0.88))
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                            .lineLimit(family == .systemLarge ? 4 : (family == .systemMedium ? 2 : 1))
-                            .minimumScaleFactor(0.60)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(entry.turkish)
-                        .font(.system(size: family == .systemLarge ? 13 : (family == .systemMedium ? 12 : 11), weight: .semibold))
-                        .foregroundColor(.white)
-                        .lineLimit(family == .systemLarge ? 7 : (family == .systemMedium ? 4 : 2))
-                        .minimumScaleFactor(0.60)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(family == .systemMedium ? 14 : 10)
-            }
-        }
-        .environment(\.layoutDirection, language == "ar" ? .rightToLeft : .leftToRight)
-        .applyGlassBackground(family)
-    }
-}
-
-struct HuzurKisaAyetWidget: Widget {
-    let kind: String = "HuzurKisaAyetWidget"
+private struct Card208: Widget {
+    let kind:String
+    let mode:Format208
+    let title:String
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: HuzurTimelineProvider()) { entry in
-            HuzurKisaAyetWidgetView(entry: entry)
+        StaticConfiguration(kind:kind,provider:Provider208(mode:mode)) { entry in
+            Face208(entry:entry,mode:mode)
         }
-        .configurationDisplayName(localized("Huzur • Saatlik Ayet", "Huzur • Hourly verse", "حضور • آية الساعة"))
-        .description(localized("Özenle seçilmiş kısa ayetler; her saat otomatik değişir.", "Short verses that change every hour.", "آيات قصيرة تتغير كل ساعة."))
-        .supportedFamilies([.accessoryRectangular, .accessoryInline, .accessoryCircular, .systemSmall])
+        .configurationDisplayName(Text(verbatim:title))
+        .description(Text(verbatim:mode == .times ? localized("Bugünün altı vakti","Today’s six times","مواقيت اليوم") :
+            localized("Her saat yenilenir","Changes hourly","يتجدد كل ساعة")))
+        .supportedFamilies(mode == .times ? [.systemSmall,.systemMedium,.systemLarge] :
+            [.systemSmall,.systemMedium,.systemLarge,.accessoryInline,.accessoryRectangular,.accessoryCircular])
     }
 }
-
-struct HuzurGenisAyetWidget: Widget {
-    let kind: String = "HuzurGenisAyetWidget"
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: HuzurTimelineProvider()) { entry in
-            HuzurGenisAyetWidgetView(entry: entry)
-        }
-        .configurationDisplayName(localized("Huzur • Geniş İlham Kartı", "Huzur • Inspiration card", "حضور • بطاقة الإلهام"))
-        .description(localized("Arapça metin ve kısa Türkçe meal içeren geniş saatlik ayet kartı.", "An hourly verse on a large card.", "آية الساعة في بطاقة كبيرة."))
-        .supportedFamilies([.systemMedium, .systemLarge, .systemSmall, .accessoryRectangular])
-    }
-}
-
 @main
 struct HuzurWidgetBundle: WidgetBundle {
     var body: some Widget {
-        HuzurKisaAyetWidget()
-        HuzurGenisAyetWidget()
+        Card208(kind:"HuzurKisaAyetWidget",mode:.short,title:localized("Saatlik Ayet","Hourly verse","آية الساعة"))
+        Card208(kind:"HuzurGenisAyetWidget",mode:.full,title:localized("Geniş Ayet","Verse & translation","آية وترجمة"))
+        Card208(kind:"HuzurPrayer208",mode:.prayer,title:localized("Saatlik Dua","Hourly prayer","دعاء الساعة"))
+        Card208(kind:"HuzurTimes208",mode:.times,title:localized("Namaz Vakitleri","Prayer times","مواقيت الصلاة"))
     }
 }

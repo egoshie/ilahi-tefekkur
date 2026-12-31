@@ -483,6 +483,24 @@ private final class GlassSettingsStream: NSObject, FlutterStreamHandler {
                 check.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, _ in
                     DispatchQueue.main.async { result(ok) }
                 }
+            case "widget208Times", "widget208Language":
+                guard let group = UserDefaults(suiteName:"group.com.ilahi.tefekkur") else {
+                    result(false)
+                    return
+                }
+                if call.method == "widget208Times",
+                   let days = call.arguments as? [String:[Int]], days.count <= 31,
+                   days.allSatisfy({ $0.key.count == 8 && $0.value.count == 6 }) {
+                    group.set(days, forKey:"widget208_times")
+                    WidgetCenter.shared.reloadTimelines(ofKind:"HuzurTimes208")
+                } else if call.method == "widget208Language",
+                          let code = call.arguments as? String, ["tr","en","ar"].contains(code) {
+                    if group.string(forKey:"hourly_language") != code {
+                        group.set(code, forKey:"hourly_language")
+                        WidgetCenter.shared.reloadAllTimelines()
+                    }
+                } else { result(false); return }
+                result(true)
             case "enableHourlyLockScreenVerse":
                 if let args = call.arguments as? [String: Any] {
                     let ar = args["arabic"] as? String ?? ""

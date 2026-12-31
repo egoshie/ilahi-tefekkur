@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		ABB183001090000000000001 /* hourly_verses.json in Resources */ = {isa = PBXBuildFile; fileRef = ABB183001090000000000002 /* hourly_verses.json */; };
+		ABB208001090000000000001 /* widget208.json in Resources */ = {isa = PBXBuildFile; fileRef = ABB208001090000000000002 /* widget208.json */; };
 		ABB182001090000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = ABB182001090000000000002 /* InfoPlist.strings */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
@@ -66,6 +67,7 @@
 
 /* Begin PBXFileReference section */
 		ABB183001090000000000002 /* hourly_verses.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "../../assets/data/hourly_verses.json"; sourceTree = "<group>"; };
+		ABB208001090000000000002 /* widget208.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "widget208.json"; sourceTree = "<group>"; };
 		ABB182001090000000000003 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		ABB182001090000000000004 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		ABB182001090000000000005 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -185,6 +187,7 @@
 			children = (
 				FBFC5210E16A93BB92C075CC /* HuzurWidget.swift */,
 				ABB183001090000000000002 /* hourly_verses.json */,
+				ABB208001090000000000002 /* widget208.json */,
 				2A3F32ADDBC28D8ADAD62D0B /* Info.plist */,
 				0688F8630ABAC86592505A7F /* HuzurWidget.entitlements */,
 			);
@@ -313,6 +316,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				ABB183001090000000000001 /* hourly_verses.json in Resources */,
+				ABB208001090000000000001 /* widget208.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
