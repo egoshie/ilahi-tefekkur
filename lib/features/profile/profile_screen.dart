@@ -331,7 +331,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ? AppStartupService.pendingVerification &&
                 AppStartupService.auth.currentUser?.uid == user.uid
             : AppStartupService.currentUid == user.uid);
-    if (!sameSession()) return;
+    // The first prompt only explains deletion. Validate the live session
+    // after that prompt and before requesting any credential or doing work.
     FocusScope.of(context).unfocus();
     final confirmed = await showDialog<bool>(
       context: context,
