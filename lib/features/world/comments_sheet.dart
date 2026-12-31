@@ -307,7 +307,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
                             value: 'delete', child: Text(t.commentDelete))
                       else ...[
                         PopupMenuItem(
-                            enabled: false, child: Text(t.commentReport)),
+                            enabled: widget.uid == null,
+                            value: 'report',
+                            child: Text(t.commentReport)),
                         for (final reason in {
                           'spam': t.spam,
                           'inappropriate': t.inappropriateContent,

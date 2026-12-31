@@ -64,6 +64,60 @@ void main() {
       expect(can({...row, key: null}, token, 'Production'), false);
     }
   });
+  test('linked monthly does not hide an unfinished lifetime upgrade', () {
+    final now = DateTime.utc(2026, 12, 30);
+    final end = now.add(const Duration(days: 2)).millisecondsSinceEpoch;
+    const plan = 'com.ilahi.tefekkur.monthly';
+    final monthly = <Object?, Object?>{
+      'productId': plan,
+      'transactionId': '123',
+      'originalId': '123',
+      'storeEnvironment': 'Sandbox',
+      'verified': true,
+      'expiresAt': end
+    };
+    final lifetime = <Object?, Object?>{
+      'productId': 'com.ilahi.tefekkur.lifetime_access',
+      'transactionId': '321',
+      'originalId': '321',
+      'storeEnvironment': 'Sandbox',
+      'verified': true
+    };
+    final server = <String, dynamic>{
+      'uid': 'test',
+      'environment': 'Sandbox',
+      'entitlements': [
+        <String, dynamic>{
+          'uid': 'test',
+          'environment': 'Sandbox',
+          'transaction_id': '123',
+          'original_transaction_id': '123',
+          'product_id': plan,
+          'status': 'active',
+          'verified': true,
+          'is_premium': true,
+          'expires_at_ms': end
+        }
+      ]
+    };
+    const pending = PremiumServiceNotifier.missingTransactions;
+    expect(pending([monthly, lifetime], server, 'test', now), {'321'});
+    expect(pending([monthly], server, 'test', now), isEmpty);
+    for (final field in [
+      {'revoked': true},
+      {'storeEnvironment': 'Production'},
+      {'verified': false}
+    ]) {
+      expect(
+          pending([
+            monthly,
+            {...lifetime, ...field}
+          ], server, 'test', now),
+          isEmpty);
+    }
+    expect(
+        () => pending([monthly], server, 'other', now), throwsFormatException);
+  });
   for (final l in ['tr', 'en', 'ar']) {
     final t = lookupAppLocalizations(Locale(l));
     Widget app(Widget child) => MaterialApp(
@@ -141,13 +195,13 @@ void main() {
           changed: (_) {},
           login: () => opens++)));
       await tester.pumpAndSettle();
-      for (final label in [t.spam, t.blockUser]) {
+      for (final label in [t.commentReport, t.spam, t.blockUser]) {
         await tester.tap(find.byTooltip(t.reportOrBlock));
         await tester.pumpAndSettle();
         await tester.tap(find.text(label));
         await tester.pumpAndSettle();
       }
-      expect(opens, 2);
+      expect(opens, 3);
       expect(api.writes, isEmpty);
     });
   }

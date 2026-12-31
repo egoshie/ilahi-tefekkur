@@ -555,11 +555,12 @@ class HuzurApiService {
 
   // Synchronize signed transactions only. This never publishes a prayer,
   // grants device access or claims an unowned legacy transaction.
-  Future<void> syncPurchases(String uid, {String? recoveryToken,String? environment}) async {
+  Future<void> syncPurchases(String uid, {String? recoveryToken, String? environment, Set<String>? missing}) async {
     final proofs = await PremiumServiceNotifier.communityProof(uid)
         .timeout(const Duration(seconds: 20));
     final rows = recoveryToken==null ? proofs : proofs.where((r) =>
-        PremiumServiceNotifier.recoverable(r,recoveryToken,environment)).toList();
+        missing?.contains(r['transactionId']) == true &&
+        PremiumServiceNotifier.recoverable(r, recoveryToken, environment)).toList();
     if(rows.isEmpty && recoveryToken!=null) return;
     await publishWithCommunityProof(
         rows: rows,

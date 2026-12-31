@@ -1012,6 +1012,7 @@
   "commentFailed": "İşlem tamamlanamadı. Bağlantını kontrol edip tekrar dene.",
   "commentBlocked": "Şu anda bu hesapla yorum yapılamıyor. Oturumunu ve topluluk kısıtlamalarını kontrol et.",
   "commentGone": "Dua veya yorum artık erişilebilir değil.",
+  "prayerReport": "Duayı şikâyet et",
   "commentReport": "Yorumu şikâyet et",
   "commentIdentity": "Yorumda görünen ad",
   "commentRules": "Yorumlar herkese açıktır. Kişisel bilgi yazma. Şikâyette içerik özeti ve gerekçe yöneticiye e-postayla iletilebilir."

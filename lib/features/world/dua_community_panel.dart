@@ -1480,6 +1480,11 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                   },
                   itemBuilder: (_) => [
                     if (post['is_mine'] != true) ...[
+                      if (!_signedIn)
+                        PopupMenuItem(
+                          value: 'report',
+                          child: Text(context.l10n.prayerReport),
+                        ),
                       PopupMenuItem(
                         value: 'spam',
                         child: Text(context.l10n.spam),

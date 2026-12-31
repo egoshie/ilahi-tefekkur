@@ -1012,6 +1012,7 @@
   "commentFailed": "Unable to finish. Check your connection and try again.",
   "commentBlocked": "You cannot comment right now. Check your sign-in and community restrictions.",
   "commentGone": "This prayer or comment is no longer available.",
+  "prayerReport": "Report prayer",
   "commentReport": "Report comment",
   "commentIdentity": "Comment identity",
   "commentRules": "Comments are public. Do not post personal details. Reports may email an excerpt and the reason to a moderator."

@@ -806,6 +806,24 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       const {'Sandbox','Production'}.contains(environment) &&
       row['storeEnvironment']==environment;
 
+  // A linked monthly subscription may coexist with an interrupted lifetime
+  // upgrade. Only reconcile missing native transactions from this store.
+  static Set<String> missingTransactions(
+      List<Map<Object?, Object?>> rows,
+      Map<String, dynamic> ownership, String uid, DateTime now) {
+    final owned = ownedStoreRows(rows, ownership, uid, now)
+        .map((row) => row['transactionId']).toSet();
+    return {
+      for (final row in rows)
+        if (row['verified'] == true &&
+            row['storeEnvironment'] == ownership['environment'] &&
+            validAppleId(row['originalId']) && validAppleId(row['transactionId']) &&
+            !owned.contains(row['transactionId']) &&
+            storeKitEntitlement(row, now) != null)
+          row['transactionId'] as String,
+    };
+  }
+
   DateTime? _lastRepair;
   String? _lastRepairUid;
   Future<bool> retryInterruptedPurchase() async {
@@ -865,19 +883,30 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         Map<String, dynamic> ownership;
         try {
           ownership = await api.iosOwnership(uid);
-          if(!current()) return false;
-          final now=DateTime.now();
-          if(!_busy && ownedStoreRows(rows,ownership,uid,now).isEmpty &&
-              (_lastRepairUid!=uid || _lastRepair==null || now.difference(_lastRepair!)>const Duration(minutes:2))){
-            _lastRepair=now;
-            _lastRepairUid=uid;
-            final token=await api.getPremiumAccountToken(expectedUid:uid).timeout(const Duration(seconds:12));
-            if(!current()) return false;
-            if(validToken(token)){
-              await api.syncPurchases(uid,recoveryToken:token,environment:ownership['environment'] as String)
-                  .timeout(const Duration(seconds:30));
-              if(!current()) return false;
-              ownership=await api.iosOwnership(uid);
+          if (!current()) return false;
+          final now = DateTime.now();
+          final missing = missingTransactions(rows, ownership, uid, now);
+          if (!_busy && missing.isNotEmpty &&
+              (_lastRepairUid != uid || _lastRepair == null ||
+               now.difference(_lastRepair!) > const Duration(minutes: 2))) {
+            _lastRepair = now;
+            _lastRepairUid = uid;
+            try {
+              final token = await api.getPremiumAccountToken(expectedUid: uid)
+                  .timeout(const Duration(seconds: 12));
+              if (!current()) return false;
+              if (validToken(token)) {
+                await api.syncPurchases(uid, recoveryToken: token,
+                    missing: missing, environment: ownership['environment'] as String)
+                    .timeout(const Duration(seconds: 30));
+                if (!current()) return false;
+                ownership = await api.iosOwnership(uid);
+              }
+            } catch (_) {
+              // Do not lose an independently verified plan during an upgrade.
+              // No grant is ever made for an unconfirmed purchase.
+              if (!current()) return false;
+              if (ownedStoreRows(rows, ownership, uid, now).isEmpty) rethrow;
             }
           }
         } finally {
