@@ -157,8 +157,9 @@ class _LiquidGlassPaywallSheetState
         (premium.activePlanId == selectedStoreId ||
             premium.activePlanId == PremiumServiceNotifier.kLifetimeId);
 
-    final activePlanName =
-        premium.activePlanId == PremiumServiceNotifier.kMonthlyId
+    final activePlanName = premium.isDeveloper
+        ? context.l10n.developerBadge
+        : premium.activePlanId == PremiumServiceNotifier.kMonthlyId
             ? context.l10n.monthlyHuzurPlan
             : premium.activePlanId == PremiumServiceNotifier.kAnnualId
                 ? context.l10n.annualHuzurPlan
@@ -291,7 +292,9 @@ class _LiquidGlassPaywallSheetState
                                           color: CrystalInk.champagne))),
                               const SizedBox(height: 5),
                               Text(
-                                  Platform.isAndroid
+                                  premium.isDeveloper
+                                      ? t.developerBenefits
+                                      : Platform.isAndroid
                                       ? t.verifiedPlanOnThisAccount(
                                           activePlanName)
                                       : t.verifiedDevice,
@@ -310,7 +313,7 @@ class _LiquidGlassPaywallSheetState
                                           style: const TextStyle(
                                               height: 1.5,
                                               color: CrystalInk.champagne)))),
-                            if (!lifetime) ...[
+                            if (!lifetime && !premium.isDeveloper) ...[
                               heading(t.chooseYourPlan),
                               ...plans,
                               FilledButton(

@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "developerBenefits": "Your developer account includes Huzur Premium and ad-free prayer sharing. Optional pinning requires two ads.",
   "developerBadge": "Huzur developer",
   "developerBadgeMessage": "This user is a Huzur developer.",
   "iosBadgeMessage": "This user is a Huzur Premium member.",

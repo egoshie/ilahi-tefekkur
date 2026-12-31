@@ -197,6 +197,10 @@ class LastVerifiedPremium {
 }
 
 class PremiumState {
+  // Not a StoreKit product. Never serialize this short-lived session role.
+  static const developerAccess = 'ios-developer-v1';
+  bool get isDeveloper => isPremium && activePlanId == developerAccess;
+
   final bool isPremium;
   final String? accountUid;
   final bool isSandboxUnlocked;
@@ -502,7 +506,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
     }
   }
 
-  // Preserve existing callers; only native StoreKit verified transactions grant access.
+  // StoreKit ownership and developer access are validated independently.
   Future<bool> ensureStoreKitPremiumAccess() => Platform.isIOS
       ? verifyStoreKitPremium(expectedUid: AppStartupService.currentUid)
       : ensurePremiumAccess();
@@ -706,22 +710,38 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
   static bool validAppleId(Object? id) =>
       id is String && RegExp(r'^[1-9][0-9]*$').hasMatch(id);
 
-  Future<void> _grantVerifiedAccess(({String plan, DateTime until}) access,
-      PremiumMessage message, DateTime? actualExpiry) async {
+  // Only consume the authenticated, private /ios/ownership contract.
+  // In particular a public is_developer flag is never an access credential.
+  static bool developerAccessFor(Map<String, dynamic> response, String uid) {
+    final grant = response['developer_access'];
+    return uid.trim().isNotEmpty &&
+        response['uid'] == uid &&
+        const {'Production', 'Sandbox'}.contains(response['environment']) &&
+        response['entitlements'] is List &&
+        grant is Map<String, dynamic> &&
+        grant['purpose'] == PremiumState.developerAccess &&
+        grant['ad_free'] == true &&
+        grant['ttl'] is int &&
+        grant['ttl'] == 120;
+  }
+
+  void _grantDeveloper(String uid) {
+    _scheduleWindow(uid, DateTime.now().add(const Duration(seconds: 120)));
+    state = state.copyWith(
+      isPremium: true, isSandboxUnlocked: false,
+      activePlanId: PremiumState.developerAccess, isLoading: _busy,
+      isEntitlementPending: false, clearLastVerifiedPremium: true,
+    );
+  }
+
+  void _scheduleWindow(String uid, DateTime until) {
     _refresh?.cancel();
     _renew?.cancel();
     _verifiedAt = DateTime.now();
-    _validUntil = access.until;
+    _validUntil = until;
     _checkedFreeAt = null;
-    final uid = _accountUid;
-    if (uid == null) return;
-    final snapshot = LastVerifiedPremium(
-        uid: uid,
-        plan: access.plan,
-        checkedAt: _verifiedAt!,
-        expiresAt: actualExpiry);
     final generation = _accountGeneration;
-    final validity = access.until.difference(_verifiedAt!);
+    final validity = until.difference(_verifiedAt!);
     // Refresh an active session before the short validation window closes.
     // The deadline still revokes access if a network request stalls.
     if (validity >= const Duration(seconds: 110)) {
@@ -737,6 +757,18 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
       unawaited(verifyStoreKitPremium(
           expectedUid: uid, expectedGeneration: generation));
     });
+  }
+
+  Future<void> _grantVerifiedAccess(({String plan, DateTime until}) access,
+      PremiumMessage message, DateTime? actualExpiry) async {
+    final uid = _accountUid;
+    if (uid == null) return;
+    _scheduleWindow(uid, access.until);
+    final snapshot = LastVerifiedPremium(
+        uid: uid,
+        plan: access.plan,
+        checkedAt: _verifiedAt!,
+        expiresAt: actualExpiry);
     state = state.copyWith(
       isPremium: true,
       isSandboxUnlocked: false,
@@ -873,17 +905,43 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         _checkedFreeAt = DateTime.now();
         return false;
       }
+      // A developer does not need a device purchase. Reuse the same read for
+      // normal purchase matching. Never trust the feed, a username or prefs.
+      Map<String, dynamic>? snapshot;
+      final probe = HuzurApiService();
+      try {
+        await AppStartupService.ensureFirebaseReady();
+        if (!current()) return false;
+        snapshot = await probe.iosOwnership(uid);
+      } on HuzurApiException catch (error) {
+        if (!current()) return false;
+        if (error.statusCode == 401 || error.statusCode == 403) {
+          _clearAccess(clearLastVerifiedPremium: true);
+        }
+      } catch (_) {
+        if (!current()) return false;
+      } finally {
+        probe.close();
+      }
+      if (!current()) return false;
+      if (snapshot != null && developerAccessFor(snapshot, uid)) {
+        _grantDeveloper(uid);
+        return true;
+      }
+      if (state.isDeveloper) {
+        if (snapshot == null && (_validUntil?.isAfter(DateTime.now()) ?? false)) {
+          return true;
+        }
+        _clearAccess(loading: true, clearLastVerifiedPremium: true);
+      }
       final rows = await _nativeEntitlements();
       if (!current()) return false;
       final hasDevicePurchase = activeRow(rows, DateTime.now()) != null;
       if (hasDevicePurchase) {
-        await AppStartupService.ensureFirebaseReady();
-        if (!current()) return false;
+        if (snapshot == null) throw const FormatException('Ownership unavailable');
+        var ownership = snapshot;
         final api = HuzurApiService();
-        Map<String, dynamic> ownership;
         try {
-          ownership = await api.iosOwnership(uid);
-          if (!current()) return false;
           final now = DateTime.now();
           final missing = missingTransactions(rows, ownership, uid, now);
           if (!_busy && missing.isNotEmpty &&
@@ -1069,6 +1127,7 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
 
   Future<void> activatePlan(String planId,
       {String? accountToken, String? tokenOwner}) {
+    if (state.isDeveloper) return Future.value();
     final id = _mapPlanToStoreId(planId);
     if (id == null ||
         state.catalogLoading ||
@@ -1176,6 +1235,11 @@ class PremiumServiceNotifier extends StateNotifier<PremiumState> {
         try {
           final snapshot = await access.iosOwnership(uid);
           if (!current()) return;
+          if (developerAccessFor(snapshot, uid)) {
+            _grantDeveloper(uid);
+            refreshed = true;
+            return;
+          }
           if (snapshot['uid'] != uid || snapshot['entitlements'] is! List ||
               !const {'Production', 'Sandbox'}.contains(snapshot['environment'])) {
             throw const FormatException('Ownership');

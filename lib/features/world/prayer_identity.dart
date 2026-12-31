@@ -140,39 +140,6 @@ class AuthorOptions extends StatelessWidget {
   }
 }
 
-Future<void> showDeveloperInfo(BuildContext context) async {
-  if (ModalRoute.of(context)?.isCurrent == false) return;
-  FocusScope.of(context).unfocus();
-  await showModalBottomSheet<void>(
-    context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
-    backgroundColor: const Color(0xff161c26),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      side: BorderSide(color: Color(0x52ffe09a)),
-    ),
-    builder: (sheet) => SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Align(
-              alignment: AlignmentDirectional.centerEnd, child: CloseButton()),
-          const DeveloperBadge(size: 42),
-          const SizedBox(height: 16),
-          Text(sheet.l10n.developerBadgeMessage,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 17,
-                  height: 1.45,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xfffaf4e4))),
-        ]),
-      ),
-    ),
-  );
-}
-
 Future<void> showMemberInfo(BuildContext context) async {
   if (ModalRoute.of(context)?.isCurrent == false) return;
   FocusScope.of(context).unfocus();

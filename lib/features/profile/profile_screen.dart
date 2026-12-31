@@ -608,6 +608,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   if(premium.accountUid != user.uid || !premium.isPremium || premium.isEntitlementPending) {
                     return const SizedBox.shrink();
                   }
+                  if (premium.isDeveloper) {
+                    return const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: DeveloperProfileBadge(),
+                    );
+                  }
                   return Padding(padding: const EdgeInsets.only(top:10),child:
                     Wrap(crossAxisAlignment:WrapCrossAlignment.center,spacing:6,
                       children:[const SpecialBadge(), Text(context.l10n.premiumName)]));
