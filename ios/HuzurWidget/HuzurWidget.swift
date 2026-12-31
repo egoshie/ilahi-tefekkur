@@ -157,6 +157,7 @@ private struct Face208: View {
                     ViewThatFits {
                         block(r.short,10).multilineTextAlignment(.center)
                         block(r.compact,9).multilineTextAlignment(.center)
+                        line(r.source,9)
                     }.padding(5)
                 } else {
                     line(r.compact,12).monospacedDigit().environment(\.layoutDirection,.leftToRight).padding(4)
@@ -233,11 +234,11 @@ private struct Face208: View {
     }
 }
 
-private struct Card208: Widget {
+@MainActor private struct Card208 {
     let kind:String
     let mode:Format208
     let title:String
-    var body: some WidgetConfiguration {
+    var configuration: some WidgetConfiguration {
         StaticConfiguration(kind:kind,provider:Provider208(mode:mode)) { entry in
             Face208(entry:entry,mode:mode)
         }
@@ -248,12 +249,42 @@ private struct Card208: Widget {
             [.systemSmall,.systemMedium,.systemLarge,.accessoryInline,.accessoryRectangular,.accessoryCircular])
     }
 }
+// WidgetKit constructs each registered kind with init(). Keep the shared
+// configuration separate from the four independently discoverable widgets.
+struct HuzurKisaAyetWidget: Widget {
+    var body: some WidgetConfiguration {
+        Card208(kind:"HuzurKisaAyetWidget",mode:.short,
+                title:localized("Saatlik Ayet","Hourly verse","آية الساعة")).configuration
+    }
+}
+
+struct HuzurGenisAyetWidget: Widget {
+    var body: some WidgetConfiguration {
+        Card208(kind:"HuzurGenisAyetWidget",mode:.full,
+                title:localized("Geniş Ayet","Verse & translation","آية وترجمة")).configuration
+    }
+}
+
+struct HuzurPrayer208: Widget {
+    var body: some WidgetConfiguration {
+        Card208(kind:"HuzurPrayer208",mode:.prayer,
+                title:localized("Saatlik Dua","Hourly prayer","دعاء الساعة")).configuration
+    }
+}
+
+struct HuzurTimes208: Widget {
+    var body: some WidgetConfiguration {
+        Card208(kind:"HuzurTimes208",mode:.times,
+                title:localized("Namaz Vakitleri","Prayer times","مواقيت الصلاة")).configuration
+    }
+}
+
 @main
 struct HuzurWidgetBundle: WidgetBundle {
     var body: some Widget {
-        Card208(kind:"HuzurKisaAyetWidget",mode:.short,title:localized("Saatlik Ayet","Hourly verse","آية الساعة"))
-        Card208(kind:"HuzurGenisAyetWidget",mode:.full,title:localized("Geniş Ayet","Verse & translation","آية وترجمة"))
-        Card208(kind:"HuzurPrayer208",mode:.prayer,title:localized("Saatlik Dua","Hourly prayer","دعاء الساعة"))
-        Card208(kind:"HuzurTimes208",mode:.times,title:localized("Namaz Vakitleri","Prayer times","مواقيت الصلاة"))
+        HuzurKisaAyetWidget()
+        HuzurGenisAyetWidget()
+        HuzurPrayer208()
+        HuzurTimes208()
     }
 }
