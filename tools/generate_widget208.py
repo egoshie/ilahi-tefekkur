@@ -8,6 +8,11 @@ from generate_hourly_verse_catalog import ROOT, names
 # Original supplications. Each line is a self-contained prayer, not a quotation.
 # Pair the first and second petitions in different orders across hours and days.
 opening = """
+Rabbim, bize umut ver.|Lord, give us hope.|ربّ هب لنا الأمل.
+Allah’ım, beni dinle.|God, hear me.|اللهم اسمعني.
+Rabbim, yurdumu koru.|Lord, guard my home.|ربّ احفظ وطني.
+Allah’ım, gücümü artır.|God, give me strength.|اللهم زدني قوة.
+Rabbim, beni bağışla.|Lord, pardon me.|ربّ اعف عني.
 Allah’ım, kalbimi ferahlat.|God, ease my heart.|اللهم اشرح صدري.
 Rabbim, bana sabır ver.|Lord, grant me patience.|ربّ ارزقني الصبر.
 Allah’ım, evimize huzur ver.|God, bring peace to our home.|اللهم أنزل السكينة في بيتنا.
@@ -49,6 +54,11 @@ Bizi affedenlerden eyle.|Help us forgive others.|اجعلنا من العافي�
 """
 
 micro = """
+Bize umut ver|Give us hope|هب لنا الأمل
+Beni dinle|Hear me|اسمعني
+Yurdumu koru|Guard my home|احفظ وطني
+Güç ver|Strengthen me|قوّني
+Beni bağışla|Pardon me|اعف عني
 Ferahlat|Comfort me|اشرح صدري
 Sabır ver|Give patience|صبّرني
 Huzur ver|Give peace|أنزل السكينة
@@ -89,8 +99,8 @@ def build():
             reference=refs[0],referenceEn=refs[1],referenceAr=refs[2]))
     a,b = [[x.split('|') for x in lines.strip().splitlines()] for lines in (opening,closing)]
     tiny = [line.split('|') for line in micro.strip().splitlines()]
-    assert len(tiny)==len(a)==19 and len(b)==17
-    prayers = [dict(compact=tiny[i%19],short=a[i%19], end=b[i%17]) for i in range(19*17)]
+    assert len(tiny)==len(a)==24 and len(b)==17
+    prayers = [dict(compact=tiny[i%24],short=a[i%24], end=b[i%17]) for i in range(24*17)]
     for lang in range(3):
         texts = [p['short'][lang]+' '+p['end'][lang] for p in prayers]
         assert max(map(len,texts)) < 80 and len(set(texts)) == len(prayers)

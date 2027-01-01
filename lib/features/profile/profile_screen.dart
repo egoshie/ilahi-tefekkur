@@ -441,6 +441,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         AdaptiveMemory.clear(user.uid),
         ChatMemory(user.uid).clear(),
         DuaSubmission(user.uid).clear(),
+        HuzurApiService.clearCommentRetries(user.uid),
         AiPrivacyConsent.clearForAccount(user.uid),
         AccountQuestionRewards.clearForAccount(user.uid),
         LastVerifiedPremium.clearForAccount(user.uid),
@@ -453,6 +454,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           AppStartupService.currentUid == null) {
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
+    } on HuzurApiException catch (error) {
+      _message(error.apiCode=='recent_login_required' || error.statusCode==401
+          ? appText.securityVerificationRequiredTryAgain : appText.couldNotCompleteThisActionTry);
     } on FirebaseAuthException catch (error) {
       final message = error.code == 'requires-recent-login'
           ? appText.securityVerificationRequiredTryAgain

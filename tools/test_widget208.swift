@@ -27,4 +27,14 @@ for invalid in [[], [2,3], [0,0,0,0,0,1440], [1,0,2,3,4,5]] {
     precondition(Widget208.schedule([today:invalid], for:now).isEmpty)
 }
 precondition(Widget208.schedule([today:times], for:now.addingTimeInterval(172800)).isEmpty)
+let calendar = Calendar(identifier:.gregorian)
+let late = calendar.date(from: DateComponents(year:2027,month:12,day:31,hour:20,minute:30))!
+let dawn = calendar.date(from: DateComponents(year:2028,month:1,day:1,hour:0,minute:0))!
+let days = ["20271231":times, "20280101":[301,421,721,901,1141,1231]]
+precondition(Widget208.highlight(days,at:late.addingTimeInterval(-1)).next == 5)
+let after = Widget208.highlight(days,at:late)
+precondition(after.tomorrow && after.next == 0 && after.times.first == 301)
+precondition(!Widget208.highlight(days,at:dawn).tomorrow)
+precondition(Widget208.highlight(["20271231":times],at:late).next == nil)
+precondition(Widget208.highlight(days,at:dawn.addingTimeInterval(86400)).times.isEmpty)
 print("Widget208 OK",all.count,duas.count)

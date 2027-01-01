@@ -38,6 +38,19 @@ enum Widget208 {
               a.allSatisfy({ (0..<1440).contains($0) }) else { return [] }
         return a
     }
+    static func highlight(_ table: [String:[Int]], at date: Date)
+        -> (times: [Int], next: Int?, tomorrow: Bool) {
+        let calendar = Calendar(identifier: .gregorian)
+        let minute = calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
+        var times = schedule(table, for: date)
+        if let next = times.firstIndex(where: { $0 > minute }) {
+            return (times, next, false)
+        }
+        guard !times.isEmpty, let day = calendar.date(byAdding:.day, value:1, to:date),
+              let dawn = schedule(table, for:day).first else { return (times,nil,false) }
+        times[0] = dawn
+        return (times,0,true)
+    }
     static func time(_ minute: Int) -> String {
         String(format:"%02d:%02d",minute / 60,minute % 60)
     }
@@ -53,6 +66,7 @@ private struct Entry208: TimelineEntry {
     var reading: Reading208? = nil
     var times: [Int] = []
     var next: Int? = nil
+    var tomorrow = false
 }
 private struct Provider208: TimelineProvider {
     let mode: Format208
@@ -95,10 +109,11 @@ private struct Provider208: TimelineProvider {
     func entry(_ date: Date, _ family: WidgetFamily) -> Entry208 {
         if mode != .times { return Entry208(date:date,reading:reading(date,family:family)) }
         let data = shared?.dictionary(forKey:"widget208_times") as? [String:[Int]] ?? [:]
-        let a = Widget208.schedule(data, for:date)
-        let cal = Calendar.current
-        let minute = cal.component(.hour,from:date)*60 + cal.component(.minute,from:date)
-        return Entry208(date:date,times:a,next:a.firstIndex(where: { $0 > minute }))
+        guard shared?.string(forKey:"widget208_zone") == TimeZone.autoupdatingCurrent.identifier else {
+            return Entry208(date: date)
+        }
+        let result = Widget208.highlight(data, at:date)
+        return Entry208(date:date,times:result.times,next:result.next,tomorrow:result.tomorrow)
     }
     func placeholder(in context: Context) -> Entry208 { entry(Date(),context.family) }
     func getSnapshot(in context: Context, completion: @escaping (Entry208)->Void) { completion(placeholder(in:context)) }
@@ -106,7 +121,7 @@ private struct Provider208: TimelineProvider {
         let now = Date()
         var dates = [now]
         if mode == .times {
-            let cal = Calendar.current
+            let cal = Calendar(identifier:.gregorian)
             let start = cal.startOfDay(for:now)
             for day in 0...2 {
                 guard let d = cal.date(byAdding:.day,value:day,to:start) else { continue }
@@ -195,7 +210,8 @@ private struct Face208: View {
                      ["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"],
                      ["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"]]
         return HStack(spacing:3) {
-            line(names[lang][i],font)
+            let name = i == 0 && entry.tomorrow ? localized("Yarın imsak","Fajr +1","فجر الغد") : names[lang][i]
+            line(name,font)
             Spacer(minLength:1)
             line(Widget208.time(entry.times[i]),font).monospacedDigit().environment(\.layoutDirection,.leftToRight)
         }.foregroundColor(entry.next == i ? gold : Color.white)

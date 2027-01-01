@@ -89,7 +89,27 @@ class CampaignHost extends StatefulWidget {
   State<CampaignHost> createState() => _Host();
 }
 
-class _Host extends State<CampaignHost> {
+class _Host extends State<CampaignHost> with WidgetsBindingObserver {
+  Timer? retry;
+  int retries = 0;
+  void later(String? uid, int ticket) {
+    if (!mounted || ticket != session || shown || retries >= 4) return;
+    retry?.cancel();
+    retry = Timer(Duration(seconds: 2 << retries++), () {
+      if (mounted && ticket == session && !shown) unawaited(check(uid, ticket));
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || shown || subscription == null) {
+      return;
+    }
+    retry?.cancel();
+    retries = 0;
+    unawaited(check(AppStartupService.currentUid, ++session));
+  }
+
   final api = HuzurApiService();
   StreamSubscription<String?>? subscription;
   DialogRoute<bool>? opened;
@@ -109,6 +129,7 @@ class _Host extends State<CampaignHost> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(start());
     });
@@ -124,7 +145,10 @@ class _Host extends State<CampaignHost> {
           .distinct()
           .listen((uid) {
         if (!mounted) return;
+        retry?.cancel();
+        retries = 0;
         final ticket = ++session;
+        shown = false;
         final active = opened;
         if (active != null && active.isActive) {
           active.navigator?.removeRoute(active);
@@ -148,12 +172,10 @@ class _Host extends State<CampaignHost> {
       final prefs = await SharedPreferences.getInstance();
       final c =
           Campaign.next(data['items'] as List, prefs, signedIn: uid != null);
-      if (!mounted ||
-          !valid() ||
-          shown ||
-          c == null ||
-          ModalRoute.of(context)?.isCurrent != true ||
+      if (!mounted || !valid() || shown || c == null) return;
+      if (ModalRoute.of(context)?.isCurrent != true ||
           WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        later(uid, ticket);
         return;
       }
       final route = DialogRoute<bool>(
@@ -172,18 +194,22 @@ class _Host extends State<CampaignHost> {
       shown = true;
       opened = route;
       final voted = await Navigator.of(context).push(route);
-      opened = null;
+      if (opened == route) opened = null;
       if (!valid()) return;
       await prefs.setBool(c.key, true);
       if (mounted && valid() && voted == true) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
             SnackBar(content: Text(context.l10n.campaignThanks)));
       }
-    } catch (_) {/* Never interrupt the app when the service is offline. */}
+    } catch (_) {
+      if (valid()) later(uid, ticket);
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    retry?.cancel();
     session++;
     subscription?.cancel();
     api.close();
@@ -205,6 +231,7 @@ class CampaignCard extends StatefulWidget {
 class _Card extends State<CampaignCard> {
   final selected = <int>{};
   bool busy = false, failed = false, closed = false;
+  int? failureCode;
   static const gold = Color(0xFFF0D5A2);
   static const paper = Color(0xFFFAF6ED);
   Future<void> submit() async {
@@ -232,7 +259,8 @@ class _Card extends State<CampaignCard> {
         setState(() {
           busy = false;
           failed = true;
-          closed = e is HuzurApiException && e.statusCode == 410;
+          failureCode = e is HuzurApiException ? e.statusCode : null;
+          closed = const {404, 409, 410}.contains(failureCode);
         });
       }
     }
@@ -360,7 +388,14 @@ class _Card extends State<CampaignCard> {
                                                     ])))))),
                             ],
                             if (failed)
-                              Text(closed ? l.campaignClosed : l.campaignError,
+                              Text(
+                                  switch (failureCode) {
+                                    409 => l.campaignRecorded,
+                                    404 || 410 => l.campaignClosed,
+                                    401 || 403 => l.campaignAuth,
+                                    429 => l.campaignBusy,
+                                    _ => l.campaignError
+                                  },
                                   style: const TextStyle(color: gold)),
                             const SizedBox(height: 16),
                             FilledButton(

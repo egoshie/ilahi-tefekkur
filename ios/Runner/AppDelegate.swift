@@ -103,6 +103,18 @@ private final class PremiumStore {
         await tx.finish()
     }
 
+    private static func verifiedStore(_ signed: String) -> String? {
+        let parts = signed.split(separator: ".")
+        guard parts.count == 3 else { return nil }
+        var segment = String(parts[1]).replacingOccurrences(of:"-",with:"+").replacingOccurrences(of:"_",with:"/")
+        segment += String(repeating:"=", count:(4-segment.count%4)%4)
+        guard let data = Data(base64Encoded:segment),
+              let value = try? JSONSerialization.jsonObject(with:data) as? [String:Any],
+              let environment = value["environment"] as? String,
+              ["Sandbox","Production"].contains(environment) else { return nil }
+        return environment
+    }
+
     private func entitlements(proof: Bool) async throws -> Any {
         var rows: [[String: Any]] = []
         var unverified = false
@@ -138,6 +150,8 @@ private final class PremiumStore {
                           let environment = fields["environment"] as? String {
                     // iOS 15 has no typed environment property. Read only the
                     // representation of the transaction verified above.
+                    row["storeEnvironment"] = environment
+                } else if let environment = Self.verifiedStore(verification.jwsRepresentation) {
                     row["storeEnvironment"] = environment
                 }
                 if proof {
@@ -265,6 +279,9 @@ private final class RewardRequest: NSObject, UADSRewardedShowDelegate {
     private let placement = "BP_Rewarded_iOS"
     private let loading: Bool
     private let video: UADSRewardedAd?
+    var onPresentation: ((String) -> Void)?
+    private var pinToken: String?
+    private var didStart = false
     private var reply: ((String, UADSRewardedAd?) -> Void)?
     private var timeout: DispatchWorkItem?
 
@@ -314,6 +331,7 @@ private final class RewardRequest: NSObject, UADSRewardedShowDelegate {
         }
         let builder = UADSShowConfigurationBuilder().with(viewController: host)
         let config = token.map { builder.with(customRewardString: $0).build() } ?? builder.build()
+        pinToken = token
         video.show(config, delegate: self)
     }
 
@@ -332,12 +350,17 @@ private final class RewardRequest: NSObject, UADSRewardedShowDelegate {
         finish(finishState == .completed ? "earned" : "skipped")
     }
     func showDidFail(_ unityAd: UADSRewardedAd, error: UnityAdsError) {
+        if didStart && pinToken != nil { finish("startedFailure"); return }
         finish("error_\(error.code)")
     }
     // A reward notification alone is not a completed video. Only the
     // terminal completed state above may issue the single Flutter credit.
     func showDidReceiveReward(_ unityAd: UADSRewardedAd) {}
-    func showDidStart(_ unityAd: UADSRewardedAd) {}
+    func showDidStart(_ unityAd: UADSRewardedAd) {
+        guard !loading, let video = video, unityAd === video, !didStart else { return }
+        didStart = true
+        if let token = pinToken { onPresentation?(token) }
+    }
     func showDidClick(_ unityAd: UADSRewardedAd) {}
 }
 
@@ -461,6 +484,7 @@ private final class GlassSettingsStream: NSObject, FlutterStreamHandler {
             .setStreamHandler(GlassSettingsStream())
         FlutterEventChannel(name: "huzur/heading", binaryMessenger: engineBridge.applicationRegistrar.messenger())
             .setStreamHandler(HuzurHeadingStream())
+        let pinEvents = FlutterMethodChannel(name: "com.ilahi.tefekkur/pin_presentation", binaryMessenger: engineBridge.applicationRegistrar.messenger())
         let bridgeChannel = FlutterMethodChannel(name: "com.ilahi.tefekkur/native_bridge", binaryMessenger: engineBridge.applicationRegistrar.messenger())
         self.nativeBridgeChannel = bridgeChannel
         premiumStore = PremiumStore(channel: bridgeChannel)
@@ -492,6 +516,7 @@ private final class GlassSettingsStream: NSObject, FlutterStreamHandler {
                    let days = call.arguments as? [String:[Int]], days.count <= 31,
                    days.allSatisfy({ $0.key.count == 8 && $0.value.count == 6 }) {
                     group.set(days, forKey:"widget208_times")
+                    group.set(TimeZone.autoupdatingCurrent.identifier, forKey:"widget208_zone")
                     WidgetCenter.shared.reloadTimelines(ofKind:"HuzurTimes208")
                 } else if call.method == "widget208Language",
                           let code = call.arguments as? String, ["tr","en","ar"].contains(code) {
@@ -602,6 +627,9 @@ private final class GlassSettingsStream: NSObject, FlutterStreamHandler {
                     }
                     result(value)
                 }
+                request.onPresentation = { token in
+                    DispatchQueue.main.async { pinEvents.invokeMethod("started", arguments: token) }
+                }
                 self.rewardRequest = request
                 request.run(call.arguments, pinRequest: call.method == "showRewardedPin")
             case "reportRewarded":
@@ -698,10 +726,19 @@ private final class GlassSettingsStream: NSObject, FlutterStreamHandler {
         if #available(iOS 10.0, *) { UNUserNotificationCenter.current().delegate = self }
         if #available(iOS 14.0, *) {
 #if canImport(WidgetKit)
-WidgetCenter.shared.reloadAllTimelines()
+        for name in [UIApplication.significantTimeChangeNotification,
+                     NSNotification.Name.NSSystemTimeZoneDidChange, NSNotification.Name.NSCalendarDayChanged] {
+            NotificationCenter.default.addObserver(self, selector: #selector(refreshWidgetClock(_:)), name:name, object:nil)
+        }
+        WidgetCenter.shared.reloadAllTimelines()
 #endif
-}
+        }
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+    @objc private func refreshWidgetClock(_ note: Notification) {
+#if canImport(WidgetKit)
+        WidgetCenter.shared.reloadTimelines(ofKind: "HuzurTimes208")
+#endif
     }
     // audio_session / just_audio own AVAudioSession activation and interruptions.
     // Updating metadata must not resume audio during a call or on launch.

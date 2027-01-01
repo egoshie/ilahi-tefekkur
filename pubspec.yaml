@@ -12,6 +12,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^2.5.1
   http: ^1.6.0
+  crypto: ^3.0.8
   html: ^0.15.6
   sqflite: ^2.3.3+1
   path: ^1.9.0

@@ -102,6 +102,19 @@ void main() {
         ], prefs, signedIn: true),
         isNotNull);
   });
+  testWidgets('lost vote receipt never prompts a second vote', (t) async {
+    await present(
+        t,
+        poll,
+        (_) async =>
+            throw const HuzurApiException('recorded', statusCode: 409));
+    await t.tap(find.text('A'));
+    await t.pump();
+    await t.tap(find.text('Oyumu gönder'));
+    await t.pumpAndSettle();
+    expect(find.text('Oyun zaten kaydedildi.'), findsOneWidget);
+    expect(t.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+  });
   for (final many in [false, true]) {
     testWidgets('explicit vote multiple=$many, double tap and dispose',
         (t) async {

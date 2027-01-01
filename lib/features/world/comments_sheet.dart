@@ -132,6 +132,12 @@ class _CommentsSheetState extends State<_Thread> {
       cursors[root] = result['next'] as String?;
     } catch (e) {
       if (current()) {
+        if (cursors[root] != null &&
+            e is HuzurApiException &&
+            (e.statusCode == 404 || e.statusCode == 410)) {
+          cursors.remove(root);
+          pages.remove(root);
+        }
         failures.add(root);
         message = reason(e);
       }
@@ -269,7 +275,7 @@ class _CommentsSheetState extends State<_Thread> {
       if (!valid) return;
       replying = null;
       if (action == 'report') message = t.reportReceived;
-      sheet.changed(action == 'block' ? data['public_id'] as String? : null);
+      sheet.changed(action == 'block' ? 'refresh' : null);
       if (action == 'block' && data['post_blocked'] == true) {
         if (mounted && ModalRoute.of(context)?.isCurrent == true) {
           Navigator.pop(context);
@@ -346,6 +352,7 @@ class _CommentsSheetState extends State<_Thread> {
     final t = context.l10n;
     final id = item['id'] as String;
     final root = item['parent_comment_id'] == null;
+    final deleted = item['deleted'] == true;
     final n = item['reply_count'] as int? ?? 0;
     final mention = publicHandle(item['reply_username']) ??
         safePrayerMask(item['reply_mask']);
@@ -355,67 +362,76 @@ class _CommentsSheetState extends State<_Thread> {
             EdgeInsetsDirectional.only(start: root ? 0 : 22, top: 8, bottom: 4),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(
-                child: PrayerAuthor(
-                    post: item,
-                    mask: safePrayerMask(item['author_mask']),
-                    comment: true)),
-            PopupMenuButton<String>(
-                tooltip:
-                    item['is_mine'] == true ? t.commentDelete : t.reportOrBlock,
-                enabled: !writing,
-                onSelected: (v) => action(item, v),
-                itemBuilder: (_) => [
-                      if (item['is_mine'] == true)
-                        PopupMenuItem(
-                            value: 'delete', child: Text(t.commentDelete))
-                      else ...[
-                        PopupMenuItem(
-                            enabled: sheet.uid == null,
-                            value: 'report',
-                            child: Text(t.commentReport)),
-                        for (final reason in {
-                          'spam': t.spam,
-                          'inappropriate': t.inappropriateContent,
-                          'personal_information': t.personalInformation,
-                          'harassment': t.harassmentOrTargeting,
-                          'other': t.otherLabel
-                        }.entries)
+          if (deleted)
+            Text(t.commentDeleted,
+                style: const TextStyle(
+                    fontStyle: FontStyle.italic, color: Color(0xffc3c1be)))
+          else ...[
+            Row(children: [
+              Expanded(
+                  child: PrayerAuthor(
+                      post: item,
+                      mask: safePrayerMask(item['author_mask']),
+                      comment: true)),
+              PopupMenuButton<String>(
+                  tooltip: item['is_mine'] == true
+                      ? t.commentDelete
+                      : t.reportOrBlock,
+                  enabled: !writing,
+                  onSelected: (v) => action(item, v),
+                  itemBuilder: (_) => [
+                        if (item['is_mine'] == true)
                           PopupMenuItem(
-                              value: reason.key, child: Text(reason.value)),
-                        PopupMenuItem(value: 'block', child: Text(t.blockUser))
-                      ]
-                    ])
-          ]),
-          Text.rich(
-              TextSpan(children: [
-                if (!root && mention != null)
-                  TextSpan(
-                      text: '\u2068$mention\u2069  ',
-                      style: const TextStyle(
-                          color: gold, fontWeight: FontWeight.w500)),
-                TextSpan(text: item['body'] as String)
-              ]),
-              style: const TextStyle(
-                  color: Color(0xfff8f4ee), fontSize: 16, height: 1.45)),
+                              value: 'delete', child: Text(t.commentDelete))
+                        else ...[
+                          PopupMenuItem(
+                              enabled: sheet.uid == null,
+                              value: 'report',
+                              child: Text(t.commentReport)),
+                          for (final reason in {
+                            'spam': t.spam,
+                            'inappropriate': t.inappropriateContent,
+                            'personal_information': t.personalInformation,
+                            'harassment': t.harassmentOrTargeting,
+                            'other': t.otherLabel
+                          }.entries)
+                            PopupMenuItem(
+                                value: reason.key, child: Text(reason.value)),
+                          PopupMenuItem(
+                              value: 'block', child: Text(t.blockUser))
+                        ]
+                      ])
+            ]),
+            Text.rich(
+                TextSpan(children: [
+                  if (!root && mention != null)
+                    TextSpan(
+                        text: '\u2068$mention\u2069  ',
+                        style: const TextStyle(
+                            color: gold, fontWeight: FontWeight.w500)),
+                  TextSpan(text: item['body'] as String)
+                ]),
+                style: const TextStyle(
+                    color: Color(0xfff8f4ee), fontSize: 16, height: 1.45)),
+          ],
           Wrap(spacing: 6, children: [
-            TextButton(
-                onPressed: writing
-                    ? null
-                    : () {
-                        if (!valid || writing) return;
-                        if (sheet.uid == null) {
-                          sheet.login();
-                          return;
-                        }
-                        setState(() {
-                          replying = item;
-                          message = null;
-                        });
-                        focus.requestFocus();
-                      },
-                child: Text(t.commentReply)),
+            if (!deleted)
+              TextButton(
+                  onPressed: writing
+                      ? null
+                      : () {
+                          if (!valid || writing) return;
+                          if (sheet.uid == null) {
+                            sheet.login();
+                            return;
+                          }
+                          setState(() {
+                            replying = item;
+                            message = null;
+                          });
+                          focus.requestFocus();
+                        },
+                  child: Text(t.commentReply)),
             if (root && n > 0)
               TextButton(
                   onPressed: writing

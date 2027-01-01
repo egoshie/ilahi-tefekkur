@@ -6,6 +6,9 @@ import 'package:flutter/foundation.dart'
     show protected, defaultTargetPlatform, TargetPlatform;
 import "package:http/http.dart" as http;
 
+import 'package:crypto/crypto.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'app_startup_service.dart';
 import 'dua_submission.dart';
 import 'pricing_and_premium_service.dart';
@@ -372,9 +375,14 @@ class HuzurApiService {
   Future<Map<String, dynamic>> issueDuaPinAd(
           String intent, String uid, int step) =>
       _duaAuthenticatedPost(
-        '/v1/dua/pins/${Uri.encodeComponent(intent)}/ad?step=$step',
+        '/v1/dua/pins/${Uri.encodeComponent(intent)}/ad?step=$step&deferred=true',
         expectedUid: uid,
       );
+
+  Future<void> pinPresentation(String intent, String uid, String sid, bool started) async {
+    await _duaAuthenticatedPost('/v1/dua/pins/${Uri.encodeComponent(intent)}/presentation',
+        expectedUid:uid,body:{'sid':sid,'started':started});
+  }
 
   Future<Map<String, dynamic>> getDuaPosts({int limit = 30}) async {
     final user = AppStartupService.currentUid == null ? null : AppStartupService.auth.currentUser;
@@ -857,10 +865,48 @@ class HuzurApiService {
     return value;
   }
 
-  Future<Map<String,dynamic>> writeComment(String post,String uid,String body,String operation,{String? target,String? preview}) =>
-    _duaAuthenticatedPost('/v1/dua/posts/${_commentId(post)}/comments',expectedUid:uid,operationId:operation,body:{
+  static String _retryPrefix(String uid) => 'comment.retry.${sha256.convert(utf8.encode(uid))}.';
+
+  static Future<void> clearCommentRetries(String uid) async {
+    final prefs=await SharedPreferences.getInstance();
+    for(final k in prefs.getKeys().where((key)=>key.startsWith(_retryPrefix(uid)))) {
+      await prefs.remove(k);
+    }
+  }
+
+  /// Only a digest and a random operation ID survive an uncertain delivery.
+  /// The server retains its operation record longer than this cache.
+  static Future<String> commentAttempt(String uid, List<String?> intent,String proposed) async {
+    final prefs=await SharedPreferences.getInstance();
+    final now=DateTime.now().millisecondsSinceEpoch;
+    final prefix=_retryPrefix(uid);
+    final key=prefix+sha256.convert(utf8.encode(jsonEncode([uid,...intent]))).toString();
+    for(final k in prefs.getKeys().where((k)=>k.startsWith(prefix))){
+      final row=prefs.getStringList(k);
+      final stamp=row==null||row.length!=2?null:int.tryParse(row.first);
+      if(stamp==null || now-stamp>const Duration(hours:24).inMilliseconds){
+        await prefs.remove(k);
+      }else if(k==key){
+        return row!.last;
+      }
+    }
+    if(!await prefs.setStringList(key,[now.toString(),proposed])) throw StateError('Retry storage');
+    return proposed;
+  }
+
+  Future<Map<String,dynamic>> writeComment(String post,String uid,String body,String operation,{String? target,String? preview}) async {
+    final intent=[post,body,target,preview];
+    final op=await commentAttempt(uid,intent,operation);
+    final result=await _duaAuthenticatedPost('/v1/dua/posts/${_commentId(post)}/comments',expectedUid:uid,operationId:op,body:{
         'body':body, if(target!=null)'reply_to':_commentId(target), if(preview!=null)'preview':preview,
     });
+    if(result['created']==true && result['id'] is String){
+      final prefs=await SharedPreferences.getInstance();
+      final key=_retryPrefix(uid)+sha256.convert(utf8.encode(jsonEncode([uid,...intent]))).toString();
+      if(prefs.getStringList(key)?.last==op) await prefs.remove(key);
+    }
+    return result;
+  }
 
   Future<Map<String,dynamic>> moderateComment(String id,String uid,String action,{String? reason}){
     if(!const {'report','block','delete'}.contains(action)) throw const FormatException();
@@ -914,12 +960,8 @@ class HuzurApiService {
     return decoded;
   }
 
-  Future<Map<String, dynamic>> blockDuaUser(String publicId, {required String expectedUid}) {
-    return _duaAuthenticatedPost(
-      "/v1/dua/users/${Uri.encodeComponent(publicId)}/block",
-      expectedUid: expectedUid,
-    );
-  }
+  Future<Map<String, dynamic>> blockDuaUser(String post, {required String expectedUid}) =>
+      _duaAuthenticatedPost('/v1/dua/posts/${_commentId(post)}/block',expectedUid:expectedUid);
 
   Future<Map<String, dynamic>> unblockDuaUser(String publicId, {required String expectedUid}) async {
     final headers = await _accountHeaders(expectedUid: expectedUid);
@@ -944,7 +986,7 @@ class HuzurApiService {
 
   Future<Map<String, dynamic>> deleteMyAccount(
       {required String expectedUid}) async {
-    final headers = await _accountHeaders(expectedUid: expectedUid);
+    final headers = await _accountHeaders(expectedUid: expectedUid, fresh:true);
     final response = await _client
         .delete(_validatedBaseUri().resolve("/v1/me"), headers: headers)
         .timeout(const Duration(seconds: 30));

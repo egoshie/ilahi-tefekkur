@@ -155,6 +155,7 @@ class QuranRewardedAdService {
     required bool Function() stillEligible,
     bool Function()? readyToPresent,
     Future<String> Function()? reservePin,
+    Future<void> Function(String sid,bool started)? pinPresentation,
   }) async {
     const unavailable = RewardedAdOutcome(RewardedAdResult.unavailable);
     const disabled = RewardedAdOutcome(RewardedAdResult.disabled);
@@ -173,6 +174,19 @@ class QuranRewardedAdService {
 
     _busy = true;
     var stage = 'init';
+    const events = MethodChannel('com.ilahi.tefekkur/pin_presentation');
+    String? pending;
+    bool handedOff=false, started=false;
+    Future<void> record(bool value) async {
+      final sid=pending;
+      if (sid==null || pinPresentation==null || (!value && started)) return;
+      if(value) started=true;
+      try {
+        await pinPresentation(sid,value).timeout(const Duration(seconds:5));
+      } catch (_) {
+        // The signed provider callback can also commit a start. Never mint a reward.
+      }
+    }
     try {
       if (!await adsAllowed()) return disabled;
       if (!await readyForAd() || !eligible()) return unavailable;
@@ -204,6 +218,7 @@ class QuranRewardedAdService {
 
       if (!await readyForAd() || !eligible()) return unavailable;
       final pinRewardToken = await reservePin?.call();
+      pending=pinRewardToken;
       if (reservePin != null &&
           (pinRewardToken == null ||
               !RegExp(r'^[a-f0-9]{48}$').hasMatch(pinRewardToken) ||
@@ -212,7 +227,13 @@ class QuranRewardedAdService {
               !eligible())) {
         return unavailable;
       }
+      if(pinPresentation!=null && pinRewardToken!=null){
+        events.setMethodCallHandler((call) async {
+          if(call.method=='started' && call.arguments==pinRewardToken) await record(true);
+        });
+      }
       stage = 'show';
+      handedOff=true;
       final shown = await (pinRewardToken == null
               ? _bridge.invokeMethod<String>('showRewarded', activePlacementId)
               : _bridge.invokeMethod<String>('showRewardedPin', {
@@ -220,6 +241,13 @@ class QuranRewardedAdService {
                   'token': pinRewardToken,
                 }))
           .timeout(const Duration(minutes: 3, seconds: 2));
+      if(pinPresentation!=null){
+        if(shown=='earned'||shown=='skipped'||shown=='startedFailure'||started){
+          await record(true);
+        }else if(shown!='timeout'){
+          await record(false);
+        }
+      }
       if (!await adsAllowed()) return disabled;
       if (!eligible()) return unavailable;
       // A pending catalog/entitlements refresh must not discard a completed
@@ -235,6 +263,10 @@ class QuranRewardedAdService {
       debugPrint('Unity rewarded video: ${error.runtimeType}');
       return RewardedAdOutcome.failed('$stage.failed');
     } finally {
+      if(pinPresentation!=null) {
+        events.setMethodCallHandler(null);
+        if(!handedOff) await record(false);
+      }
       _busy = false;
     }
   }

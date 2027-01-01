@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilahi_tefekkur/core/services/huzur_api_service.dart';
 import 'package:ilahi_tefekkur/core/services/pricing_and_premium_service.dart';
@@ -8,6 +9,7 @@ import 'package:ilahi_tefekkur/features/world/prayer_identity.dart';
 import 'package:ilahi_tefekkur/l10n/language.dart';
 
 class _API extends HuzurApiService {
+  bool deleted = false;
   final writes = <String>[];
   @override
   Future<Map<String, dynamic>> comments(String post, String? uid,
@@ -17,6 +19,7 @@ class _API extends HuzurApiService {
           if (parent == null)
             {
               'id': 'root',
+              'deleted': deleted,
               'author_username': 'gold_user',
               'is_premium': true,
               'body': 'Hello',
@@ -47,6 +50,25 @@ class _API extends HuzurApiService {
 }
 
 void main() {
+  test('uncertain comment retries survive sheet close and are account scoped',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    const retry = HuzurApiService.commentAttempt;
+    const intent = ['post', 'private body', null, null];
+    expect(await retry('first', intent, 'op1'), 'op1');
+    expect(await retry('first', intent, 'other'), 'op1');
+    expect(await retry('second', intent, 'op2'), 'op2');
+    expect(await retry('first', [...intent, 'parent'], 'op3'), 'op3');
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+        prefs
+            .getKeys()
+            .any((k) => k.contains('private body') || k.contains('first')),
+        false);
+    await HuzurApiService.clearCommentRetries('first');
+    expect(await retry('first', intent, 'new'), 'new');
+    expect(await retry('second', intent, 'another'), 'op2');
+  });
   test('Recovery needs verified same account and environment', () {
     const token = 'abcdef12-1234-1234-1234-123456789abc';
     final row = {
@@ -144,6 +166,26 @@ void main() {
       expect(tester.widget<Text>(find.text('@plain')).style?.color,
           isNot(const Color(0xffe5b84b)));
       expect(find.text(t.prayerAuthorAnonymous), findsOneWidget);
+    });
+    testWidgets('deleted thread preserves replies but no identity $l',
+        (tester) async {
+      final api = _API()..deleted = true;
+      addTearDown(api.close);
+      await tester.pumpWidget(app(CommentsSheet(
+          api: api,
+          post: 'p',
+          uid: 'one',
+          current: () => true,
+          changed: (_) {},
+          login: () {})));
+      await tester.pumpAndSettle();
+      expect(find.text(t.commentDeleted), findsOneWidget);
+      expect(find.text('@gold_user'), findsNothing);
+      expect(find.text(t.commentReply), findsNothing);
+      await tester.tap(find.textContaining(t.commentReplies));
+      await tester.pumpAndSettle();
+      expect(
+          find.textContaining('A reply', findRichText: true), findsOneWidget);
     });
     testWidgets(
         '208 $l thread, cancel reply, keyboard, failed retry keeps operation',

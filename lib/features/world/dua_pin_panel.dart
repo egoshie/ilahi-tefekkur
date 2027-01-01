@@ -248,6 +248,12 @@ class _DuaPinPanelState extends ConsumerState<DuaPinPanel>
               _visible &&
               WidgetsBinding.instance.lifecycleState ==
                   AppLifecycleState.resumed,
+          pinPresentation: (sid,started) async {
+            if(AppStartupService.currentUid!=uid) return;
+            final client=HuzurApiService();
+            try {await client.pinPresentation(previous.id,uid,sid,started);}
+            finally {client.close();}
+          },
           reservePin: () async {
             await _check(uid);
             if (!_visible ||

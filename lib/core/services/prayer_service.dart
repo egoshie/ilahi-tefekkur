@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter/services.dart' show MethodChannel;
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
@@ -196,6 +197,7 @@ final prayerEngineProvider =
 
 class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
   Timer? _ticker;
+  AppLifecycleListener? _clock;
   CityPreset _city = kGlobalCityPresets.first;
   CalculationMethodChoice _method = CalculationMethodChoice.diyanet;
   String _maqam = "Hicaz Makamı";
@@ -211,6 +213,7 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
     CalculationMethodChoice method,
     DateTime day,
     Duration offset,
+    String zone,
     PrayerTimes today,
     DateTime nextFajr,
     DateTime previousIsha,
@@ -225,6 +228,13 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
           30,
           null,
         )) {
+    if (Platform.isIOS) {
+      _clock = AppLifecycleListener(onResume: () {
+        // Refresh even on travel to a different zone with the same current offset.
+        _calendar = null;
+        if (mounted) _startTicker();
+      });
+    }
     _startTicker();
     _restoreSavedCity();
   }
@@ -498,6 +508,7 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
         calendar.city != city ||
         calendar.method != method ||
         calendar.day != day ||
+        calendar.zone != now.timeZoneName ||
         calendar.offset != now.timeZoneOffset) {
       final coords = Coordinates(city.latitude, city.longitude);
       PrayerTimes schedule(int offset) => PrayerTimes(
@@ -510,6 +521,7 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
         method: method,
         day: day,
         offset: now.timeZoneOffset,
+        zone: now.timeZoneName,
         today: today,
         nextFajr: schedule(1).fajr,
         previousIsha: schedule(-1).isha,
@@ -590,6 +602,7 @@ class PrayerEngineNotifier extends StateNotifier<PrayerEngineState> {
 
   @override
   void dispose() {
+    _clock?.dispose();
     _ticker?.cancel();
     super.dispose();
   }

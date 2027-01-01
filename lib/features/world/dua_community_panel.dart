@@ -95,10 +95,10 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
           _commentsRoute=ModalRoute.of<void>(ctx);
           return CommentsSheet(api:_api,post:post,uid:owner,current:current,login:_openSignIn,changed:(blocked){
             if(!current()) return;
-            if(blocked!=null) {setState((){
-              _posts.removeWhere((p)=>p['author_public_id']==blocked);
-              _pinned.removeWhere((p)=>p['author_public_id']==blocked);
-            });}
+            if(blocked!=null) {
+              // Do not retain any unfiltered content while the new feed loads.
+              setState(() { _posts.clear(); _pinned.clear(); _loading=true; });
+            }
             unawaited(_loadPosts(background:true));
           });
         });
@@ -983,6 +983,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     try {
       await _api.blockDuaUser(publicId, expectedUid: uid);
       if (!_sameOwner(uid, epoch)) return;
+      setState(() { _posts.clear(); _pinned.clear(); });
       _message(appText.userBlocked);
       await _loadPosts();
     } catch (error) {
@@ -1492,10 +1493,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                   onSelected: (action) {
                     if (!_signedIn) { _openSignIn(); return; }
                     if (action == 'block') {
-                      final publicId = post['author_public_id']?.toString();
-                      if (publicId != null && publicId.isNotEmpty) {
-                        _blockUser(publicId);
-                      }
+                      _blockUser(id);
                     } else if (action == 'pin') {
                       _pinPost(id);
                     } else if (action == 'delete') {
@@ -1532,8 +1530,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
                         child: Text(context.l10n.otherLabel),
                       ),
                     ],
-                    if (post['is_mine'] != true &&
-                        post['author_public_id'] != null)
+                    if (post['is_mine'] != true)
                       PopupMenuItem(
                         value: 'block',
                         child: Text(context.l10n.blockUser),

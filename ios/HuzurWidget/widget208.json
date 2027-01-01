@@ -2201,303 +2201,14 @@
  "prayers": [
   {
    "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
    ],
    "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
    ],
    "end": [
     "Bizi merhametli kıl.",
@@ -2507,303 +2218,14 @@
   },
   {
    "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
    ],
    "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
-   ],
-   "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
    ],
    "end": [
     "Sevdiklerimize afiyet ver.",
@@ -2813,303 +2235,14 @@
   },
   {
    "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
    ],
    "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
-   ],
-   "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
    ],
    "end": [
     "Bizi şükredenlerden eyle.",
@@ -3119,303 +2252,14 @@
   },
   {
    "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
    ],
    "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
-   ],
-   "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
    ],
    "end": [
     "Günümüzü hayırlı kıl.",
@@ -3425,2326 +2269,14 @@
   },
   {
    "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
    ],
    "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
-   ],
-   "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
-   ],
-   "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
-   ],
-   "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
-   ],
-   "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
-   ],
-   "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
-   ],
-   "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
-   ],
-   "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
-   ],
-   "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
-   ],
-   "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
-   ],
-   "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
-   ],
-   "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
    ],
    "end": [
     "Bize güzel ahlak nasip et.",
@@ -6077,6 +2609,3763 @@
   },
   {
    "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
     "Ferahlat",
     "Comfort me",
     "اشرح صدري"
@@ -6400,14 +6689,14 @@
   },
   {
    "compact": [
-    "Ferahlat",
-    "Comfort me",
-    "اشرح صدري"
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
    ],
    "short": [
-    "Allah’ım, kalbimi ferahlat.",
-    "God, ease my heart.",
-    "اللهم اشرح صدري."
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
    ],
    "end": [
     "Bize hayırlı kapılar aç.",
@@ -6417,14 +6706,14 @@
   },
   {
    "compact": [
-    "Sabır ver",
-    "Give patience",
-    "صبّرني"
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
    ],
    "short": [
-    "Rabbim, bana sabır ver.",
-    "Lord, grant me patience.",
-    "ربّ ارزقني الصبر."
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
    ],
    "end": [
     "Hatalarımızı düzeltmeyi nasip et.",
@@ -6434,14 +6723,14 @@
   },
   {
    "compact": [
-    "Huzur ver",
-    "Give peace",
-    "أنزل السكينة"
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
    ],
    "short": [
-    "Allah’ım, evimize huzur ver.",
-    "God, bring peace to our home.",
-    "اللهم أنزل السكينة في بيتنا."
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
    ],
    "end": [
     "Sözümüze nezaket kat.",
@@ -6451,14 +6740,14 @@
   },
   {
    "compact": [
-    "Yol göster",
-    "Guide us",
-    "اهدنا"
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
    ],
    "short": [
-    "Rabbim, bizi iyiliğe yönelt.",
-    "Lord, guide us to goodness.",
-    "ربّ اهدنا إلى الخير."
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
    ],
    "end": [
     "Bizi kötülükten koru.",
@@ -6468,257 +6757,19 @@
   },
   {
    "compact": [
-    "Şifa ver",
-    "Heal the sick",
-    "اشف مرضانا"
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
    ],
    "short": [
-    "Allah’ım, hastalara şifa ver.",
-    "God, heal those who are ill.",
-    "اللهم اشف المرضى."
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
    ],
    "end": [
     "Zor günlerde bize güç ver.",
     "Give us strength in hard times.",
     "قوّنا عند الشدائد."
-   ]
-  },
-  {
-   "compact": [
-    "Kabul et",
-    "Hear us",
-    "تقبّل منا"
-   ],
-   "short": [
-    "Rabbim, dualarımızı kabul et.",
-    "Lord, accept our prayers.",
-    "ربّ تقبّل دعاءنا."
-   ],
-   "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
-   ]
-  },
-  {
-   "compact": [
-    "Işık ver",
-    "Light my way",
-    "أنر دربي"
-   ],
-   "short": [
-    "Allah’ım, yolumu aydınlat.",
-    "God, light my path.",
-    "اللهم أنر دربي."
-   ],
-   "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
-   ]
-  },
-  {
-   "compact": [
-    "Bizi affet",
-    "Forgive us",
-    "اغفر لنا"
-   ],
-   "short": [
-    "Rabbim, bizi affet.",
-    "Lord, forgive us.",
-    "ربّ اغفر لنا."
-   ],
-   "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
-   ]
-  },
-  {
-   "compact": [
-    "Bereket ver",
-    "Bless us",
-    "بارك لنا"
-   ],
-   "short": [
-    "Allah’ım, rızkımıza bereket ver.",
-    "God, bless our sustenance.",
-    "اللهم بارك في رزقنا."
-   ],
-   "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
-   ]
-  },
-  {
-   "compact": [
-    "İlmimi artır",
-    "Teach me",
-    "زدني علمًا"
-   ],
-   "short": [
-    "Rabbim, ilmimi artır.",
-    "Lord, increase my knowledge.",
-    "ربّ زدني علمًا."
-   ],
-   "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
-   ]
-  },
-  {
-   "compact": [
-    "Ailemi koru",
-    "Guard my kin",
-    "احفظ أسرتي"
-   ],
-   "short": [
-    "Allah’ım, ailemi koru.",
-    "God, protect my family.",
-    "اللهم احفظ أسرتي."
-   ],
-   "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
-   ]
-  },
-  {
-   "compact": [
-    "Kalbimi arıt",
-    "Cleanse me",
-    "طهّر قلبي"
-   ],
-   "short": [
-    "Rabbim, gönlümü temizle.",
-    "Lord, purify my heart.",
-    "ربّ طهّر قلبي."
-   ],
-   "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
-   ]
-  },
-  {
-   "compact": [
-    "Umut ver",
-    "Give hope",
-    "جدّد أملي"
-   ],
-   "short": [
-    "Allah’ım, umudumu tazele.",
-    "God, renew my hope.",
-    "اللهم جدّد أملي."
-   ],
-   "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
-   ]
-  },
-  {
-   "compact": [
-    "Doğru söylet",
-    "Guide my words",
-    "سدّد قولي"
-   ],
-   "short": [
-    "Rabbim, dilimi doğruya alıştır.",
-    "Lord, help me speak the truth.",
-    "ربّ عوّد لساني على الصدق."
-   ],
-   "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
-   ]
-  },
-  {
-   "compact": [
-    "Kolaylaştır",
-    "Give ease",
-    "يسّر أمري"
-   ],
-   "short": [
-    "Allah’ım, işlerimi kolaylaştır.",
-    "God, ease my tasks.",
-    "اللهم يسّر أمري."
-   ],
-   "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
-   ]
-  },
-  {
-   "compact": [
-    "Hikmet ver",
-    "Give wisdom",
-    "هب لي حكمة"
-   ],
-   "short": [
-    "Rabbim, bana hikmet ver.",
-    "Lord, grant me wisdom.",
-    "ربّ ارزقني الحكمة."
-   ],
-   "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
-   ]
-  },
-  {
-   "compact": [
-    "Niyetimi arıt",
-    "Guide my will",
-    "أصلح نيّتي"
-   ],
-   "short": [
-    "Allah’ım, niyetimi güzelleştir.",
-    "God, purify my intentions.",
-    "اللهم أصلح نيّتي."
-   ],
-   "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
-   ]
-  },
-  {
-   "compact": [
-    "Yolcuyu koru",
-    "Keep us safe",
-    "احفظ المسافر"
-   ],
-   "short": [
-    "Rabbim, yolcuları esirge.",
-    "Lord, keep travellers safe.",
-    "ربّ احفظ المسافرين."
-   ],
-   "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
-   ]
-  },
-  {
-   "compact": [
-    "Derman ver",
-    "Bring relief",
-    "فرّج همّنا"
-   ],
-   "short": [
-    "Allah’ım, dertlilere deva ver.",
-    "God, relieve those in distress.",
-    "اللهم فرّج همّ المهمومين."
-   ],
-   "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
    ]
   },
   {
@@ -6733,9 +6784,9 @@
     "اللهم اشرح صدري."
    ],
    "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
    ]
   },
   {
@@ -6750,9 +6801,9 @@
     "ربّ ارزقني الصبر."
    ],
    "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
    ]
   },
   {
@@ -6767,9 +6818,9 @@
     "اللهم أنزل السكينة في بيتنا."
    ],
    "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
    ]
   },
   {
@@ -6784,9 +6835,9 @@
     "ربّ اهدنا إلى الخير."
    ],
    "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
    ]
   },
   {
@@ -6801,9 +6852,9 @@
     "اللهم اشف المرضى."
    ],
    "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
    ]
   },
   {
@@ -6818,9 +6869,9 @@
     "ربّ تقبّل دعاءنا."
    ],
    "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
    ]
   },
   {
@@ -6835,9 +6886,9 @@
     "اللهم أنر دربي."
    ],
    "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
    ]
   },
   {
@@ -6852,9 +6903,9 @@
     "ربّ اغفر لنا."
    ],
    "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
    ]
   },
   {
@@ -6869,9 +6920,9 @@
     "اللهم بارك في رزقنا."
    ],
    "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
    ]
   },
   {
@@ -6886,9 +6937,9 @@
     "ربّ زدني علمًا."
    ],
    "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
    ]
   },
   {
@@ -6903,9 +6954,9 @@
     "اللهم احفظ أسرتي."
    ],
    "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
    ]
   },
   {
@@ -6920,9 +6971,9 @@
     "ربّ طهّر قلبي."
    ],
    "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
    ]
   },
   {
@@ -6937,9 +6988,9 @@
     "اللهم جدّد أملي."
    ],
    "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
    ]
   },
   {
@@ -6954,9 +7005,9 @@
     "ربّ عوّد لساني على الصدق."
    ],
    "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
    ]
   },
   {
@@ -6971,9 +7022,9 @@
     "اللهم يسّر أمري."
    ],
    "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
    ]
   },
   {
@@ -6988,9 +7039,9 @@
     "ربّ ارزقني الحكمة."
    ],
    "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
    ]
   },
   {
@@ -7005,9 +7056,9 @@
     "اللهم أصلح نيّتي."
    ],
    "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
    ]
   },
   {
@@ -7022,9 +7073,9 @@
     "ربّ احفظ المسافرين."
    ],
    "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
    ]
   },
   {
@@ -7039,9 +7090,94 @@
     "اللهم فرّج همّ المهمومين."
    ],
    "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
    ]
   },
   {
@@ -7056,9 +7192,9 @@
     "اللهم اشرح صدري."
    ],
    "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
    ]
   },
   {
@@ -7073,9 +7209,9 @@
     "ربّ ارزقني الصبر."
    ],
    "end": [
-    "Bizi adaletten ayırma.",
-    "Keep us just.",
-    "ثبّتنا على العدل."
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
    ]
   },
   {
@@ -7090,9 +7226,9 @@
     "اللهم أنزل السكينة في بيتنا."
    ],
    "end": [
-    "Bize paylaşmayı sevdir.",
-    "Help us love sharing.",
-    "حبّب إلينا العطاء."
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
    ]
   },
   {
@@ -7107,9 +7243,9 @@
     "ربّ اهدنا إلى الخير."
    ],
    "end": [
-    "Bizi affedenlerden eyle.",
-    "Help us forgive others.",
-    "اجعلنا من العافين."
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
    ]
   },
   {
@@ -7124,9 +7260,9 @@
     "اللهم اشف المرضى."
    ],
    "end": [
-    "Bizi merhametli kıl.",
-    "Make us compassionate.",
-    "اجعلنا من الرحماء."
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
    ]
   },
   {
@@ -7141,9 +7277,9 @@
     "ربّ تقبّل دعاءنا."
    ],
    "end": [
-    "Sevdiklerimize afiyet ver.",
-    "Grant our loved ones well-being.",
-    "ارزق أحبتنا العافية."
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
    ]
   },
   {
@@ -7158,9 +7294,9 @@
     "اللهم أنر دربي."
    ],
    "end": [
-    "Bizi şükredenlerden eyle.",
-    "Make us grateful.",
-    "اجعلنا من الشاكرين."
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
    ]
   },
   {
@@ -7175,9 +7311,9 @@
     "ربّ اغفر لنا."
    ],
    "end": [
-    "Günümüzü hayırlı kıl.",
-    "Fill our day with goodness.",
-    "اجعل يومنا خيرًا."
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
    ]
   },
   {
@@ -7192,9 +7328,9 @@
     "اللهم بارك في رزقنا."
    ],
    "end": [
-    "Bize güzel ahlak nasip et.",
-    "Grant us good character.",
-    "ارزقنا حسن الخلق."
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
    ]
   },
   {
@@ -7209,9 +7345,9 @@
     "ربّ زدني علمًا."
    ],
    "end": [
-    "Kırgın gönülleri barıştır.",
-    "Reconcile wounded hearts.",
-    "ألّف بين القلوب."
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
    ]
   },
   {
@@ -7226,9 +7362,9 @@
     "اللهم احفظ أسرتي."
    ],
    "end": [
-    "Bizi kibirden uzak tut.",
-    "Keep us free from pride.",
-    "أبعد عنّا الكبر."
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
    ]
   },
   {
@@ -7243,9 +7379,9 @@
     "ربّ طهّر قلبي."
    ],
    "end": [
-    "Bize doğruyu göster.",
-    "Show us what is right.",
-    "أرنا الحقّ."
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
    ]
   },
   {
@@ -7260,9 +7396,9 @@
     "اللهم جدّد أملي."
    ],
    "end": [
-    "Bizi cömert kıl.",
-    "Make us generous.",
-    "اجعلنا كرماء."
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
    ]
   },
   {
@@ -7277,9 +7413,9 @@
     "ربّ عوّد لساني على الصدق."
    ],
    "end": [
-    "Bize hayırlı kapılar aç.",
-    "Open doors of goodness for us.",
-    "افتح لنا أبواب الخير."
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
    ]
   },
   {
@@ -7294,9 +7430,9 @@
     "اللهم يسّر أمري."
    ],
    "end": [
-    "Hatalarımızı düzeltmeyi nasip et.",
-    "Help us mend our mistakes.",
-    "أعنّا على إصلاح أخطائنا."
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
    ]
   },
   {
@@ -7311,9 +7447,9 @@
     "ربّ ارزقني الحكمة."
    ],
    "end": [
-    "Sözümüze nezaket kat.",
-    "Bring kindness to our words.",
-    "زيّن كلامنا باللطف."
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
    ]
   },
   {
@@ -7328,9 +7464,9 @@
     "اللهم أصلح نيّتي."
    ],
    "end": [
-    "Bizi kötülükten koru.",
-    "Shelter us from harm.",
-    "احفظنا من الشرّ."
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
    ]
   },
   {
@@ -7345,9 +7481,9 @@
     "ربّ احفظ المسافرين."
    ],
    "end": [
-    "Zor günlerde bize güç ver.",
-    "Give us strength in hard times.",
-    "قوّنا عند الشدائد."
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
    ]
   },
   {
@@ -7360,6 +7496,1315 @@
     "Allah’ım, dertlilere deva ver.",
     "God, relieve those in distress.",
     "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Ferahlat",
+    "Comfort me",
+    "اشرح صدري"
+   ],
+   "short": [
+    "Allah’ım, kalbimi ferahlat.",
+    "God, ease my heart.",
+    "اللهم اشرح صدري."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Sabır ver",
+    "Give patience",
+    "صبّرني"
+   ],
+   "short": [
+    "Rabbim, bana sabır ver.",
+    "Lord, grant me patience.",
+    "ربّ ارزقني الصبر."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Huzur ver",
+    "Give peace",
+    "أنزل السكينة"
+   ],
+   "short": [
+    "Allah’ım, evimize huzur ver.",
+    "God, bring peace to our home.",
+    "اللهم أنزل السكينة في بيتنا."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Yol göster",
+    "Guide us",
+    "اهدنا"
+   ],
+   "short": [
+    "Rabbim, bizi iyiliğe yönelt.",
+    "Lord, guide us to goodness.",
+    "ربّ اهدنا إلى الخير."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Şifa ver",
+    "Heal the sick",
+    "اشف مرضانا"
+   ],
+   "short": [
+    "Allah’ım, hastalara şifa ver.",
+    "God, heal those who are ill.",
+    "اللهم اشف المرضى."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Kabul et",
+    "Hear us",
+    "تقبّل منا"
+   ],
+   "short": [
+    "Rabbim, dualarımızı kabul et.",
+    "Lord, accept our prayers.",
+    "ربّ تقبّل دعاءنا."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Işık ver",
+    "Light my way",
+    "أنر دربي"
+   ],
+   "short": [
+    "Allah’ım, yolumu aydınlat.",
+    "God, light my path.",
+    "اللهم أنر دربي."
+   ],
+   "end": [
+    "Bizi adaletten ayırma.",
+    "Keep us just.",
+    "ثبّتنا على العدل."
+   ]
+  },
+  {
+   "compact": [
+    "Bizi affet",
+    "Forgive us",
+    "اغفر لنا"
+   ],
+   "short": [
+    "Rabbim, bizi affet.",
+    "Lord, forgive us.",
+    "ربّ اغفر لنا."
+   ],
+   "end": [
+    "Bize paylaşmayı sevdir.",
+    "Help us love sharing.",
+    "حبّب إلينا العطاء."
+   ]
+  },
+  {
+   "compact": [
+    "Bereket ver",
+    "Bless us",
+    "بارك لنا"
+   ],
+   "short": [
+    "Allah’ım, rızkımıza bereket ver.",
+    "God, bless our sustenance.",
+    "اللهم بارك في رزقنا."
+   ],
+   "end": [
+    "Bizi affedenlerden eyle.",
+    "Help us forgive others.",
+    "اجعلنا من العافين."
+   ]
+  },
+  {
+   "compact": [
+    "İlmimi artır",
+    "Teach me",
+    "زدني علمًا"
+   ],
+   "short": [
+    "Rabbim, ilmimi artır.",
+    "Lord, increase my knowledge.",
+    "ربّ زدني علمًا."
+   ],
+   "end": [
+    "Bizi merhametli kıl.",
+    "Make us compassionate.",
+    "اجعلنا من الرحماء."
+   ]
+  },
+  {
+   "compact": [
+    "Ailemi koru",
+    "Guard my kin",
+    "احفظ أسرتي"
+   ],
+   "short": [
+    "Allah’ım, ailemi koru.",
+    "God, protect my family.",
+    "اللهم احفظ أسرتي."
+   ],
+   "end": [
+    "Sevdiklerimize afiyet ver.",
+    "Grant our loved ones well-being.",
+    "ارزق أحبتنا العافية."
+   ]
+  },
+  {
+   "compact": [
+    "Kalbimi arıt",
+    "Cleanse me",
+    "طهّر قلبي"
+   ],
+   "short": [
+    "Rabbim, gönlümü temizle.",
+    "Lord, purify my heart.",
+    "ربّ طهّر قلبي."
+   ],
+   "end": [
+    "Bizi şükredenlerden eyle.",
+    "Make us grateful.",
+    "اجعلنا من الشاكرين."
+   ]
+  },
+  {
+   "compact": [
+    "Umut ver",
+    "Give hope",
+    "جدّد أملي"
+   ],
+   "short": [
+    "Allah’ım, umudumu tazele.",
+    "God, renew my hope.",
+    "اللهم جدّد أملي."
+   ],
+   "end": [
+    "Günümüzü hayırlı kıl.",
+    "Fill our day with goodness.",
+    "اجعل يومنا خيرًا."
+   ]
+  },
+  {
+   "compact": [
+    "Doğru söylet",
+    "Guide my words",
+    "سدّد قولي"
+   ],
+   "short": [
+    "Rabbim, dilimi doğruya alıştır.",
+    "Lord, help me speak the truth.",
+    "ربّ عوّد لساني على الصدق."
+   ],
+   "end": [
+    "Bize güzel ahlak nasip et.",
+    "Grant us good character.",
+    "ارزقنا حسن الخلق."
+   ]
+  },
+  {
+   "compact": [
+    "Kolaylaştır",
+    "Give ease",
+    "يسّر أمري"
+   ],
+   "short": [
+    "Allah’ım, işlerimi kolaylaştır.",
+    "God, ease my tasks.",
+    "اللهم يسّر أمري."
+   ],
+   "end": [
+    "Kırgın gönülleri barıştır.",
+    "Reconcile wounded hearts.",
+    "ألّف بين القلوب."
+   ]
+  },
+  {
+   "compact": [
+    "Hikmet ver",
+    "Give wisdom",
+    "هب لي حكمة"
+   ],
+   "short": [
+    "Rabbim, bana hikmet ver.",
+    "Lord, grant me wisdom.",
+    "ربّ ارزقني الحكمة."
+   ],
+   "end": [
+    "Bizi kibirden uzak tut.",
+    "Keep us free from pride.",
+    "أبعد عنّا الكبر."
+   ]
+  },
+  {
+   "compact": [
+    "Niyetimi arıt",
+    "Guide my will",
+    "أصلح نيّتي"
+   ],
+   "short": [
+    "Allah’ım, niyetimi güzelleştir.",
+    "God, purify my intentions.",
+    "اللهم أصلح نيّتي."
+   ],
+   "end": [
+    "Bize doğruyu göster.",
+    "Show us what is right.",
+    "أرنا الحقّ."
+   ]
+  },
+  {
+   "compact": [
+    "Yolcuyu koru",
+    "Keep us safe",
+    "احفظ المسافر"
+   ],
+   "short": [
+    "Rabbim, yolcuları esirge.",
+    "Lord, keep travellers safe.",
+    "ربّ احفظ المسافرين."
+   ],
+   "end": [
+    "Bizi cömert kıl.",
+    "Make us generous.",
+    "اجعلنا كرماء."
+   ]
+  },
+  {
+   "compact": [
+    "Derman ver",
+    "Bring relief",
+    "فرّج همّنا"
+   ],
+   "short": [
+    "Allah’ım, dertlilere deva ver.",
+    "God, relieve those in distress.",
+    "اللهم فرّج همّ المهمومين."
+   ],
+   "end": [
+    "Bize hayırlı kapılar aç.",
+    "Open doors of goodness for us.",
+    "افتح لنا أبواب الخير."
+   ]
+  },
+  {
+   "compact": [
+    "Bize umut ver",
+    "Give us hope",
+    "هب لنا الأمل"
+   ],
+   "short": [
+    "Rabbim, bize umut ver.",
+    "Lord, give us hope.",
+    "ربّ هب لنا الأمل."
+   ],
+   "end": [
+    "Hatalarımızı düzeltmeyi nasip et.",
+    "Help us mend our mistakes.",
+    "أعنّا على إصلاح أخطائنا."
+   ]
+  },
+  {
+   "compact": [
+    "Beni dinle",
+    "Hear me",
+    "اسمعني"
+   ],
+   "short": [
+    "Allah’ım, beni dinle.",
+    "God, hear me.",
+    "اللهم اسمعني."
+   ],
+   "end": [
+    "Sözümüze nezaket kat.",
+    "Bring kindness to our words.",
+    "زيّن كلامنا باللطف."
+   ]
+  },
+  {
+   "compact": [
+    "Yurdumu koru",
+    "Guard my home",
+    "احفظ وطني"
+   ],
+   "short": [
+    "Rabbim, yurdumu koru.",
+    "Lord, guard my home.",
+    "ربّ احفظ وطني."
+   ],
+   "end": [
+    "Bizi kötülükten koru.",
+    "Shelter us from harm.",
+    "احفظنا من الشرّ."
+   ]
+  },
+  {
+   "compact": [
+    "Güç ver",
+    "Strengthen me",
+    "قوّني"
+   ],
+   "short": [
+    "Allah’ım, gücümü artır.",
+    "God, give me strength.",
+    "اللهم زدني قوة."
+   ],
+   "end": [
+    "Zor günlerde bize güç ver.",
+    "Give us strength in hard times.",
+    "قوّنا عند الشدائد."
+   ]
+  },
+  {
+   "compact": [
+    "Beni bağışla",
+    "Pardon me",
+    "اعف عني"
+   ],
+   "short": [
+    "Rabbim, beni bağışla.",
+    "Lord, pardon me.",
+    "ربّ اعف عني."
    ],
    "end": [
     "Bizi adaletten ayırma.",
