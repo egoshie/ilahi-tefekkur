@@ -39,7 +39,8 @@ String? safePrayerMask(Object? value) =>
 class DuaCommunityPanel extends ConsumerStatefulWidget {
   final String? uid;
   final HuzurApiService? api;
-  const DuaCommunityPanel({super.key, this.uid, this.api});
+  final String? notificationId;
+  const DuaCommunityPanel({super.key, this.uid, this.api,this.notificationId});
 
   @override
   ConsumerState<DuaCommunityPanel> createState() => _DuaCommunityPanelState();
@@ -271,7 +272,9 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
       });
     }
     try {
-      final response = await _api.getDuaPosts().timeout(_limit);
+      final event=widget.notificationId;
+      final response = await (event==null ? _api.getDuaPosts() :
+          _api.notificationPrayer(widget.uid!,event)).timeout(_limit);
       final raw = response['posts'];
       if (raw is! List) throw const FormatException();
       final posts = <Map<String, dynamic>>[];
@@ -315,6 +318,12 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
     } catch (e) {
       if (mounted && generation == _generation) {
         setState(() => _loadFailed = true);
+      }
+      if(mounted && generation==_generation && widget.notificationId!=null &&
+          e is HuzurApiException && const {403,404,410}.contains(e.statusCode)){
+        setState((){
+          _posts.clear();_pinned.clear();_loadFailed=false;_pinReadFailed=false;
+        });
       }
       debugPrint('Community feed: ${e.runtimeType}');
     } finally {
@@ -1261,7 +1270,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
-            GlassContainer(
+            if(widget.notificationId==null) GlassContainer(
                 emeraldGlow: true,
                 goldAccentBorder: true,
                 padding: const EdgeInsets.all(18),
@@ -1332,7 +1341,7 @@ class _DuaCommunityPanelState extends ConsumerState<DuaCommunityPanel>
             ] else if (_posts.isEmpty && _pinned.isEmpty)
               Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Text(context.l10n.noPrayersSharedYet,
+                  child: Text(widget.notificationId==null?context.l10n.noPrayersSharedYet:context.l10n.commentGone,
                       textAlign: TextAlign.center)),
             if (_pinReadFailed && !_loading && !_loadFailed)
               TextButton.icon(

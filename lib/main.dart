@@ -1,4 +1,6 @@
 import 'features/campaigns/ios_campaign.dart';
+import 'features/world/dua_community_screen.dart';
+import 'core/services/community_link.dart';
 import 'l10n/language.dart';
 import 'dart:io' show Platform;
 import 'core/services/scripture_library.dart';
@@ -96,6 +98,32 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
   int _currentIndex = 0;
   static const _verse=MethodChannel('com.ilahi.tefekkur/verse');
   int _tap=0;
+  String? _openEvent;
+  void _communityTap() {
+    final id=CommunityLink.pending.value;
+    if(id==null || !mounted) return;
+    CommunityLink.pending.value=null;
+    if(_openEvent==id) return;
+    _openEvent=id;
+    unawaited(_openNotification(id));
+  }
+  Future<void> _openNotification(String id) async {
+    try {
+      await AppStartupService.ensureFirebaseReady();
+      if(!mounted || _openEvent!=id) return;
+      final owner=AppStartupService.currentUid;
+      if(owner==null){
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.l10n.iosNoSession)));
+        return;
+      }
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder:(_)=>DuaCommunityScreen(notificationId:id,recipient:owner)));
+    } catch(_) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.l10n.connectionFailedTryAgain)));
+    } finally {
+      if(_openEvent==id) _openEvent=null;
+    }
+  }
   Future<void> _takeVerse() async {
     if(!mounted)return;
     try{
@@ -112,6 +140,7 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
   }
   @override
   void dispose(){
+    if(Platform.isIOS) CommunityLink.pending.removeListener(_communityTap);
     if(Platform.isAndroid) _verse.setMethodCallHandler(null);
     super.dispose();
   }
@@ -120,6 +149,11 @@ class _LiquidRootShellState extends ConsumerState<LiquidRootShell> {
   @override
   void initState() {
     super.initState();
+    if(Platform.isIOS){
+      ref.listenManual(languageProvider,(_,v)=>CommunityLink.language.value=v.languageCode,fireImmediately:true);
+      CommunityLink.pending.addListener(_communityTap);
+      WidgetsBinding.instance.addPostFrameCallback((_)=>_communityTap());
+    }
     if(Platform.isAndroid){
       _verse.setMethodCallHandler((c)async{if(c.method=='verseChanged')unawaited(_takeVerse());});
       WidgetsBinding.instance.addPostFrameCallback((_)=>unawaited(_takeVerse()));

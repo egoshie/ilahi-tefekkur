@@ -466,9 +466,9 @@ class HuzurApiService {
   Future<Map<String, dynamic>> iosOwnership(String uid) =>
       _privatePurchase(uid, '/v1/ios/ownership');
 
-  Future<String?> username(String uid, {String? claim}) async {
+  Future<String?> username(String uid, {String? claim,String? previous}) async {
     final result = await _privatePurchase(uid, '/v1/ios/username',
-        data: claim == null ? null : {'username': claim});
+        data: claim == null ? null : {'username': claim, if(previous!=null)'previous':previous});
     if (!result.containsKey('username')) throw const FormatException('Account');
     return result['username'] as String?;
   }
@@ -918,15 +918,23 @@ class HuzurApiService {
         "/v1/dua/posts/${Uri.encodeComponent(postId)}/amin");
   }
 
+  Future<Map<String, dynamic>> notificationPrayer(String uid, String event) =>
+    _privatePurchase(uid,'/v1/ios/notifications/${_commentId(event)}');
+
+  Future<void> retireCommunityToken(String uid,String token) async {
+    await _privatePurchase(uid,'/v1/ios/push/retire',data:{'token':token});
+  }
+
   Future<Map<String, dynamic>> registerFcmToken({
     required String token,
     required String expectedUid,
     required String platform,
+    String? language,
   }) {
     return _duaAuthenticatedPost(
       "/v1/me/fcm-token",
       expectedUid: expectedUid,
-      body: {"token": token, "platform": platform},
+      body: {"token": token, "platform": platform,if(language!=null)"language":language},
     );
   }
 

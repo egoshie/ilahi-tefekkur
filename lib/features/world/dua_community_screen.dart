@@ -12,7 +12,9 @@ final communityUserProvider = StreamProvider.autoDispose<String?>((ref) =>
         .distinct());
 
 class DuaCommunityScreen extends ConsumerWidget {
-  const DuaCommunityScreen({super.key});
+  const DuaCommunityScreen({super.key, this.notificationId, this.recipient});
+  final String? notificationId;
+  final String? recipient;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +38,13 @@ class DuaCommunityScreen extends ConsumerWidget {
                   icon: const Icon(Icons.refresh),
                   label: Text(context.l10n.connectionFailedTryAgain),
                   onPressed: () => ref.invalidate(communityUserProvider))),
-          data: (uid) => DuaCommunityPanel(key: ValueKey(uid), uid: uid),
+          data: (uid) =>
+              notificationId != null && (uid == null || uid != recipient)
+                  ? Center(child: Text(context.l10n.commentGone))
+                  : DuaCommunityPanel(
+                      key: ValueKey(uid),
+                      uid: uid,
+                      notificationId: notificationId),
         ),
       ),
     );

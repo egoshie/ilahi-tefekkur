@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'verse_rotation.dart';
+import 'community_link.dart';
 import 'scripture_library.dart';
 import '../services/prayer_service.dart';
 import '../data/hourly_verses.g.dart';
@@ -227,7 +228,16 @@ class NotificationAndWidgetService {
         android: androidSettings,
         iOS: iosSettings,
       ),
+      onDidReceiveNotificationResponse: (response) => CommunityLink.local(response.payload),
     );
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      try {
+        final launch=await _notifications.getNotificationAppLaunchDetails();
+        if(launch?.didNotificationLaunchApp==true){
+          CommunityLink.local(launch?.notificationResponse?.payload);
+        }
+      }catch (_) { /* Local reminders must still initialize. */ }
+    }
     try {
       await _notifications.cancel(id: 777);
     } catch (error) {

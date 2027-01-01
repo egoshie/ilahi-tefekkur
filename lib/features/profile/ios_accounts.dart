@@ -14,10 +14,8 @@ import '../../core/theme/crystal_ink.dart';
 import '../../l10n/language.dart';
 import '../ai_huzur/adaptive_cloud.dart';
 
-String? normalizeHandle(String raw) {
-  final name = raw.trim().toLowerCase();
-  return RegExp(r'^[a-z0-9_]{3,24}$').hasMatch(name) ? name : null;
-}
+import 'handle_editor.dart';
+export 'handle_editor.dart' show normalizeHandle;
 
 String? accountHint(String? address) {
   final email = address?.trim() ?? '';
@@ -528,14 +526,34 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
     }
   }
 
+  bool get _canName {
+    final user=widget.owner;
+    return user!=null && mayChooseHandle(user.providerData.map((p)=>p.providerId),user.emailVerified);
+  }
+
+  Future<void> _editHandle(String? initial) async {
+    if(_busy || !_canName) return;
+    final uid=widget.owner!.uid;
+    final epoch=AppStartupService.epoch;
+    bool current()=>mounted && widget.owner?.uid==uid && AppStartupService.currentUid==uid && AppStartupService.epoch==epoch;
+    if(!current()) return;
+    final api=HuzurApiService();
+    try{
+      await Navigator.of(context).push(MaterialPageRoute<String>(
+        builder:(_)=>HandleEditor(initial:initial,current:current,save:(name) =>
+          api.username(uid,claim:name,previous:initial))));
+    }finally{
+      api.close();
+    }
+  }
+
   late Future<String?> _name = _handle();
   bool? _wasCurrent;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final visible = ModalRoute.isCurrentOf(context) != false;
-    if (visible && _wasCurrent == false && widget.owner?.emailVerified == true &&
-        AppStartupService.passwordUser(widget.owner!)) {
+    if (visible && _wasCurrent == false && _canName) {
       _name = _handle();
     }
     _wasCurrent = visible;
@@ -549,8 +567,7 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // A verification reload may rebuild Profile before the handle claim
       // completes on the route above. Read the name when Profile is visible.
-      if (ModalRoute.isCurrentOf(context) != false &&
-          widget.owner?.emailVerified == true && AppStartupService.passwordUser(widget.owner!))
+      if (ModalRoute.isCurrentOf(context) != false && _canName)
         FutureBuilder<String?>(future: _name, builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) return const LinearProgressIndicator();
           if (snap.hasError) {
@@ -558,15 +575,14 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
                 () => setState(() => _name = _handle()),
               child: Text([t.iosHandle, t.retry].join(' · ')));
           }
-          if (snap.data != null) {
-            return ListTile(leading: const Icon(Icons.alternate_email),
-              title: Text('@${snap.data!}', textDirection:TextDirection.ltr,style:const TextStyle(fontWeight:FontWeight.w700)), subtitle: Text(t.iosHandle));
-          }
-          return TextButton(onPressed: !enabled ? null : () async {
-            await Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const _AccountPage(initial: _Step.handle)));
-
-          }, child: Text(t.iosChoose));
+          final name=snap.data;
+          return Card(color:CrystalInk.slate,child:ListTile(
+            leading:const Icon(Icons.alternate_email_rounded,color:CrystalInk.champagne),
+            title:name==null?Text(t.iosChoose):Text('@$name',textDirection:TextDirection.ltr,
+              style:const TextStyle(fontWeight:FontWeight.w700)),
+            subtitle:Text(name==null?t.handlePublicHint:t.iosHandle),
+            trailing:Tooltip(message:t.editProfile,child:const Icon(Icons.edit_outlined)),
+            onTap:enabled ? ()=>_editHandle(name) : null));
         }),
       FutureBuilder<FirebaseAuth>(future: _other, builder: (context, snapshot) {
         if (snapshot.hasError) {

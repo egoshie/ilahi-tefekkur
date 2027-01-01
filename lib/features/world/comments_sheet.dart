@@ -276,7 +276,7 @@ class _CommentsSheetState extends State<_Thread> {
       replying = null;
       if (action == 'report') message = t.reportReceived;
       sheet.changed(action == 'block' ? 'refresh' : null);
-      if (action == 'block' && data['post_blocked'] == true) {
+      if (action == 'block' && data['blocked'] == true && input.text.trim().isEmpty) {
         if (mounted && ModalRoute.of(context)?.isCurrent == true) {
           Navigator.pop(context);
         }
